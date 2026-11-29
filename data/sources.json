@@ -275,7 +275,7 @@
         "home": "https://matinlibre.com/",
         "feed": "https://matinlibre.com/feed/",
         "tier": 3,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Le Matinal",
@@ -1659,7 +1659,7 @@
         "feed": "https://www.dailynewsegypt.com/feed/",
         "tier": 2,
         "requireMatch": true,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Mada Masr",
@@ -2118,7 +2118,7 @@
         "home": "https://gabonmediatime.com/",
         "feed": "https://gabonmediatime.com/feed/",
         "tier": 2,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "L'Union Gabon",
@@ -2672,7 +2672,7 @@
         "home": "https://lestimes.com/",
         "feed": "https://lestimes.com/?feed=rss2",
         "tier": 1,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Sunday Express Lesotho",
@@ -2882,7 +2882,7 @@
         "home": "https://times.mw/",
         "feed": "https://times.mw/feed/",
         "tier": 2,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Farmers Review Africa",
@@ -4084,9 +4084,9 @@
       {
         "name": "Garowe Online",
         "home": "https://www.garoweonline.com/",
-        "feed": "https://www.garoweonline.com/en/rss",
+        "feed": "https://www.garoweonline.com/feed/en",
         "tier": 1,
-        "state": "blocked"
+        "state": "ok"
       },
       {
         "name": "Radio Dalsan",
@@ -4803,7 +4803,7 @@
         "home": "https://lapresse.tn/",
         "feed": "https://lapresse.tn/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "error"
       },
       {
         "name": "Leaders",
@@ -4885,7 +4885,7 @@
       {
         "name": "Softpower News",
         "home": "https://www.softpower.ug/",
-        "feed": "https://www.softpower.ug/feed/",
+        "feed": "https://softpower.ug/feed/",
         "tier": 3,
         "state": "ok"
       }
@@ -5052,7 +5052,7 @@
         "home": "https://bulawayo24.com/",
         "feed": "https://bulawayo24.com/rss",
         "tier": 2,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Zimbabwe Independent",
