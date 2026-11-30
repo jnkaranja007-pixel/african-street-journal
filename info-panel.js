@@ -338,7 +338,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 }());
 
-// Language editions (v146), each built by scripts/build-lang-pages.ps1 under its own
+// Language editions (v147), each built by scripts/build-lang-pages.ps1 under its own
 // folder with the English page's address: French, Portuguese, Swahili and Arabic carry
 // the whole edition; Amharic, Hausa, Somali and isiZulu carry their own countries' stories.
 // - Every menu gains one "Languages" row linking the other editions: to this story's or
@@ -457,13 +457,20 @@
       });
     });
   }
+  // The "read it in Swahili" line goes under the opening paragraph, not the byline: on a
+  // phone the byline is already low, and a line above the story pushed the opening
+  // sentence off the first screen (Checks, 30 Nov 2026). Under the opening it is still
+  // on the first screen for most stories.
   function note(e, href) {
+    var head = document.querySelector('article.story .story-head');
     var by = document.querySelector('article.story .byline');
-    if (!by) return;
+    var lede = head && head.nextElementSibling && head.nextElementSibling.tagName === 'P' ? head.nextElementSibling : null;
+    var after = lede || by;
+    if (!after) return;
     var p = document.querySelector('.asj-lang-note');
     if (!p) {
       p = document.createElement('p'); p.className = 'meta asj-lang-note';
-      by.parentNode.insertBefore(p, by.nextSibling);
+      after.parentNode.insertBefore(p, after.nextSibling);
     }
     if (p.querySelector('[lang="' + e.code + '"]')) return;
     var a = document.createElement('a');
