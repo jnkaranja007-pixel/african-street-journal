@@ -71,7 +71,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=147" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=148" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -123,6 +123,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"></noscript>
 <link rel="stylesheet" href="$BaseUrl/static-pages.css?v=74">
+<link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 "@
@@ -357,6 +358,33 @@ foreach ($code in $codes) { Add-Url "$BaseUrl/$seg/$code/" "$BaseUrl/$code/" '' 
 foreach ($r in $all) { Add-Url "$BaseUrl/$seg/$($r.code)/$($r.slug)/" "$BaseUrl/$($r.code)/$($r.slug)/" ($r.published.Substring(0, 10)) }
 [void]$sb.AppendLine('</urlset>')
 Write-Page (Join-Path $langRoot 'sitemap.xml') $sb.ToString()
+
+# --- RSS feed and Google News sitemap for the edition (30 Nov 2026) --------------------
+# Feed readers and Google News picked up only the English edition. The feed holds the 50
+# newest stories; the news sitemap holds the last two days, as Google News asks.
+function X([string]$s) { return [Security.SecurityElement]::Escape($s) }
+$rss = New-Object System.Text.StringBuilder
+[void]$rss.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
+[void]$rss.AppendLine('<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>')
+[void]$rss.AppendLine("<title>$(X $T.homeTitle)</title><link>$BaseUrl/$seg/</link><description>$(X $T.homeDek)</description><language>$Lang</language>")
+[void]$rss.AppendLine("<atom:link href=""$BaseUrl/$seg/feed.xml"" rel=""self"" type=""application/rss+xml""/>")
+$news = New-Object System.Text.StringBuilder
+[void]$news.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
+[void]$news.AppendLine('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">')
+$newsCut = (Get-Date).ToUniversalTime().AddDays(-2)
+foreach ($r in @($all | Select-Object -First 50)) {
+  $link = "$BaseUrl/$seg/$($r.code)/$($r.slug)/"
+  $when = $null; try { $when = [DateTimeOffset]::Parse([string]$r.published, $inv).ToUniversalTime() } catch {}
+  $pub = if ($when) { "<pubDate>$($when.ToString('r', $inv))</pubDate>" } else { '' }
+  [void]$rss.AppendLine("<item><title>$(X $r.headline)</title><link>$link</link><guid isPermaLink=""true"">$link</guid><category>$(X (Get-CountryName $r.code))</category><description>$(X $r.dek)</description>$pub</item>")
+  if ($when -and $when.UtcDateTime -ge $newsCut) {
+    [void]$news.AppendLine("  <url><loc>$link</loc><news:news><news:publication><news:name>The African Street Journal</news:name><news:language>$Lang</news:language></news:publication><news:publication_date>$($when.ToString('yyyy-MM-ddTHH:mm:ssZ', $inv))</news:publication_date><news:title>$(X $r.headline)</news:title></news:news></url>")
+  }
+}
+[void]$rss.AppendLine('</channel></rss>')
+[void]$news.AppendLine('</urlset>')
+Write-Page (Join-Path $langRoot 'feed.xml') $rss.ToString()
+Write-Page (Join-Path $langRoot 'news-sitemap.xml') $news.ToString()
 
 [IO.File]::WriteAllText($indexPath, (ConvertTo-Json -InputObject ([ordered]@{ generated = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', $inv); pages = @($all) }) -Depth 4 -Compress), $utf8)
 Write-Host "[$Lang] $($fresh.Count) story pages written, $($all.Count) in the edition, $($codes.Count) country pages"

@@ -239,7 +239,7 @@ article .dek{margin:0 0 12px}
 @media (max-width:520px){.country-actions .open{flex:1 1 100%;justify-content:center}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=147" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=148" defer></script>'
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
 $socialWhatsapp = ''; $socialTelegram = ''; $socialBluesky = ''; $socialX = ''; $socialXHandle = ''; $socialInstagram = ''; $socialYoutube = ''
@@ -1527,7 +1527,7 @@ foreach ($e in $earlierUrls) {
 [IO.File]::WriteAllText((Join-Path $root 'static-pages.css'), $css, (New-Object Text.UTF8Encoding($false)))
 
 # --- robots -----------------------------------------------------------------
-$robots = "User-agent: *`nAllow: /`n`nSitemap: $BaseUrl/sitemap.xml`nSitemap: $BaseUrl/news-sitemap.xml`n$((@($langEditions | ForEach-Object { "Sitemap: $BaseUrl/$($_.seg)/sitemap.xml`n" })) -join '')"
+$robots = "User-agent: *`nAllow: /`n`nSitemap: $BaseUrl/sitemap.xml`nSitemap: $BaseUrl/news-sitemap.xml`n$((@($langEditions | ForEach-Object { "Sitemap: $BaseUrl/$($_.seg)/sitemap.xml`nSitemap: $BaseUrl/$($_.seg)/news-sitemap.xml`n" })) -join '')"
 [IO.File]::WriteAllText((Join-Path $root 'robots.txt'), $robots, (New-Object Text.UTF8Encoding($false)))
 
 Write-Host "[static] built $built country pages, sitemap with $($urls.Count + $earlierUrls.Count) URLs, robots.txt" -ForegroundColor Green

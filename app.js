@@ -7961,13 +7961,18 @@ if (new URLSearchParams(location.search).has('sweep')) {
   // the fetch then starts while the tap is still turning into a view, so an opened story
   // rarely waits. iPhones report no connection type, so the data-saver test above never
   // caught them. After first paint, never during it, as before.
+  // 30 Nov 2026: on the map-only home every phone visit pans or pinches the map, so a
+  // touch or a scroll was no sign of reading and nearly every visit paid for the prose.
+  // Intent is now opening a country or a story (both change the hash), typing, or
+  // focusing a search box (full-text search needs the prose).
   const kick = () => { (window.requestIdleCallback || (f => setTimeout(f, 60)))(start, { timeout: 400 }); off(); };
-  const events = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'scroll'];
-  const off = () => { for (const e of events) window.removeEventListener(e, kick, true); window.removeEventListener('hashchange', kick); };
+  const onFocus = (e) => { const t = e.target; if (t && t.matches && t.matches('input[type="search"], textarea')) kick(); };
+  const off = () => { window.removeEventListener('keydown', kick, true); window.removeEventListener('focusin', onFocus, true); window.removeEventListener('hashchange', kick); };
   const deepLink = /[?&]story=/.test(location.search) || (location.hash && location.hash !== '#' && location.hash !== '#/');
   const arm = () => {
     if (deepLink) { kick(); return; }
-    for (const e of events) window.addEventListener(e, kick, { capture: true, passive: true });
+    window.addEventListener('keydown', kick, { capture: true, passive: true });
+    window.addEventListener('focusin', onFocus, true);
     window.addEventListener('hashchange', kick);
   };
   if (document.readyState === 'complete') arm();
