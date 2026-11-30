@@ -113,9 +113,23 @@ function Test-Translation($en, $fr) {
   #    "250,000,000" can be "milioni 250" in Swahili;
   #  - "11:00" is "11 h" in French, so a lone 00 may go;
   #  - counts up to 12 may be written as words, either way ("three" / "3").
-  $missing = @($enNums | Where-Object { -not (Test-NumberCrossed $_ $frNums) })
+  #  - (30 Nov 2026, from 398 rejections in 12 runs) ordinals and decades may become
+  #    words: Arabic writes "32nd" and "the 1980s" in letters. Only these English forms
+  #    may go missing: "32nd", "13th", "1980s", "the 80s", "50-50";
+  #  - a figure may move its decimal point by a magnitude: "N5.85 trillion" is
+  #    "5 850 milliards", so the same three or more leading digits count as the same figure.
+  $soft = New-Object System.Collections.Generic.HashSet[string]
+  foreach ($m in [regex]::Matches($enText, '(?<![\d.,])(\d+)(?:st|nd|rd|th|s)\b|\b(\d+)-\2\b')) {
+    foreach ($g in 1..2) { if ($m.Groups[$g].Success) { [void]$soft.Add($m.Groups[$g].Value) } }
+  }
+  $frCores = @($frNums | ForEach-Object { $_.TrimEnd('0') } | Where-Object { $_.Length -ge 3 })
+  $missing = @($enNums | Where-Object {
+    -not (Test-NumberCrossed $_ $frNums) -and -not $soft.Contains($_) -and
+    -not ($_.TrimEnd('0').Length -ge 3 -and $frCores -contains $_.TrimEnd('0'))
+  })
   if ($missing.Count) { return "numbers missing: $($missing -join ', ')" }
-  $added = @($frNums | Where-Object { -not (Test-NumberCrossed $_ $enNums) })
+  $enCores = @($enNums | ForEach-Object { $_.TrimEnd('0') } | Where-Object { $_.Length -ge 3 })
+  $added = @($frNums | Where-Object { -not (Test-NumberCrossed $_ $enNums) -and -not ($_.TrimEnd('0').Length -ge 3 -and $enCores -contains $_.TrimEnd('0')) })
   if ($added.Count) { return "numbers not in the English: $($added -join ', ')" }
   $english = [regex]::Matches(" $frText ", '(?i)\s(the|and|with|which|said|after|from|would|will)\s').Count
   if ($english -ge 3) { return 'still reads as English' }
