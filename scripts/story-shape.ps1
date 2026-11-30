@@ -744,6 +744,23 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
   $out = [regex]::Replace($out, '(\d)\s?(?:per cent|percent)\b', '$1%')
   $out = [regex]::Replace($out, '(\d)\s?(?:bn|bln)\b', '$1 billion')
   $out = [regex]::Replace($out, '(\d)\s?(?:mn|mln)\b', '$1 million')
+  # French writes thousands with spaces and decimals with a comma: "18 466,1 milliards FCFA",
+  # "2 000 000 FCFA". The CFA rule once took only the last group and printed "18 CFA466,1
+  # billion" and "2 000 CFA000" (23-29 Nov 2026), so a spaced amount is taken whole and
+  # written the paper's way (18,466.1; 2,000,000). The first rule mends text already
+  # printed that way.
+  $sp = '[ \u00a0\u202f]'
+  $spaced = '(\d{1,3}(?:' + $sp + '\d{3})+(?:,\d{1,2})?)(?!\d)'
+  $fix = { param($v) (($v -replace ',(\d{1,2})$', '.$1') -replace $sp, ',') }
+  $out = [regex]::Replace($out, '(?<![\d.,])(\d{1,3}(?:' + $sp + '\d{3})*)' + $sp + 'CFA(\d{3}(?:,\d{1,2})?)(?!\d)', {
+    param($m) 'CFA' + (& $fix ($m.Groups[1].Value + ' ' + $m.Groups[2].Value))
+  })
+  $out = [regex]::Replace($out, '(?<![\d.,])' + $spaced + '(?=' + $sp + '?(?:%|million|billion|trillion|FCFA|F\s?CFA|CFAF|CFA\b))', { param($m) & $fix $m.Groups[1].Value })
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])((?:CFAF|FCFA|F\s?CFA|CFA)\s?)' + $spaced, { param($m) $m.Groups[1].Value + (& $fix $m.Groups[2].Value) })
+  # A decimal comma before a magnitude or a percent sign ("25,1 %", "466,1 billion") is
+  # never an English thousands group.
+  $out = [regex]::Replace($out, '(?<![\d.,])(\d+),(\d{1,2})(?=\s?(?:%|million\b|billion\b|trillion\b))', '$1.$2')
+  $out = [regex]::Replace($out, '(\d)\s+%', '$1%')
   $amount = '(\d[\d.,]*(?:\s(?:million|billion|trillion))?)'
   $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])(?:CFAF|FCFA|F\s?CFA|CFA)\s?(?=\d)', 'CFA')
   $out = [regex]::Replace($out, $amount + '\s?(?:FCFA|F\s?CFA|CFAF|CFA\s+francs?|CFA)(?![\p{L}\p{N}])', 'CFA${1}')

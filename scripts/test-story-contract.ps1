@@ -517,7 +517,11 @@ foreach ($case in @(
   @('ng', 'Sh500 and N4.5bn and 12mn barrels', 'Sh500 and N4.5 billion and 12 million barrels'),
   @('gh', '3.4 per cent, 10.6 percent, 52%, two percentage points', '3.4%, 10.6%, 52%, two percentage points'),
   @('bf', 'The 500 million FCFA gift, CFAF 550 million, 20 CFA francs, the CFA franc zone', 'The CFA500 million gift, CFA550 million, CFA20, the CFA franc zone'),
-  @('dz', 'Togo leads Algeria in CAN 2027 qualifier; CAN officials', 'Togo leads Algeria in Afcon 2027 qualifier; CAN officials')
+  @('dz', 'Togo leads Algeria in CAN 2027 qualifier; CAN officials', 'Togo leads Algeria in Afcon 2027 qualifier; CAN officials'),
+  @('ci', 'a budget of 18 466,1 billion FCFA, up 1 115,9 billion; 25,1 % of credits', 'a budget of CFA18,466.1 billion, up 1,115.9 billion; 25.1% of credits'),
+  @('bf', 'prizes of 2 000 000 FCFA and FCFA 1 000 000; a chick costs 1 050 F CFA', 'prizes of CFA2,000,000 and CFA1,000,000; a chick costs CFA1,050'),
+  @('ga', 'setting the budget at 18 CFA466,1 billion; receiving 2 000 CFA000; costs 1 CFA350', 'setting the budget at CFA18,466.1 billion; receiving CFA2,000,000; costs CFA1,350'),
+  @('ci', 'on 26 November 2026, 500 CFA francs and grade 5 pupils', 'on 26 November 2026, CFA500 and grade 5 pupils')
 )) {
   $got = ConvertTo-HouseFigures $case[1] $case[0]
   if ($got -cne $case[2]) { throw "house figures ($($case[0])): '$($case[1])' became '$got', expected '$($case[2])'" }
