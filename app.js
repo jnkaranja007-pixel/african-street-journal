@@ -621,6 +621,73 @@ if (editionLineEl && AI_BRIEFS_AT) {
   }
 }
 
+// The front page's numbers (30 Nov 2026, after spacexsi.com's stat tiles): what today's
+// edition holds, counted from the edition itself. Languages is English plus the eight editions in data/i18n; change it
+// when an edition is added.
+(function homeStats() {
+  const el = document.getElementById('home-stats');
+  if (!el) return;
+  const lists = Object.entries(AI_BRIEFS || {}).filter(([, list]) => Array.isArray(list) && list.length);
+  const stories = lists.reduce((sum, [, list]) => sum + list.length, 0);
+  if (!stories) return;
+  const outlets = new Set();
+  lists.forEach(([, list]) => list.forEach(story => (story.sources || []).forEach(s => {
+    const name = String((s && s.name) || '').trim().toLowerCase();
+    if (name) outlets.add(name);
+  })));
+  const tiles = [[stories, 'stories today'], [lists.length, 'countries covered'], [outlets.size, 'outlets cited'], [9, 'languages']];
+  el.innerHTML = tiles.filter(([n]) => n > 0)
+    .map(([n, label]) => '<span class="home-stat"><b>' + n.toLocaleString('en-GB') + '</b> ' + label + '</span>').join('');
+  el.hidden = false;
+}());
+
+// Ask: a question box on the front page (30 Nov 2026, after grok.com). It answers from
+// our own stories, with no model call: the question opens the Wire's search, which keeps
+// the meaningful words of a question when the whole phrase matches nothing.
+(function homeAsk() {
+  const form = document.getElementById('home-ask');
+  const input = document.getElementById('home-ask-input');
+  if (!form || !input) return;
+  // Wide screens: the Ask box, the numbers and the NEW pill take the empty column left of
+  // the map, opposite the top stories, so the map keeps its full height (above them they
+  // cost a 768px laptop a quarter of the map). Narrower screens keep them above the map.
+  const wide = window.matchMedia('(min-width:1080px)');
+  const row = document.querySelector('.landing-stage-row');
+  const lead = document.querySelector('.home-lead');
+  const stats = document.getElementById('home-stats');
+  const tools = document.createElement('div');
+  tools.className = 'home-tools';
+  function place() {
+    if (!row || !lead) return;
+    const pill = document.querySelector('.asj-new');
+    if (wide.matches) {
+      if (pill) tools.appendChild(pill);
+      if (stats) tools.appendChild(stats);
+      tools.appendChild(form);
+      row.insertBefore(tools, row.firstChild);
+    } else {
+      if (stats) lead.appendChild(stats);
+      lead.appendChild(form);
+      const block = document.querySelector('.title-block');
+      if (pill && block) block.insertBefore(pill, block.firstChild);
+      tools.remove();
+    }
+  }
+  place();
+  if (wide.addEventListener) wide.addEventListener('change', place);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const q = input.value.trim();
+    if (!q || !window.__wireOpen) return;
+    // Inside the tap or the Enter key, so iOS keeps the keyboard for a follow-up.
+    window.__wireOpen('All', { focusSearch: true });
+    const box = document.getElementById('wire-search-input');
+    if (box) { box.value = q; box.dispatchEvent(new Event('input', { bubbles: true })); }
+    input.value = '';
+    input.blur();
+  });
+}());
+
 // The strip under the map names the country first, then its capital. It used to list
 // capitals alone in capitals (ABUJA, ACCRA...), so a reader had to know Kenya is Nairobi
 // to find Kenya. Sorted by country.
@@ -2656,6 +2723,17 @@ function foldForSearch(text) {
 
 // Built once per story when the index is built. Folding six fields plus three
 // paragraphs on every keystroke, across every story, is work that never changes.
+// The words of a question that carry its meaning: question words, fillers and "news" go,
+// so "what's the latest news on maize in Kenya?" searches for maize and kenya.
+const ASK_STOP = new Set(('what whats what\'s is are was were the a an in on of for to about at from by with and or ' +
+  'how why who where when which does do did has have had there this that these those any some ' +
+  'happening happened happen going latest news today now this week tell me show give find stories story ' +
+  'please can could you i we our my it its into over under after before up down new').split(' '));
+function askTerms(folded) {
+  return String(folded || '').replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/)
+    .filter(w => w.length >= 2 && !ASK_STOP.has(w));
+}
+
 function storySearchHaystack(story, context) {
   const sources = Array.isArray(story?.sources)
     ? story.sources.map(s => (s && (s.name || s.url)) || '').join(' ')
@@ -6187,14 +6265,22 @@ canvas.addEventListener('click', (e) => {
     const q = foldForSearch(query);
     const lensAll = activeStoryLens === 'general';
     if (activeTopic === 'All' && !q && lensAll) return INDEX;
-    return INDEX.filter(it=>{
-      if (activeTopic!=='All' && it.type!==activeTopic) return false;
-      if (!lensAll && !lensQualifies(it)) return false;
-      if (!q) return true;
-      // haystack is folded once when the index is built, not rebuilt on every keystroke
-      // across 250 stories.
-      return it.haystack.includes(q);
-    });
+    // A question asked from the front page's Ask box ("what is happening with maize in
+    // Kenya?") never appears word for word in a story, so when the whole phrase matches
+    // nothing, every remaining word must (30 Nov 2026).
+    const terms = askTerms(q);
+    const phraseHits = q ? INDEX.some(it => it.haystack.includes(q)) : true;
+    const pool = INDEX.filter(it => (activeTopic === 'All' || it.type === activeTopic) && (lensAll || lensQualifies(it)));
+    if (!q) return pool;
+    // haystack is folded once when the index is built, not rebuilt on every keystroke
+    // across 250 stories.
+    if (phraseHits) return pool.filter(it => it.haystack.includes(q));
+    const all = pool.filter(it => terms.length > 0 && terms.every(t => it.haystack.includes(t)));
+    if (all.length || terms.length < 2) return all;
+    // No story holds every word ("maize" and "Kenya" on a day Kenya filed nothing on
+    // maize): the closest stories, most words first, so a question is never a dead end.
+    return pool.map(it => ({ it, n: terms.filter(t => it.haystack.includes(t)).length }))
+      .filter(x => x.n > 0).sort((a, b) => b.n - a.n).map(x => x.it);
   }
   function wireSnapshot(items){
     const topByCountry = {};

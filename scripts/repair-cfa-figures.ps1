@@ -27,7 +27,9 @@ $broken = @(
   # "1 115,9 billion", "2 000 000 FCFA"
   ('(?<![\d.,])\d{1,3}(?:' + $sp + '\d{3})+(?:,\d{1,2})?(?!\d)' + $sp + '?(?:%|million\b|billion\b|trillion\b|FCFA|F\s?CFA|CFAF)'),
   # "25,1 %", "466,1 billion"
-  '(?<![\d.,])\d+,\d{1,2}(?!\d)\s?(?:%|million\b|billion\b|trillion\b)'
+  '(?<![\d.,])\d+,\d{1,2}(?!\d)\s?(?:%|million\b|billion\b|trillion\b)',
+  # "1.45 billion de dolares" (30 Nov 2026), with or without the accent
+  ('(?<![\d.,])\d[\d.,]*(?:\s(?:million|billion|trillion))?\s+de\s+d[o' + [string][char]0x00F3 + ']lares(?:\s+(?:norte-)?americanos|\s+estadunidenses)?(?![\p{L}])')
 )
 $any = '(?:' + ($broken -join '|') + ')'
 

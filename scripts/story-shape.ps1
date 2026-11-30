@@ -741,6 +741,11 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
       return ([Math]::Round($value)).ToString('N0', [Globalization.CultureInfo]::InvariantCulture)
     })
   }
+  # Portuguese and Spanish currency words left in an English story: "Angola signs 1.45
+  # billion de dolares" ran on the front page (30 Nov 2026). Built from a code point: the
+  # file must stay ASCII.
+  $o = '[o' + [string][char]0x00F3 + ']'
+  $out = [regex]::Replace($out, '(?<![\d.,])(\d[\d.,]*(?:\s(?:million|billion|trillion))?)\s+de\s+d' + $o + 'lares(?:\s+(?:norte-)?americanos|\s+estadunidenses)?(?![\p{L}])', 'US$$$1')
   $out = [regex]::Replace($out, '(\d)\s?(?:per cent|percent)\b', '$1%')
   $out = [regex]::Replace($out, '(\d)\s?(?:bn|bln)\b', '$1 billion')
   $out = [regex]::Replace($out, '(\d)\s?(?:mn|mln)\b', '$1 million')
