@@ -2,11 +2,19 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-11-29T12:37:27Z",
+ "updated": "2026-11-30T11:32:05Z",
  "items": {
+  "ao/angola-signs-1-45-billion-de-dolares-in-financing-for-soyo-a0d502": {
+   "s": 102,
+   "on": "2026-11-30"
+  },
   "cd/congo-and-uganda-agree-to-settle-security-row-through-b30bf7": {
    "s": 92,
    "on": "2026-11-28"
+  },
+  "cd/dr-congo-deputies-push-to-scrap-16-property-vat-in-2027-2e4e76": {
+   "s": 50,
+   "on": "2026-11-30"
   },
   "cd/dr-congo-health-workers-extend-eight-week-strike-at-public-b5fc3e": {
    "s": 63,
@@ -24,10 +32,6 @@
    "s": 55,
    "on": "2026-11-23"
   },
-  "ci/ecowas-ministers-weigh-host-for-eco-central-bank-in-abidjan-2838ed": {
-   "s": 90,
-   "on": "2026-11-21"
-  },
   "ci/ivory-coast-releases-234-detainees-for-lack-of-evidence-a0251c": {
    "s": 81,
    "on": "2026-11-26"
@@ -39,6 +43,10 @@
   "cm/cameroon-plans-cfa50-billion-more-in-annual-beverage-taxes-af0d44": {
    "s": 86,
    "on": "2026-11-28"
+  },
+  "cv/cape-verde-presidential-abstention-reaches-record-68-3-001142": {
+   "s": 79,
+   "on": "2026-11-30"
   },
   "cv/cape-verde-s-election-commission-proclaims-neves-re-elected-976fc1": {
    "s": 81,
@@ -55,10 +63,6 @@
   "eg/egypt-opens-prosecution-inquiry-after-fuel-tanker-fire-5f9141": {
    "s": 88,
    "on": "2026-11-26"
-  },
-  "eg/egypt-pays-38-2-billion-to-service-external-debt-as-7f1812": {
-   "s": 94,
-   "on": "2026-11-21"
   },
   "eg/egypt-warns-it-will-act-under-1976-defence-pact-to-back-2050bb": {
    "s": 78,
@@ -79,10 +83,6 @@
   "et/abiy-offers-to-host-inclusive-talks-on-sudan-war-fc8587": {
    "s": 76,
    "on": "2026-11-25"
-  },
-  "et/ethiopia-conflict-displaces-about-700-000-as-fighting-61c3d2": {
-   "s": 88,
-   "on": "2026-11-21"
   },
   "et/ethiopia-offers-bondholders-880-million-in-new-debt-for-1-8f5e11": {
    "s": 103,
@@ -111,10 +111,6 @@
   "gh/tullow-cuts-2026-cash-flow-forecast-after-settling-ghana-732527": {
    "s": 90,
    "on": "2026-11-24"
-  },
-  "gm/gambia-signs-agreements-for-52-megawatt-peak-solar-plant-in-b431a1": {
-   "s": 85,
-   "on": "2026-11-21"
   },
   "gn/bel-air-mining-barge-collision-leaves-two-guinean-fishermen-768406": {
    "s": 86,
@@ -184,6 +180,10 @@
    "s": 85,
    "on": "2026-11-29"
   },
+  "lr/liberia-sends-us-5-7-billion-bea-mountain-deal-to-7c7190": {
+   "s": 74,
+   "on": "2026-11-30"
+  },
   "ly/libya-ranks-second-in-africa-with-146-7-tonnes-of-central-9dc51d": {
    "s": 69,
    "on": "2026-11-23"
@@ -220,13 +220,13 @@
    "s": 87,
    "on": "2026-11-24"
   },
-  "mw/donors-pledge-221-million-to-malawi-recovery-projects-63bf3b": {
-   "s": 87,
-   "on": "2026-11-21"
+  "mu/mauritius-raises-policy-rate-to-5-as-inflation-reaches-6-4-c83ee7": {
+   "s": 92,
+   "on": "2026-11-30"
   },
-  "mw/world-bank-report-warns-malawi-firms-face-a-4-trillion-e6c785": {
-   "s": 88,
-   "on": "2026-11-21"
+  "mz/mozambique-banking-association-holds-december-prime-rate-at-995d20": {
+   "s": 50,
+   "on": "2026-11-30"
   },
   "mz/mozambique-parliament-approves-2025-state-account-over-b5a1fa": {
    "s": 51,
@@ -240,9 +240,13 @@
    "s": 58,
    "on": "2026-11-25"
   },
-  "ng/dangote-lifts-daily-petrol-supply-to-31-89-million-litres-4e7175": {
-   "s": 62,
-   "on": "2026-11-21"
+  "ne/niger-sanctions-three-chinese-oil-companies-over-08c816": {
+   "s": 91,
+   "on": "2026-11-30"
+  },
+  "ng/dangote-refinery-allots-5-33-billion-shares-after-n5-85-24fd2f": {
+   "s": 65,
+   "on": "2026-11-30"
   },
   "ng/nigeria-s-central-bank-names-murtala-mohammed-acting-chief-2aff68": {
    "s": 57,
@@ -284,10 +288,6 @@
    "s": 80,
    "on": "2026-11-23"
   },
-  "sd/founding-alliance-claims-control-of-five-blue-nile-areas-1902ea": {
-   "s": 71,
-   "on": "2026-11-21"
-  },
   "sd/rebel-forces-push-within-about-40-kilometers-of-sudan-s-6deb21": {
    "s": 78,
    "on": "2026-11-22"
@@ -300,9 +300,9 @@
    "s": 64,
    "on": "2026-11-25"
   },
-  "sn/faye-puts-senegal-s-revised-2026-budget-into-force-by-decree-5787b2": {
-   "s": 80,
-   "on": "2026-11-21"
+  "sn/faye-allocates-cfa5-billion-for-eastern-senegal-businesses-90e47d": {
+   "s": 79,
+   "on": "2026-11-30"
   },
   "sn/senegal-s-bakeries-extend-strike-over-state-set-baguette-0108a4": {
    "s": 63,
@@ -356,13 +356,17 @@
    "s": 87,
    "on": "2026-11-26"
   },
+  "ug/uganda-s-government-cancels-sgr-railway-contract-leaving-d60c9b": {
+   "s": 88,
+   "on": "2026-11-30"
+  },
   "ug/uganda-signs-10-year-crude-marketing-deal-with-vitol-d3ab8a": {
    "s": 81,
    "on": "2026-11-22"
   },
-  "ug/uganda-suspends-mass-gatherings-in-34-ebola-risk-border-f717b1": {
-   "s": 72,
-   "on": "2026-11-21"
+  "ug/ugandan-banks-raise-lending-rates-lifting-costs-for-eee5e7": {
+   "s": 85,
+   "on": "2026-11-30"
   },
   "za/anc-and-actionsa-prepare-18-party-johannesburg-coalition-4e96c8": {
    "s": 102,
@@ -404,9 +408,9 @@
    "s": 64,
    "on": "2026-11-22"
   },
-  "zm/zambia-s-high-court-upholds-kaunda-s-lima-seat-66b155": {
-   "s": 50,
-   "on": "2026-11-21"
+  "zm/zambia-and-drc-launch-us-668-million-power-interconnector-2230ec": {
+   "s": 75,
+   "on": "2026-11-30"
   },
   "zw/garwe-orders-councils-to-cut-mps-stand-prices-by-80-faa789": {
    "s": 83,
@@ -415,10 +419,6 @@
   "zw/zimbabwe-central-bank-cuts-policy-rate-to-25-e0d2d1": {
    "s": 63,
    "on": "2026-11-29"
-  },
-  "zw/zimbabwe-requires-large-buyers-to-source-15-of-inputs-081412": {
-   "s": 55,
-   "on": "2026-11-21"
   },
   "zw/zimbabwe-weighs-commercial-loans-to-clear-8-3-billion-in-6e7e3c": {
    "s": 82,
