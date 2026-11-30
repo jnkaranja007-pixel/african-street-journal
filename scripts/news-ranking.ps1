@@ -48,9 +48,11 @@ $script:NEWS_TOPIC_RULES = [ordered]@{
   Health      = @('health','hospital','clinic','doctor','nurse','outbreak','cholera','malaria','vaccine','disease','medicine')
   Education   = @('school','university','student','teacher','education','exam','classroom','college')
   Climate     = @('climate','flood','drought','rainfall','storm','cyclone','wildfire','heatwave','emissions')
-  Agriculture = @('agriculture','farmer','harvest','crop','maize','wheat','cocoa','coffee','livestock','fertilizer','food security')
+  Agriculture = @('agriculture','farmer','farming','harvest','crop','maize','wheat','rice','cassava','sorghum','cocoa','coffee','tea','cotton',
+                  'cashew','livestock','cattle','pastoralist','fisheries','fishermen','irrigation','fertilizer','agribusiness','food security')
   News        = @('crash','collision','rollover','killed','dead','injured','fire','explosion','missing','rescue')
-  Tech        = @('technology','digital','telecom','internet','startup','software','cyber','satellite','artificial intelligence')
+  Tech        = @('technology','digital','telecom','internet','broadband','startup','fintech','mobile money','software','cyber',
+                  'satellite','data centre','data center','e-commerce','artificial intelligence','innovation hub')
   Sport       = @('football','soccer','basketball','athletics','tournament','league','cup final','olympic','sport')
   Culture     = @('culture','heritage','music','film','book','artist','museum','festival','theatre','fashion','mawlid','eid',
                   'pilgrim','pilgrims','pilgrimage','religious','faith')
@@ -544,11 +546,14 @@ function Get-EditorialScore($Item, [int]$OutletCount, [datetime]$Now) {
   if ($Item.countryMatch -eq 'title') { $reasons.Add('country in headline') }
   elseif ($Item.countryMatch -eq 'lede') { $reasons.Add('country in opening') }
 
+  # 30 Nov 2026: 167 of 215 stories in the edition rested on one outlet. The owner asked
+  # for stories two or more outlets confirm to win more often (WSJ balance), so the step
+  # from one outlet to two is now worth more than the freshest timestamp.
   $breakdown.corroboration = switch ([Math]::Min($OutletCount, 4)) {
     1 { 0.0 }
-    2 { 4.0 }
-    3 { 6.0 }
-    default { 7.5 }
+    2 { 5.0 }
+    3 { 7.0 }
+    default { 8.5 }
   }
   if ($OutletCount -gt 1) { $reasons.Add("$OutletCount-source corroboration") }
 
@@ -588,6 +593,14 @@ function Get-EditorialScore($Item, [int]$OutletCount, [datetime]$Now) {
       -not (Get-NewsMatchCount (ConvertTo-NewsText ([string]$Item.title + ' ' + [string]$Item.summary)) $script:NEWS_CONFLICT_ACTORS 1)) {
     $breakdown.penalties -= 3.0
     $reasons.Add('routine crime or casualty report')
+  }
+  # Farming and technology: most Africans work the land, and both beats were thin in the
+  # edition (30 Nov 2026: Agriculture 7, Tech 2 of 215 stories against Business 65 and
+  # Politics 64). A lift, never a pass: the story still has to clear every other bar.
+  $beat = Get-NewsTopicHint $Item.title $Item.summary
+  if ($beat -eq 'Agriculture' -or $beat -eq 'Tech') {
+    $breakdown.publicImpact += 1.5
+    $reasons.Add($(if ($beat -eq 'Agriculture') { 'farming beat' } else { 'technology beat' }))
   }
   if ($urgent -gt 0) { $reasons.Add('urgent public consequence') }
   elseif ($public -gt 0) { $reasons.Add('public-policy consequence') }
@@ -636,7 +649,7 @@ function Get-EditorialScore($Item, [int]$OutletCount, [datetime]$Now) {
     Score       = [Math]::Round($score, 2)
     Breakdown   = [pscustomobject]$breakdown
     Reasons     = $reasons.ToArray()
-    Topic       = Get-NewsTopicHint $Item.title $Item.summary
+    Topic       = $beat
     Confidence  = $confidence
     AgeHours    = if ($null -eq $ageHours) { $null } else { [Math]::Round($ageHours, 1) }
   }
