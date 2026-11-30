@@ -86,3 +86,20 @@ jobs:
             echo "Push failed (attempt $i); retrying"; sleep 15
           done
           echo "::error::Could not push the language editions"; exit 1
+
+      # The desk builds the English pages before this run translates them, so the newest
+      # edition's English pages do not name their twins until the next desk build. This adds
+      # those hreflang links now. It never fails the run: the next desk build writes them too.
+      - name: Link English stories to their translations
+        shell: bash
+        run: |
+          git pull -q --rebase --autostash origin main || { echo "::warning::could not update the checkout; the next desk build links them"; exit 0; }
+          pwsh -NoProfile -File scripts/link-lang-twins.ps1
+          git add -u -- '*/index.html'
+          if git diff --staged --quiet; then echo "Every twin already linked."; exit 0; fi
+          git commit -q -m "chore(asj-lang): link English stories to their translations ($(date -u +%F))"
+          for i in 1 2 3; do
+            if git pull -q --rebase origin main && git push -q origin main; then echo "Pushed."; exit 0; fi
+            git rebase --abort 2>/dev/null; echo "Push failed (attempt $i); retrying"; sleep 15
+          done
+          echo "::warning::Could not push the hreflang links; the next desk build writes them"; exit 0

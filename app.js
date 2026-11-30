@@ -635,7 +635,9 @@ if (editionLineEl && AI_BRIEFS_AT) {
     const name = String((s && s.name) || '').trim().toLowerCase();
     if (name) outlets.add(name);
   })));
-  const tiles = [[stories, 'stories today'], [lists.length, 'countries covered'], [outlets.size, 'outlets cited'], [9, 'languages']];
+  // "In this edition", not "today": a quiet country keeps its latest story, so on 30 Nov
+  // 2026 the edition's 215 stories held 125 from that day and one from 18 Nov.
+  const tiles = [[stories, 'stories in this edition'], [lists.length, 'countries covered'], [outlets.size, 'outlets cited'], [9, 'languages']];
   el.innerHTML = tiles.filter(([n]) => n > 0)
     .map(([n, label]) => '<span class="home-stat"><b>' + n.toLocaleString('en-GB') + '</b> ' + label + '</span>').join('');
   el.hidden = false;

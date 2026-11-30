@@ -24,8 +24,17 @@ try {
   }
   $body = @{ host = 'africanstreetjournal.com'; key = $key; keyLocation = "$site/$key.txt"; urlList = @($urls | Select-Object -Unique) } | ConvertTo-Json -Depth 4
   Write-Host "IndexNow: submitting $($urls.Count) URLs"
-  $resp = Invoke-WebRequest -Uri 'https://api.indexnow.org/indexnow' -Method Post -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 30 -UseBasicParsing -SkipHttpErrorCheck
-  Write-Host "IndexNow: HTTP $($resp.StatusCode)"
+  # api.indexnow.org answers for Bing. From 16 Nov 2026 (and likely before) it returned
+  # 403 "UserForbiddedToAccessSite" on every run while Yandex accepted the same key, so
+  # the ping goes to each engine on its own, and a refusal prints the engine's reason.
+  foreach ($endpoint in 'https://api.indexnow.org/indexnow', 'https://yandex.com/indexnow') {
+    try {
+      $resp = Invoke-WebRequest -Uri $endpoint -Method Post -ContentType 'application/json; charset=utf-8' -Body $body -TimeoutSec 30 -UseBasicParsing -SkipHttpErrorCheck
+      $why = if ([int]$resp.StatusCode -ge 400) { ' ' + ([string]$resp.Content).Trim() } else { '' }
+      if ($why.Length -gt 220) { $why = $why.Substring(0, 220) }
+      Write-Host "IndexNow: $(([uri]$endpoint).Host) HTTP $($resp.StatusCode)$why"
+    } catch { Write-Host "IndexNow: $(([uri]$endpoint).Host) request failed - $($_.Exception.Message)" }
+  }
 } catch {
   Write-Host "IndexNow: request failed - $($_.Exception.Message)"
 }

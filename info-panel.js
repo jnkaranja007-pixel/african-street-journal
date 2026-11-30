@@ -494,8 +494,13 @@
       if (e.countries.indexOf(country) < 0 && (e.regional || mine.indexOf(e.code) < 0)) return;
       var t = twin(e.code);
       if (t) { note(e, t); return; }
-      // A story newer than this page's last build: ask whether its twin is out yet.
+      // A story newer than this page's last build: ask whether its twin is out yet. Only
+      // the last three days' stories are still being translated; an older page already
+      // names its twins, so asking would only log a 404.
       if (c && c.saveData) return;
+      var tm = document.querySelector('article.story time[datetime]');
+      var age = tm ? Date.now() - Date.parse(tm.getAttribute('datetime')) : 0;
+      if (age > 3 * 864e5) return;
       var url = '/' + e.path + path;
       fetch(url, { method: 'HEAD', credentials: 'same-origin' }).then(function (r) {
         if (!r.ok) return;
