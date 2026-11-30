@@ -137,7 +137,10 @@ $english = @{}
 foreach ($prop in $state.byCountry.PSObject.Properties) { foreach ($b in @($prop.Value)) { if ($b.articleId) { $english[[string]$b.articleId] = @{ code = $prop.Name; b = $b } } } }
 
 $pages = [ordered]@{}   # "cc/slug" -> record
-if (Test-Path $indexPath) { try { foreach ($r in @((Read-Json $indexPath).pages)) { $pages["$($r.code)/$($r.slug)"] = $r } } catch {} }
+# PowerShell 7 reads "published" back from JSON as a [datetime]; normalise it to the ISO
+# string the rest of this script sorts, slices and compares (from 21 Nov 2026 every run on
+# the runner threw on .Substring/.StartsWith here, so no language page was rebuilt).
+if (Test-Path $indexPath) { try { foreach ($r in @((Read-Json $indexPath).pages)) { $r.published = [string](Get-IsoInstant $r.published); $pages["$($r.code)/$($r.slug)"] = $r } } catch {} }
 
 $fresh = New-Object System.Collections.Generic.List[object]
 foreach ($p in $store.stories.PSObject.Properties) {

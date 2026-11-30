@@ -192,7 +192,7 @@ try {
       $live[$id] = $true
       if ($store.Contains($id) -and [string]$store[$id].fp -eq $fp) { continue }
       $score = 0.0; [void][double]::TryParse([string]$b.selectionScore, [Globalization.NumberStyles]::Float, $inv, [ref]$score)
-      $todo.Add([pscustomobject]@{ id = $id; code = $prop.Name; fp = $fp; b = $b; score = $score; pub = [string]$b.published })
+      $todo.Add([pscustomobject]@{ id = $id; code = $prop.Name; fp = $fp; b = $b; score = $score; pub = $(if ($b.published -is [datetime]) { $b.published.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } else { [string]$b.published }) })
     }
   }
   foreach ($k in @($store.Keys)) { if (-not $live.ContainsKey($k)) { $store.Remove($k) } }
