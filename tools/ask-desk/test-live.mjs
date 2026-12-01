@@ -75,6 +75,8 @@ for (const t of tests) {
   console.log('status ' + res.status + ', ' + (Date.now() - started) + ' ms, model ' + (body.model || '-') + ', dropped ' + (body.dropped || 0));
   console.log(body.answer || ('NO ANSWER: ' + JSON.stringify(body)));
   if (res.status !== 200) failures++;
+  // Free models answer 429 to quick bursts (1 Dec 2026: the last two questions failed).
+  await new Promise(r => setTimeout(r, 5000));
 }
 console.log('\n' + (tests.length - failures) + ' of ' + tests.length + ' questions answered with status 200');
 if (failures === tests.length) process.exit(1);

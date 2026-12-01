@@ -340,7 +340,7 @@
 
 // Language editions (v149), each built by scripts/build-lang-pages.ps1 under its own
 // folder with the English page's address: French, Portuguese, Swahili and Arabic carry
-// the whole edition; Amharic, Hausa, Somali and isiZulu carry their own countries' stories.
+// the whole edition; Amharic, Hausa, Somali and isiZulu carry their regions' stories.
 // - Every menu gains one "Languages" row linking the other editions: to this story's or
 //   country's twin when the page names one (hreflang), otherwise to that edition's
 //   country page or front page. A regional edition is offered only on its countries' pages.
@@ -361,13 +361,13 @@
     { code: 'ar', path: 'ar', name: '\u0627\u0644\u0639\u0631\u0628\u064a\u0629', read: '\u0627\u0642\u0631\u0623 \u0628\u0627\u0644\u0639\u0631\u0628\u064a\u0629', dir: 'rtl',
       countries: ['eg', 'sd', 'ly', 'tn', 'dz', 'ma', 'mr', 'eh', 'so', 'dj', 'km', 'td', 'er'] },
     { code: 'am', path: 'am', name: '\u12a0\u121b\u122d\u129b', read: '\u1260\u12a0\u121b\u122d\u129b \u12eb\u1295\u1265\u1261', dir: 'ltr', regional: true,
-      countries: ['et'] },
+      countries: ['et', 'er', 'dj', 'so', 'sd', 'ss', 'ke'] },
     { code: 'ha', path: 'ha', name: 'Hausa', read: 'Karanta da Hausa', dir: 'ltr', regional: true,
-      countries: ['ng', 'ne'] },
+      countries: ['ng', 'ne', 'gh', 'cm', 'td', 'bj'] },
     { code: 'so', path: 'soomaali', name: 'Soomaali', read: 'Ku akhri Soomaali', dir: 'ltr', regional: true,
-      countries: ['so', 'dj'] },
+      countries: ['so', 'dj', 'et', 'ke'] },
     { code: 'zu', path: 'zu', name: 'isiZulu', read: 'Funda ngesiZulu', dir: 'ltr', regional: true,
-      countries: ['za'] }
+      countries: ['za', 'sz', 'ls', 'zw', 'bw', 'mz', 'na'] }
   ];
   var WORDS = {
     en: { languages: 'Languages' },

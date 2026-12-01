@@ -704,7 +704,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
 (function langPicker() {
   const LANGS = [
     ['en', 'English', ''], ['fr', 'Français', ''], ['pt', 'Português', ''], ['sw', 'Kiswahili', ''],
-    ['ar', 'العربية', ''], ['am', 'አማርኛ', 'et'], ['ha', 'Hausa', 'ng,ne'], ['so', 'Soomaali', 'so,dj'], ['zu', 'isiZulu', 'za']
+    ['ar', 'العربية', ''], ['am', 'አማርኛ', 'et,er,dj,so,sd,ss,ke'], ['ha', 'Hausa', 'ng,ne,gh,cm,td,bj'], ['so', 'Soomaali', 'so,dj,et,ke'], ['zu', 'isiZulu', 'za,sz,ls,zw,bw,mz,na']
   ];
   const current = LANG ? LANG.code : 'en';
   const currentName = (LANGS.find(l => l[0] === current) || LANGS[0])[1];
@@ -776,6 +776,21 @@ if (editionLineEl && AI_BRIEFS_AT) {
   if (mobileAbout) mobileAbout.after(build(true));
   document.addEventListener('click', event => { if (!event.target.closest('.lang-pick')) closeAll(); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape') closeAll(); });
+  // Which languages readers use: one GoatCounter event per page view in a language, so the
+  // desk can see where translation effort is read. Nothing for English, and nothing with
+  // ?notrack, where the counter never loads.
+  if (LANG) {
+    let tries = 0;
+    const count = () => {
+      const gc = window.goatcounter;
+      if (gc && typeof gc.count === 'function') {
+        try { gc.count({ path: 'lang/' + LANG.code, title: 'Language: ' + LANG.name, event: true }); } catch (e) { /* counter blocked */ }
+        return;
+      }
+      if (++tries < 15) setTimeout(count, 1000);
+    };
+    setTimeout(count, 1500);
+  }
 }());
 
 // The page's own labels in the reader's language. They are written all over app.js, so
@@ -921,6 +936,18 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const TOP_WORDS = /^(top|headlines?|today|latest|main|big|biggest|front|news|happening|what)$/;
   let index = null;
   let countryNames = null;
+  // In another language: the panel's words come from the language file (its "ask." labels),
+  // country and topic names are the reader's, and a question can name them in that
+  // language ("Misri", "Biashara"). The model answers in the reader's language (lang).
+  const AT = (key, english) => (LANG && LANG.app && LANG.app['ask.' + key]) || english;
+  const localCountry = code => (LANG && LANG.countries && LANG.countries[code]) || COUNTRY_INFO[code]?.name || code;
+  const localTopic = topic => (LANG && LANG.topics && LANG.topics[topic]) || topic;
+  if (LANG && LANG.topics) {
+    for (const [topic, local] of Object.entries(LANG.topics)) {
+      const word = foldForSearch(String(local || ''));
+      if (word && !/\s/.test(word) && !TOPIC_WORDS[word]) TOPIC_WORDS[word] = topic;
+    }
+  }
 
   function buildIndex() {
     if (index) return index;
@@ -950,6 +977,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
     countryNames = Object.entries(COUNTRY_INFO).flatMap(([code, info]) => {
       const names = [foldForSearch(info.name)];
       if (info.capital) names.push(foldForSearch(info.capital));
+      if (LANG && LANG.countries && LANG.countries[code]) names.push(foldForSearch(LANG.countries[code]));
       return names.filter(n => n && n.length >= 3).map(n => ({ code, n }));
     }).sort((a, b) => b.n.length - a.n.length);
     return index;
@@ -1033,7 +1061,10 @@ if (editionLineEl && AI_BRIEFS_AT) {
   }
   function shortDay(date) {
     const t = Date.parse(date);
-    return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+    if (!Number.isFinite(t)) return '';
+    const d = new Date(t);
+    if (LANG && Array.isArray(LANG.months) && LANG.months.length === 12) return d.getUTCDate() + ' ' + LANG.months[d.getUTCMonth()];
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   }
 
   // The button and the panel, built once.
@@ -1049,11 +1080,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Ask the desk about Africa\u2019s news');
   panel.innerHTML =
-    '<header class="ask-head" title="Drag to move. Double-click to put it back."><span class="ask-grip" aria-hidden="true"></span><div><p class="ask-title">Ask the desk</p><p class="ask-sub">' + (ENDPOINT ? 'AI answers from ASJ stories, with sources' : 'Answers from ASJ stories, with links') + '</p></div>' +
+    '<header class="ask-head" title="Drag to move. Double-click to put it back."><span class="ask-grip" aria-hidden="true"></span><div><p class="ask-title">' + escapeHtml((LANG && LANG.app && LANG.app['Ask the desk']) || 'Ask the desk') + '</p><p class="ask-sub">' + escapeHtml(ENDPOINT ? AT('sub', 'AI answers from ASJ stories, with sources') : 'Answers from ASJ stories, with links') + '</p></div>' +
     '<button type="button" class="ask-close" aria-label="Close">\u00d7</button></header>' +
     '<div class="ask-log" aria-live="polite"></div>' +
     '<div class="ask-chips"></div>' +
-    '<form class="ask-form" role="search"><input type="search" class="ask-input" placeholder="Ask about any country or topic" aria-label="Your question" autocomplete="off" enterkeyhint="send">' +
+    '<form class="ask-form" role="search"><input type="search" class="ask-input" placeholder="' + escapeHtml(AT('placeholder', 'Ask about any country or topic')) + '" aria-label="Your question" autocomplete="off" enterkeyhint="send">' +
     '<button type="submit" aria-label="Ask">\u2192</button></form>';
   document.body.appendChild(fab);
   document.body.appendChild(panel);
@@ -1184,7 +1215,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   async function written(bubble, question, res, sources) {
     const status = document.createElement('p');
     status.className = 'ask-writing';
-    status.textContent = 'Writing an answer from these stories\u2026';
+    status.textContent = AT('writing', 'Writing an answer from these stories\u2026');
     bubble.insertBefore(status, bubble.firstChild);
     let data = null;
     try {
@@ -1197,6 +1228,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
         body: JSON.stringify({
           question,
           history: history.slice(-2),
+          lang: LANG ? LANG.code : 'en',
           stories: sources.map(s => ({ country: s.country, date: String(s.date || '').slice(0, 10), headline: s.headline, dek: s.dek, text: s.text || '' }))
         })
       });
@@ -1208,41 +1240,47 @@ if (editionLineEl && AI_BRIEFS_AT) {
       const box = document.createElement('div');
       box.className = 'ask-answer';
       box.innerHTML = answerHtml(data.answer, sources) +
-        '<p class="ask-note">Written by AI from the stories numbered here. Figures are checked against them; tap a number to read the story.</p>';
+        '<p class="ask-note">' + escapeHtml(AT('answerNote', 'Written by AI from the stories numbered here. Figures are checked against them; tap a number to read the story.')) + '</p>';
       status.replaceWith(box);
       history.push({ q: question, a: data.answer.replace(/\s*\[\d+\]/g, '') });
       if (history.length > 4) history.shift();
     } else {
-      status.textContent = data && data.busy ? (data.message || 'Too many questions just now. Here are the stories.')
-        : 'No written answer this time. The stories below are what we have.';
+      status.textContent = data && data.busy ? (LANG ? AT('busy', '') : data.message || 'Too many questions just now. Here are the stories.')
+        : AT('noAnswer', 'No written answer this time. The stories below are what we have.');
       status.classList.add('ask-writing-off');
     }
     const asked = bubble.previousElementSibling;
     if (asked) log.scrollTop = Math.max(0, asked.offsetTop - log.offsetTop - 8);
   }
-  async function reply(question) {
+  // query: what to search for, when it differs from what the reader sees (a chip shows
+  // "Biashara na masoko" and searches "Business and markets").
+  async function reply(question, query) {
     const asked = say('ask-me', escapeHtml(question));
-    const res = answer(question);
+    const res = answer(query || question);
     const shown = res.hits.slice(0, 5);
     const earlier = archiveHits(await loadArchive(), res).slice(0, 4);
-    let html = '<p>' + escapeHtml(res.lead) + '</p>';
+    // The English lead names the words it matched; in another language a plain line.
+    const lead = !LANG ? res.lead
+      : shown.length || earlier.length ? AT('found', 'Stories on this:') : AT('none', 'Nothing in this edition matches. Try a country or a topic.');
+    let html = '<p>' + escapeHtml(lead) + '</p>';
     if (shown.length) {
       html += '<ol class="ask-list">' + shown.map(it =>
         '<li><button type="button" class="ask-story" data-key="' + escapeHtml(it.key) + '">' + escapeHtml(it.story.headline) + '</button>' +
-        '<span class="ask-meta">' + escapeHtml([it.country, it.topic === 'News' ? '' : it.topic, shortDay(it.date)].filter(Boolean).join(' \u00b7 ')) + '</span></li>'
+        '<span class="ask-meta">' + escapeHtml([localCountry(it.code), it.topic === 'News' ? '' : localTopic(it.topic), shortDay(it.date)].filter(Boolean).join(' \u00b7 ')) + '</span></li>'
       ).join('') + '</ol>';
     }
     if (earlier.length) {
-      html += '<p class="ask-earlier-head">Earlier' + (shown.length ? '' : ' in the last 30 days') + ':</p><ol class="ask-list">' + earlier.map(x =>
-        '<li><a class="ask-story" href="' + escapeHtml(x.url) + '">' + escapeHtml(x.headline) + '</a>' +
-        '<span class="ask-meta">' + escapeHtml([x.country, shortDay(x.date)].filter(Boolean).join(' \u00b7 ')) + '</span></li>'
+      const head = LANG ? AT('earlier', 'Earlier:') : 'Earlier' + (shown.length ? '' : ' in the last 30 days') + ':';
+      html += '<p class="ask-earlier-head">' + escapeHtml(head) + '</p><ol class="ask-list">' + earlier.map(x =>
+        '<li><a class="ask-story" href="' + escapeHtml(x.url) + '"' + (LANG ? ' lang="en"' : '') + '>' + escapeHtml(x.headline) + '</a>' +
+        '<span class="ask-meta">' + escapeHtml([localCountry(x.code), shortDay(x.date)].filter(Boolean).join(' \u00b7 ')) + '</span></li>'
       ).join('') + '</ol>';
     }
     const more = [];
-    if (res.hits.length > shown.length) more.push('<button type="button" class="ask-link" data-wire="' + escapeHtml(res.wireQuery) + '" data-topic="' + escapeHtml(res.wireTopic) + '">More in the Wire</button>');
-    if (res.markets) more.push('<a class="ask-link" href="/markets/">Stock markets and currencies</a>');
-    if (res.codes.length === 1) more.push('<button type="button" class="ask-link" data-country="' + escapeHtml(res.codes[0]) + '">' + escapeHtml(COUNTRY_INFO[res.codes[0]].name) + '\u2019s page</button>');
-    if (!shown.length && !earlier.length) more.push('<span class="ask-hint">Try a country, a capital or a topic below.</span>');
+    if (res.hits.length > shown.length) more.push('<button type="button" class="ask-link" data-wire="' + escapeHtml(res.wireQuery) + '" data-topic="' + escapeHtml(res.wireTopic) + '">' + escapeHtml(AT('wire', 'More in the Wire')) + '</button>');
+    if (res.markets && !LANG) more.push('<a class="ask-link" href="/markets/">Stock markets and currencies</a>');
+    if (res.codes.length === 1) more.push('<button type="button" class="ask-link" data-country="' + escapeHtml(res.codes[0]) + '">' + escapeHtml(LANG ? localCountry(res.codes[0]) + ' \u2192' : COUNTRY_INFO[res.codes[0]].name + '\u2019s page') + '</button>');
+    if (!shown.length && !earlier.length && !LANG) more.push('<span class="ask-hint">Try a country, a capital or a topic below.</span>');
     if (more.length) html += '<p class="ask-more">' + more.join('') + '</p>';
     const bubble = say('ask-them', html);
     // The question goes to the top of the log, so the answer under it reads from its start.
@@ -1263,16 +1301,19 @@ if (editionLineEl && AI_BRIEFS_AT) {
   function fillChips() {
     // The countries with the most in this edition, so every chip has an answer.
     const counts = Object.entries(AI_BRIEFS || {}).filter(([c, l]) => COUNTRY_INFO[c] && Array.isArray(l) && l.length)
-      .sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([c]) => COUNTRY_INFO[c].name);
-    const list = ['Top stories', 'Business and markets', 'Farming'].concat(counts, ['Health', 'Tech']);
-    chips.innerHTML = list.map(q => '<button type="button" class="ask-chip">' + escapeHtml(q) + '</button>').join('');
+      .sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([c]) => [COUNTRY_INFO[c].name, localCountry(c)]);
+    // [what it searches, what the reader sees]
+    const top = (LANG && LANG.app && LANG.app['Top stories']) || 'Top stories';
+    const list = [['Top stories', top], ['Business and markets', AT('business', 'Business and markets')], ['Farming', AT('farming', 'Farming')]]
+      .concat(counts, [['Health', localTopic('Health')], ['Tech', localTopic('Tech')]]);
+    chips.innerHTML = list.map(([q, label]) => '<button type="button" class="ask-chip" data-q="' + escapeHtml(q) + '">' + escapeHtml(label) + '</button>').join('');
   }
   function open() {
     if (!panel.hidden) return;
     if (!log.childElementCount) {
       say('ask-them', ENDPOINT
-        ? '<p>Ask anything about Africa\u2019s news. I write a short answer from our stories of the last 30 days and link each one.</p>' +
-          '<p class="ask-note">Answers are written by AI, so read the stories they cite. Questions go to an AI service; please leave out personal details.</p>'
+        ? '<p>' + escapeHtml(AT('intro', 'Ask anything about Africa\u2019s news. I write a short answer from our stories of the last 30 days and link each one.')) + '</p>' +
+          '<p class="ask-note">' + escapeHtml(AT('note', 'Answers are written by AI, so read the stories they cite. Questions go to an AI service; please leave out personal details.')) + '</p>'
         : '<p>Ask about a country, a topic or a person in the news. I answer from this edition\u2019s ' +
           buildIndex().length + ' stories and the last 30 days, written and checked by the desk, with a link to each one.</p>');
       fillChips();
@@ -1310,7 +1351,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   });
   chips.addEventListener('click', event => {
     const chip = event.target.closest('.ask-chip');
-    if (chip) reply(chip.textContent);
+    if (chip) reply(chip.textContent, chip.dataset.q);
   });
   log.addEventListener('click', event => {
     const story = event.target.closest('.ask-story[data-key], .ask-story-cite');
@@ -3588,6 +3629,73 @@ function openRegisteredStory(key, sourceElement = document.activeElement) {
 // same code the static story pages run. It arrives deferred, so a story opened from a
 // shared link before it has loaded is filled in when it lands.
 var readerKitArgs = null;
+// "How does this translation read?" under a translated story, as on the language pages
+// (info-panel.js feedback): Good, Small fixes or Wrong meaning, and a note, posted to the
+// Jotform form that emails the desk. Only the verdict, the note and the story's
+// addresses are sent; if the post cannot leave the phone, the reader's mail app opens.
+const LANG_FEEDBACK_FORM = '263235431994058';
+function renderLangFeedback(story, context) {
+  let box = document.getElementById('story-reader-fb');
+  const copy = document.getElementById('story-reader-copy');
+  if (!LANG || !story.lang || !LANG.fb || !LANG.fb.title || !copy) { if (box) box.hidden = true; return; }
+  if (!box) {
+    box = document.createElement('section');
+    box.id = 'story-reader-fb';
+    box.className = 'story-reader-fb';
+    copy.after(box);
+  }
+  box.hidden = false;
+  const fb = LANG.fb;
+  const cc = context.countryCode || '';
+  const site = 'https://africanstreetjournal.com/';
+  const english = story.slug && cc ? site + cc + '/' + story.slug + '/' : '';
+  const translated = story.slug && cc ? site + LANG.path + '/' + cc + '/' + story.slug + '/' : location.href;
+  box.innerHTML = '<h2></h2><div class="story-reader-fb-opts"></div><label><span></span><textarea rows="3"></textarea></label>' +
+    '<button type="button" class="story-reader-fb-send" disabled></button><p class="story-reader-fb-status" aria-live="polite"></p>';
+  box.querySelector('h2').textContent = fb.title;
+  box.querySelector('label span').textContent = fb.note || '';
+  const send = box.querySelector('.story-reader-fb-send');
+  const status = box.querySelector('.story-reader-fb-status');
+  const text = box.querySelector('textarea');
+  send.textContent = fb.send || 'Send';
+  let verdict = '';
+  const opts = box.querySelector('.story-reader-fb-opts');
+  [['Good', fb.good], ['Small fixes', fb.fix], ['Wrong meaning', fb.wrong]].forEach(([value, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label || value;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => {
+      verdict = value;
+      opts.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      send.disabled = false;
+    });
+    opts.appendChild(b);
+  });
+  send.addEventListener('click', () => {
+    if (!verdict) return;
+    const note = text.value.trim() || '(nothing written)';
+    const language = LANG.name + ' (' + LANG.code + ')';
+    const data = new FormData();
+    data.append('formID', LANG_FEEDBACK_FORM);
+    data.append('q2_q2_textbox0', language);
+    data.append('q3_q3_radio1', verdict);
+    data.append('q4_q4_textbox2', translated);
+    data.append('q5_q5_textbox3', english);
+    data.append('q6_q6_textarea4', note);
+    data.append('website', '');
+    send.disabled = true;
+    status.textContent = '…';
+    fetch('https://submit.jotform.com/submit/' + LANG_FEEDBACK_FORM, { method: 'POST', mode: 'no-cors', body: data })
+      .then(() => { status.textContent = fb.thanks || 'Thank you.'; text.value = ''; })
+      .catch(() => {
+        send.disabled = false;
+        const body = ['Language: ' + language, 'Verdict: ' + verdict, 'Translated story: ' + translated, 'English original: ' + english, '', note].join('\n');
+        location.href = 'mailto:hello@africanstreetjournal.com?subject=' + encodeURIComponent('Translation feedback (' + language + '): ' + verdict) + '&body=' + encodeURIComponent(body);
+      });
+  });
+}
+
 function mountReaderKit(args) {
   const host = document.getElementById('story-reader-kit');
   if (!host) return;
@@ -3601,9 +3709,11 @@ function mountReaderKit(args) {
   // Listen (story-kit.js mountListen): the browser reads the story aloud. Hidden where
   // the browser has no speech.
   const listen = document.getElementById('story-reader-listen');
-  // A translated story has no recording and the browser's voice reads English: no Listen.
-  if (listen && window.ASJ_STORY_KIT.mountListen && !o.translated) {
-    try { window.ASJ_STORY_KIT.mountListen(listen, () => [o.headline, o.dek].concat(o.paragraphs || []), { audioKey: o.slug ? o.cc + '/' + o.slug : '' }); } catch {}
+  // A translated story has no recording; it is read by the phone's own voice for that
+  // language, and Listen stays hidden on a phone without one.
+  if (listen && window.ASJ_STORY_KIT.mountListen) {
+    const opts = o.translated && LANG ? { audioKey: '', lang: LANG.code } : { audioKey: o.slug ? o.cc + '/' + o.slug : '', lang: 'en' };
+    try { window.ASJ_STORY_KIT.mountListen(listen, () => [o.headline, o.dek].concat(o.paragraphs || []), opts); } catch {}
   }
 }
 document.addEventListener('DOMContentLoaded', () => {
@@ -3710,6 +3820,7 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   mountReaderKit({ cc: context.countryCode || '', country, headline: story.headline, dek: story.dek || '', paragraphs, topic, slug: story.slug || '', translated: !!story.lang });
   document.getElementById('story-reader-copy').innerHTML = paragraphs
     .map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join('');
+  renderLangFeedback(story, context);
   const why = document.getElementById('story-reader-why');
   const whyText = lensData.why;
   // Same words as the country page's inline story. The bare relevance score meant

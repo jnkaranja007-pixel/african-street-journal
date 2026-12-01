@@ -540,12 +540,18 @@
   function speechSupported() {
     return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
   }
-  function pickVoice() {
+  // lang: the story's language (the front page in Swahili reads a Swahili story with a
+  // Swahili voice). Only English has a fallback; another language with no voice on this
+  // phone gets none, rather than an English voice reading Swahili.
+  function pickVoice(lang) {
+    lang = /^[a-z]{2}$/.test(String(lang || '')) ? String(lang) : 'en';
     try {
       var voices = window.speechSynthesis.getVoices() || [];
-      var en = voices.filter(function (v) { return /^en(-|_|$)/i.test(v.lang || ''); });
+      var re = new RegExp('^' + lang + '(-|_|$)', 'i');
+      var en = voices.filter(function (v) { return re.test(v.lang || ''); });
       var rank = function (v) {
         var n = (v.name || '') + ' ' + (v.lang || '');
+        if (lang !== 'en') return (/natural|enhanced|premium|neural/i.test(n) ? 0 : 2) + (v.localService ? 0 : 1);
         return (/natural|enhanced|premium|neural/i.test(n) ? 0 : 4) + (/en[-_](GB|ZA|KE|NG|GH)/i.test(v.lang || '') ? 0 : /en[-_]US/i.test(v.lang || '') ? 1 : 2) + (v.localService ? 0 : 1);
       };
       en.sort(function (a, b) { return rank(a) - rank(b); });
@@ -579,10 +585,23 @@
     if (listenCurrent && listenCurrent.host === host) listenCurrent.stop();
     host.className = 'asj-listen';
     var hasSpeech = speechSupported();
-    var audioKey = /^[a-z]{2}\/[a-z0-9-]+$/.test(String(opts.audioKey || '')) ? String(opts.audioKey) : '';
+    var lang = /^[a-z]{2}$/.test(String(opts.lang || '')) ? String(opts.lang) : 'en';
+    var audioKey = lang === 'en' && /^[a-z]{2}\/[a-z0-9-]+$/.test(String(opts.audioKey || '')) ? String(opts.audioKey) : '';
     if (!hasSpeech && !audioKey) { host.hidden = true; host.innerHTML = ''; return null; }
     ensureCss();
     host.hidden = !hasSpeech;
+    // Another language: shown only once the phone offers a voice for it (the list of
+    // voices often arrives a moment after the page).
+    if (hasSpeech && lang !== 'en' && !pickVoice(lang)) {
+      host.hidden = true;
+      try {
+        window.speechSynthesis.addEventListener('voiceschanged', function onVoices() {
+          if (!pickVoice(lang)) return;
+          window.speechSynthesis.removeEventListener('voiceschanged', onVoices);
+          if (host.querySelector('.asj-listen-play')) host.hidden = false;
+        });
+      } catch (e) {}
+    }
     host.innerHTML =
       '<button type="button" class="asj-listen-play" aria-label="Listen to this story">' + LISTEN_ICONS.play + '<span>Listen</span></button>' +
       '<button type="button" class="asj-listen-stop" hidden>' + LISTEN_ICONS.stop + '<span>Stop</span></button>' +
@@ -629,8 +648,10 @@
       if (myRun !== run || state === 'idle') return;
       if (at >= queue.length) { state = 'idle'; paint(); return; }
       var u = new window.SpeechSynthesisUtterance(queue[at]);
-      var voice = pickVoice();
-      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en';
+      var voice = pickVoice(lang);
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      else if (lang !== 'en') { state = 'idle'; paint(); return; }
+      else u.lang = 'en';
       u.rate = 0.98;
       u.onend = function () { if (myRun !== run) return; at++; speakNext(myRun); };
       u.onerror = function (e) {
@@ -804,7 +825,7 @@
       if (metaRow) { metaRow.classList.add('asj-meta-listen'); metaRow.appendChild(listen); }
       else if (byline) byline.parentNode.insertBefore(listen, byline.nextSibling); else head.appendChild(listen);
       var pathKey = (location.pathname.match(/^\/([a-z]{2})\/([a-z0-9-]+)\/?$/) || []).slice(1).join('/');
-      mountListen(listen, function () { return [headline, dek].concat(paragraphs); }, { audioKey: pathKey });
+      mountListen(listen, function () { return [headline, dek].concat(paragraphs); }, { audioKey: pathKey, lang: String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase() });
     }
 
     var land = document.createElement('section');

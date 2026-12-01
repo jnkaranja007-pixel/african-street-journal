@@ -54,6 +54,8 @@ $head = [ordered]@{
   dateFormat = [string]$i18n.dateFormat
   note = [string]$ui.note
   edition = [string]$ui.edition
+  # The "how does this translation read?" box under a translated story.
+  fb = [ordered]@{ title = [string]$ui.fbTitle; good = [string]$ui.fbGood; fix = [string]$ui.fbFix; wrong = [string]$ui.fbWrong; note = [string]$ui.fbNote; send = [string]$ui.fbSend; thanks = [string]$ui.fbThanks }
   app = $i18n.app
   countries = $i18n.countries
   topics = $i18n.topics
