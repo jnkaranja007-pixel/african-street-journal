@@ -7955,72 +7955,7 @@
       }
     ],
     "lr": [
-      {
-        "articleId": "7c71906059b0eb46f137",
-        "headline": "Liberia sends US$5.7 billion Bea Mountain deal to legislature",
-        "dek": "The agreement has prompted debate over its financial implications and what mining concessions have delivered to Liberians.",
-        "paragraphs": [
-          "Liberia’s government has sent a US$5.7 billion agreement with Bea Mountain Mining Corporation to the Senate and House of Representatives, after the signing drew public debate over the deal and the country’s natural-resource concessions.",
-          "In a FrontPage Africa commentary, Dr. Tolbert Nyenswah, a contributing writer and Africa Centres for Disease Control and Prevention director, argues that Liberia needs a comprehensive account of what companies awarded concessions have delivered to the public. He says supporters view the agreement as an investment opportunity, while critics question its financial implications and long-term interests.",
-          "Nyenswah describes infrastructure changes he has observed in Addis Ababa, but says Ethiopia’s experience cannot simply be replicated in Liberia. He frames the comparison as a call for national reflection, not a contest between the countries."
-        ],
-        "body": "Liberia’s government has sent a US$5.7 billion agreement with Bea Mountain Mining Corporation to the Senate and House of Representatives, after the signing drew public debate over the deal and the country’s natural-resource concessions.\n\nIn a FrontPage Africa commentary, Dr. Tolbert Nyenswah, a contributing writer and Africa Centres for Disease Control and Prevention director, argues that Liberia needs a comprehensive account of what companies awarded concessions have delivered to the public. He says supporters view the agreement as an investment opportunity, while critics question its financial implications and long-term interests.\n\nNyenswah describes infrastructure changes he has observed in Addis Ababa, but says Ethiopia’s experience cannot simply be replicated in Liberia. He frames the comparison as a call for national reflection, not a contest between the countries.",
-        "why": "The Senate and House must consider the US$5.7 billion agreement, while Nyenswah calls for a public account of what concession companies have delivered.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 10,
-            "why": "The Senate and House must consider the US$5.7 billion agreement, while Nyenswah calls for a public account of what concession companies have delivered."
-          },
-          "investors": {
-            "score": 68,
-            "why": "The government’s US$5.7 billion mining agreement with Bea Mountain is before Liberia’s legislature."
-          },
-          "diaspora": {
-            "score": 20,
-            "why": "The Senate and House must consider the US$5.7 billion agreement, while Nyenswah calls for a public account of what concession companies have delivered."
-          }
-        },
-        "topic": "Business",
-        "published": "2026-11-29T17:25:52Z",
-        "sourceTitle": "Liberia’s Concession Agreements: Beyond The Politics Of Who Signed Them, Who Is Accountable For What They Deliver?",
-        "editorialScore": 18.65,
-        "selectionScore": 16.15,
-        "reach": 2,
-        "confidence": "high",
-        "corroboration": 1,
-        "scoreBreakdown": {
-          "relevance": 4.0,
-          "corroboration": 0.0,
-          "sourceQuality": 3.0,
-          "freshness": 3.5,
-          "publicImpact": 4.4,
-          "evidence": 2.5,
-          "materiality": 1.25,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "country in headline",
-          "tier-1 source",
-          "published within 18h",
-          "public-policy consequence",
-          "specific figure",
-          "material action in headline"
-        ],
-        "countryMatch": "title",
-        "wordCount": 128,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "url": "https://frontpageafricaonline.com/liberias-concession-agreements-beyond-the-politics-of-who-signed-them-who-is-accountable-for-what-they-deliver/",
-            "name": "FrontPage Africa",
-            "published": "2026-11-29T17:25:52Z"
-          }
-        ],
-        "countryRank": 1,
-        "frontRank": 2,
-        "frontRankOn": "2026-11-30"
-      },
+      
       {
         "articleId": "f8b51143dcb6143078f0",
         "headline": "Liberia unveils data protection law, names commission as authority",
@@ -11159,82 +11094,7 @@
       }
     ],
     "sn": [
-      {
-        "articleId": "90e47dc1374852ba7256",
-        "headline": "Faye allocates CFA5 billion for eastern Senegal businesses in 2027",
-        "dek": "The planned funding is for local entrepreneurship, while the president also announced a projected CFA530 billion investment in Falémé iron.",
-        "paragraphs": [
-          "Senegalese President Bassirou Diomaye Faye said the government plans to mobilise nearly CFA5 billion in 2027 for local entrepreneurship in Tambacounda and Kédougou, eastern Senegal. The allocation is split into 3 billion francs for Tambacounda and 2 billion for Kédougou.",
-          "Faye said the General Delegation for Rapid Entrepreneurship of Women and Youth would provide the funding on his instructions. During his tour, the agency had already granted about CFA350 million to local groups. The government also plans shared storage platforms where producers can keep perishable harvests while seeking buyers.",
-          "Faye announced a projected CFA530 billion investment with partner Planète 1 for iron exploitation at Falémé. He said Senegal should process the iron locally into finished or semi-finished goods, including construction materials."
-        ],
-        "body": "Senegalese President Bassirou Diomaye Faye said the government plans to mobilise nearly CFA5 billion in 2027 for local entrepreneurship in Tambacounda and Kédougou, eastern Senegal. The allocation is split into 3 billion francs for Tambacounda and 2 billion for Kédougou.\n\nFaye said the General Delegation for Rapid Entrepreneurship of Women and Youth would provide the funding on his instructions. During his tour, the agency had already granted about CFA350 million to local groups. The government also plans shared storage platforms where producers can keep perishable harvests while seeking buyers.\n\nFaye announced a projected CFA530 billion investment with partner Planète 1 for iron exploitation at Falémé. He said Senegal should process the iron locally into finished or semi-finished goods, including construction materials.",
-        "why": "Entrepreneurs and local groups in the two regions are due to receive CFA5 billion in 2027, after about 350 million francs was already granted.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 61,
-            "why": "Producers are intended to use shared storage platforms to keep perishable harvests while looking for buyers."
-          },
-          "investors": {
-            "score": 68,
-            "why": "Planète 1 is the partner in a projected CFA530 billion investment in Falémé iron exploitation."
-          },
-          "diaspora": {
-            "score": 10,
-            "why": "Entrepreneurs and local groups in the two regions are due to receive CFA5 billion in 2027, after about 350 million francs was already granted."
-          }
-        },
-        "topic": "Business",
-        "published": "2026-11-29T21:52:11Z",
-        "sourceTitle": "Sénégal oriental : Bassirou Diomaye Faye tire le bilan de sa tournée",
-        "editorialScore": 20.3,
-        "selectionScore": 20.3,
-        "reach": 3,
-        "confidence": "high",
-        "corroboration": 4,
-        "scoreBreakdown": {
-          "relevance": 4.0,
-          "corroboration": 7.5,
-          "sourceQuality": 3.0,
-          "freshness": 3.5,
-          "publicImpact": 3.05,
-          "evidence": 0.0,
-          "materiality": 0.0,
-          "penalties": -0.75
-        },
-        "rankReasons": [
-          "country in headline",
-          "4-source corroboration",
-          "tier-1 source",
-          "published within 18h",
-          "public-policy consequence",
-          "limited source evidence"
-        ],
-        "countryMatch": "title",
-        "wordCount": 121,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "url": "https://www.seneweb.com/fr/news/Politique/senegal-oriental-bassirou-diomaye-faye-tire-le-bilan-de-sa-tournee_n_999005035.html",
-            "name": "Seneweb",
-            "published": "2026-11-29T21:52:11Z"
-          },
-          {
-            "url": "https://www.dakaractu.com/Bassirou-Diomaye-Faye-evoque-sa-rupture-avec-Sonko-La-realite-est-que-les-Senegalais-ont-donne-leurs-voix-a-un-citoyen_a278702.html",
-            "name": "Dakaractu",
-            "published": "2026-11-29T23:56:00Z"
-          },
-          {
-            "url": "https://lesoleil.sn/actualites/une-interview-du-president-bassirou-diomaye-faye-annoncee-aujourdhui-a-21-heures/",
-            "name": "Le Soleil",
-            "published": "2026-11-29T15:05:44Z"
-          }
-        ],
-        "countryRank": 1,
-        "frontRank": 4,
-        "frontRankOn": "2026-11-30"
-      },
+      
       {
         "articleId": "01f44f8df0a30d1af0f6",
         "headline": "Magal organisers urge young Senegalese to reject sea crossings to Spain",

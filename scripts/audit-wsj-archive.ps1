@@ -107,6 +107,13 @@ function Remove-StoryObjects([string]$Text, $Ids) {
       # Keep the indentation that led into the removed object for the next one.
     } else {
       $trimmed = [regex]::Replace($before, ',\s*$', '')
+      # The last object in its list, and the one before it was removed too: that one
+      # took the comma after it, so the comma that led into it is still in the output
+      # ("[A, B, C]" minus B and C left "[A, ]"; found 1 Dec 2026 by repair-repeats.ps1).
+      if ($trimmed -eq $before) {
+        $tail = [regex]::Match($sb.ToString(), ',(\s*)$')
+        if ($tail.Success) { [void]$sb.Remove($tail.Index, 1) }
+      }
       [void]$sb.Append($trimmed)
       $pos = $after
     }
@@ -236,7 +243,8 @@ foreach ($p in $outPages) { $outUrls["/$($p.code)/$($p.slug)/"] = $true }
 $listsEdited = 0
 foreach ($c in $codes) {
   $lp = Join-Path $root "data\earlier\$c.json"
-  $items = @([IO.File]::ReadAllText($lp, [Text.Encoding]::UTF8) | ConvertFrom-Json)
+  # (ConvertFrom-Json) unrolled: Windows PowerShell hands a JSON array on as one object.
+  $items = @(([IO.File]::ReadAllText($lp, [Text.Encoding]::UTF8) | ConvertFrom-Json) | ForEach-Object { $_ })
   $keepItems = @($items | Where-Object { -not $outUrls.ContainsKey([string]$_.u) })
   if ($keepItems.Count -ne $items.Count) {
     $json = if ($keepItems.Count) { ConvertTo-Json -InputObject $keepItems -Compress -Depth 3 } else { '[]' }
