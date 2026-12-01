@@ -854,7 +854,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Ask the desk about Africa\u2019s news');
   panel.innerHTML =
-    '<header class="ask-head"><div><p class="ask-title">Ask the desk</p><p class="ask-sub">' + (ENDPOINT ? 'AI answers from ASJ stories, with sources' : 'Answers from ASJ stories, with links') + '</p></div>' +
+    '<header class="ask-head" title="Drag to move. Double-click to put it back."><span class="ask-grip" aria-hidden="true"></span><div><p class="ask-title">Ask the desk</p><p class="ask-sub">' + (ENDPOINT ? 'AI answers from ASJ stories, with sources' : 'Answers from ASJ stories, with links') + '</p></div>' +
     '<button type="button" class="ask-close" aria-label="Close">\u00d7</button></header>' +
     '<div class="ask-log" aria-live="polite"></div>' +
     '<div class="ask-chips"></div>' +
@@ -866,6 +866,103 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const chips = panel.querySelector('.ask-chips');
   const form = panel.querySelector('.ask-form');
   const input = panel.querySelector('.ask-input');
+
+  // Readers can drag the button, and the panel by its header, anywhere on the screen. Each
+  // reader's places are kept as fractions of the window, so they survive a resize or a
+  // turned phone. The panel is held by its bottom edge and grows upward; a double-click on
+  // its header puts both back where they started.
+  const POS_KEY = 'asj-ask-pos';
+  const EDGE = 8;
+  let pos = {};
+  try { pos = JSON.parse(localStorage.getItem(POS_KEY) || '{}') || {}; } catch (e) { pos = {}; }
+  for (const k of ['fab', 'panel']) {
+    const p = pos[k];
+    if (!p || !Object.values(p).every(Number.isFinite)) delete pos[k];
+  }
+  function savePos() { try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch (e) { /* private mode */ } }
+  const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function placeFab() {
+    const p = pos.fab, s = fab.style;
+    if (!p) { s.left = s.top = s.bottom = s.transform = ''; return; }
+    const vw = window.innerWidth, vh = window.innerHeight;
+    s.left = clampTo(p.x * vw, EDGE, Math.max(EDGE, vw - fab.offsetWidth - EDGE)) + 'px';
+    s.top = clampTo(p.y * vh, EDGE, Math.max(EDGE, vh - fab.offsetHeight - EDGE)) + 'px';
+    s.bottom = 'auto';
+    s.transform = 'none';
+  }
+  function placePanel() {
+    const p = pos.panel, s = panel.style;
+    if (!p) { s.left = s.right = s.bottom = s.transform = s.maxHeight = ''; return; }
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const foot = clampTo(p.b * vh, Math.min(vh - EDGE, 220), vh - EDGE);
+    s.left = clampTo(p.x * vw, EDGE, Math.max(EDGE, vw - panel.offsetWidth - EDGE)) + 'px';
+    s.right = 'auto';
+    s.bottom = (vh - foot) + 'px';
+    s.transform = 'none';
+    s.maxHeight = Math.min(640, foot - EDGE) + 'px';
+  }
+  // Pointer events cover mouse, pen and touch. A press only becomes a drag after 6px, so a
+  // tap still opens the panel or presses the close button.
+  function draggable(handle, start, move) {
+    let drag = null;
+    const state = { endedAt: 0 };
+    handle.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || event.target.closest('.ask-close')) return;
+      drag = { x: event.clientX, y: event.clientY, id: event.pointerId, moved: false, from: null };
+    });
+    handle.addEventListener('pointermove', event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (!drag.moved) {
+        if (Math.abs(dx) + Math.abs(dy) < 6) return;
+        drag.moved = true;
+        drag.from = start();
+        try { handle.setPointerCapture(event.pointerId); } catch (e) { /* already released */ }
+        document.documentElement.classList.add('ask-dragging');
+      }
+      event.preventDefault();
+      move(drag.from, dx, dy);
+    });
+    const finish = event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const moved = drag.moved;
+      drag = null;
+      if (!moved) return;
+      document.documentElement.classList.remove('ask-dragging');
+      state.endedAt = Date.now();
+      savePos();
+    };
+    handle.addEventListener('pointerup', finish);
+    handle.addEventListener('pointercancel', finish);
+    return state;
+  }
+  const fabDrag = draggable(fab, () => fab.getBoundingClientRect(), (r, dx, dy) => {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    pos.fab = {
+      x: clampTo(r.left + dx, EDGE, vw - r.width - EDGE) / vw,
+      y: clampTo(r.top + dy, EDGE, vh - r.height - EDGE) / vh
+    };
+    placeFab();
+  });
+  const head = panel.querySelector('.ask-head');
+  draggable(head, () => panel.getBoundingClientRect(), (r, dx, dy) => {
+    const vw = window.innerWidth, vh = window.innerHeight;
+    pos.panel = {
+      x: clampTo(r.left + dx, EDGE, vw - r.width - EDGE) / vw,
+      // Stop when the header reaches the top, rather than squashing the panel.
+      b: clampTo(r.bottom + dy, Math.min(vh - EDGE, EDGE + r.height), vh - EDGE) / vh
+    };
+    placePanel();
+  });
+  head.addEventListener('dblclick', event => {
+    if (event.target.closest('.ask-close')) return;
+    pos = {};
+    savePos();
+    placePanel();
+    placeFab();
+  });
+  window.addEventListener('resize', () => { placeFab(); if (!panel.hidden) placePanel(); });
+  placeFab();
 
   function say(cls, html) {
     const p = document.createElement('div');
@@ -986,6 +1083,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
       loadArchive();
     }
     panel.hidden = false;
+    placePanel();
     fab.setAttribute('aria-expanded', 'true');
     document.documentElement.classList.add('ask-open');
     // A phone keyboard over an empty panel hides the chips; focus only with a real keyboard.
@@ -996,9 +1094,13 @@ if (editionLineEl && AI_BRIEFS_AT) {
     panel.hidden = true;
     fab.setAttribute('aria-expanded', 'false');
     document.documentElement.classList.remove('ask-open');
+    placeFab();
     fab.focus();
   }
-  fab.addEventListener('click', () => (panel.hidden ? open() : close()));
+  fab.addEventListener('click', () => {
+    if (Date.now() - fabDrag.endedAt < 400) return; // the end of a drag, not a tap
+    if (panel.hidden) open(); else close();
+  });
   panel.querySelector('.ask-close').addEventListener('click', close);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !panel.hidden && !storyReader?.classList.contains('open')) close();

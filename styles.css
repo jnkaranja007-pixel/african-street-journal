@@ -2085,12 +2085,14 @@ html.ticker-js .ticker,.ticker{animation:none!important}
    the country page (10 covers the button) and the story reader (30), so a story opened
    from an answer covers the panel and closing it returns to the conversation. The button
    sits on the capitals strip at the bottom, so it covers no story card. */
-.ask-fab{position:fixed;left:50%;bottom:calc(2px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--front-green);color:var(--on-green);font:700 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.06);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ask-fab{position:fixed;touch-action:none;user-select:none;-webkit-user-select:none;left:50%;bottom:calc(2px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 20px 0 16px;border:0;border-radius:999px;background:var(--front-green);color:var(--on-green);font:700 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.38),0 0 0 1px rgba(255,255,255,.06);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ask-fab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .ask-fab:focus-visible{outline:3px solid var(--text);outline-offset:3px}
 .ask-panel{position:fixed;left:50%;bottom:calc(52px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:25;display:flex;flex-direction:column;width:min(440px,calc(100vw - 24px));max-height:min(640px,calc(100dvh - 120px));background:var(--surface);color:var(--text);border:1px solid var(--rule);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.5);overflow:hidden;font:15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:left}
 .ask-panel[hidden]{display:none}
-.ask-head{flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 10px 10px 16px;border-bottom:1px solid var(--rule)}
+.ask-head{flex:none;display:flex;position:relative;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;align-items:flex-start;justify-content:space-between;gap:10px;padding:14px 10px 10px 16px;border-bottom:1px solid var(--rule)}
+.ask-grip{position:absolute;top:5px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--rule);pointer-events:none}
+.ask-dragging,.ask-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
 .ask-title{margin:0;font:700 19px/1.2 var(--serif);color:var(--text)}
 .ask-sub{margin:3px 0 0;font-size:12.5px;color:var(--text-dim)}
 .ask-close{flex:none;width:40px;height:40px;border:0;background:none;color:var(--text-dim);font:24px/1 system-ui;cursor:pointer;border-radius:50%}
@@ -2119,7 +2121,8 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 .ask-form button{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--front-green);color:var(--on-green);font:700 19px/1 system-ui,sans-serif;cursor:pointer}
 @media (max-width:640px){
   .ask-fab{font-size:14.5px;padding:0 18px 0 14px}
-  .ask-panel{left:0;right:0;bottom:0;transform:none;width:100%;max-height:min(82dvh,calc(100dvh - 48px));border-radius:16px 16px 0 0;border-bottom:0}
+  .ask-panel{left:8px;right:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;width:calc(100vw - 16px);max-height:min(82dvh,calc(100dvh - 24px))}
+  .ask-form{padding-bottom:10px}
   .ask-open .ask-fab{display:none}
 }
 @media print{.ask-fab,.ask-panel{display:none!important}}
