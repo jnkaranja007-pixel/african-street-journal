@@ -2,11 +2,15 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-11-30T14:29:20Z",
+ "updated": "2026-12-01T19:09:41Z",
  "items": {
   "ao/angola-signs-1-45-billion-de-dolares-in-financing-for-soyo-a0d502": {
    "s": 102,
    "on": "2026-11-30"
+  },
+  "bi/rebel-fighters-take-luvungi-as-refugees-head-toward-burundi-34357a": {
+   "s": 79,
+   "on": "2026-12-01"
   },
   "cd/congo-and-uganda-agree-to-settle-security-row-through-b30bf7": {
    "s": 92,
@@ -32,13 +36,13 @@
    "s": 55,
    "on": "2026-11-23"
   },
+  "cg/congo-pharmacists-threaten-nationwide-pharmacy-shutdown-2af1d6": {
+   "s": 68,
+   "on": "2026-12-01"
+  },
   "ci/ivory-coast-releases-234-detainees-for-lack-of-evidence-a0251c": {
    "s": 81,
    "on": "2026-11-26"
-  },
-  "ci/west-african-ministers-weigh-host-for-new-central-bank-2838ed": {
-   "s": 95,
-   "on": "2026-11-22"
   },
   "cm/cameroon-plans-cfa50-billion-more-in-annual-beverage-taxes-af0d44": {
    "s": 86,
@@ -47,10 +51,6 @@
   "cv/cape-verde-presidential-abstention-reaches-record-68-3-001142": {
    "s": 79,
    "on": "2026-11-30"
-  },
-  "cv/cape-verde-s-election-commission-proclaims-neves-re-elected-976fc1": {
-   "s": 81,
-   "on": "2026-11-22"
   },
   "dz/algeria-orders-public-banks-to-deploy-180-000-payment-c68cea": {
    "s": 76,
@@ -67,14 +67,6 @@
   "eg/egypt-warns-it-will-act-under-1976-defence-pact-to-back-2050bb": {
    "s": 78,
    "on": "2026-11-26"
-  },
-  "eh/russia-vetoes-us-western-sahara-resolution-at-un-security-695c80": {
-   "s": 73,
-   "on": "2026-11-22"
-  },
-  "eh/un-mission-to-leave-western-sahara-by-31-january-without-bb564c": {
-   "s": 81,
-   "on": "2026-11-22"
   },
   "er/abiy-says-eritrea-rejected-power-road-and-port-offers-as-37de08": {
    "s": 87,
@@ -104,6 +96,10 @@
    "s": 97,
    "on": "2026-11-29"
   },
+  "gh/ghana-prosecutor-separates-sml-case-to-move-six-accused-aa9c16": {
+   "s": 76,
+   "on": "2026-12-01"
+  },
   "gh/terkper-urges-ghana-to-resist-fresh-borrowing-after-debt-0b75bd": {
    "s": 91,
    "on": "2026-11-27"
@@ -112,9 +108,9 @@
    "s": 90,
    "on": "2026-11-24"
   },
-  "gn/bel-air-mining-barge-collision-leaves-two-guinean-fishermen-768406": {
-   "s": 86,
-   "on": "2026-11-22"
+  "gm/barrow-pledges-to-respect-gambia-s-dec-5-election-result-706416": {
+   "s": 76,
+   "on": "2026-12-01"
   },
   "gn/guinea-approves-sovereign-fund-with-30-of-simandou-revenues-d85f10": {
    "s": 75,
@@ -148,10 +144,6 @@
    "s": 82,
    "on": "2026-11-27"
   },
-  "ke/heifer-assessment-targets-year-round-feed-supply-for-kenya-1d0d4c": {
-   "s": 100,
-   "on": "2026-11-22"
-  },
   "ke/high-court-summons-mombasa-police-chief-over-unexecuted-ae4f67": {
    "s": 93,
    "on": "2026-11-25"
@@ -159,6 +151,10 @@
   "ke/kenya-and-dr-congo-agree-to-restore-full-diplomatic-ties-ba66cb": {
    "s": 84,
    "on": "2026-11-23"
+  },
+  "lr/boakai-signs-us-5-7-billion-bea-mountain-deal-a5637a": {
+   "s": 81,
+   "on": "2026-12-01"
   },
   "lr/boakai-signs-us-5-7-billion-bea-mountain-infrastructure-deal-004e30": {
    "s": 76,
@@ -171,10 +167,6 @@
   "lr/boakai-to-sign-us-5-7-billion-bea-mountain-power-and-roads-6e358a": {
    "s": 94,
    "on": "2026-11-25"
-  },
-  "lr/liberia-offers-15-offshore-oil-blocks-to-investors-51e91e": {
-   "s": 78,
-   "on": "2026-11-22"
   },
   "lr/liberia-s-house-gives-committees-two-weeks-to-review-us-5-7-93be98": {
    "s": 85,
@@ -232,6 +224,10 @@
    "s": 51,
    "on": "2026-11-27"
   },
+  "mz/mozambique-s-central-bank-holds-benchmark-rate-at-9-25-920b6d": {
+   "s": 53,
+   "on": "2026-12-01"
+  },
   "mz/mozambique-s-supreme-court-begins-hearing-36-witnesses-in-befd40": {
    "s": 96,
    "on": "2026-11-25"
@@ -248,6 +244,14 @@
    "s": 65,
    "on": "2026-11-30"
   },
+  "ng/dangote-refinery-raises-2-billion-in-africa-s-largest-ipo-cafff0": {
+   "s": 71,
+   "on": "2026-12-01"
+  },
+  "ng/lagos-apc-calls-atiku-s-handover-demand-premature-c94e5c": {
+   "s": 77,
+   "on": "2026-12-01"
+  },
   "ng/nigeria-s-central-bank-names-murtala-mohammed-acting-chief-2aff68": {
    "s": 57,
    "on": "2026-11-27"
@@ -255,10 +259,6 @@
   "ng/nigerian-companies-generate-more-operating-cash-as-profits-3ec7e2": {
    "s": 67,
    "on": "2026-11-23"
-  },
-  "ng/rights-group-sues-nigeria-s-data-regulator-and-electoral-c6b7f3": {
-   "s": 99,
-   "on": "2026-11-22"
   },
   "ng/tinubu-points-to-waivers-for-75-drug-makers-as-he-builds-d74421": {
    "s": 54,
@@ -288,10 +288,6 @@
    "s": 80,
    "on": "2026-11-23"
   },
-  "sd/rebel-forces-push-within-about-40-kilometers-of-sudan-s-6deb21": {
-   "s": 78,
-   "on": "2026-11-22"
-  },
   "sd/un-condemns-blue-nile-drone-strikes-that-killed-17-civilians-5368a1": {
    "s": 91,
    "on": "2026-11-27"
@@ -303,6 +299,10 @@
   "sn/faye-allocates-cfa5-billion-for-eastern-senegal-businesses-90e47d": {
    "s": 79,
    "on": "2026-11-30"
+  },
+  "sn/faye-leaves-senegal-s-election-timetable-unclear-777472": {
+   "s": 61,
+   "on": "2026-12-01"
   },
   "sn/senegal-s-bakeries-extend-strike-over-state-set-baguette-0108a4": {
    "s": 63,
@@ -336,6 +336,10 @@
    "s": 75,
    "on": "2026-11-29"
   },
+  "ss/south-sudan-records-2-86-million-voter-registrations-ahead-fe8144": {
+   "s": 83,
+   "on": "2026-12-01"
+  },
   "ss/south-sudan-rehabilitates-44-kilometre-road-linking-magwi-24dcd8": {
    "s": 92,
    "on": "2026-11-24"
@@ -343,10 +347,6 @@
   "sz/central-bank-opens-government-bonds-to-savers-with-e500-784bfb": {
    "s": 74,
    "on": "2026-11-29"
-  },
-  "tg/togo-adopts-2027-budget-with-921-milliards-fcfa-for-bdb742": {
-   "s": 107,
-   "on": "2026-11-22"
   },
   "tz/tanzania-secures-4-7-billion-us-dollars-in-climate-48aeca": {
    "s": 88,
@@ -359,10 +359,6 @@
   "ug/uganda-s-government-cancels-sgr-railway-contract-leaving-d60c9b": {
    "s": 88,
    "on": "2026-11-30"
-  },
-  "ug/uganda-signs-10-year-crude-marketing-deal-with-vitol-d3ab8a": {
-   "s": 81,
-   "on": "2026-11-22"
   },
   "ug/ugandan-banks-raise-lending-rates-lifting-costs-for-eee5e7": {
    "s": 85,
@@ -388,6 +384,10 @@
    "s": 76,
    "on": "2026-11-28"
   },
+  "za/south-africa-cuts-petrol-prices-by-at-least-r3-52-d90803": {
+   "s": 52,
+   "on": "2026-12-01"
+  },
   "za/western-cape-court-voids-report-behind-ramaphosa-36db9e": {
    "s": 81,
    "on": "2026-11-27"
@@ -404,9 +404,9 @@
    "s": 60,
    "on": "2026-11-28"
   },
-  "zm/standard-poor-s-raises-zambia-s-sovereign-rating-to-b-dff5f4": {
-   "s": 64,
-   "on": "2026-11-22"
+  "zm/hichilema-breaks-ground-on-zambia-drc-power-links-1b9f0a": {
+   "s": 67,
+   "on": "2026-12-01"
   },
   "zm/zambia-and-drc-launch-us-668-million-power-interconnector-2230ec": {
    "s": 75,
