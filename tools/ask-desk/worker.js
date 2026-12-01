@@ -139,7 +139,8 @@ async function callModel(key, models, job) {
     const left = 26000 - (Date.now() - started);
     if (left < 4000) break;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), left);
+    // At most 10 s each, so one busy model cannot use up the whole budget.
+    const timer = setTimeout(() => controller.abort(), Math.min(left, 10000));
     try {
       const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -150,7 +151,7 @@ async function callModel(key, models, job) {
           'HTTP-Referer': 'https://africanstreetjournal.com',
           'X-Title': 'The African Street Journal'
         },
-        body: JSON.stringify({ model, messages, max_tokens: 700, temperature: 0.2, reasoning: { effort: 'low', exclude: true } })
+        body: JSON.stringify({ model, messages, max_tokens: 600, temperature: 0.2 })
       });
       if (!res.ok) { last = model + ' ' + res.status; continue; }
       const data = await res.json();
