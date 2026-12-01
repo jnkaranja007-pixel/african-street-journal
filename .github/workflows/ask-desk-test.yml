@@ -5,6 +5,10 @@ name: Ask the desk test
 # Free models only: it costs nothing. Started by hand from the Actions tab.
 on:
   workflow_dispatch:
+    inputs:
+      ask:
+        description: Ask the six questions (no = only show the key's free-tier status)
+        default: 'yes'
 
 permissions:
   contents: read
@@ -26,4 +30,6 @@ jobs:
       - name: Ask six questions
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: node tools/ask-desk/test-live.mjs
+        run: |
+          node tools/ask-desk/key-status.mjs
+          if [ "${{ inputs.ask }}" != "no" ]; then node tools/ask-desk/test-live.mjs; node tools/ask-desk/key-status.mjs; fi

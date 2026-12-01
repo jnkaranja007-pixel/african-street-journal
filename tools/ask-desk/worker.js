@@ -154,7 +154,7 @@ async function callModel(key, models, job) {
         },
         body: JSON.stringify({ model, messages, max_tokens: 1200, temperature: 0.2 })
       });
-      if (!res.ok) { last = model + ' ' + res.status; continue; }
+      if (!res.ok) { last = model + ' ' + res.status + ' ' + (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160); continue; }
       const data = await res.json();
       const out = data && data.choices && data.choices[0] && data.choices[0].message;
       const answer = out && typeof out.content === 'string' ? out.content : '';
