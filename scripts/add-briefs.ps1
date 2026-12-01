@@ -84,6 +84,72 @@ function Get-StoryDefect($Story) {
   return Get-StoryShapeIssue $Story $MinStoryWords $MaxStoryWords $seenArticleIds
 }
 $droppedStories = New-Object System.Collections.Generic.List[string]
+
+# A repeat costs itself too. The desk picks each edition's stories afresh, so the next
+# morning a second outlet's report of yesterday's event could run again as a new story
+# under a new address: in November 2026 about 60 stories repeated one from the same
+# country in the three days before ("Eswatini central bank holds discount rate at 7%" on
+# 21 and 22 Nov), and on 26 Nov Liberia ran "Boakai signs US$5.7 billion Bea Mountain
+# infrastructure deal" twice in one edition. Headlines whose content words overlap by
+# 60% or more were, on that month's archive, the same news every time; below that sat
+# real follow-ups ("DR Congo hosts Sierra Leone" then "DR Congo beats Sierra Leone").
+# A country whose new stories are all repeats keeps the stories it already had.
+$RepeatOverlap = 0.6
+$RepeatDays = 3
+$headStop = New-Object 'System.Collections.Generic.HashSet[string]'
+foreach ($w in @('the','a','an','of','to','in','for','and','on','at','with','as','its','is','from','by','after','over','says','amid','into','up','out','us','new','than','more','be','are','was','will','his','her','their')) { [void]$headStop.Add($w) }
+function Get-HeadlineWords([string]$Headline) {
+  $set = New-Object 'System.Collections.Generic.HashSet[string]'
+  foreach ($m in [regex]::Matches(([string]$Headline).ToLowerInvariant(), '[\p{L}\p{N}]+(?:[.,]\d+)*')) {
+    $w = $m.Value
+    if ($w -match '^\d' -or ($w.Length -gt 1 -and -not $headStop.Contains($w))) { [void]$set.Add($w) }
+  }
+  return ,$set
+}
+function Get-HeadlineOverlap($A, $B) {
+  if (-not $A.Count -or -not $B.Count) { return 0.0 }
+  $shared = 0
+  foreach ($w in $A) { if ($B.Contains($w)) { $shared++ } }
+  return [double]$shared / ($A.Count + $B.Count - $shared)
+}
+# What each country ran in the last few days: the edition in the state file plus the
+# archived editions (data/archive/<day>.js), keyed by articleId so a story the desk
+# carries forward is never mistaken for its own repeat.
+$priorRuns = @{}
+function Add-PriorStory([string]$Code, $Story) {
+  if (-not $Story -or -not $Story.headline) { return }
+  if (-not $priorRuns.ContainsKey($Code)) { $priorRuns[$Code] = New-Object System.Collections.Generic.List[object] }
+  $priorRuns[$Code].Add([pscustomobject]@{ id = [string]$Story.articleId; headline = [string]$Story.headline; words = (Get-HeadlineWords $Story.headline) })
+}
+foreach ($code in @($byCountry.Keys)) { foreach ($s in @($byCountry[$code])) { Add-PriorStory $code $s } }
+$archiveDir = Join-Path $root 'data\archive'
+$sinceDay = (Get-Date).ToUniversalTime().AddDays(-$RepeatDays).ToString('yyyy-MM-dd')
+foreach ($af in @(Get-ChildItem -Path $archiveDir -Filter '*.js' -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -match '^\d{4}-\d{2}-\d{2}$' -and $_.BaseName -ge $sinceDay })) {
+  try {
+    $at = [IO.File]::ReadAllText($af.FullName, [Text.Encoding]::UTF8)
+    $ai = $at.IndexOf('{'); $aj = $at.LastIndexOf('}')
+    if ($ai -lt 0 -or $aj -le $ai) { continue }
+    $day = $at.Substring($ai, $aj - $ai + 1) | ConvertFrom-Json
+    if ($day.byCountry) { foreach ($p in $day.byCountry.PSObject.Properties) { foreach ($s in @($p.Value)) { Add-PriorStory $p.Name $s } } }
+  } catch { Write-Host "[add] could not read $($af.Name) for repeats: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+}
+function Get-RepeatOf([string]$Code, $Story, $Earlier) {
+  $mine = Get-HeadlineWords $Story.headline
+  $id = [string]$Story.articleId
+  # $Earlier is a List[object]: foreach it directly, never @($Earlier), which throws
+  # "Argument types do not match" on a generic list.
+  if ($null -ne $Earlier) { foreach ($e in $Earlier) {
+    if ((Get-HeadlineOverlap $mine (Get-HeadlineWords $e.headline)) -ge $RepeatOverlap) { return "'$($e.headline)' in the same edition" }
+  } }
+  if ($priorRuns.ContainsKey($Code)) {
+    foreach ($r in $priorRuns[$Code]) {
+      if ($id -and $r.id -eq $id) { continue }
+      if ((Get-HeadlineOverlap $mine $r.words) -ge $RepeatOverlap) { return "'$($r.headline)' from the last $RepeatDays days" }
+    }
+  }
+  return $null
+}
+$repeatsDropped = 0
 $added = 0
 $stories = 0
 foreach ($p in $incoming.PSObject.Properties) {
@@ -101,9 +167,11 @@ foreach ($p in $incoming.PSObject.Properties) {
     # A defective story costs itself, not the edition.
     $defect = Get-StoryDefect $b
     if ($defect) { $droppedStories.Add("${code}: $defect"); continue }
+    $repeat = Get-RepeatOf $code $b $kept
+    if ($repeat) { $droppedStories.Add("${code}: '$($b.headline)' repeats $repeat"); $repeatsDropped++; continue }
     $kept.Add($b)
   }
-  if (-not $kept.Count) { Write-Host "  skip $code (all stories defective)" -ForegroundColor DarkYellow; continue }
+  if (-not $kept.Count) { Write-Host "  skip $code (all stories defective or repeats; it keeps what it had)" -ForegroundColor DarkYellow; continue }
   $list = $kept.ToArray()
   $byCountry[$code] = $list
   $dates[$code] = $generated
@@ -188,6 +256,6 @@ Write-Host "[add] merged $stories stories across $added countries; $($byCountry.
 if ($droppedStories.Count) {
   # Named, not silent. A story dropped here is one a reader will not see, and a count
   # that creeps up is the signal the writer has started producing malformed output.
-  Write-Host ("[add] dropped {0} defective story(ies): {1}" -f $droppedStories.Count, (($droppedStories | Select-Object -First 6) -join '; ')) -ForegroundColor DarkYellow
+  Write-Host ("[add] dropped {0} story(ies), {1} of them repeats: {2}" -f $droppedStories.Count, $repeatsDropped, (($droppedStories | Select-Object -First 6) -join '; ')) -ForegroundColor DarkYellow
 }
 Write-Host "[add] archived edition $day ($($editions.Count) editions on file)" -ForegroundColor Green
