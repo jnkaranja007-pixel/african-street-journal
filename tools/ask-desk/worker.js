@@ -14,7 +14,7 @@
 //   ASK_MODELS          optional, comma-separated ":free" model ids, tried in order.
 //   ASK_ORIGINS         optional, comma-separated extra origins allowed to call it.
 
-const DEFAULT_MODELS = ['google/gemma-4-31b-it:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'google/gemma-4-26b-a4b-it:free'];
+const DEFAULT_MODELS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free'];
 const ORIGINS = ['https://africanstreetjournal.com', 'https://www.africanstreetjournal.com'];
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const LIMITS = { question: 300, stories: 10, headline: 220, dek: 420, text: 1400, turns: 4, turn: 700 };
@@ -130,31 +130,41 @@ async function callModel(key, models, job) {
     if (t.a) messages.push({ role: 'assistant', content: t.a });
   });
   messages.push({ role: 'user', content: 'STORIES\n\n' + storyBlock + '\n\nQUESTION\n' + job.question });
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
-  try {
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        Authorization: 'Bearer ' + key,
-        'Content-Type': 'application/json',
-        'HTTP-Referer': 'https://africanstreetjournal.com',
-        'X-Title': 'The African Street Journal'
-      },
-      body: JSON.stringify({ model: models[0], models, messages, max_tokens: 400, temperature: 0.2 })
-    });
-    if (!res.ok) throw new Error('openrouter ' + res.status);
-    const data = await res.json();
-    const out = data && data.choices && data.choices[0] && data.choices[0].message;
-    const answer = out && typeof out.content === 'string' ? out.content : '';
-    if (!answer.trim()) throw new Error('empty answer');
-    // A model id outside the free list would mean OpenRouter routed somewhere unexpected.
-    if (data.model && !/:free$/.test(data.model) && !models.some(m => m.replace(/:free$/, '') === data.model)) throw new Error('unexpected model');
-    return { text: answer, model: data.model || models[0] };
-  } finally {
-    clearTimeout(timer);
+  // One model at a time, next on an error or an empty reply, inside one time budget.
+  // Free models are often busy (504) or spend their tokens thinking and return nothing;
+  // in the first live test (1 Dec 2026) two of six questions failed that way.
+  const started = Date.now();
+  let last = 'no model';
+  for (const model of models) {
+    const left = 26000 - (Date.now() - started);
+    if (left < 4000) break;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), left);
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          Authorization: 'Bearer ' + key,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'https://africanstreetjournal.com',
+          'X-Title': 'The African Street Journal'
+        },
+        body: JSON.stringify({ model, messages, max_tokens: 700, temperature: 0.2, reasoning: { effort: 'low', exclude: true } })
+      });
+      if (!res.ok) { last = model + ' ' + res.status; continue; }
+      const data = await res.json();
+      const out = data && data.choices && data.choices[0] && data.choices[0].message;
+      const answer = out && typeof out.content === 'string' ? out.content : '';
+      if (!answer.trim()) { last = model + ' empty'; continue; }
+      return { text: answer, model: data.model || model };
+    } catch (err) {
+      last = model + ' ' + (err && err.name === 'AbortError' ? 'timeout' : 'error');
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw new Error(last);
 }
 
 // The figures a sentence states: 4.5, 1,200, 9.25%, $2 billion -> "4.5", "1200", "9.25", "2".
