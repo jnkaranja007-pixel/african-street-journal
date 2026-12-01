@@ -23,6 +23,11 @@ const LIMITS = { question: 300, stories: 10, headline: 220, dek: 420, text: 1400
 const PER_MINUTE = 6;
 const PER_DAY = 60;
 const seen = new Map();
+// Built from char codes so the source stays plain ASCII (it is pasted into the dashboard).
+// A sentence ends at . ! or ? (a closing quote and citations may follow) and a space, so
+// the point in 9.25 does not split one. Currency signs: $ euro pound naira cent cedi.
+const SENTENCE_END = new RegExp('(?<=[.!?]["' + String.fromCharCode(0x201d, 0x2019) + ']?(?:\\s*\\[\\d+\\])*)\\s+(?=\\S)');
+const CURRENCY = new RegExp('[$' + String.fromCharCode(0x20ac, 0xa3, 0x20a6, 0xa2, 0x20b5) + ']\\s?$');
 
 const SYSTEM = [
   'You are the desk assistant of The African Street Journal, a daily news site covering all 55 African countries.',
@@ -99,7 +104,7 @@ function allow(ip) {
 }
 
 function text(value, max) {
-  return String(value == null ? '' : value).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+  return String(value == null ? '' : value).replace(/[\x00-\x1f\x7f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 }
 
 function clean(input) {
@@ -194,7 +199,7 @@ function check(raw, job) {
   const paragraphs = answer.split(/\n{2,}|\n/).map(p => p.trim()).filter(Boolean).map(p => {
     // A sentence ends at . ! or ? (and any citations after it) followed by a space, so the
     // point in 9.25 does not split one.
-    const sentences = p.split(/(?<=[.!?]["\u201d\u2019]?(?:\s*\[\d+\])*)\s+(?=\S)/);
+    const sentences = p.split(SENTENCE_END);
     return sentences.map(s => s.trim()).filter(s => {
       const refs = (s.match(/\[(\d+)\]/g) || []).map(r => Number(r.slice(1, -1)));
       if (refs.some(n => n < 1 || n > max)) { dropped++; return false; }
@@ -229,7 +234,7 @@ function strictFigures(s) {
     const before = s.slice(Math.max(0, m.index - 8), m.index);
     const after = s.slice(m.index + m[0].length, m.index + m[0].length + 12);
     const lone = f.replace(/\D/g, '').length === 1;
-    const money = /[$\u20ac\u00a3\u20a6\u00a2\u20b5]\s?$|\b(?:[A-Z]{1,3}|[KUT]?Sh|F?CFA)\s?$/.test(before);
+    const money = CURRENCY.test(before) || /\b(?:[A-Z]{1,3}|[KUT]?Sh|F?CFA)\s?$/.test(before);
     const quantity = /^\s*(%|per ?cent|billion|million|trillion|thousand|bn\b|m\b|times|x\b|tonnes|km|kg)/i.test(after);
     if (!lone || money || quantity) out.push(f);
   }
