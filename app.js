@@ -675,12 +675,40 @@ if (editionLineEl && AI_BRIEFS_AT) {
 
 // Ask the desk (1 Dec 2026): a floating button in the middle of the front page that
 // answers questions about the continent's news. It replaced the inline Ask box, which
-// the owner wanted as a "support agent". It answers from this edition's own stories,
-// with links, and no model call: every line it shows is a headline or summary the desk
-// published, so it cannot invent a fact. An AI-written answer would need a server-side
-// key (a Cloudflare worker) and a running cost; that is the owner's call.
+// the owner wanted as a "support agent".
+//
+// Two layers. The page itself finds the stories that bear on a question, from this
+// edition and the last 30 days (data/ask-archive.json, written by the build), and lists
+// them with links; that needs nothing but our own data. When the answering Worker is
+// configured (<meta name="asj-ask-endpoint">, tools/ask-desk/worker.js), those stories go
+// to it with the question and a free model writes a short answer from them, citing each
+// one. The Worker drops any sentence whose figures are not in the stories. If it is not
+// configured, busy or down, the reader still gets the list.
 (function askDesk() {
   if (!document.querySelector('.landing-core')) return;
+  const ENDPOINT = (() => {
+    let local = '';
+    // A tester can point one browser at a Worker under test: localStorage 'asj-ask-endpoint'.
+    try { local = localStorage.getItem('asj-ask-endpoint') || ''; } catch {}
+    const meta = document.querySelector('meta[name="asj-ask-endpoint"]');
+    const url = local || (meta && meta.content) || '';
+    return /^https:\/\/[a-z0-9.-]+(\/[\w\/-]*)?$/i.test(url) || /^http:\/\/localhost(:\d+)?\//.test(url) ? url : '';
+  })();
+  const history = [];
+  let lastSources = [];
+  let archive = null;
+  function loadArchive() {
+    if (!archive) {
+      archive = fetch('data/ask-archive.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')), { credentials: 'same-origin' })
+        .then(r => (r.ok ? r.json() : []))
+        .then(list => (Array.isArray(list) ? list : []).filter(x => x && x.h && x.u && COUNTRY_INFO[x.c]).map(x => ({
+          code: x.c, country: COUNTRY_INFO[x.c].name, headline: String(x.h), dek: String(x.k || ''), url: String(x.u), date: String(x.d || ''),
+          hay: foldForSearch(x.h + ' ' + (x.k || '') + ' ' + COUNTRY_INFO[x.c].name)
+        })))
+        .catch(() => []);
+    }
+    return archive;
+  }
   const TOPIC_WORDS = {
     politics: 'Politics', election: 'Politics', elections: 'Politics', government: 'Politics', parliament: 'Politics', president: 'Politics',
     security: 'Security', conflict: 'Security', war: 'Security', attack: 'Security', military: 'Security',
@@ -789,7 +817,20 @@ if (editionLineEl && AI_BRIEFS_AT) {
     }
     // The Wire takes a topic and a search; the whole question would match nothing there.
     const wireTopic = topics.length === 1 && hits && hits.every(it => it.topic === topics[0]) ? topics[0] : 'All';
-    return { lead, hits: hits || [], markets, codes, wireTopic, wireQuery: terms.concat(where).join(' ') };
+    return { lead, hits: hits || [], markets, codes, wireTopic, wireQuery: terms.concat(where).join(' '),
+      words: words.filter(w => !TOP_WORDS.test(w)), matched: terms.length ? hits.length > 0 && !/^Nothing/.test(lead) : true };
+  }
+
+  // The last 30 days: stories that share the question's words (and its countries, if it
+  // names any), most words first, then newest. A question naming only a country gets that
+  // country's latest; "top stories" gets none.
+  function archiveHits(list, res) {
+    let pool = res.codes.length ? list.filter(x => res.codes.includes(x.code)) : list;
+    if (!res.words.length) return res.codes.length ? pool.slice().sort((a, b) => b.date.localeCompare(a.date)) : [];
+    pool = pool.map(x => ({ x, n: res.words.filter(w => x.hay.includes(w)).length })).filter(s => s.n > 0);
+    pool.sort((a, b) => b.n - a.n || b.x.date.localeCompare(a.x.date));
+    const best = pool.length ? pool[0].n : 0;
+    return pool.filter(s => s.n === best || s.n >= 2).map(s => s.x);
   }
 
   function listWords(list) {
@@ -813,7 +854,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Ask the desk about Africa\u2019s news');
   panel.innerHTML =
-    '<header class="ask-head"><div><p class="ask-title">Ask the desk</p><p class="ask-sub">Answers from today\u2019s ASJ stories, with links</p></div>' +
+    '<header class="ask-head"><div><p class="ask-title">Ask the desk</p><p class="ask-sub">' + (ENDPOINT ? 'AI answers from ASJ stories, with sources' : 'Answers from ASJ stories, with links') + '</p></div>' +
     '<button type="button" class="ask-close" aria-label="Close">\u00d7</button></header>' +
     '<div class="ask-log" aria-live="polite"></div>' +
     '<div class="ask-chips"></div>' +
@@ -833,10 +874,64 @@ if (editionLineEl && AI_BRIEFS_AT) {
     log.appendChild(p);
     return p;
   }
-  function reply(question) {
+  function storyText(story) {
+    return storyParagraphs(story).slice(0, 2).join(' ').slice(0, 1400);
+  }
+  // The AI answer, with each [n] turned into a link to the story it came from.
+  function answerHtml(text, sources) {
+    return String(text).split(/\n{2,}|\n/).filter(Boolean).map(p => '<p>' + escapeHtml(p).replace(/\[(\d+)\]/g, (m, n) => {
+      const src = sources[Number(n) - 1];
+      if (!src) return '';
+      const label = escapeHtml(src.headline);
+      return src.key
+        ? '<button type="button" class="ask-cite ask-story-cite" data-key="' + escapeHtml(src.key) + '" title="' + label + '" aria-label="Source: ' + label + '">' + n + '</button>'
+        : '<a class="ask-cite" href="' + escapeHtml(src.url) + '" title="' + label + '" aria-label="Source: ' + label + '">' + n + '</a>';
+    }) + '</p>').join('');
+  }
+  async function written(bubble, question, res, sources) {
+    const status = document.createElement('p');
+    status.className = 'ask-writing';
+    status.textContent = 'Writing an answer from these stories\u2026';
+    bubble.insertBefore(status, bubble.firstChild);
+    let data = null;
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 30000);
+      const r = await fetch(ENDPOINT, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question,
+          history: history.slice(-2),
+          stories: sources.map(s => ({ country: s.country, date: String(s.date || '').slice(0, 10), headline: s.headline, dek: s.dek, text: s.text || '' }))
+        })
+      });
+      clearTimeout(timer);
+      data = await r.json().catch(() => null);
+      if (!r.ok) data = { busy: r.status === 429, message: data && data.message };
+    } catch { data = null; }
+    if (data && data.answer) {
+      const box = document.createElement('div');
+      box.className = 'ask-answer';
+      box.innerHTML = answerHtml(data.answer, sources) +
+        '<p class="ask-note">Written by AI from the stories numbered here. Figures are checked against them; tap a number to read the story.</p>';
+      status.replaceWith(box);
+      history.push({ q: question, a: data.answer.replace(/\s*\[\d+\]/g, '') });
+      if (history.length > 4) history.shift();
+    } else {
+      status.textContent = data && data.busy ? (data.message || 'Too many questions just now. Here are the stories.')
+        : 'No written answer this time. The stories below are what we have.';
+      status.classList.add('ask-writing-off');
+    }
+    const asked = bubble.previousElementSibling;
+    if (asked) log.scrollTop = Math.max(0, asked.offsetTop - log.offsetTop - 8);
+  }
+  async function reply(question) {
     const asked = say('ask-me', escapeHtml(question));
     const res = answer(question);
     const shown = res.hits.slice(0, 5);
+    const earlier = archiveHits(await loadArchive(), res).slice(0, 4);
     let html = '<p>' + escapeHtml(res.lead) + '</p>';
     if (shown.length) {
       html += '<ol class="ask-list">' + shown.map(it =>
@@ -844,15 +939,33 @@ if (editionLineEl && AI_BRIEFS_AT) {
         '<span class="ask-meta">' + escapeHtml([it.country, it.topic === 'News' ? '' : it.topic, shortDay(it.date)].filter(Boolean).join(' \u00b7 ')) + '</span></li>'
       ).join('') + '</ol>';
     }
+    if (earlier.length) {
+      html += '<p class="ask-earlier-head">Earlier' + (shown.length ? '' : ' in the last 30 days') + ':</p><ol class="ask-list">' + earlier.map(x =>
+        '<li><a class="ask-story" href="' + escapeHtml(x.url) + '">' + escapeHtml(x.headline) + '</a>' +
+        '<span class="ask-meta">' + escapeHtml([x.country, shortDay(x.date)].filter(Boolean).join(' \u00b7 ')) + '</span></li>'
+      ).join('') + '</ol>';
+    }
     const more = [];
     if (res.hits.length > shown.length) more.push('<button type="button" class="ask-link" data-wire="' + escapeHtml(res.wireQuery) + '" data-topic="' + escapeHtml(res.wireTopic) + '">More in the Wire</button>');
     if (res.markets) more.push('<a class="ask-link" href="/markets/">Stock markets and currencies</a>');
     if (res.codes.length === 1) more.push('<button type="button" class="ask-link" data-country="' + escapeHtml(res.codes[0]) + '">' + escapeHtml(COUNTRY_INFO[res.codes[0]].name) + '\u2019s page</button>');
-    if (!shown.length) more.push('<span class="ask-hint">Try a country, a capital or a topic below.</span>');
+    if (!shown.length && !earlier.length) more.push('<span class="ask-hint">Try a country, a capital or a topic below.</span>');
     if (more.length) html += '<p class="ask-more">' + more.join('') + '</p>';
-    say('ask-them', html);
+    const bubble = say('ask-them', html);
     // The question goes to the top of the log, so the answer under it reads from its start.
     log.scrollTop = Math.max(0, asked.offsetTop - log.offsetTop - 8);
+    if (!ENDPOINT) return;
+    // What the model reads: the edition's matches with their opening paragraphs, then the
+    // last 30 days. A follow-up that matches nothing ("why does that matter?") keeps the
+    // stories of the question before it.
+    let sources = (res.matched ? shown : []).map(it => ({
+      key: it.key, country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: storyText(it.story)
+    })).concat(earlier.map(x => ({ url: x.url, country: x.country, date: x.date, headline: x.headline, dek: x.dek })));
+    if (!sources.length && history.length) sources = lastSources;
+    if (!sources.length) sources = shown.map(it => ({ key: it.key, country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: storyText(it.story) }));
+    sources = sources.slice(0, 9);
+    lastSources = sources;
+    written(bubble, question, res, sources);
   }
   function fillChips() {
     // The countries with the most in this edition, so every chip has an answer.
@@ -864,9 +977,13 @@ if (editionLineEl && AI_BRIEFS_AT) {
   function open() {
     if (!panel.hidden) return;
     if (!log.childElementCount) {
-      say('ask-them', '<p>Ask about a country, a topic or a person in the news. I answer from this edition\u2019s ' +
-        buildIndex().length + ' stories, written and checked by the desk, with a link to each one.</p>');
+      say('ask-them', ENDPOINT
+        ? '<p>Ask anything about Africa\u2019s news. I write a short answer from our stories of the last 30 days and link each one.</p>' +
+          '<p class="ask-note">Answers are written by AI, so read the stories they cite. Questions go to an AI service; please leave out personal details.</p>'
+        : '<p>Ask about a country, a topic or a person in the news. I answer from this edition\u2019s ' +
+          buildIndex().length + ' stories and the last 30 days, written and checked by the desk, with a link to each one.</p>');
       fillChips();
+      loadArchive();
     }
     panel.hidden = false;
     fab.setAttribute('aria-expanded', 'true');
@@ -898,7 +1015,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
     if (chip) reply(chip.textContent);
   });
   log.addEventListener('click', event => {
-    const story = event.target.closest('.ask-story');
+    const story = event.target.closest('.ask-story[data-key], .ask-story-cite');
     if (story) { openRegisteredStory(story.dataset.key, story); return; }
     const wire = event.target.closest('[data-wire]');
     if (wire && window.__wireOpen) {

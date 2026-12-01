@@ -1,0 +1,29 @@
+name: Ask the desk test
+
+# Runs the Ask the desk Worker (tools/ask-desk/worker.js) against the real free model with
+# today's edition, so its answers can be read before it is deployed or after a change.
+# Free models only: it costs nothing. Started by hand from the Actions tab.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/ask-desk
+            data/briefs.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ask six questions
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: node tools/ask-desk/test-live.mjs
