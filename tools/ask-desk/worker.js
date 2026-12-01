@@ -136,7 +136,11 @@ async function callModel(key, models, job) {
   // in the first live test (1 Dec 2026) two of six questions failed that way.
   const started = Date.now();
   let last = 'no model';
-  for (const model of models) {
+  // Two passes: free providers often answer 429 for a moment and then recover.
+  const attempts = models.concat(models);
+  for (let i = 0; i < attempts.length; i++) {
+    const model = attempts[i];
+    if (i === models.length) await new Promise(r => setTimeout(r, 800));
     const left = 26000 - (Date.now() - started);
     if (left < 4000) break;
     const controller = new AbortController();
