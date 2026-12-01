@@ -20,6 +20,44 @@ function hydrateBriefs(byCountry) {
 }
 
 const AI_BRIEFS = hydrateBriefs((window.UNITED_AFRICA_BRIEFS && window.UNITED_AFRICA_BRIEFS.byCountry) || {});
+
+// The page in another language (1 Dec 2026). The owner wanted one page with a language
+// menu, not a separate site per language. index.html loads data/lang-<code>.js before
+// this file when the reader has picked a language (scripts/build-lang-data.ps1 writes
+// it from the translation run's store). Its headlines and deks replace the English ones
+// here, before anything is drawn or indexed; the paragraphs and why-lines come with the
+// English prose (loadDeferredHalf) and are applied again after that merge. A story with
+// no translation yet stays in English and is marked as English (ASJ_LANG_EN).
+const LANG = window.ASJ_LANG && window.ASJ_LANG.code && window.ASJ_LANG.code !== 'en' ? window.ASJ_LANG : null;
+document.documentElement.lang = LANG ? LANG.code : 'en';
+if (LANG && LANG.dir === 'rtl') document.documentElement.classList.add('lang-rtl');
+const ASJ_LANG_EN = new Set();
+function applyLang() {
+  if (!LANG) return;
+  const light = LANG.stories || {};
+  const full = (window.ASJ_LANG_FULL && window.ASJ_LANG_FULL.stories) || {};
+  ASJ_LANG_EN.clear();
+  for (const list of Object.values(AI_BRIEFS)) {
+    if (!Array.isArray(list)) continue;
+    for (const story of list) {
+      if (!story) continue;
+      const id = String(story.articleId || '');
+      const t = light[id];
+      if (!t || !t.h) { if (story.headline) ASJ_LANG_EN.add(story.headline); continue; }
+      if (!story.en) story.en = { headline: story.headline, dek: story.dek };
+      story.lang = LANG.code;
+      story.headline = t.h;
+      if (t.d) story.dek = t.d;
+      const f = full[id];
+      if (!f) continue;
+      if (f.w) story.why = f.w;
+      if (Array.isArray(f.p) && f.p.length) { story.paragraphs = f.p; story.body = f.p.join('\n\n'); }
+      // The lens lines are English; the translated why-line stands in for them.
+      if (story.lenses) for (const lens of Object.values(story.lenses)) if (lens && lens.why) delete lens.why;
+    }
+  }
+}
+applyLang();
 const AI_BRIEFS_AT = (window.UNITED_AFRICA_BRIEFS && window.UNITED_AFRICA_BRIEFS.generated) || null;
 // Per-country brief dates: the pipeline carries a country's last good briefs through failed
 // runs, so its stories can be older than the edition date — show the honest per-country stamp.
@@ -367,9 +405,18 @@ function formatFxDate(value) {
   }).format(date);
 }
 
+// A date in the reader's language: the language file's month names and order.
+function langDate(date) {
+  return String(LANG.dateFormat || '{d} {m} {y}')
+    .replace('{d}', date.getUTCDate())
+    .replace('{m}', (LANG.months || [])[date.getUTCMonth()] || '')
+    .replace('{y}', date.getUTCFullYear());
+}
+
 function formatShortDate(value) {
   const date = new Date(value || '');
   if (!Number.isFinite(date.getTime())) return '';
+  if (LANG && Array.isArray(LANG.months) && LANG.months.length === 12) return langDate(date);
   return new Intl.DateTimeFormat('en-GB', {
     month:'short', day:'numeric', year:'numeric', timeZone:'UTC'
   }).format(date);
@@ -616,7 +663,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const editionDate = new Date(AI_BRIEFS_AT);
   if (Number.isFinite(editionDate.getTime())) {
     const storyCount = Object.values(AI_BRIEFS).reduce((sum, list) => sum + (Array.isArray(list) ? list.length : 0), 0);
-    editionLineEl.textContent = editionDate.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'UTC' }) +
+    editionLineEl.textContent = (LANG ? formatShortDate(editionDate) : editionDate.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric', timeZone:'UTC' })) +
       (storyCount ? ' · ' + storyCount + ' stories' : '');
   }
 }
@@ -646,6 +693,179 @@ if (editionLineEl && AI_BRIEFS_AT) {
   if (wide.addEventListener) wide.addEventListener('change', place);
   // info-panel.js adds the NEW pill after this runs.
   setTimeout(place, 50);
+}());
+
+// The language menu (1 Dec 2026), in the top bar on wide screens and next to About on
+// phones. Picking a language keeps it for this reader (localStorage 'asj-lang') and puts
+// it in the address (?lang=sw), so a shared link opens in the same language; the inline
+// script before app.js in index.html reads both and loads that language's file. Amharic,
+// Hausa, Somali and isiZulu are translated for their own countries' stories only, so the
+// menu says which.
+(function langPicker() {
+  const LANGS = [
+    ['en', 'English', ''], ['fr', 'Français', ''], ['pt', 'Português', ''], ['sw', 'Kiswahili', ''],
+    ['ar', 'العربية', ''], ['am', 'አማርኛ', 'et'], ['ha', 'Hausa', 'ng,ne'], ['so', 'Soomaali', 'so,dj'], ['zu', 'isiZulu', 'za']
+  ];
+  const current = LANG ? LANG.code : 'en';
+  const currentName = (LANGS.find(l => l[0] === current) || LANGS[0])[1];
+  const label = (LANG && LANG.app && LANG.app.Language) || 'Language';
+  const countryName = code => (LANG && LANG.countries && LANG.countries[code]) || COUNTRY_INFO[code]?.name || code.toUpperCase();
+  const menus = [];
+  function closeAll() {
+    menus.forEach(([btn, menu]) => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
+  }
+  function choose(code) {
+    try {
+      if (code === 'en') localStorage.removeItem('asj-lang'); else localStorage.setItem('asj-lang', code);
+    } catch (e) { /* private mode: the address still carries it */ }
+    const u = new URL(location.href);
+    if (code === 'en') u.searchParams.delete('lang'); else u.searchParams.set('lang', code);
+    if (u.href === location.href) location.reload(); else location.href = u.href;
+  }
+  function build(compact) {
+    const wrap = document.createElement('div');
+    wrap.className = 'lang-pick' + (compact ? ' lang-pick--m' : '');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'lang-pick-btn';
+    btn.setAttribute('aria-haspopup', 'true');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', label + ': ' + currentName);
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>' +
+      '<span class="lang-pick-name"></span><span class="lang-pick-code"></span><span class="lang-pick-caret" aria-hidden="true">▾</span>';
+    btn.querySelector('.lang-pick-name').textContent = currentName;
+    btn.querySelector('.lang-pick-code').textContent = current.toUpperCase();
+    const menu = document.createElement('div');
+    menu.className = 'lang-pick-menu';
+    menu.hidden = true;
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('aria-label', label);
+    LANGS.forEach(([code, name, ccs]) => {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.setAttribute('role', 'menuitemradio');
+      item.setAttribute('aria-checked', code === current ? 'true' : 'false');
+      item.lang = code;
+      const n = document.createElement('span');
+      n.dir = code === 'ar' ? 'rtl' : 'ltr';
+      n.textContent = name;
+      item.appendChild(n);
+      if (ccs) {
+        const where = document.createElement('small');
+        where.textContent = ccs.split(',').map(countryName).join(', ');
+        item.appendChild(where);
+      }
+      item.addEventListener('click', () => choose(code));
+      menu.appendChild(item);
+    });
+    btn.addEventListener('click', event => {
+      event.stopPropagation();
+      const opening = menu.hidden;
+      closeAll();
+      menu.hidden = !opening;
+      btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (opening) menu.querySelector('[aria-checked="true"]')?.focus();
+    });
+    menus.push([btn, menu]);
+    wrap.append(btn, menu);
+    return wrap;
+  }
+  const right = document.querySelector('.masthead-right');
+  if (right) right.insertBefore(build(false), right.firstChild);
+  const mobileAbout = document.querySelector('.mobile-masthead .asj-info--m');
+  if (mobileAbout) mobileAbout.after(build(true));
+  document.addEventListener('click', event => { if (!event.target.closest('.lang-pick')) closeAll(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeAll(); });
+}());
+
+// The page's own labels in the reader's language. They are written all over app.js, so
+// rather than thread a lookup through every renderer, this swaps any text node that is
+// exactly one of the language file's labels (its "app" block, keyed by the English), a
+// country or topic name, or a label with numbers in it ("241 stories"). Parts joined by
+// " · " are swapped one by one ("Business · Nigeria"). The Ask the desk panel and form
+// fields are left alone, because they read their own text back. The headline of a story
+// still in English gets data-en-tag, which styles.css shows as a small "In English" tag.
+(function langLabels() {
+  if (!LANG) return;
+  const app = LANG.app || {};
+  const exact = new Map();
+  const patterns = [];
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const [en, local] of Object.entries(app)) {
+    if (!local) continue;
+    if (/\{[ns]\}/.test(en)) {
+      const re = new RegExp('^' + esc(en).replace(/\\\{n\\\}/g, '(\\d[\\d,.]*)').replace(/\\\{s\\\}/g, '(.+?)') + '$');
+      patterns.push({ re, local });
+    } else exact.set(en, local);
+  }
+  for (const [code, info] of Object.entries(COUNTRY_INFO)) {
+    const name = LANG.countries && LANG.countries[code];
+    if (name && info.name) exact.set(info.name, name);
+  }
+  for (const [en, local] of Object.entries(LANG.topics || {})) if (local) exact.set(en, local);
+  function word(t) {
+    if (exact.has(t)) return exact.get(t);
+    for (const p of patterns) {
+      const m = p.re.exec(t);
+      if (!m) continue;
+      let i = 1;
+      return p.local.replace(/\{[ns]\}/g, k => {
+        const v = m[i++] || '';
+        return k === '{s}' ? (exact.get(v) || v) : v;
+      });
+    }
+    return null;
+  }
+  function translate(t) {
+    const w = word(t);
+    if (w != null) return w;
+    if (t.indexOf(' · ') > 0) {
+      let hit = false;
+      const out = t.split(' · ').map(part => {
+        const p = word(part);
+        if (p == null) return part;
+        hit = true;
+        return p;
+      });
+      if (hit) return out.join(' · ');
+    }
+    return null;
+  }
+  const enTag = app['In English'] || 'In English';
+  const SKIP = 'script,style,textarea,input,select,option,.ask-panel,.lang-pick-menu,#africa-pop';
+  const mine = new WeakMap();
+  function fix(node) {
+    const raw = node.nodeValue;
+    if (!raw || raw.length > 200 || !/[A-Za-z]/.test(raw) || mine.get(node) === raw) return;
+    const t = raw.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    const el = node.parentElement;
+    if (!el || el.closest(SKIP)) return;
+    if (ASJ_LANG_EN.has(t)) {
+      el.setAttribute('data-en-tag', enTag);
+      el.lang = 'en';
+      return;
+    }
+    const out = translate(t);
+    if (out == null || out === t) return;
+    const value = raw.match(/^\s*/)[0] + out + raw.match(/\s*$/)[0];
+    mine.set(node, value);
+    node.nodeValue = value;
+  }
+  function walk(root) {
+    if (root.nodeType === 3) { fix(root); return; }
+    if (root.nodeType !== 1) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) fix(n);
+  }
+  walk(document.body);
+  new MutationObserver(records => {
+    for (const r of records) {
+      if (r.type === 'characterData') fix(r.target);
+      else r.addedNodes.forEach(walk);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
 }());
 
 // Ask the desk (1 Dec 2026): a floating button (bottom right by default; readers can drag it) that
@@ -3381,7 +3601,8 @@ function mountReaderKit(args) {
   // Listen (story-kit.js mountListen): the browser reads the story aloud. Hidden where
   // the browser has no speech.
   const listen = document.getElementById('story-reader-listen');
-  if (listen && window.ASJ_STORY_KIT.mountListen) {
+  // A translated story has no recording and the browser's voice reads English: no Listen.
+  if (listen && window.ASJ_STORY_KIT.mountListen && !o.translated) {
     try { window.ASJ_STORY_KIT.mountListen(listen, () => [o.headline, o.dek].concat(o.paragraphs || []), { audioKey: o.slug ? o.cc + '/' + o.slug : '' }); } catch {}
   }
 }
@@ -3418,7 +3639,9 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
       document.body.classList.remove('asj-waiting');
       openStoryReader(story, context, sourceElement, { ...options, proseTried: true });
     };
-    if (window.ASJ_SAVE_DATA && !options.proseTried) {
+    // In another language the story's own page is the English one, so read the
+    // translated prose from the language file instead.
+    if (window.ASJ_SAVE_DATA && !options.proseTried && !LANG) {
       // Data saver: this one story's page (~4 KB) rather than every story's prose
       // (~146 KB). Fall back to the full file only if the page cannot be read.
       fetchStoryParagraphs(story, context.countryCode).then(ok => {
@@ -3463,6 +3686,20 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   const dek = document.getElementById('story-reader-dek');
   dek.textContent = story.dek || '';
   dek.hidden = !story.dek;
+  // In another language: say the story was machine-translated, or that it is still in
+  // English because its translation is not in yet.
+  let langNote = document.getElementById('story-reader-langnote');
+  if (LANG) {
+    if (!langNote) {
+      langNote = document.createElement('p');
+      langNote.id = 'story-reader-langnote';
+      langNote.className = 'story-reader-langnote';
+      dek.parentNode.insertBefore(langNote, dek.nextSibling);
+    }
+    langNote.textContent = story.lang ? (LANG.note || '') : ((LANG.app && LANG.app['In English']) || 'In English');
+    langNote.lang = story.lang ? LANG.code : 'en';
+    langNote.hidden = !langNote.textContent;
+  }
   const meta = [];
   if (published) meta.push('<span><b>' + escapeHtml(formatShortDate(published) || String(published).slice(0, 10)) + '</b></span>');
   meta.push('<span><b>' + readMinutes + ' min</b> read</span>');
@@ -3470,7 +3707,7 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   // 'high confidence' was the desk's own grade of its draft, not something a reader can use.
   if (readerLens !== 'general') meta.push('<span>' + escapeHtml(audienceLabel(readerLens)) + '</span>');
   document.getElementById('story-reader-meta').innerHTML = meta.join('');
-  mountReaderKit({ cc: context.countryCode || '', country, headline: story.headline, dek: story.dek || '', paragraphs, topic, slug: story.slug || '' });
+  mountReaderKit({ cc: context.countryCode || '', country, headline: story.headline, dek: story.dek || '', paragraphs, topic, slug: story.slug || '', translated: !!story.lang });
   document.getElementById('story-reader-copy').innerHTML = paragraphs
     .map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join('');
   const why = document.getElementById('story-reader-why');
@@ -3612,7 +3849,8 @@ function readerShareUrl(record) {
   shareUrl.hash = '';
   const shareCc = record.context?.countryCode;
   if (story.slug && shareCc) {
-    shareUrl.pathname = '/' + shareCc + '/' + story.slug + '/';
+    // A translated story shares its page in that language (same slug, under its folder).
+    shareUrl.pathname = (story.lang && LANG ? '/' + LANG.path : '') + '/' + shareCc + '/' + story.slug + '/';
   } else {
     // No page of its own: a hand-written brief with no articleId, or an edition older
     // than the retention window. The app link still opens the right story.
@@ -8434,6 +8672,8 @@ if (new URLSearchParams(location.search).has('sweep')) {
         merged++;
       }
     }
+    // The merge wrote the English prose over every story; put the translation back.
+    applyLang();
     hydrateBriefs(AI_BRIEFS);
     window.ASJ_FULL_LOADED = true;
     // Search matches against a folded haystack built when the index was built, and it
@@ -8446,11 +8686,20 @@ if (new URLSearchParams(location.search).has('sweep')) {
   function start() {
     if (started) return;
     started = true;
-    if (window.UNITED_AFRICA_BRIEFS_FULL) { merge(window.UNITED_AFRICA_BRIEFS_FULL); settle(true); return; }
+    // In another language, that language's prose loads alongside the English. If it
+    // fails, translated stories keep the English paragraphs rather than none.
+    const langFull = !LANG || window.ASJ_LANG_FULL ? Promise.resolve() : new Promise(done => {
+      const l = document.createElement('script');
+      l.src = 'data/lang-' + LANG.code + '-full.js?v=' + (window.ASJ_ASSET_VERSION || '1');
+      l.async = true;
+      l.onload = l.onerror = () => done();
+      document.head.appendChild(l);
+    });
+    if (window.UNITED_AFRICA_BRIEFS_FULL) { langFull.then(() => { merge(window.UNITED_AFRICA_BRIEFS_FULL); settle(true); }); return; }
     const s = document.createElement('script');
     s.src = 'data/briefs-full.js?v=' + (window.ASJ_ASSET_VERSION || '1');
     s.async = true;
-    s.onload = () => { merge(window.UNITED_AFRICA_BRIEFS_FULL); settle(true); };
+    s.onload = () => langFull.then(() => { merge(window.UNITED_AFRICA_BRIEFS_FULL); settle(true); });
     // A failed load is not fatal: headlines, deks and citations still render, and an
     // opened story falls back to its dek. Better a thin paper than a blank one.
     s.onerror = () => { window.ASJ_FULL_LOADED = false; settle(false); };

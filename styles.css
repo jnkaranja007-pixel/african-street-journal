@@ -2113,6 +2113,34 @@ html.ticker-js .ticker,.ticker{animation:none!important}
   .ask-open .ask-fab{display:none}
 }
 @media print{.ask-fab,.ask-panel{display:none!important}}
+
+/* The language menu (langPicker in app.js) and the page in another language (1 Dec 2026). */
+.lang-pick{position:relative;display:inline-flex;flex:none}
+.lang-pick-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 8px;border:1px solid rgba(var(--ink-rgb),.2);border-radius:999px;background:none;color:var(--text);font:600 13px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;white-space:nowrap}
+.lang-pick-btn:hover,.lang-pick-btn:focus-visible,.lang-pick-btn[aria-expanded="true"]{border-color:var(--front-green);color:var(--front-green);outline:none}
+.lang-pick-btn svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--front-green);stroke-width:1.8;stroke-linejoin:round}
+.lang-pick-caret{font-size:10px;opacity:.7}
+.lang-pick-code{display:none}
+.lang-pick-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex;flex-direction:column;min-width:210px;padding:6px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.lang-pick-menu[hidden]{display:none}
+.lang-pick-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:40px;justify-content:center;padding:6px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:500 15px/1.25 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:start;cursor:pointer}
+.lang-pick-menu button:hover,.lang-pick-menu button:focus-visible{background:var(--surface-raised);color:var(--front-green);outline:none}
+.lang-pick-menu button[aria-checked="true"]{color:var(--front-green);font-weight:700}
+.lang-pick-menu small{color:var(--text-dim);font-size:12px;font-weight:400}
+@media (max-width:640px){
+  .lang-pick--m{margin-inline-end:auto}
+  .lang-pick--m .lang-pick-btn{min-height:30px;padding:0 8px 0 6px;font:700 10px/1 var(--mono);letter-spacing:.12em}
+  .lang-pick--m .lang-pick-name{display:none}
+  .lang-pick--m .lang-pick-code{display:inline}
+  .lang-pick--m .lang-pick-menu{left:0;right:auto}
+}
+/* A story whose translation is not in yet, shown in English. */
+[data-en-tag]::after{content:attr(data-en-tag);display:inline-block;margin-inline-start:8px;padding:2px 5px;border:1px solid var(--rule);border-radius:4px;color:var(--text-dim);font:600 10px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
+.story-reader-langnote{margin:10px 0 0;color:var(--text-dim);font:13px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+.story-reader-langnote[hidden]{display:none}
+/* Arabic in a left-to-right page: each paragraph and heading takes its direction from
+   its own text, so Arabic reads right to left and English names stay in order. */
+.lang-rtl :is(h1,h2,h3,h4,p,li,blockquote){unicode-bidi:plaintext}
 .ask-hint{color:var(--text-dim);font-size:13.5px}
 .ask-answer{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--front-green);background:var(--surface-raised);border-radius:0 10px 10px 0}
 .ask-answer p{margin:0 0 8px;color:var(--text)}

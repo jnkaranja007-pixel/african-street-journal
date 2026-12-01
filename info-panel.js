@@ -423,12 +423,16 @@
   var m = /^\/([a-z]{2})\/([a-z0-9-]+\/)?$/.exec(path);
   var country = m && paths.indexOf(m[1]) < 0 ? m[1] : '';
 
-  function offered(e) { return e.code !== lang && (!e.regional || e.countries.indexOf(country) >= 0); }
+  // On the front page a language is a setting of the page itself (app.js langPicker), so
+  // its links reopen the front page in that language instead of leaving for the edition.
+  var HOME = /^\/(index\.html)?$/.test(location.pathname);
+  function offered(e) { return e.code !== lang && (HOME || !e.regional || e.countries.indexOf(country) >= 0); }
   function twin(code) {
     var l = document.querySelector('link[rel="alternate"][hreflang="' + code + '"]');
     return l ? l.getAttribute('href') : '';
   }
   function target(e) {
+    if (HOME) return '/?lang=' + e.code + location.hash;
     return twin(e.code) || (country ? '/' + e.path + '/' + country + '/' : '/' + e.path + '/');
   }
   function relabel() {
@@ -451,6 +455,11 @@
       if (!row) {
         row = document.createElement('div'); row.className = 'asj-langs';
         var label = document.createElement('span'); label.textContent = W.languages; row.appendChild(label);
+        if (HOME && lang !== 'en') {
+          var en = document.createElement('a');
+          en.lang = 'en'; en.textContent = 'English'; en.href = '/?lang=en' + location.hash;
+          row.appendChild(en);
+        }
         EDITIONS.forEach(function (e) {
           if (!offered(e)) return;
           var a = document.createElement('a');
@@ -578,7 +587,7 @@
     var tag = '<span class="asj-new-tag">NEW</span>';
     if (e) {
       var a = document.createElement('a');
-      a.href = '/' + e.path + '/'; a.lang = e.code; a.hreflang = e.code;
+      a.href = '/?lang=' + e.code; a.lang = e.code; a.hreflang = e.code;
       a.innerHTML = tag + '<span dir="' + e.dir + '"></span><span aria-hidden="true"> \u2192</span>';
       a.querySelector('[dir]').textContent = e.read;
       wrap.appendChild(a);
@@ -588,7 +597,7 @@
       var list = document.createElement('div'); list.className = 'asj-new-list'; list.hidden = true;
       EDITIONS.forEach(function (ed) {
         var l = document.createElement('a');
-        l.href = '/' + ed.path + '/'; l.lang = ed.code; l.hreflang = ed.code; l.dir = ed.dir; l.textContent = ed.name;
+        l.href = '/?lang=' + ed.code; l.lang = ed.code; l.hreflang = ed.code; l.dir = ed.dir; l.textContent = ed.name;
         list.appendChild(l);
       });
       b.addEventListener('click', function () {
