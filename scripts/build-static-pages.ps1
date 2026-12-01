@@ -241,7 +241,7 @@ article .dek{margin:0 0 12px}
 @media (max-width:520px){.story-head h1{font-size:26px!important;line-height:1.16!important;margin:10px 0!important}.story-head .dek{font-size:17px!important;line-height:1.45!important}.story-head .byline{font-size:15px!important;line-height:1.5!important}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=150" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=151" defer></script>'
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
 $socialWhatsapp = ''; $socialTelegram = ''; $socialBluesky = ''; $socialX = ''; $socialXHandle = ''; $socialInstagram = ''; $socialYoutube = ''
@@ -653,7 +653,7 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=150">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=151">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -939,7 +939,7 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=150">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=151">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1148,7 +1148,7 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=150">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=151">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1224,7 +1224,7 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=150">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=151">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1259,7 +1259,7 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=150">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=151">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1345,7 +1345,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=150">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=151">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -1414,7 +1414,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=150">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=151">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

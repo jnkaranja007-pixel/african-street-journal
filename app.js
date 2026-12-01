@@ -643,16 +643,10 @@ if (editionLineEl && AI_BRIEFS_AT) {
   el.hidden = false;
 }());
 
-// Ask: a question box on the front page (30 Nov 2026, after grok.com). It answers from
-// our own stories, with no model call: the question opens the Wire's search, which keeps
-// the meaningful words of a question when the whole phrase matches nothing.
-(function homeAsk() {
-  const form = document.getElementById('home-ask');
-  const input = document.getElementById('home-ask-input');
-  if (!form || !input) return;
-  // Wide screens: the Ask box, the numbers and the NEW pill take the empty column left of
-  // the map, opposite the top stories, so the map keeps its full height (above them they
-  // cost a 768px laptop a quarter of the map). Narrower screens keep them above the map.
+// Wide screens: the NEW pill and the numbers take the empty column left of the map,
+// opposite the top stories, so the map keeps its full height (above them they cost a
+// 768px laptop a quarter of the map). Narrower screens keep them above the map.
+(function homeTools() {
   const wide = window.matchMedia('(min-width:1080px)');
   const row = document.querySelector('.landing-stage-row');
   const lead = document.querySelector('.home-lead');
@@ -665,11 +659,9 @@ if (editionLineEl && AI_BRIEFS_AT) {
     if (wide.matches) {
       if (pill) tools.appendChild(pill);
       if (stats) tools.appendChild(stats);
-      tools.appendChild(form);
       row.insertBefore(tools, row.firstChild);
     } else {
       if (stats) lead.appendChild(stats);
-      lead.appendChild(form);
       const block = document.querySelector('.title-block');
       if (pill && block) block.insertBefore(pill, block.firstChild);
       tools.remove();
@@ -677,16 +669,247 @@ if (editionLineEl && AI_BRIEFS_AT) {
   }
   place();
   if (wide.addEventListener) wide.addEventListener('change', place);
-  form.addEventListener('submit', (event) => {
+  // info-panel.js adds the NEW pill after this runs.
+  setTimeout(place, 50);
+}());
+
+// Ask the desk (1 Dec 2026): a floating button in the middle of the front page that
+// answers questions about the continent's news. It replaced the inline Ask box, which
+// the owner wanted as a "support agent". It answers from this edition's own stories,
+// with links, and no model call: every line it shows is a headline or summary the desk
+// published, so it cannot invent a fact. An AI-written answer would need a server-side
+// key (a Cloudflare worker) and a running cost; that is the owner's call.
+(function askDesk() {
+  if (!document.querySelector('.landing-core')) return;
+  const TOPIC_WORDS = {
+    politics: 'Politics', election: 'Politics', elections: 'Politics', government: 'Politics', parliament: 'Politics', president: 'Politics',
+    security: 'Security', conflict: 'Security', war: 'Security', attack: 'Security', military: 'Security',
+    business: 'Business', economy: 'Business', economic: 'Business', trade: 'Business', money: 'Business', investment: 'Business', investors: 'Business',
+    markets: 'Business', market: 'Business', stocks: 'Business', shares: 'Business', inflation: 'Business', currency: 'Business', banks: 'Business',
+    sport: 'Sport', sports: 'Sport', football: 'Sport', athletics: 'Sport',
+    tech: 'Tech', technology: 'Tech', digital: 'Tech', startups: 'Tech', startup: 'Tech', fintech: 'Tech',
+    climate: 'Climate', weather: 'Climate', drought: 'Climate', floods: 'Climate', environment: 'Climate', energy: 'Climate',
+    agriculture: 'Agriculture', farming: 'Agriculture', farmers: 'Agriculture', farm: 'Agriculture', food: 'Agriculture', crops: 'Agriculture',
+    culture: 'Culture', music: 'Culture', film: 'Culture', arts: 'Culture',
+    health: 'Health', hospital: 'Health', disease: 'Health', outbreak: 'Health',
+    education: 'Education', schools: 'Education', school: 'Education', university: 'Education', students: 'Education'
+  };
+  const MARKET_WORDS = new Set(['markets', 'market', 'stocks', 'shares', 'exchange', 'nse', 'jse', 'ngx', 'brvm', 'currency', 'currencies', 'shilling', 'naira', 'rand', 'cedi']);
+  const TOP_WORDS = /^(top|headlines?|today|latest|main|big|biggest|front|news|happening|what)$/;
+  let index = null;
+  let countryNames = null;
+
+  function buildIndex() {
+    if (index) return index;
+    index = [];
+    for (const [code, list] of Object.entries(AI_BRIEFS || {})) {
+      const info = COUNTRY_INFO[code];
+      if (!info || !Array.isArray(list)) continue;
+      list.forEach((story, rank) => {
+        if (!story || !story.headline) return;
+        const published = story.published || AI_BRIEFS_DATES[code] || AI_BRIEFS_AT || '';
+        index.push({
+          code, story, rank,
+          country: info.name,
+          topic: story.topic || 'News',
+          date: published,
+          head: foldForSearch(story.headline + ' ' + (story.dek || '')),
+          hay: storySearchHaystack(story, { country: info.name }),
+          score: storyLensRank(story, 'general', rank),
+          key: registerStory(story, { countryCode: code, country: info.name, published, rank })
+        });
+      });
+    }
+    // A country whose desk has not filed for a week keeps its old stories; they go last.
+    const reference = AI_BRIEFS_AT ? Date.parse(AI_BRIEFS_AT) : Date.now();
+    index.forEach(it => { it.stale = calendarDaysBefore(it.date, reference) >= 7; });
+    index.sort((a, b) => (a.stale - b.stale) || b.score - a.score || a.rank - b.rank);
+    countryNames = Object.entries(COUNTRY_INFO).flatMap(([code, info]) => {
+      const names = [foldForSearch(info.name)];
+      if (info.capital) names.push(foldForSearch(info.capital));
+      return names.filter(n => n && n.length >= 3).map(n => ({ code, n }));
+    }).sort((a, b) => b.n.length - a.n.length);
+    return index;
+  }
+
+  // Which countries a question names, by country or capital ("Nairobi" is Kenya).
+  function countriesIn(folded) {
+    const found = new Set();
+    let rest = ' ' + folded.replace(/[^\p{L}\p{N}\s-]/gu, ' ') + ' ';
+    for (const { code, n } of countryNames) {
+      const at = rest.indexOf(' ' + n + ' ');
+      if (at >= 0) { found.add(code); rest = rest.slice(0, at) + ' ' + rest.slice(at + n.length + 1); }
+    }
+    return { codes: [...found], rest: rest.trim() };
+  }
+
+  function answer(question) {
+    const all = buildIndex();
+    const folded = foldForSearch(question);
+    const { codes, rest } = countriesIn(folded);
+    const words = askTerms(rest);
+    const topics = [...new Set(words.map(w => TOPIC_WORDS[w]).filter(Boolean))];
+    const markets = words.some(w => MARKET_WORDS.has(w));
+    const terms = words.filter(w => !TOPIC_WORDS[w] && !TOP_WORDS.test(w));
+    const where = codes.map(c => COUNTRY_INFO[c].name);
+    let pool = all;
+    if (codes.length) pool = pool.filter(it => codes.includes(it.code));
+    let lead;
+    let hits;
+    if (terms.length) {
+      // Every word, headline matches first; then the most words, so a question is never a dead end.
+      const scored = pool.map(it => ({
+        it,
+        n: terms.filter(t => it.hay.includes(t)).length,
+        h: terms.filter(t => it.head.includes(t)).length,
+        t: topics.includes(it.topic) ? 1 : 0
+      })).filter(x => x.n > 0);
+      scored.sort((a, b) => b.n - a.n || b.h - a.h || b.t - a.t || (a.it.stale - b.it.stale) || b.it.score - a.it.score);
+      const full = scored.filter(x => x.n === terms.length);
+      hits = (full.length ? full : scored).map(x => x.it);
+      const about = '\u201c' + terms.join(' ') + '\u201d' + (where.length ? ' in ' + listWords(where) : '');
+      lead = !hits.length ? 'Nothing in this edition on ' + about + '.'
+        : full.length ? 'What this edition has on ' + about + ':'
+        : 'Nothing matches every word of ' + about + '. The closest stories:';
+      if (!hits.length && (topics.length || codes.length)) {
+        hits = pool.filter(it => !topics.length || topics.includes(it.topic));
+        if (hits.length) lead += ' Here is the latest ' + (topics.length ? listWords(topics).toLowerCase() : 'news') + (where.length ? ' from ' + listWords(where) : '') + ' instead:';
+      }
+    } else if (topics.length) {
+      hits = pool.filter(it => topics.includes(it.topic));
+      lead = hits.length ? 'Latest ' + listWords(topics).toLowerCase() + (where.length ? ' from ' + listWords(where) : '') + ':'
+        : 'No ' + listWords(topics).toLowerCase() + ' stories' + (where.length ? ' from ' + listWords(where) : '') + ' in this edition.';
+      if (!hits.length && codes.length) { hits = pool; lead += ' Here is what ' + listWords(where) + ' has:'; }
+    } else if (codes.length) {
+      hits = pool;
+      lead = hits.length ? 'The latest from ' + listWords(where) + ':' : 'No stories from ' + listWords(where) + ' in this edition yet.';
+    } else {
+      hits = all;
+      lead = 'Top stories in this edition:';
+    }
+    // The Wire takes a topic and a search; the whole question would match nothing there.
+    const wireTopic = topics.length === 1 && hits && hits.every(it => it.topic === topics[0]) ? topics[0] : 'All';
+    return { lead, hits: hits || [], markets, codes, wireTopic, wireQuery: terms.concat(where).join(' ') };
+  }
+
+  function listWords(list) {
+    return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
+  }
+  function shortDay(date) {
+    const t = Date.parse(date);
+    return Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+  }
+
+  // The button and the panel, built once.
+  const fab = document.createElement('button');
+  fab.type = 'button';
+  fab.className = 'ask-fab';
+  fab.setAttribute('aria-haspopup', 'dialog');
+  fab.setAttribute('aria-expanded', 'false');
+  fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>Ask the desk</span>';
+  const panel = document.createElement('section');
+  panel.className = 'ask-panel';
+  panel.hidden = true;
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Ask the desk about Africa\u2019s news');
+  panel.innerHTML =
+    '<header class="ask-head"><div><p class="ask-title">Ask the desk</p><p class="ask-sub">Answers from today\u2019s ASJ stories, with links</p></div>' +
+    '<button type="button" class="ask-close" aria-label="Close">\u00d7</button></header>' +
+    '<div class="ask-log" aria-live="polite"></div>' +
+    '<div class="ask-chips"></div>' +
+    '<form class="ask-form" role="search"><input type="search" class="ask-input" placeholder="Ask about any country or topic" aria-label="Your question" autocomplete="off" enterkeyhint="send">' +
+    '<button type="submit" aria-label="Ask">\u2192</button></form>';
+  document.body.appendChild(fab);
+  document.body.appendChild(panel);
+  const log = panel.querySelector('.ask-log');
+  const chips = panel.querySelector('.ask-chips');
+  const form = panel.querySelector('.ask-form');
+  const input = panel.querySelector('.ask-input');
+
+  function say(cls, html) {
+    const p = document.createElement('div');
+    p.className = 'ask-msg ' + cls;
+    p.innerHTML = html;
+    log.appendChild(p);
+    return p;
+  }
+  function reply(question) {
+    const asked = say('ask-me', escapeHtml(question));
+    const res = answer(question);
+    const shown = res.hits.slice(0, 5);
+    let html = '<p>' + escapeHtml(res.lead) + '</p>';
+    if (shown.length) {
+      html += '<ol class="ask-list">' + shown.map(it =>
+        '<li><button type="button" class="ask-story" data-key="' + escapeHtml(it.key) + '">' + escapeHtml(it.story.headline) + '</button>' +
+        '<span class="ask-meta">' + escapeHtml([it.country, it.topic === 'News' ? '' : it.topic, shortDay(it.date)].filter(Boolean).join(' \u00b7 ')) + '</span></li>'
+      ).join('') + '</ol>';
+    }
+    const more = [];
+    if (res.hits.length > shown.length) more.push('<button type="button" class="ask-link" data-wire="' + escapeHtml(res.wireQuery) + '" data-topic="' + escapeHtml(res.wireTopic) + '">More in the Wire</button>');
+    if (res.markets) more.push('<a class="ask-link" href="/markets/">Stock markets and currencies</a>');
+    if (res.codes.length === 1) more.push('<button type="button" class="ask-link" data-country="' + escapeHtml(res.codes[0]) + '">' + escapeHtml(COUNTRY_INFO[res.codes[0]].name) + '\u2019s page</button>');
+    if (!shown.length) more.push('<span class="ask-hint">Try a country, a capital or a topic below.</span>');
+    if (more.length) html += '<p class="ask-more">' + more.join('') + '</p>';
+    say('ask-them', html);
+    // The question goes to the top of the log, so the answer under it reads from its start.
+    log.scrollTop = Math.max(0, asked.offsetTop - log.offsetTop - 8);
+  }
+  function fillChips() {
+    // The countries with the most in this edition, so every chip has an answer.
+    const counts = Object.entries(AI_BRIEFS || {}).filter(([c, l]) => COUNTRY_INFO[c] && Array.isArray(l) && l.length)
+      .sort((a, b) => b[1].length - a[1].length).slice(0, 3).map(([c]) => COUNTRY_INFO[c].name);
+    const list = ['Top stories', 'Business and markets', 'Farming'].concat(counts, ['Health', 'Tech']);
+    chips.innerHTML = list.map(q => '<button type="button" class="ask-chip">' + escapeHtml(q) + '</button>').join('');
+  }
+  function open() {
+    if (!panel.hidden) return;
+    if (!log.childElementCount) {
+      say('ask-them', '<p>Ask about a country, a topic or a person in the news. I answer from this edition\u2019s ' +
+        buildIndex().length + ' stories, written and checked by the desk, with a link to each one.</p>');
+      fillChips();
+    }
+    panel.hidden = false;
+    fab.setAttribute('aria-expanded', 'true');
+    document.documentElement.classList.add('ask-open');
+    // A phone keyboard over an empty panel hides the chips; focus only with a real keyboard.
+    if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) input.focus();
+  }
+  function close() {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    fab.setAttribute('aria-expanded', 'false');
+    document.documentElement.classList.remove('ask-open');
+    fab.focus();
+  }
+  fab.addEventListener('click', () => (panel.hidden ? open() : close()));
+  panel.querySelector('.ask-close').addEventListener('click', close);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden && !storyReader?.classList.contains('open')) close();
+  });
+  form.addEventListener('submit', event => {
     event.preventDefault();
     const q = input.value.trim();
-    if (!q || !window.__wireOpen) return;
-    // Inside the tap or the Enter key, so iOS keeps the keyboard for a follow-up.
-    window.__wireOpen('All', { focusSearch: true });
-    const box = document.getElementById('wire-search-input');
-    if (box) { box.value = q; box.dispatchEvent(new Event('input', { bubbles: true })); }
+    if (!q) return;
     input.value = '';
-    input.blur();
+    reply(q);
+  });
+  chips.addEventListener('click', event => {
+    const chip = event.target.closest('.ask-chip');
+    if (chip) reply(chip.textContent);
+  });
+  log.addEventListener('click', event => {
+    const story = event.target.closest('.ask-story');
+    if (story) { openRegisteredStory(story.dataset.key, story); return; }
+    const wire = event.target.closest('[data-wire]');
+    if (wire && window.__wireOpen) {
+      close();
+      window.__wireOpen(wire.dataset.topic || 'All', { focusSearch: false });
+      const box = document.getElementById('wire-search-input');
+      if (box) { box.value = wire.dataset.wire; box.dispatchEvent(new Event('input', { bubbles: true })); }
+      return;
+    }
+    const country = event.target.closest('[data-country]');
+    if (country && typeof openCountry === 'function') { close(); openCountry(country.dataset.country); }
   });
 }());
 

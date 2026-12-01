@@ -168,10 +168,14 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (!/compare=ke,ug,tz/.test(cmp.search)) fail('Compare address lost its countries ' + cmp.search);
   await pg.goto(BASE + 'markets/', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
   const mk = await pg.evaluate(() => ({ idx: document.querySelectorAll('#mk-idx tbody tr').length, fx: document.querySelectorAll('#mk-fx tbody tr').length,
-    overflow: document.documentElement.scrollWidth > innerWidth, text: document.body.innerText }));
+    overflow: document.documentElement.scrollWidth > innerWidth, text: document.body.innerText,
+    // The box clips: a figure past its edge does not widen the page, so the overflow test misses it.
+    moversOut: (() => { const box = document.getElementById('mk-movers'); if (!box || box.hidden) return 0; const r = box.getBoundingClientRect().right;
+      return [...box.querySelectorAll('.mk-val')].filter(v => v.getBoundingClientRect().right > r + 0.5).length; })() }));
   if (mk.idx < 10) fail('markets page shows ' + mk.idx + ' indices');
   if (mk.fx < 35) fail('markets page shows ' + mk.fx + ' currencies');
   if (mk.overflow) fail('markets page overflows a phone');
+  if (mk.moversOut) fail(mk.moversOut + ' biggest-mover figures run past their box');
   for (const bad of ['NaN', 'undefined', 'Infinity']) if (mk.text.includes(bad)) fail('markets page shows "' + bad + '"');
   // Story pages on a phone (iPhone 13's 390x664 visible area): Listen on the topic row,
   // share after the body, every outlet in the byline, and the opening sentence on the
@@ -182,7 +186,10 @@ for (const mode of ['save-data', 'prose-fails']) {
     if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ status: 200, contentType: types[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
-  const storyDirs = fs.readdirSync(path.join(root, 'ke'), { withFileTypes: true }).filter(d => d.isDirectory() && fs.existsSync(path.join(root, 'ke', d.name, 'index.html'))).map(d => d.name).sort().slice(0, 10);
+  // Redirect pages (a withdrawn or repeated story pointing at the one that stands) have no
+  // story to measure; they carry a meta refresh and nothing else.
+  const isRedirect = dir => /http-equiv="refresh"/.test(fs.readFileSync(path.join(root, 'ke', dir, 'index.html'), 'utf8').slice(0, 2000));
+  const storyDirs = fs.readdirSync(path.join(root, 'ke'), { withFileTypes: true }).filter(d => d.isDirectory() && fs.existsSync(path.join(root, 'ke', d.name, 'index.html'))).map(d => d.name).filter(d => !isRedirect(d)).sort().slice(0, 10);
   let firstShown = 0;
   for (const dir of storyDirs) {
     await pg.goto(BASE + 'ke/' + dir + '/', { waitUntil: 'load' }); await pg.waitForTimeout(700);

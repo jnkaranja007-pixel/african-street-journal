@@ -10,7 +10,7 @@
 // v16. Nothing broke - the fetch handler matches with ignoreSearch, and GitHub Pages
 // ignores query strings - but the numbers lied, and a version that lies is worse than
 // no version. Bump V alone; index.html's ?v= must match it.
-const V = '150';
+const V = '151';
 const CACHE = 'asj-v' + V;
 // briefs-full.js (~500 KB of prose) is no longer precached on install; app.js fetches
 // it after first paint and the network-first handler caches it then.
@@ -93,19 +93,31 @@ self.addEventListener('fetch', event => {
     return response;
   });
   event.waitUntil(network.catch(() => {}));
+  // When the cached copy answered and the network turns up later with a fresh one, the
+  // page is showing old figures or stories with no way to know. Tell it, so it can offer
+  // a refresh (info-panel.js shows the pill). Pages and data files only.
+  let servedCache = false;
   event.respondWith(new Promise(resolve => {
     let settled = false;
     let timer = 0;
-    const settle = response => {
+    const settle = (response, fromCache) => {
       if (settled || !response) return;
       settled = true;
+      servedCache = !!fromCache;
       clearTimeout(timer);
       resolve(response);
     };
     const cached = () => caches.match(event.request, { ignoreSearch: true });
     // Past this, with a copy in hand, the reader would be staring at nothing. With no
     // copy, keep waiting for the network.
-    timer = setTimeout(() => { cached().then(settle); }, NETWORK_WAIT_MS);
+    timer = setTimeout(() => { cached().then(hit => settle(hit, true)); }, NETWORK_WAIT_MS);
     network.then(settle).catch(() => cached().then(hit => settle(hit || Response.error())));
   }));
+  if (/\.(?:html|js|json)$|\/$/.test(url.pathname)) {
+    event.waitUntil(network.then(response => {
+      if (!servedCache || !response.ok) return;
+      const id = event.resultingClientId || event.clientId;
+      return id && self.clients.get(id).then(client => client && client.postMessage({ type: 'asj-newer', path: url.pathname }));
+    }).catch(() => {}));
+  }
 });

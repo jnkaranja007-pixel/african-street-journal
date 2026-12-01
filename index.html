@@ -72,7 +72,7 @@ function asjAnalytics() {
   }
 }
 </script>
-<script src="data/analytics-config.js?v=150" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
+<script src="data/analytics-config.js?v=151" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <!-- Data saver: with Save-Data on, or on 3G and slower, the decorative headline font
      (~60-90 KB on a first visit) is not fetched at all; headlines use Georgia. The same
      test sets window.ASJ_SAVE_DATA in app.js. -->
@@ -103,10 +103,10 @@ function asjAnalytics() {
      immediately and reflow to Playfair when it arrives. The noscript copy keeps the
      original behaviour for a reader with JavaScript off. -->
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"></noscript>
-<link rel="preload" href="app.js?v=150" as="script">
-<link rel="preload" href="data/app-core.js?v=150" as="script">
-<link rel="preload" href="data/briefs.js?v=150" as="script">
-<link rel="stylesheet" href="styles.css?v=150">
+<link rel="preload" href="app.js?v=151" as="script">
+<link rel="preload" href="data/app-core.js?v=151" as="script">
+<link rel="preload" href="data/briefs.js?v=151" as="script">
+<link rel="stylesheet" href="styles.css?v=151">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="/feed.xml">
 </head>
 <body>
@@ -140,14 +140,9 @@ function asjAnalytics() {
       <div class="pop-label">PEOPLE &middot; 55 COUNTRIES</div>
     </div>
 
-    <!-- Today's edition in numbers, and a question box over our own stories. Filled and
-         wired by homeStats and homeAsk in app.js. -->
+    <!-- Today's edition in numbers, filled by homeStats in app.js. Questions go to the
+         floating Ask the desk button (askDesk in app.js). -->
     <div class="home-stats" id="home-stats" hidden></div>
-    <form class="home-ask" id="home-ask" role="search" action="#/wire">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
-      <input type="search" id="home-ask-input" placeholder="Ask about Africa&rsquo;s news" aria-label="Ask about Africa&rsquo;s news" autocomplete="off" enterkeyhint="search">
-      <button type="submit" aria-label="Ask">&rarr;</button>
-    </form>
     </div>
 
     <!-- Today's news on the landing screen: a column beside the map on wide screens,
@@ -506,22 +501,22 @@ function asjAnalytics() {
 
 <div class="asj-install" id="asj-install" role="region" aria-label="Add to home screen" hidden></div>
 
-<script src="data/app-core.js?v=150"></script>
+<script src="data/app-core.js?v=151"></script>
 <!-- One version for every asset. The deferred half is fetched by app.js rather than a
      script tag, so it needs the number too or a code change ships with stale prose. -->
-<script>window.ASJ_ASSET_VERSION='150';</script>
-<script src="data/country-facts.js?v=150" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
-<script src="data/indices.js?v=150" onerror="window.ASJ_INDICES=null"></script>
-<script src="data/briefs.js?v=150" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
-<script src="data/archive/index.js?v=150" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
-<script src="data/supabase-config.js?v=150" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
-<script src="data/newsletter-config.js?v=150" onerror="window.ASJ_NEWSLETTER=null"></script>
-<script src="data/social-config.js?v=150" onerror="window.ASJ_SOCIAL=null"></script>
+<script>window.ASJ_ASSET_VERSION='151';</script>
+<script src="data/country-facts.js?v=151" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
+<script src="data/indices.js?v=151" onerror="window.ASJ_INDICES=null"></script>
+<script src="data/briefs.js?v=151" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
+<script src="data/archive/index.js?v=151" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
+<script src="data/supabase-config.js?v=151" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
+<script src="data/newsletter-config.js?v=151" onerror="window.ASJ_NEWSLETTER=null"></script>
+<script src="data/social-config.js?v=151" onerror="window.ASJ_SOCIAL=null"></script>
 
-<script src="app.js?v=150"></script>
-<script src="story-kit.js?v=150" defer></script>
-<script src="fx-trend.js?v=150" defer></script>
-<script src="country-sidebar.js?v=150" defer></script>
-<script src="/info-panel.js?v=150" defer></script>
+<script src="app.js?v=151"></script>
+<script src="story-kit.js?v=151" defer></script>
+<script src="fx-trend.js?v=151" defer></script>
+<script src="country-sidebar.js?v=151" defer></script>
+<script src="/info-panel.js?v=151" defer></script>
 </body>
 </html>

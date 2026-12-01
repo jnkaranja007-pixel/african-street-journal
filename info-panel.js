@@ -610,3 +610,44 @@
   function later() { setTimeout(start, 0); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later); else later();
 }());
+
+/* The service worker answers from its cache when the network is slow (3.5 s), then
+   tells the page if a fresher copy arrived afterwards (sw.js, 'asj-newer'). Without
+   this a phone on a slow connection kept showing last week's figures as today's.
+   One small pill; a tap reloads, which now gets the fresh copy straight from cache. */
+(function () {
+  'use strict';
+  if (!('serviceWorker' in navigator)) return;
+  var shown = false;
+  function pill() {
+    if (shown || !document.body) return;
+    shown = true;
+    var css = '.asj-newer{position:fixed;left:0;right:0;margin:0 auto;width:max-content;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:3000;display:flex;white-space:nowrap;align-items:center;gap:10px;' +
+      'padding:9px 10px 9px 16px;border-radius:999px;background:var(--c-161616,var(--surface,#161616));color:var(--c-f2f0ed,var(--text,#f2f0ed));border:1px solid var(--c-66bb6a,#66bb6a);' +
+      'box-shadow:0 10px 28px rgba(0,0,0,.45);font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:calc(100vw - 32px)}' +
+      '.asj-newer button{border:0;border-radius:999px;padding:8px 14px;min-height:36px;background:var(--c-66bb6a,#66bb6a);color:#0d0d0d;font:inherit;cursor:pointer}' +
+      '.asj-newer .asj-newer-x{background:none;color:var(--c-a8a39d,#a8a39d);padding:8px 10px;font-size:18px}';
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    var box = document.createElement('div');
+    box.className = 'asj-newer';
+    box.setAttribute('role', 'status');
+    var lang = (document.documentElement.lang || 'en').slice(0, 2);
+    var words = {
+      en: ['Newer news is in', 'Refresh'], fr: ['Des nouvelles plus r\u00e9centes', 'Actualiser'],
+      pt: ['H00e1 not00edcias mais recentes', 'Atualizar'], sw: ['Habari mpya zimefika', 'Onyesha upya'],
+      ar: ['\u0648\u0635\u0644\u062a \u0623\u062e\u0628\u0627\u0631 \u0623\u062d\u062f\u062b', '\u062a\u062d\u062f\u064a\u062b']
+    }[lang] || ['Newer news is in', 'Refresh'];
+    if (/\/markets\//.test(location.pathname) && lang === 'en') words[0] = 'Newer figures are in';
+    var label = document.createElement('span'); label.textContent = words[0];
+    var go = document.createElement('button'); go.type = 'button'; go.textContent = words[1];
+    go.addEventListener('click', function () { location.reload(); });
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'asj-newer-x'; x.setAttribute('aria-label', 'Dismiss'); x.textContent = '\u00d7';
+    x.addEventListener('click', function () { box.remove(); });
+    box.appendChild(label); box.appendChild(go); box.appendChild(x);
+    document.body.appendChild(box);
+  }
+  navigator.serviceWorker.addEventListener('message', function (ev) {
+    if (!ev.data || ev.data.type !== 'asj-newer') return;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pill); else pill();
+  });
+}());
