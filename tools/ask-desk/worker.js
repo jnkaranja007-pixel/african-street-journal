@@ -245,7 +245,7 @@ function check(raw, job) {
   }).filter(Boolean);
   // A reply cut off by the token limit ends mid-sentence ("The government plans QR
   // codes"); the unfinished tail goes.
-  answer = paragraphs.join('\n\n').slice(0, 1400).replace(/\s*[^.!?\]\n]*$/, '').trim();
+  answer = paragraphs.join('\n\n').slice(0, 1400).replace(TAIL, '').trim();
   if (!answer) return { answer: null, reason: 'unverified' };
   return { answer, cited: [...cited], dropped };
 }
