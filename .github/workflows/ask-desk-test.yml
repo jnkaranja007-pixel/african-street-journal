@@ -23,6 +23,8 @@ jobs:
           sparse-checkout: |
             tools/ask-desk
             data/briefs.js
+            data/briefs-sw.json
+            data/briefs-fr.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4
         with:
