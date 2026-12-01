@@ -621,36 +621,13 @@ if (editionLineEl && AI_BRIEFS_AT) {
   }
 }
 
-// The front page's numbers (30 Nov 2026, after spacexsi.com's stat tiles): what today's
-// edition holds, counted from the edition itself. Languages is English plus the eight editions in data/i18n; change it
-// when an edition is added.
-(function homeStats() {
-  const el = document.getElementById('home-stats');
-  if (!el) return;
-  const lists = Object.entries(AI_BRIEFS || {}).filter(([, list]) => Array.isArray(list) && list.length);
-  const stories = lists.reduce((sum, [, list]) => sum + list.length, 0);
-  if (!stories) return;
-  const outlets = new Set();
-  lists.forEach(([, list]) => list.forEach(story => (story.sources || []).forEach(s => {
-    const name = String((s && s.name) || '').trim().toLowerCase();
-    if (name) outlets.add(name);
-  })));
-  // "In this edition", not "today": a quiet country keeps its latest story, so on 30 Nov
-  // 2026 the edition's 215 stories held 125 from that day and one from 18 Nov.
-  const tiles = [[stories, 'stories in this edition'], [lists.length, 'countries covered'], [outlets.size, 'outlets cited'], [9, 'languages']];
-  el.innerHTML = tiles.filter(([n]) => n > 0)
-    .map(([n, label]) => '<span class="home-stat"><b>' + n.toLocaleString('en-GB') + '</b> ' + label + '</span>').join('');
-  el.hidden = false;
-}());
-
-// Wide screens: the NEW pill and the numbers take the empty column left of the map,
+// Wide screens: the NEW pill takes the empty column left of the map,
 // opposite the top stories, so the map keeps its full height (above them they cost a
 // 768px laptop a quarter of the map). Narrower screens keep them above the map.
 (function homeTools() {
   const wide = window.matchMedia('(min-width:1080px)');
   const row = document.querySelector('.landing-stage-row');
   const lead = document.querySelector('.home-lead');
-  const stats = document.getElementById('home-stats');
   const tools = document.createElement('div');
   tools.className = 'home-tools';
   function place() {
@@ -658,10 +635,8 @@ if (editionLineEl && AI_BRIEFS_AT) {
     const pill = document.querySelector('.asj-new');
     if (wide.matches) {
       if (pill) tools.appendChild(pill);
-      if (stats) tools.appendChild(stats);
       row.insertBefore(tools, row.firstChild);
     } else {
-      if (stats) lead.appendChild(stats);
       const block = document.querySelector('.title-block');
       if (pill && block) block.insertBefore(pill, block.firstChild);
       tools.remove();
@@ -673,7 +648,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   setTimeout(place, 50);
 }());
 
-// Ask the desk (1 Dec 2026): a floating button in the middle of the front page that
+// Ask the desk (1 Dec 2026): a floating button (bottom right by default; readers can drag it) that
 // answers questions about the continent's news. It replaced the inline Ask box, which
 // the owner wanted as a "support agent".
 //
@@ -883,10 +858,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   function placeFab() {
     const p = pos.fab, s = fab.style;
-    if (!p) { s.left = s.top = s.bottom = s.transform = ''; return; }
+    if (!p) { s.left = s.right = s.top = s.bottom = s.transform = ''; return; }
     const vw = window.innerWidth, vh = window.innerHeight;
     s.left = clampTo(p.x * vw, EDGE, Math.max(EDGE, vw - fab.offsetWidth - EDGE)) + 'px';
     s.top = clampTo(p.y * vh, EDGE, Math.max(EDGE, vh - fab.offsetHeight - EDGE)) + 'px';
+    s.right = 'auto';
     s.bottom = 'auto';
     s.transform = 'none';
   }
