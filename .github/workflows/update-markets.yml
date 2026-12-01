@@ -10,6 +10,11 @@ on:
   schedule:
     # After the desk has published, so a market commit never races the story commit.
     - cron: '43 6 * * *'
+    # GitHub fired the 06:43 run between 15:48 and 19:42 UTC in late November 2026,
+    # before Gaborone and Windhoek had posted that day's close, so Botswana and Namibia
+    # sat a session behind. A second run catches them; a source never replaces a row
+    # with an older session (update-indices.ps1), so an extra run can only help.
+    - cron: '17 23 * * *'
   workflow_dispatch:
     inputs:
       test_repair:
