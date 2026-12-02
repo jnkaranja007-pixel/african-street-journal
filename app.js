@@ -934,6 +934,21 @@ if (editionLineEl && AI_BRIEFS_AT) {
   };
   const MARKET_WORDS = new Set(['markets', 'market', 'stocks', 'shares', 'exchange', 'nse', 'jse', 'ngx', 'brvm', 'currency', 'currencies', 'shilling', 'naira', 'rand', 'cedi']);
   const TOP_WORDS = /^(top|headlines?|today|latest|main|big|biggest|front|news|happening|what)$/;
+  // What readers call countries besides the names on the map, and the big cities that are
+  // not capitals (2 Dec 2026: "DRC conflict" found no country).
+  const COUNTRY_ALIASES = {
+    cd: ['drc', 'congo kinshasa', 'democratic republic of congo', 'democratic republic of the congo', 'goma'],
+    cg: ['congo brazzaville'], ci: ['ivory coast', 'abidjan'], cv: ['cape verde'], sz: ['swaziland'],
+    st: ['sao tome'], ng: ['lagos', 'kano'], za: ['johannesburg', 'cape town', 'durban', 'mzansi'],
+    tz: ['dar es salaam', 'zanzibar'], ma: ['casablanca'], ke: ['mombasa'], cm: ['douala'], bj: ['cotonou'],
+    eg: ['alexandria'], et: ['addis'], so: ['somaliland', 'puntland'], gm: ['banjul'], ly: ['benghazi']
+  };
+  const CURRENCY_COUNTRY = {
+    naira: ['ng'], cedi: ['gh'], cedis: ['gh'], rand: ['za'], birr: ['et'], kwacha: ['zm', 'mw'], dirham: ['ma'],
+    shilling: ['ke', 'ug', 'tz'], shillings: ['ke', 'ug', 'tz'], ksh: ['ke'], kes: ['ke'], ugx: ['ug'], tzs: ['tz'],
+    leone: ['sl'], dalasi: ['gm'], ariary: ['mg'], kwanza: ['ao'], metical: ['mz'], pula: ['bw'], loti: ['ls'],
+    lilangeni: ['sz'], nakfa: ['er'], ouguiya: ['mr'], dinar: ['dz', 'tn', 'ly'], egp: ['eg']
+  };
   let index = null;
   let countryNames = null;
   // In another language: the panel's words come from the language file (its "ask." labels),
@@ -949,6 +964,8 @@ if (editionLineEl && AI_BRIEFS_AT) {
     }
   }
 
+  // The search text gains the paragraphs once they load; build it again then.
+  window.addEventListener('asj:full-loaded', () => { index = null; });
   function buildIndex() {
     if (index) return index;
     index = [];
@@ -978,7 +995,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
       const names = [foldForSearch(info.name)];
       if (info.capital) names.push(foldForSearch(info.capital));
       if (LANG && LANG.countries && LANG.countries[code]) names.push(foldForSearch(LANG.countries[code]));
-      return names.filter(n => n && n.length >= 3).map(n => ({ code, n }));
+      for (const alias of COUNTRY_ALIASES[code] || []) names.push(alias);
+      // The question loses its apostrophes and dots before matching ("cote d ivoire"), so
+      // the names must too, or Cote d'Ivoire was never found.
+      return names.map(n => n.replace(/[^\p{L}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim())
+        .filter(n => n && n.length >= 3).map(n => ({ code, n }));
     }).sort((a, b) => b.n.length - a.n.length);
     return index;
   }
@@ -999,6 +1020,10 @@ if (editionLineEl && AI_BRIEFS_AT) {
     const folded = foldForSearch(question);
     const { codes, rest } = countriesIn(folded);
     const words = askTerms(rest);
+    // A currency names its country when no country is named ("why is the naira falling?").
+    if (!codes.length) {
+      for (const w of words) for (const c of CURRENCY_COUNTRY[w] || []) if (!codes.includes(c)) codes.push(c);
+    }
     const topics = [...new Set(words.map(w => TOPIC_WORDS[w]).filter(Boolean))];
     const markets = words.some(w => MARKET_WORDS.has(w));
     const terms = words.filter(w => !TOPIC_WORDS[w] && !TOP_WORDS.test(w));
@@ -1040,7 +1065,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
     }
     // The Wire takes a topic and a search; the whole question would match nothing there.
     const wireTopic = topics.length === 1 && hits && hits.every(it => it.topic === topics[0]) ? topics[0] : 'All';
-    return { lead, hits: hits || [], markets, codes, wireTopic, wireQuery: terms.concat(where).join(' '),
+    return { lead, hits: hits || [], markets, codes, topics, wireTopic, wireQuery: terms.concat(where).join(' '),
       words: words.filter(w => !TOP_WORDS.test(w)), matched: terms.length ? hits.length > 0 && !/^Nothing/.test(lead) : true };
   }
 
@@ -1073,7 +1098,12 @@ if (editionLineEl && AI_BRIEFS_AT) {
   fab.className = 'ask-fab';
   fab.setAttribute('aria-haspopup', 'dialog');
   fab.setAttribute('aria-expanded', 'false');
-  fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>Ask the desk</span>';
+  // A round "?" (2 Dec 2026): the labelled pill, longer in other languages, covered part of
+  // the map. The name stays for screen readers and as the hover tip.
+  const fabName = (LANG && LANG.app && LANG.app['Ask the desk']) || 'Ask the desk';
+  fab.setAttribute('aria-label', fabName);
+  fab.title = fabName;
+  fab.innerHTML = '<span class="ask-fab-q" aria-hidden="true">?</span>';
   const panel = document.createElement('section');
   panel.className = 'ask-panel';
   panel.hidden = true;
@@ -1256,6 +1286,12 @@ if (editionLineEl && AI_BRIEFS_AT) {
   // "Biashara na masoko" and searches "Business and markets").
   async function reply(question, query) {
     const asked = say('ask-me', escapeHtml(question));
+    // The stories' paragraphs load only once a reader shows intent (loadDeferredHalf). An
+    // early question got headlines alone and the model said it could not answer (2 Dec
+    // 2026 test), so wait for them, at most 5 seconds, before searching and asking.
+    if (!window.ASJ_FULL_LOADED && window.ASJ_LOAD_FULL) {
+      await Promise.race([window.ASJ_LOAD_FULL(), new Promise(done => setTimeout(done, 5000))]);
+    }
     const res = answer(query || question);
     const shown = res.hits.slice(0, 5);
     const earlier = archiveHits(await loadArchive(), res).slice(0, 4);
@@ -1289,10 +1325,22 @@ if (editionLineEl && AI_BRIEFS_AT) {
     // What the model reads: the edition's matches with their opening paragraphs, then the
     // last 30 days. A follow-up that matches nothing ("why does that matter?") keeps the
     // stories of the question before it.
-    let sources = (res.matched ? shown : []).map(it => ({
+    // A narrow match ("Nigeria economy" found 2 stories on 2 Dec 2026) leaves the model
+    // little to work with, so the named countries' other stories go along as context too.
+    // A question naming a country or topic sends what was found for it even when not every
+    // word matched; only a bare follow-up ("why?") reuses the stories before it. (2 Dec
+    // 2026: "Who won the election in Tanzania?" was sent the Nigeria stories of the
+    // question before and the model said it could not answer.)
+    const named = res.codes.length > 0 || res.topics.length > 0;
+    let context = res.matched || named ? shown.slice() : [];
+    if (context.length && res.codes.length && context.length < 6) {
+      const have = new Set(context.map(it => it.key));
+      context = context.concat(buildIndex().filter(it => res.codes.includes(it.code) && !have.has(it.key)).slice(0, 6 - context.length));
+    }
+    let sources = context.map(it => ({
       key: it.key, country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: storyText(it.story)
     })).concat(earlier.map(x => ({ url: x.url, country: x.country, date: x.date, headline: x.headline, dek: x.dek })));
-    if (!sources.length && history.length) sources = lastSources;
+    if (!sources.length && history.length && !named) sources = lastSources;
     if (!sources.length) sources = shown.map(it => ({ key: it.key, country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: storyText(it.story) }));
     sources = sources.slice(0, 9);
     lastSources = sources;

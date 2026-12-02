@@ -14,7 +14,9 @@
 //   ASK_MODELS          optional, comma-separated ":free" model ids, tried in order.
 //   ASK_ORIGINS         optional, comma-separated extra origins allowed to call it.
 
-const DEFAULT_MODELS = ['nvidia/nemotron-3-ultra-550b-a55b:free', 'google/gemma-4-31b-it:free', 'google/gemma-4-26b-a4b-it:free'];
+// Five free models from three providers (2 Dec 2026): Google's free Gemma endpoints answer 429
+// for minutes at a time, which left readers with no answer.
+const DEFAULT_MODELS = ['google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'baidu/ernie-5.5-flash-preview:free', 'google/gemma-4-26b-a4b-it:free'];
 const ORIGINS = ['https://africanstreetjournal.com', 'https://www.africanstreetjournal.com'];
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const LIMITS = { question: 300, stories: 10, headline: 220, dek: 420, text: 1400, turns: 4, turn: 700 };
@@ -55,7 +57,8 @@ const SYSTEM = [
   'Rules:',
   '- Every factual sentence ends with the number of the story it comes from, in square brackets, like [2]. Use only the numbers given.',
   '- Never state a figure, date, name or event that is not in the stories. Do not guess and do not fill gaps from memory.',
-  '- If the stories do not answer the question, say so in one sentence and say what the stories do cover.',
+  '- A broad question (a country, a topic, "what is happening") is answered by summing up the most important stories given. Most questions are broad: answer them.',
+  '- Only if the stories truly do not touch the question, say so in one sentence and then sum up what they do report on the country or topic, with citations.',
   '- You may add at most one sentence of general background that is not in the stories, only if it helps a reader understand. Start it with "Background:", give it no number, figure or date, and no citation.',
   '- Be balanced and plain, like the Wall Street Journal: no opinion, no hype, no advice on what to buy or how to vote. Report claims as claims, with who made them.',
   '- Write from an African reader\'s point of view: name the country and what it means for people there.',
@@ -96,7 +99,7 @@ export default {
     if (!job) return reply(400, { error: 'bad_request' });
 
     const models = String(env.ASK_MODELS || '').split(',').map(s => s.trim()).filter(Boolean);
-    const list = (models.length ? models : DEFAULT_MODELS).filter(id => /:free$/.test(id)).slice(0, 3);
+    const list = (models.length ? models : DEFAULT_MODELS).filter(id => /:free$/.test(id)).slice(0, 5);
     if (!list.length) return reply(503, { error: 'no_free_model' });
 
     let raw;
