@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-01T21:59:34Z",
+ "updated": "2026-12-02T21:06:30Z",
  "items": {
   "ao/angola-signs-1-45-billion-de-dolares-in-financing-for-soyo-a0d502": {
    "s": 102,
@@ -28,14 +28,6 @@
    "s": 79,
    "on": "2026-11-29"
   },
-  "cd/wapinda-youth-group-urges-stronger-ebola-response-as-327a78": {
-   "s": 80,
-   "on": "2026-11-23"
-  },
-  "cd/who-calls-for-immediate-safe-evacuation-of-ebola-response-9924c5": {
-   "s": 55,
-   "on": "2026-11-23"
-  },
   "cg/congo-pharmacists-threaten-nationwide-pharmacy-shutdown-2af1d6": {
    "s": 68,
    "on": "2026-12-01"
@@ -51,10 +43,6 @@
   "cv/cape-verde-presidential-abstention-reaches-record-68-3-001142": {
    "s": 79,
    "on": "2026-11-30"
-  },
-  "dz/algeria-orders-public-banks-to-deploy-180-000-payment-c68cea": {
-   "s": 76,
-   "on": "2026-11-23"
   },
   "dz/algeria-orders-public-banks-to-install-180-000-payment-a67cf2": {
    "s": 97,
@@ -72,9 +60,17 @@
    "s": 87,
    "on": "2026-11-28"
   },
+  "er/ethiopian-army-allied-forces-claim-97-killed-in-strike-near-eefb1c": {
+   "s": 59,
+   "on": "2026-12-02"
+  },
   "et/abiy-offers-to-host-inclusive-talks-on-sudan-war-fc8587": {
    "s": 76,
    "on": "2026-11-25"
+  },
+  "et/afdb-approves-135-6-million-for-ethiopia-s-economic-reforms-ef056f": {
+   "s": 103,
+   "on": "2026-12-02"
   },
   "et/ethiopia-offers-bondholders-880-million-in-new-debt-for-1-8f5e11": {
    "s": 103,
@@ -124,6 +120,10 @@
    "s": 84,
    "on": "2026-11-29"
   },
+  "gn/guinea-targets-18-of-gdp-in-domestic-revenue-by-2030-c0b14c": {
+   "s": 86,
+   "on": "2026-12-02"
+  },
   "gn/imf-approves-425-million-programme-for-guinea-159a87": {
    "s": 81,
    "on": "2026-11-24"
@@ -148,9 +148,9 @@
    "s": 93,
    "on": "2026-11-25"
   },
-  "ke/kenya-and-dr-congo-agree-to-restore-full-diplomatic-ties-ba66cb": {
-   "s": 84,
-   "on": "2026-11-23"
+  "ke/kenya-launches-commercial-oil-production-at-20-000-barrels-c86957": {
+   "s": 83,
+   "on": "2026-12-02"
   },
   "lr/boakai-signs-us-5-7-billion-bea-mountain-deal-a5637a": {
    "s": 81,
@@ -172,13 +172,13 @@
    "s": 85,
    "on": "2026-11-29"
   },
+  "lr/liberia-s-senate-sends-us-5-7-billion-infrastructure-deal-8d5b89": {
+   "s": 76,
+   "on": "2026-12-02"
+  },
   "lr/liberia-sends-us-5-7-billion-bea-mountain-deal-to-7c7190": {
    "s": 74,
    "on": "2026-11-30"
-  },
-  "ly/libya-ranks-second-in-africa-with-146-7-tonnes-of-central-9dc51d": {
-   "s": 69,
-   "on": "2026-11-23"
   },
   "ma/eu-caps-moroccan-hybrid-imports-at-23-954-vehicles-for-200-041282": {
    "s": 89,
@@ -196,10 +196,6 @@
    "s": 71,
    "on": "2026-11-27"
   },
-  "ml/algerian-army-reports-arms-cache-near-mali-border-e75aa5": {
-   "s": 53,
-   "on": "2026-11-23"
-  },
   "mr/ghazouani-opens-gabou-gold-mine-a-230-million-dollar-862778": {
    "s": 67,
    "on": "2026-11-25"
@@ -215,6 +211,10 @@
   "mu/mauritius-raises-policy-rate-to-5-as-inflation-reaches-6-4-c83ee7": {
    "s": 92,
    "on": "2026-11-30"
+  },
+  "mz/chapo-launches-238m-jobs-programme-targeting-261-000-people-df0307": {
+   "s": 90,
+   "on": "2026-12-02"
   },
   "mz/mozambique-banking-association-holds-december-prime-rate-at-995d20": {
    "s": 50,
@@ -236,6 +236,10 @@
    "s": 58,
    "on": "2026-11-25"
   },
+  "ne/niger-reports-agricultural-deficits-in-5-286-villages-b2d2e2": {
+   "s": 80,
+   "on": "2026-12-02"
+  },
   "ne/niger-sanctions-three-chinese-oil-companies-over-08c816": {
    "s": 91,
    "on": "2026-11-30"
@@ -256,9 +260,9 @@
    "s": 57,
    "on": "2026-11-27"
   },
-  "ng/nigerian-companies-generate-more-operating-cash-as-profits-3ec7e2": {
-   "s": 67,
-   "on": "2026-11-23"
+  "ng/nigeria-s-senate-passes-n66-46-trillion-revised-2026-budget-711723": {
+   "s": 81,
+   "on": "2026-12-02"
   },
   "ng/tinubu-points-to-waivers-for-75-drug-makers-as-he-builds-d74421": {
    "s": 54,
@@ -284,9 +288,13 @@
    "s": 65,
    "on": "2026-11-26"
   },
-  "sd/drone-strikes-hit-homes-and-a-un-building-in-khartoum-and-e307d7": {
-   "s": 80,
-   "on": "2026-11-23"
+  "sd/rubio-urges-regional-powers-to-press-sudan-s-warring-sides-7dd411": {
+   "s": 76,
+   "on": "2026-12-02"
+  },
+  "sd/uae-leaves-sudan-quad-after-peace-priorities-fail-to-win-a5e6f6": {
+   "s": 82,
+   "on": "2026-12-02"
   },
   "sd/un-condemns-blue-nile-drone-strikes-that-killed-17-civilians-5368a1": {
    "s": 91,
@@ -320,17 +328,13 @@
    "s": 86,
    "on": "2026-11-25"
   },
-  "so/six-somali-judges-take-presidential-term-dispute-to-east-013bfb": {
-   "s": 81,
-   "on": "2026-11-23"
+  "so/somalia-chief-justice-asks-imf-and-world-bank-to-halt-4ff5d6": {
+   "s": 86,
+   "on": "2026-12-02"
   },
   "ss/kiir-ends-emergency-rule-in-four-south-sudan-states-c9e22c": {
    "s": 79,
    "on": "2026-11-27"
-  },
-  "ss/south-sudan-central-bank-gives-unlicensed-forex-dealers-30-03f99b": {
-   "s": 70,
-   "on": "2026-11-23"
   },
   "ss/south-sudan-extends-voter-registration-to-dec-5-9a4ef8": {
    "s": 75,
@@ -356,6 +360,10 @@
    "s": 87,
    "on": "2026-11-26"
   },
+  "ug/uganda-s-central-bank-pulls-ush1-3-trillion-to-support-a956f0": {
+   "s": 85,
+   "on": "2026-12-02"
+  },
   "ug/uganda-s-government-cancels-sgr-railway-contract-leaving-d60c9b": {
    "s": 88,
    "on": "2026-11-30"
@@ -367,10 +375,6 @@
   "za/anc-and-actionsa-prepare-18-party-johannesburg-coalition-4e96c8": {
    "s": 102,
    "on": "2026-11-25"
-  },
-  "za/johannesburg-council-to-elect-mayor-as-coalition-deal-gives-2c295b": {
-   "s": 78,
-   "on": "2026-11-23"
   },
   "za/johannesburg-raises-residential-water-tariffs-from-tuesday-bf71cc": {
    "s": 95,
@@ -411,10 +415,6 @@
   "zm/zambia-and-drc-launch-us-668-million-power-interconnector-2230ec": {
    "s": 75,
    "on": "2026-11-30"
-  },
-  "zw/garwe-orders-councils-to-cut-mps-stand-prices-by-80-faa789": {
-   "s": 83,
-   "on": "2026-11-23"
   },
   "zw/zimbabwe-central-bank-cuts-policy-rate-to-25-e0d2d1": {
    "s": 63,
