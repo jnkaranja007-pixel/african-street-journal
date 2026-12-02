@@ -42,7 +42,23 @@ function pickLang(lang, cc) {
   });
 }
 
+// As the page sends a long list for the model to choose from (pick): up to 80 of the
+// edition's stories, headline and summary only, with the address of each story's page so
+// the Worker reads the chosen ones in full. The question's own country goes first, as the
+// page puts the named countries' stories near the top.
+function pool(cc) {
+  const first = all.filter(x => x.cc === cc);
+  const rest = all.filter(x => x.cc !== cc);
+  return first.concat(rest).slice(0, 80).map(({ cc: c, s }) => ({
+    country: NAMES[c] || c.toUpperCase(), date: String(s.published || '').slice(0, 10),
+    headline: s.headline, dek: String(s.dek || '').slice(0, 200), text: '', url: s.slug ? '/' + c + '/' + s.slug + '/' : ''
+  }));
+}
+
 const tests = [
+  { question: 'Is fuel getting cheaper in South Africa?', pool: 'za' },
+  { question: 'Why does Senegal need the IMF?', pool: 'sn' },
+  { question: 'Any news about tea and coffee farmers?', pool: 'ke' },
   { question: 'What is happening with the Dangote refinery?', word: 'dangote' },
   { question: 'What is the latest news from Kenya?', cc: 'ke' },
   { question: 'Kuna habari gani kutoka Kenya leo?', cc: 'ke' },
@@ -82,11 +98,11 @@ globalThis.fetch = async (url, init) => {
 let failures = 0;
 for (const t of tests) {
   rawReply = '';
-  const stories = t.lang ? pickLang(t.lang, t.cc) : pick(t);
+  const stories = t.pool ? pool(t.pool) : t.lang ? pickLang(t.lang, t.cc) : pick(t);
   const req = new Request('https://asj-ask.example.workers.dev/ask', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'https://africanstreetjournal.com', 'CF-Connecting-IP': '203.0.113.' + tests.indexOf(t) },
-    body: JSON.stringify({ question: t.question, stories, history: [], lang: t.lang || 'en' })
+    body: JSON.stringify({ question: t.question, stories, history: [], lang: t.lang || 'en', pick: !!t.pool })
   });
   const started = Date.now();
   const res = await worker.fetch(req, { OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY });
@@ -96,6 +112,7 @@ for (const t of tests) {
   console.log('status ' + res.status + ', ' + (Date.now() - started) + ' ms, model ' + (body.model || '-') + ', dropped ' + (body.dropped || 0));
   console.log(body.answer || body.background ? (body.answer || '') : ('NO ANSWER: ' + JSON.stringify(body)));
   if (body.background) console.log('BACKGROUND: ' + body.background);
+  if (Array.isArray(body.used)) console.log('CHOSE: ' + body.used.map(i => (stories[i] || {}).headline).join(' | '));
   if (body.dropped || !body.answer) console.log('MODEL WROTE: ' + rawReply);
   if (res.status !== 200) failures++;
   // Free models answer 429 to quick bursts (1 Dec 2026: the last two questions failed).

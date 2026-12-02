@@ -12,6 +12,12 @@
 // as general knowledge, not our reporting. A background sentence with any number, date or
 // citation is dropped, so the model's memory never supplies a figure.
 //
+// Choosing the stories (owner's choice, 2 Dec 2026): the page sends up to 80 candidates
+// (headline and summary, the best keyword matches first) with pick: true. The model first
+// names the 6 that bear on the question (pickStories), then those 6 are read in full:
+// any the page sent without text is fetched from its own page on the site (fillText), so
+// older stories count as much as today's. The reply's "used" lists the chosen candidates.
+//
 // SMART_MODEL answers every question (about $0.0006 an answer); if it fails, the free
 // models (ids ending in ":free") are tried, then PAID_MODEL once. The owner chose this on
 // 2 Dec 2026, after a live test where the free models alone left 3 of 5 questions with no
@@ -36,7 +42,16 @@ const PAID_MODEL = 'google/gemma-4-26b-a4b-it';
 const SMART_MODEL = 'anthropic/claude-haiku-5.5';
 const ORIGINS = ['https://africanstreetjournal.com', 'https://www.africanstreetjournal.com'];
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
-const LIMITS = { question: 300, stories: 10, headline: 220, dek: 420, text: 1400, turns: 4, turn: 700 };
+const LIMITS = { question: 300, stories: 10, pool: 80, headline: 220, dek: 420, text: 1400, turns: 4, turn: 700 };
+// Choosing stories (pickStories): how many the model reads, and the time each step may take.
+// The whole request stays inside BUDGET_MS, under the page's own 30-second wait.
+const PICK = 6;
+const PICK_MS = 6000;
+const FETCH_MS = 3500;
+const BUDGET_MS = 27000;
+const SITE = 'https://africanstreetjournal.com';
+// A story's own page: /ke/some-slug/, or a translation's /sw/ke/some-slug/.
+const STORY_PATH = /^\/(?:[a-z]{2,8}\/)?[a-z]{2}\/[a-z0-9-]{1,140}\/$/;
 // Per reader, best effort: counted in this Worker instance's memory, which Cloudflare may
 // recycle at any time. OpenRouter's own daily cap on free models is the hard ceiling.
 const PER_MINUTE = 6;
@@ -134,13 +149,30 @@ export default {
     const smartSetting = String(env.ASK_SMART_MODEL || '').trim();
     const smart = smartSetting === 'off' ? '' : smartSetting || SMART_MODEL;
 
+    // A long list: the model chooses the stories to read (pickStories); if that fails, the
+    // page's own order (best keyword matches first) stands. Either way the chosen stories
+    // are renumbered 1, 2, 3 for the answer, and "used" tells the page which they were.
+    const started = Date.now();
+    const deadline = started + BUDGET_MS;
+    let used = null;
+    if (job.pick && job.stories.length > PICK && (smart || paid)) {
+      const picked = await pickStories(env.OPENROUTER_API_KEY, smart || paid, job, deadline);
+      const chosen = (picked || job.stories.map((s, k) => k).slice(0, PICK)).map(k => job.stories[k]);
+      chosen.forEach((s, k) => { s.n = k + 1; });
+      job.stories = chosen;
+      used = chosen.map(s => s.i);
+    } else if (job.stories.length > LIMITS.stories) {
+      job.stories = job.stories.slice(0, LIMITS.stories);
+    }
+    await fillText(job.stories, deadline);
+
     let raw;
-    try { raw = await callModel(env.OPENROUTER_API_KEY, list, job, paid, smart); }
+    try { raw = await callModel(env.OPENROUTER_API_KEY, list, job, paid, smart, deadline); }
     catch (err) { return reply(502, { error: 'model', message: String(err && err.message || err).slice(0, 300) }); }
 
     const checked = check(raw.text, job);
-    if (!checked.answer && !checked.background) return reply(200, { answer: null, reason: checked.reason, model: raw.model });
-    return reply(200, { answer: checked.answer, background: checked.background, cited: checked.cited, dropped: checked.dropped, model: raw.model });
+    if (!checked.answer && !checked.background) return reply(200, { answer: null, reason: checked.reason, model: raw.model, used });
+    return reply(200, { answer: checked.answer, background: checked.background, cited: checked.cited, dropped: checked.dropped, model: raw.model, used });
   }
 };
 
@@ -166,22 +198,95 @@ function clean(input) {
   if (!input || typeof input !== 'object') return null;
   const question = text(input.question, LIMITS.question);
   if (question.length < 2) return null;
-  const stories = (Array.isArray(input.stories) ? input.stories : []).slice(0, LIMITS.stories).map((s, i) => ({
-    n: i + 1,
-    country: text(s && s.country, 60),
-    date: text(s && s.date, 10),
-    headline: text(s && s.headline, LIMITS.headline),
-    dek: text(s && s.dek, LIMITS.dek),
-    body: text(s && s.text, LIMITS.text)
-  })).filter(s => s.headline);
+  // pick: the page sent a long list of candidates (up to 80) and the model chooses the ones
+  // to read; otherwise at most 10 stories, all read.
+  const pick = input.pick === true;
+  const stories = (Array.isArray(input.stories) ? input.stories : []).slice(0, pick ? LIMITS.pool : LIMITS.stories).map((s, i) => {
+    const url = text(s && s.url, 200);
+    return {
+      n: i + 1,
+      country: text(s && s.country, 60),
+      date: text(s && s.date, 10),
+      headline: text(s && s.headline, LIMITS.headline),
+      dek: text(s && s.dek, LIMITS.dek),
+      // Only the first stories may carry their text; the rest is fetched when chosen.
+      body: i < LIMITS.stories ? text(s && s.text, LIMITS.text) : '',
+      url: STORY_PATH.test(url) ? url : '',
+      i
+    };
+  }).filter(s => s.headline);
   const lang = Object.prototype.hasOwnProperty.call(LANGS, input.lang) ? input.lang : 'en';
   const history = (Array.isArray(input.history) ? input.history : []).slice(-LIMITS.turns).map(t => ({
     q: text(t && t.q, LIMITS.turn), a: text(t && t.a, LIMITS.turn)
   })).filter(t => t.q);
-  return { question, stories, history, lang };
+  return { question, stories, history, lang, pick };
 }
 
-async function callModel(key, models, job, paid, smart) {
+// Step 1 when the page sends a long list: the model reads only the headlines and
+// summaries and names the stories that answer the question, so a question worded
+// differently from the story ("fuel" for "petrol", "why does Senegal need the IMF" for a
+// story on its debt) still finds it. Returns positions in job.stories, or null on failure.
+async function pickStories(key, model, job, deadline) {
+  const list = job.stories.map((s, k) => '[' + (k + 1) + '] ' + [s.country, s.date].filter(Boolean).join(', ') + ': ' + s.headline + (s.dek ? ' - ' + s.dek.slice(0, 200) : '')).join('\n');
+  const earlier = job.history.length ? 'EARLIER IN THE CONVERSATION\n' + job.history.map(t => 'Reader: ' + t.q).join('\n') + '\n\n' : '';
+  const messages = [
+    { role: 'system', content: 'You choose which of a news site\'s stories its desk should read to answer a reader\'s question. Reply with the numbers of the stories to read, at most ' + PICK + ', most useful first, separated by commas, and nothing else. First the stories that answer the question directly, then the ones closest to it (same country, same subject). The question may be in any language; the stories may be in another. If none bears on it, reply with the numbers of the closest ones anyway.' },
+    { role: 'user', content: earlier + 'QUESTION\n' + job.question + '\n\nSTORIES\n' + list }
+  ];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), Math.max(1000, Math.min(PICK_MS, deadline - Date.now())));
+  try {
+    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json', 'HTTP-Referer': 'https://africanstreetjournal.com', 'X-Title': 'The African Street Journal' },
+      body: JSON.stringify({ model, messages, max_tokens: 40, temperature: 0, reasoning: { enabled: false } })
+    });
+    if (!res.ok) { await res.text().catch(() => ''); return null; }
+    const data = await res.json();
+    const out = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '');
+    const seenN = new Set();
+    const picked = (out.match(/\d+/g) || []).map(Number).filter(n => n >= 1 && n <= job.stories.length && !seenN.has(n) && seenN.add(n)).slice(0, PICK).map(n => n - 1);
+    return picked.length ? picked : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Step 2: a chosen story the page sent without its text (older stories, and most of the
+// edition's) is read from its own page on the site: the plain paragraphs of its article.
+async function fillText(stories, deadline) {
+  await Promise.all(stories.filter(s => !s.body && s.url).map(async s => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), Math.max(500, Math.min(FETCH_MS, deadline - Date.now())));
+    try {
+      const res = await fetch(SITE + s.url, { signal: controller.signal, cf: { cacheTtl: 3600, cacheEverything: true } });
+      if (!res.ok) return;
+      const html = await res.text();
+      const start = html.indexOf('<article');
+      const end = html.indexOf('</article>', start);
+      if (start < 0 || end < 0) return;
+      const paras = (html.slice(start, end).match(/<p>[\s\S]*?<\/p>/g) || []).map(p => decodeHtml(p.replace(/<[^>]+>/g, ' ')));
+      s.body = text(paras.join(' '), LIMITS.text);
+    } catch {
+      // The story goes with its headline and summary only.
+    } finally {
+      clearTimeout(timer);
+    }
+  }));
+}
+
+function decodeHtml(s) {
+  return String(s).replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|rsquo|lsquo|rdquo|ldquo|ndash|mdash|hellip|rarr);/gi, (m, e) => {
+    const k = e.toLowerCase();
+    if (k[0] === '#') return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));
+    return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', ndash: '-', mdash: '-', hellip: '...', rarr: '->' }[k];
+  });
+}
+
+async function callModel(key, models, job, paid, smart, deadline) {
   const storyBlock = job.stories.length
     ? job.stories.map(s => '[' + s.n + '] ' + [s.country, s.date].filter(Boolean).join(', ') + '\n' + s.headline +
         (s.dek ? '\n' + s.dek : '') + (s.body ? '\n' + s.body : '')).join('\n\n')
@@ -196,10 +301,11 @@ async function callModel(key, models, job, paid, smart) {
   });
   messages.push({ role: 'user', content: 'STORIES\n\n' + storyBlock + '\n\nQUESTION\n' + job.question });
   // One model at a time, next on an error or an empty reply, inside one time budget: the
-  // main model first (at most 12 s), then the free models until 18 s have gone (they are
-  // often busy, 429 or 504, or think and return nothing), then the paid backup once with
-  // the rest. Every attempt is noted, so a failure says what each model did.
-  const started = Date.now();
+  // main model first (at most 12 s), then the free models while 8 s or more are left
+  // (they are often busy, 429 or 504, or think and return nothing), then the paid backup
+  // once with the rest. The budget is shared with choosing and fetching the stories.
+  // Every attempt is noted, so a failure says what each model did.
+  const end = deadline || Date.now() + 26000;
   const tried = [];
   // Two passes over the free models: they often answer 429 for a moment and then recover.
   const attempts = (smart ? [{ model: smart, free: false }] : [])
@@ -209,9 +315,8 @@ async function callModel(key, models, job, paid, smart) {
   for (let i = 0; i < attempts.length; i++) {
     const { model, free } = attempts[i];
     if (free && i === secondPass) await new Promise(r => setTimeout(r, 800));
-    const spent = Date.now() - started;
-    if (free && spent > 18000) continue;
-    const left = 26000 - spent;
+    const left = end - Date.now();
+    if (free && left < 8000) continue;
     if (left < 4000) break;
     const controller = new AbortController();
     // At most 7 s for a free model and 12 s for a paid one, so one busy model cannot use

@@ -1265,7 +1265,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
         : '<a class="ask-cite" href="' + escapeHtml(src.url) + '" title="' + label + '" aria-label="Source: ' + label + '">' + n + '</a>';
     }) + '</p>').join('');
   }
-  async function written(bubble, question, res, sources) {
+  async function written(bubble, question, res, sources, pick) {
     const status = document.createElement('p');
     status.className = 'ask-writing';
     status.textContent = AT('writing', 'Writing an answer from these stories\u2026');
@@ -1282,13 +1282,21 @@ if (editionLineEl && AI_BRIEFS_AT) {
           question,
           history: history.slice(-2),
           lang: LANG ? LANG.code : 'en',
-          stories: sources.map(s => ({ country: s.country, date: String(s.date || '').slice(0, 10), headline: s.headline, dek: s.dek, text: s.text || '' }))
+          pick: !!pick,
+          stories: sources.map((s, i) => ({ country: s.country, date: String(s.date || '').slice(0, 10), headline: s.headline,
+            dek: i < 10 ? s.dek : String(s.dek || '').slice(0, 200), text: i < 10 ? s.text || '' : '', url: s.url || '' }))
         })
       });
       clearTimeout(timer);
       data = await r.json().catch(() => null);
       if (!r.ok) data = { busy: r.status === 429, message: data && data.message };
     } catch { data = null; }
+    // The Worker chose some of the list and numbered them 1, 2, 3 ("used"): those are the
+    // answer's sources, and a follow-up question goes back to them.
+    if (data && Array.isArray(data.used)) {
+      const chosen = data.used.map(i => sources[i]).filter(Boolean);
+      if (chosen.length === data.used.length) { sources = chosen; lastSources = chosen; }
+    }
     if (data && (data.answer || data.background)) {
       const box = document.createElement('div');
       box.className = 'ask-answer';
@@ -1320,7 +1328,9 @@ if (editionLineEl && AI_BRIEFS_AT) {
     }
     const res = answer(query || question);
     const shown = res.hits.slice(0, 5);
-    const earlier = archiveHits(await loadArchive(), res).slice(0, 4);
+    const archiveList = await loadArchive();
+    const archiveMatches = archiveHits(archiveList, res);
+    const earlier = archiveMatches.slice(0, 4);
     // The English lead names the words it matched; in another language a plain line.
     const lead = !LANG ? res.lead
       : shown.length || earlier.length ? AT('found', 'Stories on this:') : AT('none', 'Nothing in this edition matches. Try a country or a topic.');
@@ -1363,14 +1373,41 @@ if (editionLineEl && AI_BRIEFS_AT) {
       const have = new Set(context.map(it => it.key));
       context = context.concat(buildIndex().filter(it => res.codes.includes(it.code) && !have.has(it.key)).slice(0, 6 - context.length));
     }
-    let sources = context.map(it => ({
-      key: it.key, country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: storyText(it.story)
-    })).concat(earlier.map(x => ({ url: x.url, country: x.country, date: x.date, headline: x.headline, dek: x.dek })));
-    if (!sources.length && history.length && !named) sources = lastSources;
-    if (!sources.length) sources = shown.map(it => ({ key: it.key, country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: storyText(it.story) }));
+    // Each story goes with the address of its own page, so the Worker can read the full
+    // text of one it chooses (only the first few carry their text from here).
+    const fromEdition = (it, withText) => ({
+      key: it.key, url: it.story.slug ? (it.story.lang && LANG ? '/' + LANG.path : '') + '/' + it.code + '/' + it.story.slug + '/' : '',
+      country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: withText ? storyText(it.story) : ''
+    });
+    const fromArchive = x => ({ url: x.url, country: x.country, date: x.date, headline: x.headline, dek: x.dek });
+    let sources = context.map(it => fromEdition(it, true)).concat(earlier.map(fromArchive));
+    const followUp = !sources.length && history.length && !named && lastSources.length;
+    if (followUp) sources = lastSources;
+    if (!sources.length) sources = shown.map(it => fromEdition(it, true));
     sources = sources.slice(0, 9);
+    // The model chooses from a longer list (2 Dec 2026, the owner's choice): the keyword
+    // matches above first, then the rest of what might bear on the question - more matches
+    // from today and the last 30 days, the named countries' and topics' other stories, and
+    // the edition's top stories - up to 80, headline and summary only. A question worded
+    // differently from its story ("fuel" for "petrol") then still finds it.
+    let pick = false;
+    if (!followUp) {
+      const pool = sources.slice();
+      const have = new Set(pool.map(s => s.headline));
+      const add = s => { if (pool.length < 80 && s.headline && !have.has(s.headline)) { have.add(s.headline); pool.push(s); } };
+      const all = buildIndex();
+      res.hits.slice(0, 30).forEach(it => add(fromEdition(it, false)));
+      archiveMatches.slice(0, 25).forEach(x => add(fromArchive(x)));
+      if (res.codes.length) {
+        all.filter(it => res.codes.includes(it.code)).slice(0, 25).forEach(it => add(fromEdition(it, false)));
+        archiveList.filter(x => res.codes.includes(x.code)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 20).forEach(x => add(fromArchive(x)));
+      }
+      if (res.topics.length) all.filter(it => res.topics.includes(it.topic)).slice(0, 20).forEach(it => add(fromEdition(it, false)));
+      all.forEach(it => add(fromEdition(it, false)));
+      if (pool.length > 6) { sources = pool; pick = true; }
+    }
     lastSources = sources;
-    written(bubble, question, res, sources);
+    written(bubble, question, res, sources, pick);
   }
   function fillChips() {
     // The countries with the most in this edition, so every chip has an answer.
