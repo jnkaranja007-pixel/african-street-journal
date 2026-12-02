@@ -60,8 +60,21 @@ const offline = check('Muhula ni miaka kumi na tisa [1]. Rais alisema hivyo [1].
 console.log('offline check: ' + JSON.stringify(offline));
 if (offline.answer !== 'Rais alisema hivyo [1].') { console.log('OFFLINE CHECK FAILED'); process.exitCode = 1; }
 
+// The model's own reply, before the checker drops sentences, so a dropped answer can be
+// read (2 Dec 2026: Claude Haiku's answers were mostly dropped).
+const realFetch = globalThis.fetch;
+let rawReply = '';
+globalThis.fetch = async (url, init) => {
+  const res = await realFetch(url, init);
+  if (String(url).includes('openrouter.ai/api/v1/chat')) {
+    try { const d = await res.clone().json(); rawReply = (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || rawReply; } catch {}
+  }
+  return res;
+};
+
 let failures = 0;
 for (const t of tests) {
+  rawReply = '';
   const stories = t.lang ? pickLang(t.lang, t.cc) : pick(t);
   const req = new Request('https://asj-ask.example.workers.dev/ask', {
     method: 'POST',
@@ -75,6 +88,7 @@ for (const t of tests) {
   console.log('stories sent: ' + stories.length + (stories[0] ? ' (first: ' + stories[0].headline + ')' : ''));
   console.log('status ' + res.status + ', ' + (Date.now() - started) + ' ms, model ' + (body.model || '-') + ', dropped ' + (body.dropped || 0));
   console.log(body.answer || ('NO ANSWER: ' + JSON.stringify(body)));
+  if (body.dropped || !body.answer) console.log('MODEL WROTE: ' + rawReply);
   if (res.status !== 200) failures++;
   // Free models answer 429 to quick bursts (1 Dec 2026: the last two questions failed).
   await new Promise(r => setTimeout(r, 5000));
