@@ -1,6 +1,7 @@
 // Tries Ask the desk's Worker against the real free model, with today's edition, before
 // anyone deploys it. Run by .github/workflows/ask-desk-test.yml (needs OPENROUTER_API_KEY).
-// Free models only, so it costs nothing. Prints each question, the stories sent, the
+// Free models first; the paid backup (worker.js PAID_MODEL, about $0.0005 an answer) only
+// when they all fail. Prints each question, the stories sent, the
 // answer, and how many sentences the checker dropped.
 import fs from 'node:fs';
 import vm from 'node:vm';

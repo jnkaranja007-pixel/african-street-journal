@@ -2,7 +2,8 @@ name: Ask the desk test
 
 # Runs the Ask the desk Worker (tools/ask-desk/worker.js) against the real free model with
 # today's edition, so its answers can be read before it is deployed or after a change.
-# Free models only: it costs nothing. Started by hand from the Actions tab.
+# Free models first, a paid backup (about $0.0005 an answer) only when they all fail.
+# Started by hand from the Actions tab.
 on:
   workflow_dispatch:
     inputs:

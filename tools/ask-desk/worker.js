@@ -6,17 +6,23 @@
 // answer before it goes back: every figure in it must appear in the stories, and every
 // citation must name one of them. A sentence that fails is dropped.
 //
-// It only ever calls models whose id ends in ":free", so a mistake here cannot spend money.
+// Free models (ids ending in ":free") are tried first. Only when every one of them fails
+// does it pay for one answer from PAID_MODEL (about $0.0005 an answer; the owner approved
+// this on 2 Dec 2026 after a live test where 3 of 5 questions got no answer from the free
+// models). The key's own lifetime credit limit ($1) is the hard cap on what it can spend.
 // Nothing is logged: questions are not stored by this Worker.
 //
 // Secrets and settings (Cloudflare dashboard > the Worker > Settings > Variables):
 //   OPENROUTER_API_KEY  secret, required. A key of its own with a small credit limit.
 //   ASK_MODELS          optional, comma-separated ":free" model ids, tried in order.
+//   ASK_PAID_MODEL      optional, the paid backup's id, or "off" for free models only.
 //   ASK_ORIGINS         optional, comma-separated extra origins allowed to call it.
 
 // Five free models from three providers (2 Dec 2026): Google's free Gemma endpoints answer 429
 // for minutes at a time, which left readers with no answer.
 const DEFAULT_MODELS = ['google/gemma-4-31b-it:free', 'nvidia/nemotron-3.5-lightning:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'baidu/ernie-5.5-flash-preview:free', 'google/gemma-4-26b-a4b-it:free'];
+// $0.09 per million tokens in, $0.30 out (OpenRouter, 2 Dec 2026).
+const PAID_MODEL = 'google/gemma-4-26b-a4b-it';
 const ORIGINS = ['https://africanstreetjournal.com', 'https://www.africanstreetjournal.com'];
 const LOCAL = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 const LIMITS = { question: 300, stories: 10, headline: 220, dek: 420, text: 1400, turns: 4, turn: 700 };
@@ -102,9 +108,12 @@ export default {
     const list = (models.length ? models : DEFAULT_MODELS).filter(id => /:free$/.test(id)).slice(0, 5);
     if (!list.length) return reply(503, { error: 'no_free_model' });
 
+    const paidSetting = String(env.ASK_PAID_MODEL || '').trim();
+    const paid = paidSetting === 'off' ? '' : (paidSetting || PAID_MODEL).replace(/:free$/, '');
+
     let raw;
-    try { raw = await callModel(env.OPENROUTER_API_KEY, list, job); }
-    catch (err) { return reply(502, { error: 'model', message: String(err && err.message || err).slice(0, 120) }); }
+    try { raw = await callModel(env.OPENROUTER_API_KEY, list, job, paid); }
+    catch (err) { return reply(502, { error: 'model', message: String(err && err.message || err).slice(0, 300) }); }
 
     const checked = check(raw.text, job);
     if (!checked.answer) return reply(200, { answer: null, reason: checked.reason, model: raw.model });
@@ -149,7 +158,7 @@ function clean(input) {
   return { question, stories, history, lang };
 }
 
-async function callModel(key, models, job) {
+async function callModel(key, models, job, paid) {
   const storyBlock = job.stories.length
     ? job.stories.map(s => '[' + s.n + '] ' + [s.country, s.date].filter(Boolean).join(', ') + '\n' + s.headline +
         (s.dek ? '\n' + s.dek : '') + (s.body ? '\n' + s.body : '')).join('\n\n')
@@ -164,20 +173,25 @@ async function callModel(key, models, job) {
   });
   messages.push({ role: 'user', content: 'STORIES\n\n' + storyBlock + '\n\nQUESTION\n' + job.question });
   // One model at a time, next on an error or an empty reply, inside one time budget.
-  // Free models are often busy (504) or spend their tokens thinking and return nothing;
-  // in the first live test (1 Dec 2026) two of six questions failed that way.
+  // Free models are often busy (429, 504) or spend their tokens thinking and return
+  // nothing. They get the first 15 seconds; then the paid backup gets one try with the
+  // rest. Every attempt is noted, so a failure says what each model did.
   const started = Date.now();
-  let last = 'no model';
+  const tried = [];
   // Two passes: free providers often answer 429 for a moment and then recover.
-  const attempts = models.concat(models);
+  const attempts = models.concat(models).map(model => ({ model, free: true }));
+  if (paid) attempts.push({ model: paid, free: false });
   for (let i = 0; i < attempts.length; i++) {
-    const model = attempts[i];
-    if (i === models.length) await new Promise(r => setTimeout(r, 800));
-    const left = 26000 - (Date.now() - started);
+    const { model, free } = attempts[i];
+    if (free && i === models.length) await new Promise(r => setTimeout(r, 800));
+    const spent = Date.now() - started;
+    if (free && spent > 15000) continue;
+    const left = 26000 - spent;
     if (left < 4000) break;
     const controller = new AbortController();
-    // At most 10 s each, so one busy model cannot use up the whole budget.
-    const timer = setTimeout(() => controller.abort(), Math.min(left, 10000));
+    // At most 7 s for a free model, so one busy model cannot use up the whole budget.
+    const timer = setTimeout(() => controller.abort(), Math.min(left, free ? 7000 : 11000));
+    const short = model.split('/').pop();
     try {
       const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
@@ -188,21 +202,21 @@ async function callModel(key, models, job) {
           'HTTP-Referer': 'https://africanstreetjournal.com',
           'X-Title': 'The African Street Journal'
         },
-        body: JSON.stringify({ model, messages, max_tokens: 1200, temperature: 0.2 })
+        body: JSON.stringify({ model, messages, max_tokens: free ? 1200 : 600, temperature: 0.2 })
       });
-      if (!res.ok) { last = model + ' ' + res.status + ' ' + (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 160); continue; }
+      if (!res.ok) { await res.text().catch(() => ''); tried.push(short + ' ' + res.status); continue; }
       const data = await res.json();
       const out = data && data.choices && data.choices[0] && data.choices[0].message;
       const answer = out && typeof out.content === 'string' ? out.content : '';
-      if (!answer.trim()) { last = model + ' empty'; continue; }
+      if (!answer.trim()) { tried.push(short + ' empty'); continue; }
       return { text: answer, model: data.model || model };
     } catch (err) {
-      last = model + ' ' + (err && err.name === 'AbortError' ? 'timeout' : 'error');
+      tried.push(short + ' ' + (err && err.name === 'AbortError' ? 'timeout' : 'error'));
     } finally {
       clearTimeout(timer);
     }
   }
-  throw new Error(last);
+  throw new Error(tried.join(', ') || 'no model');
 }
 
 // The figures a sentence states: 4.5, 1,200, 9.25%, $2 billion -> "4.5", "1200", "9.25", "2".
