@@ -2063,8 +2063,6 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 @media (min-width:1080px){
   .home-tools{grid-column:1;grid-row:1;justify-self:end;align-self:center;display:flex;flex-direction:column;align-items:stretch;gap:14px;width:100%;max-width:340px;padding-right:8px}
   .landing-stage-row > .stage,.landing-stage-row > .home-front--side{grid-row:1}
-  .home-tools .asj-new{align-items:flex-start;margin:0}
-  .home-tools .asj-new-list{justify-content:flex-start}
 }
 
 /* Ask the desk (1 Dec 2026): a floating button at the bottom right of the front page and a chat
@@ -2119,6 +2117,8 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 .lang-pick-btn:hover,.lang-pick-btn:focus-visible,.lang-pick-btn[aria-expanded="true"]{border-color:var(--front-green);color:var(--front-green);outline:none}
 .lang-pick-btn svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--front-green);stroke-width:1.8;stroke-linejoin:round}
 .lang-pick-caret{font-size:10px;opacity:.7}
+.lang-pick-btn{position:relative}
+.lang-pick-btn--hint::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--front-green);box-shadow:0 0 0 2px var(--bg)}
 .lang-pick-code{display:none}
 .lang-pick-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex;flex-direction:column;min-width:210px;padding:6px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
 .lang-pick-menu[hidden]{display:none}

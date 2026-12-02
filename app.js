@@ -709,6 +709,17 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const current = LANG ? LANG.code : 'en';
   const currentName = (LANGS.find(l => l[0] === current) || LANGS[0])[1];
   const label = (LANG && LANG.app && LANG.app.Language) || 'Language';
+  const hinted = (() => {
+    if (current !== 'en') return null;
+    try { if (localStorage.getItem('asj-lang-hint')) return null; } catch (e) { /* private mode */ }
+    for (const l of navigator.languages || [navigator.language || '']) {
+      const code = String(l).slice(0, 2).toLowerCase();
+      if (code === 'en') return null;
+      const found = LANGS.find(x => x[0] === code);
+      if (found) return found;
+    }
+    return null;
+  })();
   const countryName = code => (LANG && LANG.countries && LANG.countries[code]) || COUNTRY_INFO[code]?.name || code.toUpperCase();
   const menus = [];
   function closeAll() {
@@ -735,12 +746,19 @@ if (editionLineEl && AI_BRIEFS_AT) {
       '<span class="lang-pick-name"></span><span class="lang-pick-code"></span><span class="lang-pick-caret" aria-hidden="true">▾</span>';
     btn.querySelector('.lang-pick-name').textContent = currentName;
     btn.querySelector('.lang-pick-code').textContent = current.toUpperCase();
+    // A quiet hint in place of the old "NEW" pill (removed 2 Dec 2026): a reader on the
+    // English page whose browser reads one of our languages sees a small dot on the menu,
+    // and that language comes first in it.
+    if (hinted) {
+      btn.classList.add('lang-pick-btn--hint');
+      btn.title = 'Also in ' + hinted[1];
+    }
     const menu = document.createElement('div');
     menu.className = 'lang-pick-menu';
     menu.hidden = true;
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', label);
-    LANGS.forEach(([code, name, ccs]) => {
+    (hinted ? [hinted].concat(LANGS.filter(l => l !== hinted)) : LANGS).forEach(([code, name, ccs]) => {
       const item = document.createElement('button');
       item.type = 'button';
       item.setAttribute('role', 'menuitemradio');
@@ -760,6 +778,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
     });
     btn.addEventListener('click', event => {
       event.stopPropagation();
+      // The dot has done its job once the menu is opened.
+      if (hinted) {
+        try { localStorage.setItem('asj-lang-hint', '1'); } catch (e) { /* private mode */ }
+        document.querySelectorAll('.lang-pick-btn--hint').forEach(b => b.classList.remove('lang-pick-btn--hint'));
+      }
       const opening = menu.hidden;
       closeAll();
       menu.hidden = !opening;

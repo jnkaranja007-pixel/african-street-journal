@@ -396,14 +396,6 @@
     '.asj-info .asj-info-menu .asj-langs a,.asj-info .asj-info-menu .asj-langs a:visited{display:inline-flex!important;align-items:center;min-height:38px;padding:0 9px!important;border-radius:8px;color:' + INK + '!important;font:500 15px/1 ' + SANS + '!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none}' +
     '.asj-info .asj-info-menu .asj-langs a:hover,.asj-info .asj-info-menu .asj-langs a:focus-visible{background:' + HOVER_BG + ';color:' + GREEN + '!important;outline:none}' +
     '.asj-lang-note a+a{margin-inline-start:14px}' +
-    '.asj-new{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 6px}' +
-    '.asj-new>a,.asj-new>button{display:inline-flex;align-items:center;gap:8px;min-height:30px;padding:3px 12px 3px 4px;border:1px solid ' + RULE + ';border-radius:999px;background:transparent;color:' + INK + ';font:500 13px/1.2 ' + SANS + ';text-decoration:none;cursor:pointer}' +
-    '.asj-new>a:hover,.asj-new>button:hover,.asj-new>a:focus-visible,.asj-new>button:focus-visible{border-color:' + GREEN + ';color:' + GREEN + ';outline:none}' +
-    '.asj-new-tag{padding:3px 7px;border-radius:999px;background:' + GREEN + ';color:var(--on-green,#0e1a0f);font:700 10px/1 ' + SANS + ';letter-spacing:.08em}' +
-    '.asj-new-list{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;max-width:520px}' +
-    '.asj-new-list[hidden]{display:none}' +
-    '.asj-new-list a{padding:5px 10px;border-radius:8px;color:' + INK + ';font:500 14px/1.2 ' + SANS + ';text-decoration:none}' +
-    '.asj-new-list a:hover,.asj-new-list a:focus-visible{background:' + HOVER_BG + ';color:' + GREEN + ';outline:none}' +
     '.asj-fb{margin:28px 0 8px;padding:16px;border:1px solid ' + RULE + ';border-radius:10px}' +
     '.asj-fb h2{margin:0 0 12px}' +
     '.asj-fb-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}' +
@@ -570,46 +562,8 @@
       });
     });
   }
-  // The front page's "NEW" pill (30 Nov 2026, after spacexsi.com's "NEW - Meet Grok"):
-  // a reader whose browser reads one of our languages is offered that edition by name;
-  // anyone else can open the list of all of them.
-  function newPill() {
-    if (lang !== 'en' || !/^\/(index\.html)?$/.test(location.pathname)) return;
-    var block = document.querySelector('.home-tools') || document.querySelector('.title-block');
-    if (!block || block.querySelector('.asj-new')) return;
-    var mine = (navigator.languages || [navigator.language || '']).map(function (l) { return String(l).slice(0, 2).toLowerCase(); });
-    var e = null;
-    for (var i = 0; i < mine.length && !e; i++) {
-      if (mine[i] === 'en') break;
-      for (var j = 0; j < EDITIONS.length; j++) if (EDITIONS[j].code === mine[i]) { e = EDITIONS[j]; break; }
-    }
-    var wrap = document.createElement('div'); wrap.className = 'asj-new';
-    var tag = '<span class="asj-new-tag">NEW</span>';
-    if (e) {
-      var a = document.createElement('a');
-      a.href = '/?lang=' + e.code; a.lang = e.code; a.hreflang = e.code;
-      a.innerHTML = tag + '<span dir="' + e.dir + '"></span><span aria-hidden="true"> \u2192</span>';
-      a.querySelector('[dir]').textContent = e.read;
-      wrap.appendChild(a);
-    } else {
-      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
-      b.innerHTML = tag + '<span>The news in ' + EDITIONS.length + ' more languages</span><span aria-hidden="true"> \u2192</span>';
-      var list = document.createElement('div'); list.className = 'asj-new-list'; list.hidden = true;
-      EDITIONS.forEach(function (ed) {
-        var l = document.createElement('a');
-        l.href = '/?lang=' + ed.code; l.lang = ed.code; l.hreflang = ed.code; l.dir = ed.dir; l.textContent = ed.name;
-        list.appendChild(l);
-      });
-      b.addEventListener('click', function () {
-        list.hidden = !list.hidden; b.setAttribute('aria-expanded', list.hidden ? 'false' : 'true');
-      });
-      wrap.appendChild(b); wrap.appendChild(list);
-    }
-    block.insertBefore(wrap, block.firstChild);
-  }
   function start() {
     style();
-    newPill();
     menuRow();
     relabel();
     if (lang !== 'en') document.addEventListener('click', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('.asj-theme')) setTimeout(relabel, 0); });
