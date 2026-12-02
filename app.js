@@ -1289,13 +1289,16 @@ if (editionLineEl && AI_BRIEFS_AT) {
       data = await r.json().catch(() => null);
       if (!r.ok) data = { busy: r.status === 429, message: data && data.message };
     } catch { data = null; }
-    if (data && data.answer) {
+    if (data && (data.answer || data.background)) {
       const box = document.createElement('div');
       box.className = 'ask-answer';
-      box.innerHTML = answerHtml(data.answer, sources) +
+      // Background is the AI's general knowledge, not our reporting, and is labelled so.
+      const bg = data.background ? '<p class="ask-bg"><span class="ask-bg-label">' +
+        escapeHtml(AT('bgLabel', 'Background · general knowledge, not our reporting')) + '</span>' + escapeHtml(data.background) + '</p>' : '';
+      box.innerHTML = answerHtml(data.answer || '', sources) + bg +
         '<p class="ask-note">' + escapeHtml(AT('answerNote', 'Written by AI from the stories numbered here. Figures are checked against them; tap a number to read the story.')) + '</p>';
       status.replaceWith(box);
-      history.push({ q: question, a: data.answer.replace(/\s*\[\d+\]/g, '') });
+      history.push({ q: question, a: (data.answer || data.background).replace(/\s*\[\d+\]/g, '') });
       if (history.length > 4) history.shift();
     } else {
       status.textContent = data && data.busy ? (LANG ? AT('busy', '') : data.message || 'Too many questions just now. Here are the stories.')

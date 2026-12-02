@@ -15,6 +15,7 @@
     "ask.placeholder": "Pergunte sobre um país ou tema",
     "ask.writing": "A escrever uma resposta a partir destas notícias…",
     "ask.answerNote": "Escrito por IA a partir das notícias numeradas. Os números são verificados; toque num número para ler a notícia.",
+    "ask.bgLabel": "Contexto · conhecimento geral, não a nossa reportagem",
     "ask.noAnswer": "Desta vez não há resposta escrita. Estas são as notícias que temos.",
     "ask.busy": "Demasiadas perguntas neste momento. Aqui estão as notícias.",
     "ask.found": "Notícias sobre isto:",

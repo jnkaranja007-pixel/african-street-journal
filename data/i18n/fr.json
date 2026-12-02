@@ -15,6 +15,7 @@
     "ask.placeholder": "Une question sur un pays ou un sujet",
     "ask.writing": "Rédaction d'une réponse à partir de ces articles…",
     "ask.answerNote": "Rédigé par une IA à partir des articles numérotés. Les chiffres sont vérifiés ; touchez un numéro pour lire l'article.",
+    "ask.bgLabel": "Contexte · connaissances générales, pas notre reportage",
     "ask.noAnswer": "Pas de réponse rédigée cette fois. Voici les articles dont nous disposons.",
     "ask.busy": "Trop de questions en ce moment. Voici les articles.",
     "ask.found": "Articles sur ce sujet :",
