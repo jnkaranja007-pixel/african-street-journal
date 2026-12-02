@@ -215,7 +215,11 @@ async function callModel(key, models, job, paid, smart) {
           'HTTP-Referer': 'https://africanstreetjournal.com',
           'X-Title': 'The African Street Journal'
         },
-        body: JSON.stringify({ model, messages, max_tokens: free ? 1200 : 600, temperature: 0.2 })
+        // No thinking for the paid models: Claude Haiku's thinking used up a 600-token
+        // allowance and the answer came back as one word ("Our", 2 Dec 2026).
+        body: JSON.stringify(free
+          ? { model, messages, max_tokens: 1200, temperature: 0.2 }
+          : { model, messages, max_tokens: 1500, temperature: 0.2, reasoning: { enabled: false } })
       });
       if (!res.ok) { await res.text().catch(() => ''); tried.push(short + ' ' + res.status); continue; }
       const data = await res.json();
@@ -247,6 +251,9 @@ function check(raw, job) {
   const max = job.stories.length;
   const source = job.stories.map(s => [s.headline, s.dek, s.body, s.date].join(' ')).join(' ') + ' ' + job.question;
   const known = new Set(figures(source));
+  // The numbers the instructions themselves give: "the last 30 days", "all 55 countries".
+  known.add('30');
+  known.add('55');
   const sourceWords = source.toLowerCase();
   const lang = job.lang !== 'en' ? LANGS[job.lang] : null;
   const sourceTokens = new Set(lang ? tokens(source) : []);
