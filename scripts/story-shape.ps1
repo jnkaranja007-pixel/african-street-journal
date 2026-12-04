@@ -600,6 +600,27 @@ function Test-WhyGeneric([string]$Why) {
   if ([regex]::IsMatch($Why, '\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|January|February|March|April|June|July|August|September|October|November|December)\b')) { return $false }
   return [regex]::IsMatch($Why, '\b(?:rais(?:es|ed|ing) (?:\w+ )?(?:questions?|concerns?|fears|doubts)|unresolved questions|left with questions|highlight(?:s|ed|ing)?|underscor(?:es|ed|ing)|has implications|implications for|aims? to|seeks? to|is important|the importance of|remains? an? (?:\w+ )?(?:concern|challenge|issue|priority)|sheds? light|draws? attention|serves? as a reminder|reflects? (?:the|a|an|its|their)|demonstrat(?:es|ed|ing)|(?:affects?|matters? (?:to|for)) (?:the )?(?:economy|country|nation|sector|region|public|population|citizens|residents|people)\b)', 'IgnoreCase')
 }
+# A why line that only reports another movement in the story's own figures (4 Dec 2026,
+# whole-site review): "Investors in insurance shares faced the steepest sector decline,
+# with the index falling to 1,071.54 from 1,088.64" under a story about the stock
+# market's fall. Both figures were already in the story, so the line told the reader a
+# second number, not why the fall matters. Judged only when both ends of the move appear
+# in the paragraphs; the rewrite is asked for the consequence instead.
+function Test-WhyRepeatsFigureMove($Brief) {
+  $why = [string]$Brief.why
+  if (-not $why) { return $false }
+  $num = '[^\s\d]{0,4}\s?(\d[\d,]*(?:\.\d+)?)'
+  $m = [regex]::Match($why, "\b(?:to|at)\s$num\s?(?:%|per ?cent|points?|[a-z]{1,3}\b)?\s(?:from|against)\s$num", 'IgnoreCase')
+  if (-not $m.Success) { $m = [regex]::Match($why, "\bfrom\s$num\s?(?:%|per ?cent|points?|[a-z]{1,3}\b)?\s(?:to|at)\s$num", 'IgnoreCase') }
+  if (-not $m.Success) { return $false }
+  $body = (@($Brief.paragraphs | ForEach-Object { [string]$_ }) -join ' ')
+  foreach ($g in 1, 2) {
+    $v = $m.Groups[$g].Value.TrimEnd('.', ',')
+    if (-not $body.Contains($v)) { return $false }
+  }
+  return $true
+}
+
 # Moved here from write-briefs.ps1 on 12 Nov 2026 so build-static-pages.ps1 can hide the
 # lines the writer kept anyway (keptWhyGeneric); app.js whyGeneric is the same test.
 

@@ -1,5 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /scripts/
+Disallow: /tools/
+Disallow: /docs/
+Disallow: /review-sheets/
+Disallow: /*.md$
 
 Sitemap: https://africanstreetjournal.com/sitemap.xml
 Sitemap: https://africanstreetjournal.com/news-sitemap.xml

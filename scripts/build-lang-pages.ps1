@@ -71,7 +71,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=164" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=165" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -122,7 +122,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=164">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
@@ -168,7 +168,7 @@ foreach ($p in $store.stories.PSObject.Properties) {
   $pub = Get-IsoInstant $b.published
   if (-not $pub) { continue }
   $rec = [pscustomobject]@{ code = $code; slug = $slug; id = $p.Name; headline = [string]$fr.headline; dek = [string]$fr.dek; topic = [string]$b.topic
-                            published = [string]$pub; frontRank = $b.frontRank; score = $b.selectionScore }
+                            published = [string]$pub; frontRank = $b.frontRank; frontRankOn = [string](Get-IsoDay $b.frontRankOn); score = $b.selectionScore }
   $fresh.Add([pscustomobject]@{ rec = $rec; b = $b; fr = $fr })
   $pages["$code/$slug"] = $rec
 }
@@ -352,9 +352,39 @@ foreach ($code in $codes) {
 
 # --- the edition's front page --------------------------------------------------------
 # Today's front-page stories first (the English desk's own order), then the newest.
-$newest = if ($all.Count) { $all[0].published.Substring(0, 10) } else { '' }
-$lead = @($all | Where-Object { $_.frontRank -and $_.published.StartsWith($newest) } | Sort-Object { [int]$_.frontRank })
-$rest = @($all | Where-Object { $lead -notcontains $_ } | Select-Object -First ([Math]::Max(0, 60 - $lead.Count)))
+# 4 Dec 2026: the lead used to need a story PUBLISHED on the newest day, so the desk's
+# picks from the evening before never qualified and the French front page fell back to
+# newest-first: Ghana, Nigeria, then Sierra Leone three times, with no Senegal, Cameroon
+# or DR Congo story in the top 40. Now the picks are those of the latest edition day
+# (frontRankOn), the edition's own readers' countries ("priority" in data/i18n/<lang>.json:
+# French-speaking Africa for fr, Portuguese-speaking for pt, East Africa for sw) come
+# first within each day, and no country takes more than two of the first twenty places.
+$prio = @{}
+$pi = 0
+foreach ($pc in @($i18n.priority | Where-Object { $_ })) { $prio[[string]$pc] = $pi; $pi++ }
+$frontDay = @($all | Where-Object { $_.frontRank -and $_.frontRankOn } | ForEach-Object { [string]$_.frontRankOn } | Sort-Object)
+$frontDay = if ($frontDay.Count) { $frontDay[-1] } else { '' }
+$lead = @($all | Where-Object { $_.frontRank -and $frontDay -and [string]$_.frontRankOn -eq $frontDay } |
+  Sort-Object -Property @{ Expression = { if ($prio.ContainsKey($_.code)) { 0 } else { 1 } } }, @{ Expression = { [int]$_.frontRank } })
+function Get-LangScore($r) { $s = 0.0; [void][double]::TryParse([string]$r.score, [Globalization.NumberStyles]::Float, $inv, [ref]$s); return $s }
+# The last 24 hours are one block: a story filed at 02:00 does not outrank a bigger one from 20:00.
+$freshCut = ''
+if ($all.Count) { try { $freshCut = [DateTimeOffset]::Parse([string]$all[0].published, $inv).UtcDateTime.AddHours(-24).ToString('yyyy-MM-ddTHH:mm:ssZ', $inv) } catch {} }
+$ordered = @($all | Where-Object { $lead -notcontains $_ } |
+  Sort-Object -Property @{ Expression = { if ($_.published -ge $freshCut) { 'z' } else { $_.published.Substring(0, 10) } }; Descending = $true },
+                        @{ Expression = { if ($prio.ContainsKey($_.code)) { 0 } else { 1 } } },
+                        @{ Expression = { Get-LangScore $_ }; Descending = $true },
+                        @{ Expression = { $_.published }; Descending = $true })
+$perCountry = @{}
+foreach ($r in $lead) { $perCountry[$r.code] = 1 + [int]$perCountry[$r.code] }
+$rest = New-Object System.Collections.Generic.List[object]
+$later = New-Object System.Collections.Generic.List[object]
+foreach ($r in $ordered) {
+  if ($lead.Count + $rest.Count -lt 20 -and [int]$perCountry[$r.code] -ge 2) { $later.Add($r); continue }
+  $perCountry[$r.code] = 1 + [int]$perCountry[$r.code]
+  $rest.Add($r)
+}
+$rest = @(([object[]]$rest.ToArray() + [object[]]$later.ToArray()) | Select-Object -First ([Math]::Max(0, 60 - $lead.Count)))
 $countryLinks = @($codes | ForEach-Object { "<li><a href=""$BaseUrl/$seg/$_/"">$(Esc (Get-CountryName $_))</a></li>" }) -join ''
 $homeBody = "<h2 class=""section-label"">$(Esc $T.homeLatest)</h2>$(Get-StoryList (@($lead) + @($rest)) -CountryLabel)<h2 class=""section-label"" id=""all-countries"">$(Esc $T.homeCountries)</h2><nav class=""related""><ul class=""cols"">$countryLinks</ul></nav>"
 Write-Page (Join-Path $langRoot 'index.html') (Get-ListPage $T.homeTitle $T.homeDek "$BaseUrl/$seg/" "$BaseUrl/" '' $homeBody)

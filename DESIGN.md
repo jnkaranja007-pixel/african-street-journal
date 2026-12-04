@@ -21,6 +21,12 @@ stories are lit lime green (`#86cf55`), the lead story's country is outlined, an
 country with no new story in two days is greyed. Hovering a country shows its top
 headline. Nothing else on the home page competes with it.
 
+Today's top stories are written into the front page's own HTML at every edition
+(`scripts/build-home-front.ps1`), as links to their pages, so a reader on a slow
+connection sees headlines before any script arrives; app.js repaints them in place. On
+laptops the map and the top stories are centred as a pair, and the name scales with the
+screen's height so a 768px screen gives its height to the map.
+
 ## Colour
 
 Two themes, light by default (since 11 Nov 2026). Colours are CSS variables on `:root` and

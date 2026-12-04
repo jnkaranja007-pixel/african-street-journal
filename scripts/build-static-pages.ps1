@@ -263,7 +263,7 @@ footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2
 @media (max-width:520px){.masthead>a:first-child{flex-shrink:0!important;overflow:visible!important}.masthead>span[aria-hidden],.masthead>a:not(:first-child){display:none!important}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=164" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=165" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -703,7 +703,7 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=164">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -989,7 +989,7 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=164">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1135,8 +1135,12 @@ $trustPages = [ordered]@{
 <p>AI language models write each story, using only the facts in the source report. Software checks every story before it runs: each figure must appear in the source, and the outlet must be named and linked. A story that fails is dropped, not published. A separate editor model then grades each story against our standards and holds back those that fall short.</p>
 <p>We summarise; we do not report from the ground. Credit for every story belongs to the journalists who broke it. Read them, and support them.</p>
 <h2 id="low-data">On a small data bundle</h2>
+$(if ($socialWhatsapp) { "<p>The cheapest way to follow us is our <a href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp channel</a>: the day's top stories arrive as short messages in the app you already use. Following is free, and we never see your number.</p>" })
 <p>The <a href="$BaseUrl/countries/">text-only edition</a> carries the lead story from every country as plain text, with no maps or images. Story pages are mostly text as well.</p>
-<p>A news reader app such as Feedly, Inoreader or NetNewsWire can deliver our headlines as they are published, using very little data. Add <code>$BaseUrl/feed.xml</code> to the app; this is known as an RSS feed. To follow a single country, add its feed instead. Kenya's is <code>$BaseUrl/ke/feed.xml</code>, and every country page links to its own.</p>
+$(if ($langEditions.Count) { "<h2 id=""languages"">In your language</h2><p>Every day's stories are also published in " + ((@($langEditions | Where-Object { $_.name } | ForEach-Object { "<a href=""$BaseUrl/$($_.seg)/"" lang=""$($_.code)"" hreflang=""$($_.code)"">$(Esc $_.name)</a>" })) -join ', ') + ". AI language models translate them from the English edition, under the same checks: every figure must cross over unchanged. Each translated story links to its English original, and the newer editions carry a box for telling us when a translation reads wrong.</p>" })
+<h2 id="ask">Ask the desk</h2>
+<p>The Ask button on the <a href="$BaseUrl/">front page</a> answers questions about the news from our own reporting, with every story it used linked. An AI model writes the answer; anything it adds from general knowledge, beyond our stories, is labelled as such.</p>
+<p>Prefer a news reader app? Add <code>$BaseUrl/feed.xml</code> to Feedly, Inoreader or any RSS reader for every headline as it is published, or a single country's feed, such as Kenya's <code>$BaseUrl/ke/feed.xml</code>.</p>
 <h2>Contact</h2>
 <p>Write to <a href="mailto:hello@africanstreetjournal.com">hello@africanstreetjournal.com</a> with questions, tips or complaints. The <a href="$BaseUrl/contact/">contact page</a> explains what helps us act quickly. To report an error in a story, see <a href="$BaseUrl/corrections/">corrections</a>.</p>
 "@ }
@@ -1215,7 +1219,7 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=164">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1291,7 +1295,7 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=164">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1326,7 +1330,7 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=164">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1412,7 +1416,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=164">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -1481,7 +1485,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=164">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
@@ -1596,8 +1600,14 @@ foreach ($e in $earlierUrls) {
 [IO.File]::WriteAllText((Join-Path $root 'static-pages.css'), $css, (New-Object Text.UTF8Encoding($false)))
 
 # --- robots -----------------------------------------------------------------
-$robots = "User-agent: *`nAllow: /`n`nSitemap: $BaseUrl/sitemap.xml`nSitemap: $BaseUrl/news-sitemap.xml`n$((@($langEditions | ForEach-Object { "Sitemap: $BaseUrl/$($_.seg)/sitemap.xml`nSitemap: $BaseUrl/$($_.seg)/news-sitemap.xml`n" })) -join '')"
+# 4 Dec 2026: the desk's notes, scripts and tools are in the public repo, but they are not
+# news; keep them out of search results under the paper's name.
+$robots = "User-agent: *`nAllow: /`nDisallow: /scripts/`nDisallow: /tools/`nDisallow: /docs/`nDisallow: /review-sheets/`nDisallow: /*.md`$`n`nSitemap: $BaseUrl/sitemap.xml`nSitemap: $BaseUrl/news-sitemap.xml`n$((@($langEditions | ForEach-Object { "Sitemap: $BaseUrl/$($_.seg)/sitemap.xml`nSitemap: $BaseUrl/$($_.seg)/news-sitemap.xml`n" })) -join '')"
 [IO.File]::WriteAllText((Join-Path $root 'robots.txt'), $robots, (New-Object Text.UTF8Encoding($false)))
 
 Write-Host "[static] built $built country pages, sitemap with $($urls.Count + $earlierUrls.Count) URLs, robots.txt" -ForegroundColor Green
 Write-Host "[static] base URL: $BaseUrl" -ForegroundColor DarkGray
+
+# Today's top stories in the front page's own HTML, from the pages just written
+# (build-home-front.ps1). A failure there never stops the edition.
+try { & (Join-Path $PSScriptRoot 'build-home-front.ps1') } catch { Write-Host "[front] skipped: $($_.Exception.Message)" -ForegroundColor Yellow }

@@ -4,6 +4,7 @@
   "name": "Français",
   "englishName": "French",
   "dir": "ltr",
+  "priority": ["sn", "ci", "cm", "cd", "ml", "bf", "ne", "gn", "bj", "tg", "ga", "cg", "cf", "td", "mg", "km", "dj", "bi", "rw", "ma", "dz", "tn", "mr", "sc", "mu"],
   "ogLocale": "fr_FR",
   "months": ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"],
   "dateFormat": "{d} {m} {y}",

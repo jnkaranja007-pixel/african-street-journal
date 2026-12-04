@@ -1072,7 +1072,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .home-story{
   display:block;width:100%;text-align:inherit;
   background:none;border:0;border-left:1px solid transparent;
-  padding:0;margin:0;cursor:pointer;color:inherit;
+  padding:0;margin:0;cursor:pointer;color:inherit;text-decoration:none;
   transition:border-color 160ms,color 160ms;
 }
 .home-story:hover,.home-story:focus-visible{outline:none}
@@ -2210,3 +2210,29 @@ a.ask-story{text-decoration:none}
   .story-reader-brand.brand-lockup{font-size:12px!important}
   .story-reader-actions .story-reader-share{font-size:13px!important;padding:0 6px}
 }
+
+/* 4 Dec 2026, laptops: on a 1366x768 screen (the commonest laptop screen across the
+   continent) the name took 31% of the height, the map was 410px tall, and the map was
+   centred on its own with the top stories to its right, leaving the left third of the
+   screen empty. The map and the stories are now centred as a pair, and the name scales
+   with the screen's height as well as its width, so the map's row gets the difference. */
+@media (min-width:1080px){
+  .landing-stage-row{grid-template-columns:minmax(0,1fr) auto minmax(280px,360px) minmax(0,1fr)}
+  .home-front--side{justify-self:stretch}
+  .title-block h1{font-size:clamp(44px,min(6.4vw,8.4svh),86px)}
+}
+
+/* 4 Dec 2026, tap targets on the phone's top bar (DESIGN.md: 44px). About was 32px tall
+   and the language button 30px. About takes the bar's full height; the language pill
+   keeps its look and gets an invisible 44px hit area. The menu's language and follow
+   links reach 44px too. Ask's button no longer sits on the country names in the strip:
+   the strip fades out under it. */
+@media (max-width:760px){
+  .mobile-masthead .asj-info--m>summary{min-height:44px}
+  .lang-pick--m .lang-pick-btn{position:relative}
+  .lang-pick--m .lang-pick-btn::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
+  .asj-info-menu .asj-langs a{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+  .asj-info-menu .asj-follow a{min-width:44px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+}
+.ticker-wrap{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 68px));mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 68px))}
+.ask-open .ticker-wrap,html.ask-moved .ticker-wrap{-webkit-mask-image:none;mask-image:none}

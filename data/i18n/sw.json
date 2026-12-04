@@ -4,6 +4,7 @@
   "name": "Kiswahili",
   "englishName": "Swahili",
   "dir": "ltr",
+  "priority": ["ke", "tz", "ug", "rw", "bi", "cd"],
   "ogLocale": "sw_KE",
   "months": ["Januari", "Februari", "Machi", "Aprili", "Mei", "Juni", "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba"],
   "dateFormat": "{d} {m} {y}",

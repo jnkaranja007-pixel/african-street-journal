@@ -1162,6 +1162,8 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   function placeFab() {
     const p = pos.fab, s = fab.style;
+    // The country strip fades out under the button only while it sits in its corner.
+    document.documentElement.classList.toggle('ask-moved', !!p);
     if (!p) { s.left = s.right = s.top = s.bottom = s.transform = ''; return; }
     const vw = window.innerWidth, vh = window.innerHeight;
     s.left = clampTo(p.x * vw, EDGE, Math.max(EDGE, vw - fab.offsetWidth - EDGE)) + 'px';
@@ -7977,9 +7979,15 @@ canvas.addEventListener('click', (e) => {
 
   function storyMarkup(item, isLead, opts = {}) {
     const dek = opts.dek === false ? '' : (item.story.dek || storyParagraphs(item.story)[0] || '');
-    return '<button class="home-story' + (isLead ? ' home-story--lead' : '') +
+    // A real link to the story's own page (4 Dec 2026), so a long press can copy or open
+    // it and the page builder's copy of these blocks (build-home-front.ps1) is the same
+    // element. A plain tap still opens the reader in place.
+    const slug = /^[a-z0-9-]+$/.test(String(item.story.slug || '')) ? item.story.slug : '';
+    const tag = slug ? 'a' : 'button';
+    const how = slug ? ' href="/' + item.code + '/' + slug + '/"' : ' type="button"';
+    return '<' + tag + ' class="home-story' + (isLead ? ' home-story--lead' : '') +
         (isStoryReadKey(item.key) ? ' is-read' : '') +
-        '" type="button" data-home-story="' + escapeHtml(item.key) + '">' +
+        '"' + how + ' data-home-story="' + escapeHtml(item.key) + '">' +
       '<span class="home-story-kicker">' +
         (isLead && opts.label ? '<span class="home-front-kicker-label">' + escapeHtml(opts.label) + '</span>' : '') +
         '<span>' + escapeHtml(item.country) + '</span>' +
@@ -7988,7 +7996,7 @@ canvas.addEventListener('click', (e) => {
       '</span>' +
       '<span class="home-story-title">' + escapeHtml(item.story.headline) + '</span>' +
       (isLead && dek ? '<span class="home-story-dek">' + escapeHtml(dek) + '</span>' : '') +
-    '</button>';
+    '</' + tag + '>';
   }
 
   function fill(el, items, opts) {
@@ -8059,7 +8067,10 @@ canvas.addEventListener('click', (e) => {
     // screen: the masthead's own "231 stories" entry (it turns into "N new" for a
     // returning reader, below) already leads to the rest. The map is re-fitted to the
     // space left the first time the card appears.
-    if (fillSlider(slots.top, sliderItems) && typeof layoutHomeMap === 'function') {
+    // The page may arrive with these blocks already filled (build-home-front.ps1), so
+    // the first paint always re-fits the map, not only when the card was hidden.
+    if ((fillSlider(slots.top, sliderItems) || !paint.fitted) && typeof layoutHomeMap === 'function') {
+      paint.fitted = true;
       requestAnimationFrame(layoutHomeMap);
     }
     // The sign-up form lives inside these blocks and is wiped by the repaint above.
@@ -8079,8 +8090,12 @@ canvas.addEventListener('click', (e) => {
     if (all) { window.__wireOpen?.('All'); return; }
     const trigger = event.target.closest('[data-home-story]');
     if (!trigger) return;
+    // Ctrl/Cmd/Shift or a middle click opens the story's page in a new tab, as any link.
+    if (trigger.tagName === 'A' && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button)) return;
     const found = findPublishedStory(trigger.dataset.homeStory);
-    if (found) openStoryReader(found.story, found.context, trigger);
+    if (!found) return;
+    event.preventDefault();
+    openStoryReader(found.story, found.context, trigger);
   });
 
 

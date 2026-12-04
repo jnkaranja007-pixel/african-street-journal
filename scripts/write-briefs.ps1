@@ -555,6 +555,7 @@ function Get-DraftStyleIssues($Brief, [string]$EvidenceText) {
   $editionNow = if ($script:editionDay) { [datetime]$script:editionDay } else { (Get-Date).ToUniversalTime().Date }
   $overdue = @(Get-OverdueFutureDates ((@([string]$Brief.dek) + $paragraphs + @([string]$Brief.why)) -join "`n") $editionNow)
   $genericWhy = (-not $restatedWhy) -and (Test-WhyGeneric ([string]$Brief.why))
+  $figureWhy = (-not $restatedWhy) -and (-not $genericWhy) -and (Test-WhyRepeatsFigureMove $Brief)
   $initials = @(Get-UnexplainedInitials $Brief)
   $headInitials = @(Get-HeadlineInitials $Brief | Where-Object { $initials -notcontains $_ })
   # The Wall Street Journal standard (scripts/wsj-standards.ps1): loaded words, graphic
@@ -572,8 +573,9 @@ function Get-DraftStyleIssues($Brief, [string]$EvidenceText) {
   if ($deskWords.Count) { $issues.Add('desk language: ' + (($deskWords | ForEach-Object { '"' + $_ + '"' }) -join ', ')) }
   if ($overdue.Count) { $issues.Add('future tense for a past date: ' + ($overdue -join ', ')) }
   if ($genericWhy) { $issues.Add('why line is generic') }
+  if ($figureWhy) { $issues.Add('why line repeats a figure move') }
   if ($initials.Count) { $issues.Add('unexplained initials: ' + ($initials -join ', ')) }
-  return [pscustomobject]@{ Issues = $issues.ToArray(); Initials = $initials; HeadlineInitials = $headInitials; Phrases = $phrases; Repeats = $repeats; SpeculativeWhy = [bool]$speculativeWhy; RestatedWhy = [bool]$restatedWhy; LowerProse = [bool]$lowerProse; RelativeTime = $relativeTime; Copied = $copied; DeskWords = $deskWords; Overdue = $overdue; GenericWhy = [bool]$genericWhy; Wsj = $wsj }
+  return [pscustomobject]@{ Issues = $issues.ToArray(); Initials = $initials; HeadlineInitials = $headInitials; Phrases = $phrases; Repeats = $repeats; SpeculativeWhy = [bool]$speculativeWhy; RestatedWhy = [bool]$restatedWhy; LowerProse = [bool]$lowerProse; RelativeTime = $relativeTime; Copied = $copied; DeskWords = $deskWords; Overdue = $overdue; GenericWhy = [bool]$genericWhy; FigureWhy = [bool]$figureWhy; Wsj = $wsj }
 }
 
 function Get-StyleRepairNote($Style, $Candidate) {
@@ -607,6 +609,9 @@ function Get-StyleRepairNote($Style, $Candidate) {
   }
   if ($Style.GenericWhy) {
     [void]$lines.Add('- The "why" line is generic: it names no figure, date or concrete change. Rewrite it as WHO is affected and HOW, with the figure, deadline or next step from the source that sizes it. No "raises questions", "highlights", "aims to" or "remains a concern".')
+  }
+  if ($Style.FigureWhy) {
+    [void]$lines.Add('- The "why" line only reports another movement in figures the story already gives (a level falling or rising from one number to another). Say what the move means and for whom: savers, pension funds, importers, borrowers, households or traders, with the consequence the source reports. Do not quote the two levels again.')
   }
   if (@($Style.Initials).Count) {
     [void]$lines.Add('- A reader in another country cannot place these initials: ' + ((@($Style.Initials) | ForEach-Object { '"' + $_ + '"' }) -join ', ') + '. On first use, spell each out with the initials in brackets, or say in a few words what the body is ("GIZ, Germany''s state development agency"), from the packet or, for a well-known international body, from general knowledge. If the packet does not say what it is, call it by its role in the event ("the state electricity company", "an opposition party") and drop the initials.')

@@ -4,6 +4,7 @@
   "name": "Português",
   "englishName": "Portuguese",
   "dir": "ltr",
+  "priority": ["ao", "mz", "gw", "cv", "st", "gq"],
   "ogLocale": "pt_PT",
   "months": ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"],
   "dateFormat": "{d} de {m} de {y}",
