@@ -95,10 +95,31 @@ function Test-NumberCrossed([string]$n, $other) {
   return $false
 }
 
+# A tag-like token in the text (4 Dec 2026): the Hausa desk wrote "<a>" in place of a
+# figure in three headlines ("KNUST ta sauya wa dalibai kusan <a> wuri" for "nearly 90
+# students"), and the pages printed it. The figure still crossed in the body, so the
+# whole-story number check passed.
+function Test-HasMarkup($t) {
+  foreach ($s in @(@($t.headline, $t.dek, $t.why) + @($t.paragraphs))) {
+    if ([string]$s -match '<\s*/?\s*[A-Za-z][^<>]{0,30}>') { return $true }
+  }
+  return $false
+}
+
 function Test-Translation($en, $fr) {
   foreach ($f in 'headline', 'dek', 'why') {
     if ([string]$en.$f -and -not ([string]$fr.$f).Trim()) { return "empty $f" }
   }
+  if (Test-HasMarkup $fr) { return 'markup in the text' }
+  # The headline's own figures must survive in the headline, not only somewhere below.
+  $hlNums = Get-Numbers ([string]$fr.headline)
+  $hlCores = @($hlNums | ForEach-Object { $_.TrimEnd('0') } | Where-Object { $_.Length -ge 3 })
+  $enHl = Get-Numbers ([string]$en.headline)
+  $hlLost = @($enHl | Where-Object {
+    -not (Test-NumberCrossed $_ $hlNums) -and -not ($_.TrimEnd('0').Length -ge 3 -and $hlCores -contains $_.TrimEnd('0')) -and
+    -not ([regex]::IsMatch([string]$en.headline, '(?<![\d.,])' + [regex]::Escape($_) + '(?:st|nd|rd|th|s)\b'))
+  })
+  if ($hlLost.Count) { return "headline lost: $($hlLost -join ', ')" }
   $enParas = @($en.paragraphs | Where-Object { [string]$_ })
   $frParas = @($fr.paragraphs | Where-Object { [string]$_ })
   if ($enParas.Count -ne $frParas.Count) { return "paragraphs $($enParas.Count) -> $($frParas.Count)" }
@@ -204,7 +225,10 @@ try {
       if (-not $id -or -not $b.headline -or -not @($b.paragraphs).Count) { continue }
       $fp = Get-Fingerprint $b
       $live[$id] = $true
-      if ($store.Contains($id) -and [string]$store[$id].fp -eq $fp) { continue }
+      if ($store.Contains($id) -and [string]$store[$id].fp -eq $fp) {
+        if (-not (Test-HasMarkup $store[$id])) { continue }
+        $store.Remove($id)   # a stored translation with markup is done again
+      }
       $score = 0.0; [void][double]::TryParse([string]$b.selectionScore, [Globalization.NumberStyles]::Float, $inv, [ref]$score)
       $todo.Add([pscustomobject]@{ id = $id; code = $prop.Name; fp = $fp; b = $b; score = $score; pub = $(if ($b.published -is [datetime]) { $b.published.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } else { [string]$b.published }) })
     }

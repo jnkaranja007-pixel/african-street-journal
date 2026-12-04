@@ -1766,7 +1766,7 @@ main{position:relative}
   .home-front--top .hf-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
   .home-front--top .hf-track::-webkit-scrollbar{display:none}
   .home-front--top .hf-track .home-story{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
-  .home-front--top .hf-track .home-story-kicker{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;padding-right:62px}
+  .home-front--top .hf-track .home-story-kicker{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;padding-right:80px}
   .home-front--top .hf-track .home-story-kicker > span{flex:none}
   .home-front--top .hf-track .home-story-kicker > .home-story-src{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .home-front--top .hf-track .home-story-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -2195,3 +2195,18 @@ a.ask-story{text-decoration:none}
 .ask-step.done::before{content:"\2713";background:none;top:0;left:2px;width:auto;height:auto;color:var(--front-green);font-weight:700}
 @media (prefers-reduced-motion:reduce){.ask-writing::after{animation:none}}
 @media (prefers-reduced-motion:reduce){.ask-step.on::before{animation:none}}
+
+/* 4 Dec 2026: the story reader's top bar was 404px wide on a 390px phone, so the Share
+   button ran off the screen. On phones Back keeps only its arrow (it has an aria-label),
+   and the name and buttons tighten; the name stays whole for screenshots. */
+@media (max-width:480px){
+  .story-reader-head{grid-template-columns:auto minmax(0,1fr) auto!important;gap:8px!important;padding:7px 10px!important}
+  .story-reader-back{font-size:0!important;padding:0!important;justify-content:center}
+  .story-reader-brand.brand-lockup{font-size:13px!important;overflow:hidden;text-align:center}
+  .story-reader-actions .story-reader-share{padding:0 8px}
+}
+@media (max-width:374px){
+  .story-reader-head{padding:7px 8px!important;gap:6px!important}
+  .story-reader-brand.brand-lockup{font-size:12px!important}
+  .story-reader-actions .story-reader-share{font-size:13px!important;padding:0 6px}
+}

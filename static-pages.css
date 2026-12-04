@@ -141,3 +141,5 @@ footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2
 .site-foot .foot-follow a:hover,.site-foot .foot-follow a:focus-visible{border-color:var(--c-66bb6a)}
 .story-head .meta a,.page>.meta a{display:inline-flex;align-items:center;min-height:44px}
 .masthead>a:not(:first-child){display:inline-flex;align-items:center;min-height:44px}
+/* 4 Dec 2026: on a phone the masthead row (name, "/ Ethiopia", About) was wider than the screen, and the name was the part cut, to "The African Street Jou...". The name never shrinks now; the crumb gives way on phones (the story end links to the country twice). */
+@media (max-width:520px){.masthead>a:first-child{flex-shrink:0!important;overflow:visible!important}.masthead>span[aria-hidden],.masthead>a:not(:first-child){display:none!important}}
