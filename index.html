@@ -74,7 +74,7 @@ function asjAnalytics() {
   }
 }
 </script>
-<script src="data/analytics-config.js?v=161" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
+<script src="data/analytics-config.js?v=162" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <!-- Data saver: with Save-Data on, or on 3G and slower, the decorative headline font
      (~60-90 KB on a first visit) is not fetched at all; headlines use Georgia. The same
      test sets window.ASJ_SAVE_DATA in app.js. -->
@@ -97,6 +97,12 @@ function asjAnalytics() {
   l.onload = function () { this.media = 'all'; this.onload = null; };
   l.href = 'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';
   head.appendChild(l);
+  // Playfair Display has no Hausa hooked letters, no naira or cedi sign: those few come
+  // from Playfair (its newer version, same designer), a few KB fetched only when a page
+  // uses them (unicode-range).
+  var f = document.createElement('link'); f.rel = 'stylesheet';
+  f.href = 'https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';
+  head.appendChild(f);
 }());
 </script>
 <!-- Otherwise the font is non-blocking (above): a stylesheet link in the head stops first
@@ -104,15 +110,15 @@ function asjAnalytics() {
      switches to all on load. The URL carries display=swap, so headlines render in Georgia
      immediately and reflow to Playfair when it arrives. The noscript copy keeps the
      original behaviour for a reader with JavaScript off. -->
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"></noscript>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
 <!-- The reader's language (app.js langPicker): ?lang= in the address wins and is kept;
      otherwise the one kept from last time. Decided here, in the head, so its file starts
      downloading alongside app.js instead of after it (it is written in before app.js below). -->
-<script>(function(){var l='',q=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);try{l=localStorage.getItem('asj-lang')||''}catch(e){}if(q){l=q[1]==='en'?'':q[1];try{if(l)localStorage.setItem('asj-lang',l);else localStorage.removeItem('asj-lang')}catch(e){}}if(!/^(fr|pt|sw|ar|am|ha|so|zu)$/.test(l))return;window.ASJ_LANG_CODE=l;document.documentElement.lang=l;var p=document.createElement('link');p.rel='preload';p.as='script';p.href='data/lang-'+l+'.js?v=161';document.head.appendChild(p)}());</script>
-<link rel="preload" href="app.js?v=161" as="script">
-<link rel="preload" href="data/app-core.js?v=161" as="script">
-<link rel="preload" href="data/briefs.js?v=161" as="script">
-<link rel="stylesheet" href="styles.css?v=161">
+<script>(function(){var l='',q=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);try{l=localStorage.getItem('asj-lang')||''}catch(e){}if(q){l=q[1]==='en'?'':q[1];try{if(l)localStorage.setItem('asj-lang',l);else localStorage.removeItem('asj-lang')}catch(e){}}if(!/^(fr|pt|sw|ar|am|ha|so|zu)$/.test(l))return;window.ASJ_LANG_CODE=l;document.documentElement.lang=l;var p=document.createElement('link');p.rel='preload';p.as='script';p.href='data/lang-'+l+'.js?v=162';document.head.appendChild(p)}());</script>
+<link rel="preload" href="app.js?v=162" as="script">
+<link rel="preload" href="data/app-core.js?v=162" as="script">
+<link rel="preload" href="data/briefs.js?v=162" as="script">
+<link rel="stylesheet" href="styles.css?v=162">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="/feed.xml">
 </head>
 <body>
@@ -156,6 +162,7 @@ function asjAnalytics() {
       <div class="stage">
         <canvas id="map" role="img" aria-label="Clickable map of Africa. Use the capital city index below for keyboard navigation."></canvas>
         <div id="tooltip" role="status" aria-live="polite"></div>
+        <p class="map-key" id="map-key" hidden></p>
       </div>
       <section class="home-front home-front--side" id="home-front-side" aria-label="Today's top stories" hidden></section>
     </div>
@@ -506,25 +513,25 @@ function asjAnalytics() {
 
 <div class="asj-install" id="asj-install" role="region" aria-label="Add to home screen" hidden></div>
 
-<script src="data/app-core.js?v=161"></script>
+<script src="data/app-core.js?v=162"></script>
 <!-- One version for every asset. The deferred half is fetched by app.js rather than a
      script tag, so it needs the number too or a code change ships with stale prose. -->
-<script>window.ASJ_ASSET_VERSION='161';</script>
-<script src="data/country-facts.js?v=161" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
-<script src="data/indices.js?v=161" onerror="window.ASJ_INDICES=null"></script>
-<script src="data/briefs.js?v=161" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
-<script src="data/archive/index.js?v=161" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
-<script src="data/supabase-config.js?v=161" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
-<script src="data/newsletter-config.js?v=161" onerror="window.ASJ_NEWSLETTER=null"></script>
-<script src="data/social-config.js?v=161" onerror="window.ASJ_SOCIAL=null"></script>
+<script>window.ASJ_ASSET_VERSION='162';</script>
+<script src="data/country-facts.js?v=162" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
+<script src="data/indices.js?v=162" onerror="window.ASJ_INDICES=null"></script>
+<script src="data/briefs.js?v=162" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
+<script src="data/archive/index.js?v=162" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
+<script src="data/supabase-config.js?v=162" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
+<script src="data/newsletter-config.js?v=162" onerror="window.ASJ_NEWSLETTER=null"></script>
+<script src="data/social-config.js?v=162" onerror="window.ASJ_SOCIAL=null"></script>
 <!-- The language file (scripts/build-lang-data.ps1), chosen in the head, runs before
      app.js, so the page draws in that language from the start. -->
-<script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=161"><'+'/script>');</script>
+<script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=162"><'+'/script>');</script>
 
-<script src="app.js?v=161"></script>
-<script src="story-kit.js?v=161" defer></script>
-<script src="fx-trend.js?v=161" defer></script>
-<script src="country-sidebar.js?v=161" defer></script>
-<script src="/info-panel.js?v=161" defer></script>
+<script src="app.js?v=162"></script>
+<script src="story-kit.js?v=162" defer></script>
+<script src="fx-trend.js?v=162" defer></script>
+<script src="country-sidebar.js?v=162" defer></script>
+<script src="/info-panel.js?v=162" defer></script>
 </body>
 </html>

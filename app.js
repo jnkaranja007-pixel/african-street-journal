@@ -1269,6 +1269,27 @@ if (editionLineEl && AI_BRIEFS_AT) {
     const status = document.createElement('p');
     status.className = 'ask-writing';
     status.textContent = AT('writing', 'Writing an answer from these stories\u2026');
+    // With a long list, the Worker does three things before it writes: the model picks the
+    // stories that answer the question, the Worker reads those in full, then the model
+    // writes. Show those steps as they happen instead of one line (Dec 2026); the timing
+    // is the usual one, the order is the real one. Languages without the step labels keep
+    // the single line.
+    const stepTimers = [];
+    const pool = sources.length;
+    if (pick && (!LANG || (LANG.app && LANG.app['ask.stepRead']))) {
+      const steps = [
+        AT('stepRead', 'Reading {n} headlines').replace('{n}', String(pool)),
+        AT('stepPick', 'Choosing the stories that answer it'),
+        AT('stepFull', 'Reading those stories in full'),
+        AT('stepWrite', 'Writing the answer')
+      ];
+      status.classList.add('ask-steps');
+      status.innerHTML = steps.map((s, i) => '<span class="ask-step' + (i ? '' : ' on') + '">' + escapeHtml(s) + '</span>').join('');
+      const els = status.querySelectorAll('.ask-step');
+      [1500, 3200, 5200].forEach((ms, i) => stepTimers.push(setTimeout(() => {
+        els[i].classList.remove('on'); els[i].classList.add('done'); els[i + 1].classList.add('on');
+      }, ms)));
+    }
     bubble.insertBefore(status, bubble.firstChild);
     let data = null;
     try {
@@ -1291,6 +1312,8 @@ if (editionLineEl && AI_BRIEFS_AT) {
       data = await r.json().catch(() => null);
       if (!r.ok) data = { busy: r.status === 429, message: data && data.message };
     } catch { data = null; }
+    stepTimers.forEach(clearTimeout);
+    status.classList.remove('ask-steps');
     // The Worker chose some of the list and numbered them 1, 2, 3 ("used"): those are the
     // answer's sources, and a follow-up question goes back to them.
     if (data && Array.isArray(data.used)) {
@@ -1303,8 +1326,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
       // Background is the AI's general knowledge, not our reporting, and is labelled so.
       const bg = data.background ? '<p class="ask-bg"><span class="ask-bg-label">' +
         escapeHtml(AT('bgLabel', 'Background · general knowledge, not our reporting')) + '</span>' + escapeHtml(data.background) + '</p>' : '';
+      // How the sources were found, when the model chose them from a long list.
+      const chose = pick && Array.isArray(data.used) && data.used.length && (!LANG || (LANG.app && LANG.app['ask.chose']))
+        ? AT('chose', 'Chose {k} of {n} stories.').replace('{k}', String(data.used.length)).replace('{n}', String(pool)) + ' ' : '';
       box.innerHTML = answerHtml(data.answer || '', sources) + bg +
-        '<p class="ask-note">' + escapeHtml(AT('answerNote', 'Written by AI from the stories numbered here. Figures are checked against them; tap a number to read the story.')) + '</p>';
+        '<p class="ask-note">' + escapeHtml(chose) + escapeHtml(AT('answerNote', 'Written by AI from the stories numbered here. Figures are checked against them; tap a number to read the story.')) + '</p>';
       status.replaceWith(box);
       history.push({ q: question, a: (data.answer || data.background).replace(/\s*\[\d+\]/g, '') });
       if (history.length > 4) history.shift();
@@ -1460,6 +1486,23 @@ if (editionLineEl && AI_BRIEFS_AT) {
     input.value = '';
     reply(q);
   });
+  // "Ask the desk about this story" on a story page links here with ?ask=<headline> (Dec
+  // 2026). Open the panel and ask about it once the page has settled, then take the
+  // question out of the address so a reload or a shared link does not ask again.
+  (function askFromLink() {
+    let q = '';
+    try { q = new URLSearchParams(location.search).get('ask') || ''; } catch {}
+    q = q.replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!q) return;
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete('ask');
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    } catch {}
+    const go = () => { open(); reply('Tell me more about this story: ' + q, q); };
+    if (document.readyState === 'complete') setTimeout(go, 300);
+    else window.addEventListener('load', () => setTimeout(go, 300), { once: true });
+  }());
   chips.addEventListener('click', event => {
     const chip = event.target.closest('.ask-chip');
     if (chip) reply(chip.textContent, chip.dataset.q);
@@ -2038,6 +2081,73 @@ function pingCountry(id) {
   })();
 }
 
+/* Today's news on the map (Dec 2026). The map was the same green every day; now it says
+   what the paper says:
+   - the countries of today's top stories (the same list as the cards beside or under the
+     map, renderHomeFront) are lit a brighter green;
+   - the lead story's country is outlined, and the outline breathes three times when the
+     map settles, then stays (still at once with reduced motion or on a slow phone);
+   - a country with no new story in two days is faded;
+   - hovering a country shows its top headline under its name.
+   A key in the corner of the map says what the shades mean. */
+const MAP_LIT = '#86cf55';
+let mapLit = new Set(), mapQuiet = new Set(), mapLeadIdx = -1;
+const mapHeadline = {};
+let leadGlowStart = 0, leadGlowRaf = 0;
+const LEAD_GLOW_MS = 2400, LEAD_GLOW_CYCLES = 3;
+function leadGlowAlpha() {
+  if (!leadGlowStart) return 0.75;
+  const t = (performance.now() - leadGlowStart) / LEAD_GLOW_MS;
+  if (t >= LEAD_GLOW_CYCLES) return 0.75;
+  return 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2));
+}
+function drawLeadOutline() {
+  if (mapLeadIdx < 0) return;
+  const c = paths[mapLeadIdx];
+  ctx.save(); ctx.translate(0.41, 2); ctx.lineJoin = 'round';
+  ctx.globalAlpha = leadGlowAlpha();
+  ctx.shadowColor = 'rgba(120,220,126,0.9)'; ctx.shadowBlur = 10;
+  ctx.lineWidth = Math.max(1.6, 3 * HAIR);
+  ctx.strokeStyle = mapLight() ? '#1b5e20' : 'rgba(232,248,233,0.98)';
+  ctx.stroke(c.shape);
+  ctx.restore();
+}
+function startLeadGlow() {
+  if (mapLeadIdx < 0 || !assemblyDone) return;
+  cancelAnimationFrame(leadGlowRaf);
+  if (MAP_STATIC || document.hidden) { leadGlowStart = 0; render(3.5); return; }
+  leadGlowStart = performance.now();
+  (function glowFrame() {
+    if ((performance.now() - leadGlowStart) >= LEAD_GLOW_MS * LEAD_GLOW_CYCLES) { leadGlowStart = 0; render(3.5); return; }
+    render(3.5);
+    leadGlowRaf = requestAnimationFrame(glowFrame);
+  })();
+}
+function mapLabel(english) { return (LANG && LANG.app && LANG.app[english]) || english; }
+function setMapToday(leads) {
+  const codes = (leads || []).map(it => it && it.code).filter(code => pathById[code]);
+  mapLit = new Set(codes);
+  mapQuiet = new Set();
+  for (const code of Object.keys(pathById)) {
+    const list = Array.isArray(AI_BRIEFS[code]) ? AI_BRIEFS[code].filter(s => s && s.headline) : [];
+    mapHeadline[code] = list[0] ? String(list[0].headline) : '';
+    const newest = list.reduce((m, s) => { const d = String(s.published || '').slice(0, 10); return d > m ? d : m; }, String(AI_BRIEFS_DATES[code] || '').slice(0, 10));
+    if (!list.length || (newest && isBeforeEdition(newest, 1))) mapQuiet.add(code);
+  }
+  const lead = codes[0] ? paths.findIndex(p => p.id === codes[0]) : -1;
+  const leadChanged = lead !== mapLeadIdx;
+  mapLeadIdx = lead;
+  baseLayer = null;
+  const key = document.getElementById('map-key');
+  if (key && codes.length) {
+    key.innerHTML = '<span class="mk-lit">' + escapeHtml(mapLabel('In today’s top stories')) + '</span>' +
+      (mapQuiet.size ? '<span class="mk-quiet">' + escapeHtml(mapLabel('Nothing new in two days')) + '</span>' : '');
+    key.hidden = false;
+  }
+  if (assemblyDone) { if (leadChanged) startLeadGlow(); else render(3.5); }
+}
+window.addEventListener('asj:front-leads', event => setMapToday(event.detail));
+
 let hoveredIdx = -1;
 let assemblyDone = false;
 let lastFocus = null;
@@ -2094,6 +2204,11 @@ function buildBase() {
   x.save(); x.translate(0.41, 2);
   x.fillStyle = FRONT_GREEN;
   for (const p of paths) x.fill(p.shape);
+  // Today's map (setMapToday): lit and faded countries.
+  for (const p of paths) {
+    if (mapLit.has(p.id)) { x.fillStyle = MAP_LIT; x.fill(p.shape); }
+    else if (mapQuiet.has(p.id)) { x.fillStyle = mapLight() ? 'rgba(96,104,98,0.42)' : 'rgba(10,16,12,0.45)'; x.fill(p.shape); }
+  }
   x.restore();
   paintLight(x);
   x.save(); x.translate(0.41, 2);
@@ -2143,6 +2258,7 @@ function render(elapsed) {
       ctx.restore();
       ctx.save(); ctx.translate(0.41, 2); strokeBorders(ctx, paths[pulseIdx].shape); ctx.restore();
     }
+    drawLeadOutline();
     if (hoveredIdx >= 0) {
       const c = paths[hoveredIdx];
       drawCountryOverlay(c, '#58b25c', true);
@@ -2218,6 +2334,7 @@ function finishAssembly() {
   assemblySprites = null;
   if (fitPending) { fitPending = false; fitMapResolution(); }
   render(3.5);
+  startLeadGlow();
 }
 function frame(now) {
   if (assemblyDone) return;
@@ -2427,7 +2544,8 @@ function updateMapPointer(e) {
   canvas.style.cursor = country ? 'pointer' : 'default';
   if (country) {
     const rect = (tooltip.offsetParent || canvas).getBoundingClientRect();
-    tooltip.textContent = country.info.name;
+    const head = mapHeadline[country.id];
+    tooltip.innerHTML = '<b>' + escapeHtml(country.info.name) + '</b>' + (head ? '<span class="tt-head">' + escapeHtml(head) + '</span>' : '');
     tooltip.style.left = (e.clientX - rect.left) + 'px';
     tooltip.style.top = (e.clientY - rect.top) + 'px';
     tooltip.classList.add('show');
@@ -7934,6 +8052,8 @@ canvas.addEventListener('click', (e) => {
       ? fresh + ' new since your last visit'
       : 'All ' + total + ' stories from ' + countries + ' countries';
     fill(slots.side, items, { lead: true, cta, label: 'Top story' });
+    // The map lights the same countries (setMapToday), the lead first.
+    try { window.dispatchEvent(new CustomEvent('asj:front-leads', { detail: sliderItems.map(it => ({ code: it.code })) })); } catch {}
     // The phone card is one story, no dek and no button, so the landing page stays one
     // screen: the masthead's own "231 stories" entry (it turns into "N new" for a
     // returning reader, below) already leads to the rest. The map is re-fitted to the

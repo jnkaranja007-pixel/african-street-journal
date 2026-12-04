@@ -51,6 +51,33 @@
     return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(digits == null ? 2 : digits) + '%';
   }
   function tone(p) { return !isFinite(p) || Math.abs(p) < 0.005 ? '' : p > 0 ? ' is-up' : ' is-down'; }
+  // The movers count up to their figure when they come into view (Dec 2026): 0.6 s, in the
+  // figure's own format, ending on exactly the published number. Still with reduced motion.
+  function countUp(els) {
+    if (!window.requestAnimationFrame || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    var items = [];
+    Array.prototype.forEach.call(els, function (el) {
+      var m = /^([+\u2212-]?)(\d+)(?:\.(\d+))?(%?)$/.exec(el.textContent.trim());
+      if (!m) return;
+      items.push({ el: el, final: el.textContent, sign: m[1], to: Number(m[2] + '.' + (m[3] || '0')), dp: (m[3] || '').length, pct: m[4] });
+    });
+    if (!items.length) return;
+    function run() {
+      var t0 = 0;
+      (function step(now) {
+        if (!t0) t0 = now;
+        var t = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - t, 3);
+        items.forEach(function (x) { x.el.textContent = t >= 1 ? x.final : x.sign + (x.to * e).toFixed(x.dp) + x.pct; });
+        if (t < 1) requestAnimationFrame(step);
+      })(performance.now());
+    }
+    var host = items[0].el.closest('section,div') || items[0].el;
+    if (!('IntersectionObserver' in window)) { run(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (en) { return en.isIntersecting; })) { io.disconnect(); run(); }
+    }, { threshold: 0.4 });
+    io.observe(host);
+  }
 
   /* -- Sortable tables ---------------------------------------------------------------- */
   function sortable(table, rows, render, initialKey, initialDir) {
@@ -177,6 +204,7 @@
       function col(title, list) { return list.length ? '<div class="mk-movers-col"><h3>' + title + '</h3><ul>' + list.map(li).join('') + '</ul></div>' : ''; }
       box.innerHTML = '<p class="mk-movers-head">Biggest movers, ' + esc(day(newest)) + '</p>' + col('Up', up) + col('Down', down);
       box.hidden = false;
+      countUp(box.querySelectorAll('.mk-val'));
     }());
     var src = document.getElementById('mk-idx-source');
     var fetched = window.ASJ_INDICES.fetchedAt ? day(window.ASJ_INDICES.fetchedAt) : '';

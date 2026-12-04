@@ -406,7 +406,7 @@
 
   /* ── Styles: the kit carries its own, reading the page's colours where it has them ── */
   var CSS = [
-    '.asj-kit,.asj-listen,.asj-kit-share-label{--k-ink:var(--text,var(--c-e8e6e3,#e8e6e3));--k-muted:var(--text-muted,var(--c-a8a39d,#a8a39d));--k-dim:var(--text-dim,var(--c-8a847b,#8a847b));--k-rule:var(--rule,var(--c-2a2a2a,#2a2a2a));--k-surface:var(--surface,var(--c-181818,#1a1a1a));--k-accent:var(--green-bright,var(--c-66bb6a,#66bb6a));--k-hi:var(--front-green,#439447);--k-cta:var(--kit-cta,#2e7d32);--k-land:var(--kit-land,#2c322d);--k-sea:var(--kit-sea,#151816);--k-map-ink:#f2f0ed;--k-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);--k-serif:var(--serif,"Playfair Display",Georgia,serif);box-sizing:border-box}',
+    '.asj-kit,.asj-listen,.asj-kit-share-label{--k-ink:var(--text,var(--c-e8e6e3,#e8e6e3));--k-muted:var(--text-muted,var(--c-a8a39d,#a8a39d));--k-dim:var(--text-dim,var(--c-8a847b,#8a847b));--k-rule:var(--rule,var(--c-2a2a2a,#2a2a2a));--k-surface:var(--surface,var(--c-181818,#1a1a1a));--k-accent:var(--green-bright,var(--c-66bb6a,#66bb6a));--k-hi:var(--front-green,#439447);--k-cta:var(--kit-cta,#2e7d32);--k-land:var(--kit-land,#2c322d);--k-sea:var(--kit-sea,#151816);--k-map-ink:#f2f0ed;--k-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);--k-serif:var(--serif,"Playfair Display","Playfair",Georgia,serif);box-sizing:border-box}',
     '.asj-kit *{box-sizing:border-box}',
     '.asj-kit[hidden]{display:none!important}',
     '.asj-kit-visual{display:flex;gap:18px;align-items:center;margin:22px 0 8px;padding:14px;border:1px solid var(--k-rule);background:var(--k-surface);text-align:left}',
@@ -437,6 +437,16 @@
     '.asj-kit-follow button{min-height:44px;padding:0 16px;border:1px solid var(--k-hi);border-radius:0;background:transparent;color:var(--k-accent);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}',
     '.asj-kit-follow button[aria-pressed="true"]{background:var(--k-cta);border-color:var(--k-cta);color:#fff}',
     '.asj-kit-follow span{flex:1;min-width:190px;font-size:14px;line-height:1.4;color:var(--k-muted)}',
+    // What a reader can do next, once they have finished (Dec 2026): the WhatsApp channel,
+    // where most of the paper's readers are, and a question to the desk about this story.
+    // Each is a full-width 52px target; the footer's text links were 17px tall.
+    '.asj-kit-next{display:grid;gap:10px;margin:16px 0 4px}',
+    '.asj-kit-next a{display:flex;align-items:center;gap:14px;min-height:52px;padding:12px 16px;border:1px solid var(--k-rule);text-decoration:none!important;color:var(--k-ink)!important}',
+    '.asj-kit-next a.asj-kit-wa{background:#1f7a46;border-color:#1f7a46;color:#fff!important}',
+    '.asj-kit-next svg{flex:0 0 24px;width:24px;height:24px;fill:currentColor}',
+    '.asj-kit-next b{display:block;font-weight:650;font-size:16px;line-height:1.25}',
+    '.asj-kit-next small{display:block;margin-top:2px;font-size:13px;line-height:1.35;opacity:.82}',
+    '.asj-kit-next a:hover,.asj-kit-next a:focus-visible{outline:2px solid var(--k-accent);outline-offset:2px}',
     '.asj-kit-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--k-rule)}',
     '.asj-kit-figs a{display:block;padding:14px 10px 14px 0;text-decoration:none!important;color:inherit!important}',
     '.asj-kit-figs a+a{padding-left:12px;border-left:1px solid var(--k-rule)}',
@@ -760,6 +770,19 @@
       .sort(function (a, b) { return b.score - a.score || a.i - b.i; })
       .slice(0, 3).map(function (x) { return x.e; });
   }
+  // The WhatsApp channel's address is the one in the page's own footer (data/social-config.js
+  // at build time), so there is one place to change it. English pages only: the language
+  // editions carry their own words.
+  var WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
+  function nextSteps(home, headline) {
+    if (!/^en/i.test(document.documentElement.lang || 'en')) return '';
+    var wa = document.querySelector('footer a[href^="https://whatsapp.com/channel/"]');
+    var ask = home + '?ask=' + encodeURIComponent(String(headline || '').trim().slice(0, 200));
+    return '<div class="asj-kit-next">' +
+      (wa ? '<a class="asj-kit-wa" href="' + esc(wa.href) + '" rel="noopener">' + WA_ICON + '<span><b>Get Africa’s news on WhatsApp</b><small>Follow our channel. It is free, and we never see your number.</small></span></a>' : '') +
+      (headline ? '<a class="asj-kit-ask" href="' + esc(ask) + '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm.1 15.6a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm1.6-5.4c-.8.5-1 .8-1 1.5v.4h-1.9v-.5c0-1.3.4-1.9 1.4-2.6.8-.5 1.1-.9 1.1-1.5 0-.7-.5-1.2-1.4-1.2s-1.5.5-1.6 1.4H8.4c.1-2 1.5-3.2 3.6-3.2 2.1 0 3.4 1.1 3.4 2.8 0 1.2-.6 2-1.7 2.9z"/></svg><span><b>Ask the desk about this story</b><small>A short AI answer from our reporting, with every source linked.</small></span></a>' : '') +
+      '</div>';
+  }
   function initStaticStory() {
     var article = document.querySelector('article.story');
     if (!article || article.getAttribute('data-kit')) return;
@@ -834,6 +857,7 @@
     var name = country || 'this country';
     land.innerHTML =
       '<div class="asj-kit-follow"><button type="button" aria-pressed="false"></button><span></span></div>' +
+      nextSteps(home, headline) +
       '<div class="asj-kit-figs" hidden></div>' +
       '<div class="asj-kit-earlier" hidden></div>' +
       '<a class="asj-kit-cta" href="' + esc(home) + '"><div><b>Read today’s edition</b><span>All 55 countries on one front page, every source named and linked.</span></div><i aria-hidden="true">→</i></a>';

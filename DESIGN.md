@@ -1,0 +1,91 @@
+# The African Street Journal: design rules
+
+This file is the one place the paper's look is written down. Before changing a colour, a
+font or a tap target, check it against these rules. The values in `styles.css` (the app)
+and in the `$css` block of `scripts/build-static-pages.ps1` (every generated page, written
+out as `static-pages.css`) are the source; this file explains them.
+
+## Who we design for
+
+- A reader on a mid-range or budget Android phone, often on prepaid mobile data, often
+  outdoors. Every kilobyte costs them money, and every tap is a thumb.
+- Readers of eight languages besides English: French, Portuguese, Swahili, Arabic
+  (right to left), Amharic (Ge'ez script), Hausa, Somali and Zulu.
+- Readers who arrive from a WhatsApp share, land on one story and decide in seconds
+  whether to stay.
+
+## The signature
+
+The map of Africa is the front page. It shows the day's news: the countries of today's top
+stories are lit lime green (`#86cf55`), the lead story's country is outlined, and a
+country with no new story in two days is greyed. Hovering a country shows its top
+headline. Nothing else on the home page competes with it.
+
+## Colour
+
+Two themes, light by default (since 11 Nov 2026). Colours are CSS variables on `:root` and
+`:root[data-theme="light"]`; never write a raw colour where a variable exists.
+
+| Role | Dark | Light |
+| --- | --- | --- |
+| Page | `--bg` #131313 | #f5f2eb (paper) |
+| Text | `--text` #e8e6e3 | #1c1b19 |
+| Secondary text | `--text-dim` #8a847b | #686259 |
+| Rules | `--rule` #2a2a2a | #d9d2c5 |
+| Accent green | `--green` #4caf50 | #2a6f2e |
+| Map land | `--map-green` #439447 | #439447 |
+| Rise / fall | `--up` / `--down` | `--up` / `--down` |
+
+- Secondary text must keep a contrast of at least 4.5:1 on its background (the story-page
+  footer measured 5.4:1 in Dec 2026).
+- Green means the paper and "go". Red and amber are kept for falls and warnings.
+- The WhatsApp button is WhatsApp green (`#1f7a46`) with white text, the one place a
+  brand colour is borrowed, because readers recognise it.
+
+## Type
+
+- **Headlines and the name:** `'Playfair Display','Playfair',Georgia,serif` (`--serif`).
+  Playfair Display has no Hausa hooked letters (ɓ ɗ ƙ ƴ), no naira or cedi sign (₦ ₵),
+  no ɛ ɔ and no ṣ. The second family, Playfair, is the newer version by the same
+  designer; it is loaded with a `text=` subset of only those letters, so it costs a few
+  KB and only on a page that uses them. Any new display font must pass the same test:
+  draw ɓ ɗ ƙ ƴ ẹ ọ ṣ ŋ ɛ ɔ ₦ ₵ in it before adopting it. Fonts tested in Dec 2026 that pass:
+  Playfair, Noto Serif Display, Noto Serif, EB Garamond, Merriweather, Charis SIL, Inter.
+  Every Fontshare font tried failed, and their licence bars a public repository.
+- **Everything else:** the phone's own sans (`--sans`): no download, and it covers every
+  script we publish.
+- **Labels and figures:** `--mono`, sparingly.
+- Readers on Save-Data or 2G/3G get no web font at all; Georgia stands in.
+- Body text 17-18px on story pages, line height 1.6, at most 65 characters a line.
+
+## Spacing and touch
+
+- Every link or button a reader taps is at least 44px tall, and a main action is 48px or
+  more (the WhatsApp and Ask buttons at the end of a story are 52px). Text links inside a
+  sentence are the exception.
+- A page has a 20px side margin on phones and never scrolls sideways.
+- One main action per block. Say what is behind it ("Ask the desk about this story", not
+  "Learn more").
+
+## Motion
+
+- Motion explains something: the map assembling, the lead country breathing three times,
+  Ask's steps ticking off as the desk works, market movers counting up to their figure.
+- It always stops: no endless loops except the city strip, which pauses on touch.
+- `prefers-reduced-motion`, Save-Data and slow phones get the finished state at once.
+- No video, no 3D library, no animation framework. CSS and a few lines of canvas only.
+
+## Words are design too
+
+- Every story names and links its sources; say so where readers decide (the footer
+  promise, the share card).
+- AI-written text is labelled as AI-written, and background knowledge is labelled
+  "general knowledge, not our reporting".
+- No AI-generated images, ever, next to reporting.
+
+## The footer
+
+Every generated page ends with the same footer (`$footerHtml` in the builder): the name set
+large, the promise, follow buttons (WhatsApp first), the 55 countries by region, the
+language editions, and the pages about the paper. The WhatsApp button at the end of a
+story reads its address from that footer.

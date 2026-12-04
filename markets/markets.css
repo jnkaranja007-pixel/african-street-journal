@@ -7,7 +7,7 @@
 .mk-note{font-size:16px;color:var(--c-a8a39d);margin:0 0 14px}
 .mk-source,.mk-foot{font-size:15px;color:var(--c-a8a39d);margin-top:12px}
 .mk-section{margin-top:36px}
-.mk-section h2{font:700 clamp(22px,3.4vw,28px)/1.2 'Playfair Display',Georgia,serif!important;margin:0 0 6px;color:var(--c-f2f0ed)}
+.mk-section h2{font:700 clamp(22px,3.4vw,28px)/1.2 'Playfair Display','Playfair',Georgia,serif!important;margin:0 0 6px;color:var(--c-f2f0ed)}
 .mk-table-wrap{border:1px solid var(--c-2a2a2a);border-radius:10px;overflow:hidden}
 .mk-table{width:100%;border-collapse:collapse;font:400 16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-e8e6e3);font-variant-numeric:tabular-nums}
 .mk-table thead th{background:var(--mk-head);padding:0;text-align:left;border-bottom:1px solid var(--c-2a2a2a)}

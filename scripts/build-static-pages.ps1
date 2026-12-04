@@ -41,14 +41,14 @@ foreach ($leFile in @(Get-ChildItem -Path (Join-Path $root 'data\i18n') -Filter 
   $leCode = $leFile.BaseName
   $leSeg = $leCode
   $leScope = @()
-  try { $leJ = [IO.File]::ReadAllText($leFile.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json; if ($leJ.path) { $leSeg = [string]$leJ.path }; $leScope = @($leJ.scope | Where-Object { $_ }) } catch {}
+  try { $leJ = [IO.File]::ReadAllText($leFile.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json; if ($leJ.path) { $leSeg = [string]$leJ.path }; $leName = ''; $leScope = @($leJ.scope | Where-Object { $_ }) } catch {}; try { $leName = [string]$leJ.name } catch {}
   if (-not (Test-Path (Join-Path (Join-Path $root $leSeg) 'index.html'))) { continue }
   $leSet = New-Object System.Collections.Generic.HashSet[string]
   $leList = Join-Path $root "data\pages-$leCode.json"
   if (Test-Path $leList) {
     try { foreach ($fp in @(([IO.File]::ReadAllText($leList, [Text.Encoding]::UTF8) | ConvertFrom-Json).pages)) { [void]$leSet.Add("$($fp.code)/$($fp.slug)") } } catch {}
   }
-  $langEditions.Add([pscustomobject]@{ code = $leCode; seg = $leSeg; pages = $leSet; scope = $leScope })
+  $langEditions.Add([pscustomobject]@{ code = $leCode; seg = $leSeg; pages = $leSet; scope = $leScope; name = $leName })
 }
 function Get-LangAlternates([string]$Canonical) {
   $path = $Canonical.Substring($BaseUrl.Length).Trim('/')
@@ -126,11 +126,11 @@ body{margin:0;background:var(--c-131313);color:var(--c-e8e6e3);font:16px/1.6 sys
 a{color:var(--c-66bb6a)}
 .masthead{display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:baseline;gap:0 8px;font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--c-8a847b);padding-bottom:28px;border-bottom:1px solid var(--c-2a2a2a)}
 .masthead a{color:var(--c-8a847b);text-decoration:none}
-h1{font:700 clamp(34px,7vw,56px)/1 'Playfair Display',Georgia,'Times New Roman',serif;margin:34px 0 10px;letter-spacing:0}
+h1{font:700 clamp(34px,7vw,56px)/1 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;margin:34px 0 10px;letter-spacing:0}
 .meta{font:700 11px/1.7 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--c-8a847b);margin-bottom:8px}
 .open{display:inline-block;margin:18px 0 6px;font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--c-4caf50);padding-bottom:5px}
 article{padding:26px 0;border-bottom:1px solid var(--c-232323)}
-h2{font:700 clamp(22px,3.2vw,28px)/1.2 'Playfair Display',Georgia,'Times New Roman',serif;margin:0 0 10px;color:var(--c-f2f0ed)}
+h2{font:700 clamp(22px,3.2vw,28px)/1.2 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;margin:0 0 10px;color:var(--c-f2f0ed)}
 h2 a{color:inherit;text-decoration:none}
 h2 a:hover,h2 a:focus-visible{color:var(--c-66bb6a);outline:none}
 .kicker{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--c-66bb6a);margin-bottom:9px}
@@ -144,7 +144,7 @@ p{margin:0 0 12px;color:var(--c-c9c5c0)}
 footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--c-66615b)}
 .morenav{margin-top:34px;padding-top:20px;border-top:1px solid var(--c-232323)}
 .morenav h2{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--c-8a847b);margin:0 0 12px}
-.morenav a{display:inline-block;margin:0 14px 7px 0;font:400 13px/1.5 'Playfair Display',Georgia,'Times New Roman',serif;color:var(--c-9a958e);text-decoration:none;border-bottom:1px solid transparent}
+.morenav a{display:inline-block;margin:0 14px 7px 0;font:400 13px/1.5 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;color:var(--c-9a958e);text-decoration:none;border-bottom:1px solid transparent}
 .morenav a:hover{color:var(--c-66bb6a);border-bottom-color:var(--c-2f5c33)}
 .asj-info{position:relative;display:inline-block;font:inherit;letter-spacing:inherit;text-transform:uppercase}.asj-info>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--c-8f8a83);padding:4px 0;white-space:nowrap;-webkit-user-select:none;user-select:none}.asj-info>summary::-webkit-details-marker{display:none}.asj-info>summary::marker{content:''}.asj-info>summary::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s}.asj-info[open]>summary::after{transform:translateY(1px) rotate(225deg)}.asj-info>summary:hover,.asj-info>summary:focus-visible,.asj-info[open]>summary{color:var(--c-66bb6a);outline:none}.asj-info>summary:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:3px}.asj-info-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:2000;min-width:180px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:var(--c-161616);border:1px solid var(--c-2c2c2c);border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.55);padding:6px 0;text-align:left}.asj-info-menu a,.asj-info-menu a:visited{display:block;padding:10px 16px;color:var(--c-cfcbc6);text-decoration:none;border:0;font:700 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}.asj-info-menu a:hover,.asj-info-menu a:focus-visible{background:var(--c-1f241f);color:var(--c-66bb6a);outline:none}.asj-info--right{margin-left:auto;padding-left:10px}.asj-info--right .asj-info-menu{left:auto;right:0}
 
@@ -171,7 +171,7 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .section-label{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--c-948e85);margin:30px 0 12px}
 .related{margin-top:34px}
 .related ul{list-style:none;margin:0;padding:0}
-.related li a{display:block;padding:10px 0;border-bottom:1px solid var(--c-1f1f1f);color:var(--c-ebe8e4);text-decoration:none;font:700 17px/1.3 'Playfair Display',Georgia,serif}
+.related li a{display:block;padding:10px 0;border-bottom:1px solid var(--c-1f1f1f);color:var(--c-ebe8e4);text-decoration:none;font:700 17px/1.3 'Playfair Display','Playfair',Georgia,serif}
 .related li a:hover{color:var(--c-66bb6a)}
 .rel-topic{display:block;font:700 10px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--c-66bb6a);margin-bottom:2px}
 
@@ -208,7 +208,7 @@ footer{font-size:13px!important;font-weight:400!important;line-height:1.8!import
 .morenav h2{font-size:15px!important;font-weight:650!important;color:var(--c-cfcac3)}
 .morenav a{font:400 15px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif!important}
 article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI',sans-serif!important}
-.story-head h1{font:700 clamp(30px,5.6vw,46px)/1.12 'Playfair Display',Georgia,'Times New Roman',serif!important;letter-spacing:0!important}
+.story-head h1{font:700 clamp(30px,5.6vw,46px)/1.12 'Playfair Display','Playfair',Georgia,'Times New Roman',serif!important;letter-spacing:0!important}
 .related li a{font:650 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif!important}
 .hub-intro{color:var(--c-a8a39d)!important}
 .country-hub{list-style:none;padding:0!important;margin:24px 0 0}
@@ -225,7 +225,7 @@ article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI
 .story-head{padding-bottom:18px;margin-bottom:22px}
 /* 18 Nov 2026: the name in the masthead is set as the app sets its wordmark, and a
    country page opens with one clear button into the app and a quiet RSS link. */
-.masthead>a:first-child{font:700 19px/1.15 'Playfair Display',Georgia,'Times New Roman',serif!important;color:var(--c-f2f0ed)!important}
+.masthead>a:first-child{font:700 19px/1.15 'Playfair Display','Playfair',Georgia,'Times New Roman',serif!important;color:var(--c-f2f0ed)!important}
 /* The brand lockup, the same in the app's headers and on every generated page: Playfair,
    "The" in light italic, "Journal" in green. It always links to the front page. */
 .brand-lockup em{font-style:italic;font-weight:400}
@@ -239,9 +239,30 @@ article .dek{margin:0 0 12px}
 @media (max-width:520px){.country-actions .open{flex:1 1 100%;justify-content:center}}
 /* 30 Nov 2026: smaller story headline and standfirst on phones, so a long headline leaves room for the opening sentence on the first screen. */
 @media (max-width:520px){.story-head h1{font-size:26px!important;line-height:1.16!important;margin:10px 0!important}.story-head .dek{font-size:17px!important;line-height:1.45!important}.story-head .byline{font-size:15px!important;line-height:1.5!important}}
+/* Dec 2026: the footer (site-foot), set as a paper sets one, and tap targets of 44px or
+   more for the topic and country links that were 14-24px tall. */
+footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2f5c33);font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
+.site-foot .foot-mark{display:block;font:700 clamp(30px,8.5vw,56px)/1.02 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--c-f2f0ed);text-decoration:none}
+.site-foot .foot-promise{margin:12px 0 22px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
+.site-foot h2{margin:0 0 8px;font:650 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--c-8a847b)}
+.site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 30px}
+.site-foot .foot-follow span{flex:1 1 100%;font-size:14px;color:var(--c-8a847b)}
+.site-foot .foot-follow a{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--c-3a3733);border-radius:8px;color:var(--c-e8e6e3);text-decoration:none;font-weight:600}
+.site-foot .foot-follow a.foot-wa{background:#1f7a46;border-color:#1f7a46;color:#fff}
+.site-foot .foot-regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 20px;padding:24px 0;border-top:1px solid var(--c-2a2a2a)}
+.site-foot .foot-regions a,.site-foot .foot-langs a{display:block;padding:5px 0;color:var(--c-c9c5c0);text-decoration:none;font-size:15px}
+.site-foot .foot-langs{padding:20px 0;border-top:1px solid var(--c-2a2a2a)}
+.site-foot .foot-langs a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px}
+.site-foot .foot-links{display:flex;flex-wrap:wrap;gap:0 18px;padding:16px 0 0;border-top:1px solid var(--c-2a2a2a)}
+.site-foot .foot-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-a8a39d);text-decoration:none;font-size:14px}
+.site-foot a:hover,.site-foot a:focus-visible{color:var(--c-66bb6a)}
+.site-foot .foot-follow a:hover,.site-foot .foot-follow a:focus-visible{border-color:var(--c-66bb6a)}
+.story-head .meta a,.page>.meta a{display:inline-flex;align-items:center;min-height:44px}
+.masthead>a:not(:first-child){display:inline-flex;align-items:center;min-height:44px}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=161" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=162" defer></script>'
+$siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
 $socialWhatsapp = ''; $socialTelegram = ''; $socialBluesky = ''; $socialX = ''; $socialXHandle = ''; $socialInstagram = ''; $socialYoutube = ''
@@ -278,6 +299,32 @@ $sameAs = @(@($socialWhatsapp, $socialX, $socialInstagram, $socialYoutube, $soci
 $sameAsLd = if ($sameAs) { ',"sameAs":[' + $sameAs + ']' } else { '' }
 # Five entries: "Email us" repeated Contact (whose first line is the address), and RSS
 # opened a raw XML file - it is explained on About and the text-only edition instead.
+# The footer (Dec 2026), set the way a paper sets one: the name large, the promise, follow
+# buttons a thumb can hit (48px; the old text links were 17px tall), the 55 countries by
+# region, the language editions and the pages about the paper. Every generated page
+# carries the same one.
+$footButtons = @()
+if ($socialWhatsapp) { $footButtons += "<a class=""foot-wa"" href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp channel</a>" }
+if ($socialTelegram) { $footButtons += "<a href=""$socialTelegram"" rel=""me noopener"">Telegram</a>" }
+if ($socialX) { $footButtons += "<a href=""$socialX"" rel=""me noopener"">X</a>" }
+if ($socialInstagram) { $footButtons += "<a href=""$socialInstagram"" rel=""me noopener"">Instagram</a>" }
+if ($socialYoutube) { $footButtons += "<a href=""$socialYoutube"" rel=""me noopener"">YouTube</a>" }
+if ($socialBluesky) { $footButtons += "<a href=""$socialBluesky"" rel=""me noopener"">Bluesky</a>" }
+$footRegions = foreach ($rg in @('North Africa', 'West Africa', 'Central Africa', 'East Africa', 'Southern Africa')) {
+  $rgCodes = @($info.Keys | Where-Object { $info[$_].region -eq $rg } | Sort-Object { $info[$_].name })
+  if (-not $rgCodes.Count) { continue }
+  "<div><h2>$rg</h2>" + (($rgCodes | ForEach-Object { "<a href=""$BaseUrl/$_/"">$(Esc $info[$_].name)</a>" }) -join '') + '</div>'
+}
+$footLangs = (@($langEditions | Where-Object { $_.name }) | ForEach-Object { "<a href=""$BaseUrl/$($_.seg)/"" lang=""$($_.code)"">$(Esc $_.name)</a>" }) -join ''
+$footerHtml = '<footer class="site-foot">' +
+  "<a class=""foot-mark brand-lockup"" href=""$BaseUrl/""><em>The</em> African Street <b>Journal</b></a>" +
+  '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
+  $(if ($footButtons.Count) { '<div class="foot-follow"><span>Follow the paper</span>' + ($footButtons -join '') + '</div>' } else { '' }) +
+  '<nav class="foot-regions" aria-label="Countries by region">' + ($footRegions -join '') + '</nav>' +
+  $(if ($footLangs) { '<nav class="foot-langs" aria-label="Language editions"><h2>Read in</h2>' + $footLangs + '</nav>' } else { '' }) +
+  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/countries/"">Text-only edition</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
+  $siteScript + '</footer>'
+
 $infoMenu = '<details class="asj-info asj-info--right"><summary>About</summary><div class="asj-info-menu"><a href="'+$BaseUrl+'/countries/">Text-only edition</a><a href="'+$BaseUrl+'/topics/">Topics</a><a href="'+$BaseUrl+'/markets/">Markets</a><a href="'+$BaseUrl+'/about/">About</a><a href="'+$BaseUrl+'/contact/">Contact</a><a href="'+$BaseUrl+'/corrections/">Corrections</a><a href="'+$BaseUrl+'/privacy/">Privacy</a></div></details>'
 
 
@@ -642,8 +689,8 @@ $analytics
 <!-- Headline font, non-blocking (display=swap: Georgia first, Playfair when it arrives).
      Data saver: with Save-Data on, or on 3G and slower, it is not fetched at all (~60-90 KB
      on a first visit), the same rule as the app. -->
-<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l)})()</script>
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"></noscript>
+<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
 <meta property="og:site_name" content="The African Street Journal">
 <meta property="og:title" content="$(Esc $name) news and country file">
 <meta property="og:description" content="$(Esc $desc)">
@@ -654,7 +701,7 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=161">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=162">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -670,7 +717,7 @@ $earlierHtml
 <h2>Other countries</h2>
 $($navLinks.ToString())
 </nav>
-<footer>The African Street Journal<br>Every story carries its sources. Figures are labelled with their origin and date.$siteLinks</footer>
+$footerHtml
 </div>
 </body>
 </html>
@@ -923,8 +970,8 @@ $analytics
 <!-- Headline font, non-blocking (display=swap: Georgia first, Playfair when it arrives).
      Data saver: with Save-Data on, or on 3G and slower, it is not fetched at all (~60-90 KB
      on a first visit), the same rule as the app. -->
-<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l)})()</script>
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"></noscript>
+<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
 <meta property="og:site_name" content="The African Street Journal">
 <meta property="og:type" content="article">
 <meta property="og:title" content="$(Esc $b.headline)">
@@ -940,7 +987,7 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=161">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=162">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -976,7 +1023,7 @@ $($srcHtml.ToString())
     <p><a class="open" href="$BaseUrl/$($sp.code)/">All $(Esc $sp.country) stories &rarr;</a> &nbsp; <a class="open" href="$appUrl">Open today's edition &rarr;</a></p>
   </nav>
   </main>
-  <footer>The African Street Journal &middot; every source named and linked$siteLinks</footer>
+  $footerHtml
 </div>
 <script src="$BaseUrl/share.js" defer></script>
 </body>
@@ -1166,7 +1213,7 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=161">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=162">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1174,7 +1221,7 @@ $analytics
 <div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu</div>
 <h1>$($tp.title)</h1>
 $($tp.body)
-<footer>The African Street Journal$siteLinks</footer>
+$footerHtml
 </div>
 </body>
 </html>
@@ -1242,7 +1289,7 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=161">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=162">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1252,7 +1299,7 @@ $analytics
 <p class="meta">The latest $($tList.Count) stories on $(Esc $tName) from across Africa.</p>
 <nav class="related" aria-label="$(Esc $tName) stories"><ul>$tItems</ul></nav>
 <nav class="related" aria-label="Other topics"><h2 class="section-label">Other topics</h2><ul>$tOthers</ul></nav>
-<footer>The African Street Journal &middot; every source named and linked$siteLinks</footer>
+$footerHtml
 </div>
 </body>
 </html>
@@ -1277,7 +1324,7 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=161">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=162">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1286,7 +1333,7 @@ $analytics
 <h1>Topics</h1>
 <p class="meta">Every story we have published in the last $StoryDays days, by subject.</p>
 <nav class="related" aria-label="Topics"><ul>$($topicIndex.ToString())</ul></nav>
-<footer>The African Street Journal &middot; every source named and linked$siteLinks</footer>
+$footerHtml
 </div>
 </body>
 </html>
@@ -1363,7 +1410,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=161">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=162">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -1432,7 +1479,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=161">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=162">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
@@ -1446,7 +1493,7 @@ $analytics
 $($hubList.ToString())</ul>
 <p class="hub-note">Prefer a news reader app? Add <code>$BaseUrl/feed.xml</code> for every headline as it is published, or a single country's feed, such as Kenya's <code>$BaseUrl/ke/feed.xml</code>. <a href="$BaseUrl/about/#low-data">How this works</a></p>
 </main>
-<footer>The African Street Journal$siteLinks</footer>
+$footerHtml
 </div>
 </body>
 </html>
