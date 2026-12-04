@@ -2405,7 +2405,8 @@ function layoutPhoneMap() {
   const rowStyle = getComputedStyle(row);
   const rowPad = (parseFloat(rowStyle.paddingTop) || 0) + (parseFloat(rowStyle.paddingBottom) || 0);
   const availH = Math.max(160, row.getBoundingClientRect().height - Math.max(8, rowPad));
-  const s = Math.min((vw * 0.95) / mw, availH / mh); // px per map unit
+  // 5px of paper each side: the coast of Senegal and the Horn stay whole, nothing more.
+  const s = Math.min((vw - 10) / mw, availH / mh); // px per map unit
   const boxW = mw * s, boxH = mh * s;
   stage.style.width = boxW + 'px';
   stage.style.height = boxH + 'px';

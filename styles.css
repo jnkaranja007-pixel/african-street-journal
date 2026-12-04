@@ -1809,6 +1809,17 @@ main{position:relative}
 @media (max-width:640px){
   main{min-height:calc(100svh - 45px)}
 }
+/* 4 Dec 2026: on tall phones the column spread its spare height into four even gaps
+   (above the title, under the date, under the counter, under the map), which read as
+   empty paper. The header now sits tight, the map follows straight after, and the top
+   story card comes up with it, clear of Safari's floating toolbar. */
+@media (max-width:640px) and (min-height:721px){
+  .landing-core{justify-content:flex-start}
+  .title-block{padding-top:8px}
+  .tagline{margin-top:4px}
+  .pop-counter{margin-top:10px}
+  .landing-stage-row{padding:10px 0 8px}
+}
 @media (max-width:380px){
   .landing-stage-row{padding:3px 0}
   .pop-counter{margin-top:6px}
