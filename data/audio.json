@@ -2,11 +2,19 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-03T04:02:30Z",
+ "updated": "2026-12-04T03:32:28Z",
  "items": {
   "ao/angola-signs-1-45-billion-de-dolares-in-financing-for-soyo-a0d502": {
    "s": 102,
    "on": "2026-11-30"
+  },
+  "ao/imf-forecasts-angola-growth-slowing-to-3-3-in-2027-3298e0": {
+   "s": 88,
+   "on": "2026-12-04"
+  },
+  "bf/burkina-faso-creates-extractive-sector-transparency-9a417a": {
+   "s": 56,
+   "on": "2026-12-04"
   },
   "bi/rebel-fighters-take-luvungi-as-refugees-head-toward-burundi-34357a": {
    "s": 79,
@@ -27,6 +35,10 @@
   "cd/dr-congo-signs-non-exclusive-fuel-supply-deal-with-dangote-e58f19": {
    "s": 79,
    "on": "2026-11-29"
+  },
+  "cd/tshisekedi-and-kagame-s-peace-accord-leaves-eastern-congo-e25af6": {
+   "s": 81,
+   "on": "2026-12-04"
   },
   "cg/congo-pharmacists-threaten-nationwide-pharmacy-shutdown-2af1d6": {
    "s": 68,
@@ -52,6 +64,10 @@
    "s": 78,
    "on": "2026-11-26"
   },
+  "eg/suez-canal-revenue-rises-105-to-us-780-million-in-november-68f5c3": {
+   "s": 100,
+   "on": "2026-12-04"
+  },
   "er/abiy-says-eritrea-rejected-power-road-and-port-offers-as-37de08": {
    "s": 87,
    "on": "2026-11-28"
@@ -60,10 +76,6 @@
    "s": 59,
    "on": "2026-12-02"
   },
-  "et/abiy-offers-to-host-inclusive-talks-on-sudan-war-fc8587": {
-   "s": 76,
-   "on": "2026-11-25"
-  },
   "et/afdb-approves-135-6-million-for-ethiopia-s-economic-reforms-ef056f": {
    "s": 103,
    "on": "2026-12-02"
@@ -71,6 +83,14 @@
   "et/ethiopia-offers-bondholders-880-million-in-new-debt-for-1-8f5e11": {
    "s": 103,
    "on": "2026-11-26"
+  },
+  "et/ethiopian-lawmakers-back-abiy-s-move-to-executive-presidency-4258b2": {
+   "s": 74,
+   "on": "2026-12-04"
+  },
+  "gh/ghana-arrests-six-over-cyberattacks-on-banking-system-056154": {
+   "s": 85,
+   "on": "2026-12-04"
   },
   "gh/ghana-cuts-december-petrol-and-lpg-price-floors-c03330": {
    "s": 97,
@@ -96,10 +116,6 @@
    "s": 75,
    "on": "2026-11-26"
   },
-  "gn/guinea-court-clears-former-minister-zenab-drame-in-402c4e": {
-   "s": 74,
-   "on": "2026-11-25"
-  },
   "gn/guinea-secures-425-million-imf-programme-with-subsidy-6ea0ab": {
    "s": 84,
    "on": "2026-11-29"
@@ -124,10 +140,6 @@
    "s": 82,
    "on": "2026-11-27"
   },
-  "ke/high-court-summons-mombasa-police-chief-over-unexecuted-ae4f67": {
-   "s": 93,
-   "on": "2026-11-25"
-  },
   "ke/kenya-launches-commercial-oil-production-at-20-000-barrels-c86957": {
    "s": 83,
    "on": "2026-12-02"
@@ -143,10 +155,6 @@
   "lr/boakai-signs-us-5-7-billion-bea-mountain-infrastructure-deal-fa0892": {
    "s": 82,
    "on": "2026-11-26"
-  },
-  "lr/boakai-to-sign-us-5-7-billion-bea-mountain-power-and-roads-6e358a": {
-   "s": 94,
-   "on": "2026-11-25"
   },
   "lr/liberia-s-house-gives-committees-two-weeks-to-review-us-5-7-93be98": {
    "s": 85,
@@ -176,13 +184,17 @@
    "s": 71,
    "on": "2026-11-27"
   },
-  "mr/ghazouani-opens-gabou-gold-mine-a-230-million-dollar-862778": {
-   "s": 67,
-   "on": "2026-11-25"
+  "ml/nine-european-states-ask-eu-to-restart-dialogue-with-mali-ef8b56": {
+   "s": 69,
+   "on": "2026-12-04"
   },
   "mr/mauritania-raises-pensions-and-public-sector-pay-from-afb743": {
    "s": 82,
    "on": "2026-11-29"
+  },
+  "mr/mauritania-says-it-has-no-notice-from-bp-over-exit-from-gas-37bb4b": {
+   "s": 81,
+   "on": "2026-12-04"
   },
   "mu/mauritius-raises-policy-rate-to-5-as-inflation-reaches-6-4-c83ee7": {
    "s": 92,
@@ -208,14 +220,6 @@
    "s": 53,
    "on": "2026-12-01"
   },
-  "mz/mozambique-s-supreme-court-begins-hearing-36-witnesses-in-befd40": {
-   "s": 96,
-   "on": "2026-11-25"
-  },
-  "mz/supreme-court-allows-graca-machel-to-be-called-in-mondlane-c9511c": {
-   "s": 58,
-   "on": "2026-11-25"
-  },
   "ne/niger-reports-agricultural-deficits-in-5-286-villages-b2d2e2": {
    "s": 80,
    "on": "2026-12-02"
@@ -223,6 +227,10 @@
   "ne/niger-sanctions-three-chinese-oil-companies-over-08c816": {
    "s": 91,
    "on": "2026-11-30"
+  },
+  "ne/tiani-reshapes-niger-s-military-after-august-coup-attempt-a601fa": {
+   "s": 59,
+   "on": "2026-12-04"
   },
   "ng/dangote-refinery-allots-5-33-billion-shares-after-n5-85-24fd2f": {
    "s": 65,
@@ -239,6 +247,10 @@
   "ng/nigeria-s-central-bank-names-murtala-mohammed-acting-chief-2aff68": {
    "s": 57,
    "on": "2026-11-27"
+  },
+  "ng/nigeria-s-market-capitalisation-slips-to-n229-67tn-48070f": {
+   "s": 122,
+   "on": "2026-12-04"
   },
   "ng/nigeria-s-senate-passes-n66-46-trillion-revised-2026-budget-711723": {
    "s": 81,
@@ -284,10 +296,6 @@
    "s": 91,
    "on": "2026-11-27"
   },
-  "sn/court-restores-senegal-as-afcon-2025-champions-142a21": {
-   "s": 64,
-   "on": "2026-11-25"
-  },
   "sn/faye-allocates-cfa5-billion-for-eastern-senegal-businesses-90e47d": {
    "s": 79,
    "on": "2026-11-30"
@@ -307,10 +315,6 @@
   "sn/sonko-urges-senegal-s-president-to-dissolve-parliament-from-ec92b9": {
    "s": 64,
    "on": "2026-11-28"
-  },
-  "sn/sports-tribunal-restores-senegal-s-1-0-africa-cup-final-win-dc0785": {
-   "s": 86,
-   "on": "2026-11-25"
   },
   "so/somalia-chief-justice-asks-imf-and-world-bank-to-halt-4ff5d6": {
    "s": 86,
@@ -360,9 +364,9 @@
    "s": 85,
    "on": "2026-11-30"
   },
-  "za/anc-and-actionsa-prepare-18-party-johannesburg-coalition-4e96c8": {
-   "s": 102,
-   "on": "2026-11-25"
+  "za/da-s-chabalala-wins-emfuleni-mayoralty-ending-anc-rule-9af727": {
+   "s": 87,
+   "on": "2026-12-04"
   },
   "za/johannesburg-raises-residential-water-tariffs-from-tuesday-bf71cc": {
    "s": 95,
@@ -383,10 +387,6 @@
   "za/western-cape-court-voids-report-behind-ramaphosa-36db9e": {
    "s": 81,
    "on": "2026-11-27"
-  },
-  "za/western-cape-high-court-sets-aside-phala-phala-impeachment-4f3f7f": {
-   "s": 93,
-   "on": "2026-11-25"
   },
   "za/western-cape-high-court-sets-aside-phala-phala-report-86d1f3": {
    "s": 67,
