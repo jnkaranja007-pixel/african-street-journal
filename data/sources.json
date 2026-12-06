@@ -821,7 +821,7 @@
         "home": "https://corbeaunews-centrafrique.org/",
         "feed": "https://corbeaunews-centrafrique.org/feed/",
         "tier": 2,
-        "state": "ok"
+        "state": "error"
       },
       {
         "name": "Oubangui Medias",
@@ -1056,7 +1056,7 @@
         "home": "https://alwatwan.net/",
         "feed": "https://alwatwan.net/feed/",
         "tier": 1,
-        "state": "missing"
+        "state": "error"
       },
       {
         "name": "Comores Infos",
@@ -1266,7 +1266,7 @@
         "home": "https://www.congoindependant.com/",
         "feed": "https://www.congoindependant.com/feed/",
         "tier": 3,
-        "state": "ok"
+        "state": "missing"
       },
       {
         "name": "Radio Okapi",
@@ -1329,7 +1329,7 @@
         "home": "https://www.aip.ci/",
         "feed": "https://www.aip.ci/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "error"
       },
       {
         "name": "Fraternite Matin",
@@ -1570,7 +1570,7 @@
         "home": "https://www.hch24.com/",
         "feed": "https://www.hch24.com/feed/",
         "tier": 3,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Africanews",
@@ -1659,7 +1659,7 @@
         "feed": "https://www.dailynewsegypt.com/feed/",
         "tier": 2,
         "requireMatch": true,
-        "state": "ok"
+        "state": "error"
       },
       {
         "name": "Mada Masr",
@@ -2188,7 +2188,7 @@
         "home": "https://foroyaa.net/",
         "feed": "https://foroyaa.net/feed/",
         "tier": 1,
-        "state": "blocked"
+        "state": "missing"
       },
       {
         "name": "The Standard Gambia",
@@ -4524,7 +4524,7 @@
       {
         "name": "The Citizen",
         "home": "https://www.thecitizen.co.tz/",
-        "feed": "https://www.thecitizen.co.tz/rss.xml",
+        "feed": "https://www.thecitizen.co.tz/tanzania/rss.xml",
         "tier": 1,
         "state": "ok"
       },
@@ -4803,7 +4803,7 @@
         "home": "https://lapresse.tn/",
         "feed": "https://lapresse.tn/feed/",
         "tier": 1,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Leaders",
@@ -4936,7 +4936,7 @@
         "feed": "https://www.theafricareport.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "ok"
+        "state": "blocked"
       },
       {
         "name": "ISS Africa",
