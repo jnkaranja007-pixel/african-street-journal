@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-05T12:39:16Z",
+ "updated": "2026-12-06T10:20:09Z",
  "items": {
   "ao/angola-s-central-bank-expects-inflation-near-7-by-year-end-f164a2": {
    "s": 73,
@@ -60,6 +60,10 @@
    "s": 79,
    "on": "2026-11-30"
   },
+  "dz/algeria-rules-out-foreign-borrowing-to-fund-2027-budget-d042fa": {
+   "s": 76,
+   "on": "2026-12-06"
+  },
   "eg/suez-canal-revenue-rises-105-to-us-780-million-in-november-68f5c3": {
    "s": 100,
    "on": "2026-12-04"
@@ -75,6 +79,10 @@
   "et/afdb-approves-135-6-million-for-ethiopia-s-economic-reforms-ef056f": {
    "s": 103,
    "on": "2026-12-02"
+  },
+  "et/ethiopia-s-parliament-ratifies-national-dialogue-418a0d": {
+   "s": 70,
+   "on": "2026-12-06"
   },
   "et/ethiopian-lawmakers-back-abiy-s-move-to-executive-presidency-4258b2": {
    "s": 74,
@@ -99,10 +107,6 @@
   "gh/ghana-prosecutor-separates-sml-case-to-move-six-accused-aa9c16": {
    "s": 76,
    "on": "2026-12-01"
-  },
-  "gh/terkper-urges-ghana-to-resist-fresh-borrowing-after-debt-0b75bd": {
-   "s": 91,
-   "on": "2026-11-27"
   },
   "gm/barrow-pledges-new-port-airport-and-railway-study-in-880264": {
    "s": 77,
@@ -136,13 +140,9 @@
    "s": 79,
    "on": "2026-11-29"
   },
-  "gw/guinea-bissau-delays-presidential-and-parliamentary-45480a": {
-   "s": 66,
-   "on": "2026-11-27"
-  },
-  "gw/guinea-bissau-sets-presidential-and-legislative-elections-8f0fea": {
-   "s": 82,
-   "on": "2026-11-27"
+  "gw/guinea-bissau-farmers-federation-seeks-consultant-for-62b946": {
+   "s": 87,
+   "on": "2026-12-06"
   },
   "ke/kenya-launches-commercial-oil-production-at-20-000-barrels-c86957": {
    "s": 83,
@@ -164,21 +164,9 @@
    "s": 74,
    "on": "2026-11-30"
   },
-  "ma/eu-caps-moroccan-hybrid-imports-at-23-954-vehicles-for-200-041282": {
-   "s": 89,
-   "on": "2026-11-27"
-  },
-  "ma/laprophan-raises-2-2-billion-dirhams-in-casablanca-listing-b58a97": {
-   "s": 65,
-   "on": "2026-11-27"
-  },
   "ma/morocco-mobilises-nearly-22-billion-dirhams-for-defence-f4c2ea": {
    "s": 84,
    "on": "2026-11-28"
-  },
-  "mg/madagascar-elects-marco-tsaradia-as-assembly-president-with-c1d40d": {
-   "s": 71,
-   "on": "2026-11-27"
   },
   "mg/madagascar-seeks-former-president-and-prime-minister-ed475e": {
    "s": 69,
@@ -200,6 +188,10 @@
    "s": 92,
    "on": "2026-11-30"
   },
+  "mw/malawi-arrests-five-officers-over-us-201-000-cancer-funds-251b1a": {
+   "s": 69,
+   "on": "2026-12-06"
+  },
   "mw/malawi-court-keeps-k90-125-billion-hotel-sale-proceeds-8d5fbc": {
    "s": 51,
    "on": "2026-12-03"
@@ -211,10 +203,6 @@
   "mz/mozambique-banking-association-holds-december-prime-rate-at-995d20": {
    "s": 50,
    "on": "2026-11-30"
-  },
-  "mz/mozambique-parliament-approves-2025-state-account-over-b5a1fa": {
-   "s": 51,
-   "on": "2026-11-27"
   },
   "mz/mozambique-s-central-bank-holds-benchmark-rate-at-9-25-920b6d": {
    "s": 53,
@@ -248,10 +236,6 @@
    "s": 50,
    "on": "2026-12-05"
   },
-  "ng/nigeria-s-central-bank-names-murtala-mohammed-acting-chief-2aff68": {
-   "s": 57,
-   "on": "2026-11-27"
-  },
   "ng/nigeria-s-market-capitalisation-slips-to-n229-67tn-48070f": {
    "s": 122,
    "on": "2026-12-04"
@@ -263,6 +247,10 @@
   "ng/nigeria-s-state-oil-company-signs-chinese-backed-refinery-2c64a8": {
    "s": 60,
    "on": "2026-12-05"
+  },
+  "ng/nigeria-s-transparency-group-sues-ministry-over-50-000-d31b40": {
+   "s": 88,
+   "on": "2026-12-06"
   },
   "ng/senate-committee-recommends-n66-4-trillion-2026-budget-66dd1b": {
    "s": 65,
@@ -280,10 +268,6 @@
    "s": 84,
    "on": "2026-11-29"
   },
-  "rw/rwanda-s-central-bank-lifts-benchmark-rate-to-9-5-becabc": {
-   "s": 72,
-   "on": "2026-11-27"
-  },
   "sd/drone-strikes-kill-seven-displaced-civilians-and-damage-4d236d": {
    "s": 83,
    "on": "2026-12-05"
@@ -296,10 +280,6 @@
    "s": 82,
    "on": "2026-12-02"
   },
-  "sd/un-condemns-blue-nile-drone-strikes-that-killed-17-civilians-5368a1": {
-   "s": 91,
-   "on": "2026-11-27"
-  },
   "sn/faye-allocates-cfa5-billion-for-eastern-senegal-businesses-90e47d": {
    "s": 79,
    "on": "2026-11-30"
@@ -307,6 +287,10 @@
   "sn/faye-leaves-senegal-s-election-timetable-unclear-777472": {
    "s": 61,
    "on": "2026-12-01"
+  },
+  "sn/senegal-creates-separate-land-agency-outside-tax-8820ba": {
+   "s": 86,
+   "on": "2026-12-06"
   },
   "sn/senegal-s-bilateral-creditors-form-committee-to-negotiate-a98088": {
    "s": 90,
@@ -332,9 +316,9 @@
    "s": 71,
    "on": "2026-12-05"
   },
-  "ss/kiir-ends-emergency-rule-in-four-south-sudan-states-c9e22c": {
-   "s": 79,
-   "on": "2026-11-27"
+  "ss/south-sudan-closes-voter-registration-with-3-5-million-a6d2fe": {
+   "s": 76,
+   "on": "2026-12-06"
   },
   "ss/south-sudan-extends-voter-registration-to-dec-5-9a4ef8": {
    "s": 75,
@@ -348,9 +332,17 @@
    "s": 74,
    "on": "2026-11-29"
   },
+  "tn/tunisia-signs-agreement-for-100-mw-solar-plant-in-remada-64ae73": {
+   "s": 86,
+   "on": "2026-12-06"
+  },
   "tz/tanzania-secures-4-7-billion-us-dollars-in-climate-48aeca": {
    "s": 88,
    "on": "2026-11-28"
+  },
+  "ug/uedcl-seeks-14-electricity-tariff-rise-for-2027-691ea1": {
+   "s": 93,
+   "on": "2026-12-06"
   },
   "ug/uganda-s-central-bank-pulls-ush1-3-trillion-to-support-a956f0": {
    "s": 85,
@@ -372,6 +364,10 @@
    "s": 95,
    "on": "2026-11-28"
   },
+  "za/manamela-admits-r650-million-disability-training-programme-8e1aa3": {
+   "s": 60,
+   "on": "2026-12-06"
+  },
   "za/mashaba-returns-as-johannesburg-mayor-and-orders-urgent-9f95ba": {
    "s": 84,
    "on": "2026-11-29"
@@ -384,10 +380,6 @@
    "s": 52,
    "on": "2026-12-01"
   },
-  "za/western-cape-court-voids-report-behind-ramaphosa-36db9e": {
-   "s": 81,
-   "on": "2026-11-27"
-  },
   "zm/bank-of-zambia-holds-policy-rate-at-10-75-e0dd49": {
    "s": 60,
    "on": "2026-11-28"
@@ -399,6 +391,10 @@
   "zm/hichilema-breaks-ground-on-zambia-drc-power-links-1b9f0a": {
    "s": 67,
    "on": "2026-12-01"
+  },
+  "zm/lusaka-court-sets-december-15-ruling-on-opposition-leaders-0f2dca": {
+   "s": 81,
+   "on": "2026-12-06"
   },
   "zm/zambia-and-drc-launch-us-668-million-power-interconnector-2230ec": {
    "s": 75,
