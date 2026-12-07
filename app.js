@@ -8016,34 +8016,55 @@ canvas.addEventListener('click', (e) => {
   // Phones: the top stories slide past one at a time in the card under the map, so the
   // landing page stays one screen but offers more than one way in. Every slide is laid
   // out at once, so the card is as tall as its tallest slide and never jumps (the map is
-  // fitted once). It moves on by itself every few seconds; a swipe, a touch or keyboard
-  // focus holds it, and reduced motion keeps it still but swipeable.
+  // fitted once). It moves on by itself every few seconds for one round and then rests on
+  // the first story (DESIGN.md: motion always stops; it used to loop for as long as the
+  // page was open). A swipe, a touch, the wheel or keyboard focus stops it at once, and
+  // reduced motion keeps it still. Following component.gallery's carousel checklist
+  // (Dec 2026): the dots are one button that shows the next story, for phones without
+  // swipe and for keyboards, and a story off the card can't be tabbed to or read out.
   const SLIDES = 6;
   let sliderTimer = null;
   function fillSlider(el, items) {
     if (!el) return false;
     clearInterval(sliderTimer);
     if (!items.length) { el.innerHTML = ''; el.hidden = true; return false; }
+    const n = items.length;
     el.innerHTML = '<div class="hf-track">' +
-      items.map(item => storyMarkup(item, true, { label: items.length > 1 ? 'Top stories' : 'Top story', dek: false })).join('') +
+      items.map(item => storyMarkup(item, true, { label: n > 1 ? 'Top stories' : 'Top story', dek: false })).join('') +
       '</div>' +
-      (items.length > 1 ? '<div class="hf-dots" aria-hidden="true">' + items.map((_, i) => '<i' + (i === 0 ? ' class="on"' : '') + '></i>').join('') + '</div>' : '');
+      (n > 1 ? '<button type="button" class="hf-dots">' + items.map((_, i) => '<i' + (i === 0 ? ' class="on"' : '') + '></i>').join('') + '</button>' : '');
     const wasHidden = el.hidden;
     el.hidden = false;
     const track = el.querySelector('.hf-track');
+    const next = el.querySelector('.hf-dots');
     const dots = Array.from(el.querySelectorAll('.hf-dots i'));
-    if (track && dots.length > 1) {
-      let idx = 0, holdUntil = 0;
-      const hold = () => { holdUntil = Date.now() + 8000; };
+    const slides = track ? Array.from(track.children) : [];
+    if (track && next && dots.length > 1) {
+      const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      // Right to left (the Arabic front page), scrollLeft runs from 0 down to minus.
+      const sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
+      let idx = 0, stopped = false, moves = 0;
+      const show = i => {
+        idx = i;
+        dots.forEach((d, j) => d.classList.toggle('on', j === i));
+        slides.forEach((s, j) => { if ('inert' in s) s.inert = j !== i; });
+        next.setAttribute('aria-label', 'Next top story (' + (i + 1) + ' of ' + n + ')');
+      };
+      const go = i => track.scrollTo({ left: sign * i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      const stop = () => { stopped = true; clearInterval(sliderTimer); };
+      show(0);
       track.addEventListener('scroll', () => {
-        const i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
-        if (i !== idx && i >= 0 && i < dots.length) { idx = i; dots.forEach((d, j) => d.classList.toggle('on', j === i)); }
+        const i = Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth));
+        if (i !== idx && i >= 0 && i < n) show(i);
       }, { passive: true });
-      ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(t => track.addEventListener(t, hold, { passive: true }));
-      if (!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(t => el.addEventListener(t, stop, { passive: true }));
+      next.addEventListener('click', () => { stop(); go((idx + 1) % n); });
+      if (!reduce) {
         sliderTimer = setInterval(() => {
-          if (document.hidden || Date.now() < holdUntil || !track.offsetParent || track.matches(':hover')) return;
-          track.scrollTo({ left: ((idx + 1) % dots.length) * track.clientWidth, behavior: 'smooth' });
+          if (stopped || document.hidden || !track.offsetParent || track.matches(':hover')) return;
+          moves += 1;
+          go((idx + 1) % n);
+          if (moves >= n) stop();
         }, 6000);
       }
     }

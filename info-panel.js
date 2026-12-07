@@ -87,10 +87,13 @@
   }
 
   function closeMenus(except) {
-    Array.prototype.forEach.call(document.querySelectorAll('details.asj-info[open]'), function (d) { if (d !== except) d.removeAttribute('open'); });
+    Array.prototype.forEach.call(document.querySelectorAll('details.asj-info[open], details.asj-lang[open]'), function (d) { if (d !== except) d.removeAttribute('open'); });
   }
   document.addEventListener('click', function (e) {
-    closeMenus(e.target.closest && e.target.closest('details.asj-info:not([open]) summary') ? e.target.closest('details') : (e.target.closest && e.target.closest('summary') ? null : null));
+    // A tap on a menu's own button is left to the browser, which opens or closes it;
+    // closing it here as well made the browser open it again (Dec 2026).
+    var own = e.target.closest && e.target.closest('details.asj-info > summary, details.asj-lang > summary');
+    closeMenus(own ? own.parentNode : null);
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || a.closest('.ip')) return;
@@ -104,7 +107,7 @@
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || back) return;
-    var d = document.querySelector('details.asj-info[open]');
+    var d = document.querySelector('details.asj-info[open], details.asj-lang[open]');
     if (d) { d.removeAttribute('open'); d.querySelector('summary').focus(); }
   });
   window.addEventListener('popstate', function () {

@@ -77,7 +77,12 @@ Two themes, light by default (since 11 Nov 2026). Colours are CSS variables on `
 
 - Motion explains something: the map assembling, the lead country breathing three times,
   Ask's steps ticking off as the desk works, market movers counting up to their figure.
-- It always stops: no endless loops except the city strip, which pauses on touch.
+- It always stops: no endless loops except the city strip, which pauses on touch. The
+  phone's top-stories card moves on by itself for one round, then rests on the first
+  story; any touch or keyboard focus stops it at once.
+- A carousel follows component.gallery's checklist: an on-screen control besides
+  swiping (the dots are a "next story" button with a 30px tap area), and a slide that is
+  off the card can't be tabbed to or read out (`inert`).
 - `prefers-reduced-motion`, Save-Data and slow phones get the finished state at once.
 - No video, no 3D library, no animation framework. CSS and a few lines of canvas only.
 
