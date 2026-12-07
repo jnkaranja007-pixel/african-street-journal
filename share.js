@@ -93,18 +93,20 @@
     if (line) lines.push(line);
     return lines;
   }
-  // The box round the lit (green) country on the share card's map, found as
-  // scripts/share-image.ps1 finds it.
+  // The box round the lit (green) country on the share card's map. Every pixel, and a
+  // looser green than scripts/share-image.ps1 uses: on a story card saved before Dec 2026
+  // Gambia is a line one pixel high whose green the JPEG has washed out (green 36 above
+  // red and blue at best, live check 7 Dec 2026). Land and borders sit under 10.
   function lit(img) {
     var c = document.createElement('canvas');
     c.width = 560; c.height = 600;
     var g = c.getContext('2d');
     g.drawImage(img, 640, 15, 560, 600, 0, 0, 560, 600);
     var d = g.getImageData(0, 0, 560, 600).data, x0 = 1e4, y0 = 1e4, x1 = -1, y1 = -1;
-    for (var y = 0; y < 600; y += 2) {
-      for (var x = 0; x < 560; x += 2) {
+    for (var y = 0; y < 600; y++) {
+      for (var x = 0; x < 560; x++) {
         var i = (y * 560 + x) * 4, gr = d[i + 1];
-        if (gr > 140 && gr - d[i] > 45 && gr - d[i + 2] > 35) {
+        if (gr > 100 && gr - d[i] > 25 && gr - d[i + 2] > 25) {
           if (x < x0) x0 = x;
           if (x > x1) x1 = x;
           if (y < y0) y0 = y;
@@ -113,7 +115,7 @@
       }
     }
     if (x1 < 0) return null;
-    var w = x1 - x0 + 2, h = y1 - y0 + 2;
+    var w = x1 - x0 + 1, h = y1 - y0 + 1;
     return { x: 640 + x0 + w / 2, y: 15 + y0 + h / 2, size: Math.max(w, h) };
   }
   function draw(img, head) {
@@ -232,7 +234,7 @@
   if (window.ASJ_STORY_KIT || !document.querySelector('article.story')) return;
   var me = document.currentScript, src = (me && me.src) || '';
   var s = document.createElement('script');
-  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=169';
+  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=170';
   s.async = true;
   document.head.appendChild(s);
 }());
