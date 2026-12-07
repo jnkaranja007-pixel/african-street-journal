@@ -118,3 +118,12 @@ A story shared to WhatsApp, X or Telegram shows its own card (`scripts/share-ima
 the headline over the map with the story's country lit. A country under 40px across on the
 card (Gambia, Rwanda, Togo, Lesotho) and the island states, which the map does not draw,
 get a lime ring, so a reader can see where the story is in a small preview (Dec 2026).
+
+On a phone, the share row also offers a **Status image** (`share.js`): a tall 1080 x 1920
+picture of the story for WhatsApp Status, where much of Africa passes news on and a link
+shows as a bare line. It is the share card rearranged: kicker, headline, the map with the
+country lit (ringed when small), the name and the address, with the story's link in the
+caption. The reader's own phone draws it from the share card when they tap, so it costs
+no data until then and nothing is uploaded; 190px stay clear at the top and bottom, where
+WhatsApp lays its name bar and reply box. Browsers that cannot hand a picture to another
+app never see the button.
