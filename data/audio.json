@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-06T12:41:05Z",
+ "updated": "2026-12-07T11:29:45Z",
  "items": {
   "ao/angola-s-central-bank-expects-inflation-near-7-by-year-end-f164a2": {
    "s": 73,
@@ -24,10 +24,6 @@
    "s": 79,
    "on": "2026-12-01"
   },
-  "cd/congo-and-uganda-agree-to-settle-security-row-through-b30bf7": {
-   "s": 92,
-   "on": "2026-11-28"
-  },
   "cd/dangote-group-considers-15-billion-investment-in-dr-congo-ae1779": {
    "s": 69,
    "on": "2026-12-03"
@@ -44,6 +40,14 @@
    "s": 81,
    "on": "2026-12-04"
   },
+  "cd/tshisekedi-reshapes-dr-congo-s-military-command-with-new-c15d59": {
+   "s": 88,
+   "on": "2026-12-07"
+  },
+  "cd/union-sacree-launches-kinshasa-petition-for-constitution-a036b1": {
+   "s": 88,
+   "on": "2026-12-07"
+  },
   "cg/congo-pharmacists-threaten-nationwide-pharmacy-shutdown-2af1d6": {
    "s": 68,
    "on": "2026-12-01"
@@ -51,10 +55,6 @@
   "ci/ivory-coast-expands-its-2027-budget-envelope-52b579": {
    "s": 54,
    "on": "2026-12-05"
-  },
-  "cm/cameroon-plans-cfa50-billion-more-in-annual-beverage-taxes-af0d44": {
-   "s": 86,
-   "on": "2026-11-28"
   },
   "cv/cape-verde-presidential-abstention-reaches-record-68-3-001142": {
    "s": 79,
@@ -67,10 +67,6 @@
   "eg/suez-canal-revenue-rises-105-to-us-780-million-in-november-68f5c3": {
    "s": 100,
    "on": "2026-12-04"
-  },
-  "er/abiy-says-eritrea-rejected-power-road-and-port-offers-as-37de08": {
-   "s": 87,
-   "on": "2026-11-28"
   },
   "er/ethiopian-army-allied-forces-claim-97-killed-in-strike-near-eefb1c": {
    "s": 59,
@@ -104,6 +100,10 @@
    "s": 97,
    "on": "2026-11-29"
   },
+  "gh/ghana-employers-told-to-update-payroll-for-new-tax-bands-b7fef0": {
+   "s": 95,
+   "on": "2026-12-07"
+  },
   "gh/ghana-prosecutor-separates-sml-case-to-move-six-accused-aa9c16": {
    "s": 76,
    "on": "2026-12-01"
@@ -115,6 +115,10 @@
   "gm/barrow-pledges-to-respect-gambia-s-dec-5-election-result-706416": {
    "s": 76,
    "on": "2026-12-01"
+  },
+  "gm/gambia-s-electoral-commission-declares-barrow-winner-of-d80d0e": {
+   "s": 79,
+   "on": "2026-12-07"
   },
   "gm/gambians-vote-in-seven-candidate-race-for-president-c564a2": {
    "s": 79,
@@ -132,10 +136,6 @@
    "s": 86,
    "on": "2026-12-02"
   },
-  "gn/imf-approves-425-million-programme-for-guinea-leaves-6ea0ab": {
-   "s": 87,
-   "on": "2026-11-28"
-  },
   "gw/ecowas-urges-guinea-bissau-to-revisit-transition-extension-925349": {
    "s": 79,
    "on": "2026-11-29"
@@ -147,6 +147,10 @@
   "ke/kenya-launches-commercial-oil-production-at-20-000-barrels-c86957": {
    "s": 83,
    "on": "2026-12-02"
+  },
+  "lr/boakai-dismisses-about-a-dozen-officials-after-liberia-da2ea6": {
+   "s": 80,
+   "on": "2026-12-07"
   },
   "lr/boakai-signs-us-5-7-billion-bea-mountain-deal-a5637a": {
    "s": 81,
@@ -163,10 +167,6 @@
   "lr/liberia-sends-us-5-7-billion-bea-mountain-deal-to-7c7190": {
    "s": 74,
    "on": "2026-11-30"
-  },
-  "ma/morocco-mobilises-nearly-22-billion-dirhams-for-defence-f4c2ea": {
-   "s": 84,
-   "on": "2026-11-28"
   },
   "mg/madagascar-seeks-former-president-and-prime-minister-ed475e": {
    "s": 69,
@@ -196,6 +196,10 @@
    "s": 51,
    "on": "2026-12-03"
   },
+  "mw/malawi-plans-60-dialysis-machines-for-four-central-hospitals-6ca90c": {
+   "s": 64,
+   "on": "2026-12-07"
+  },
   "mz/chapo-launches-238m-jobs-programme-targeting-261-000-people-df0307": {
    "s": 90,
    "on": "2026-12-02"
@@ -207,6 +211,10 @@
   "mz/mozambique-s-central-bank-holds-benchmark-rate-at-9-25-920b6d": {
    "s": 53,
    "on": "2026-12-01"
+  },
+  "na/namibia-s-growth-forecast-rises-as-inflation-reaches-5-6-aee1ca": {
+   "s": 88,
+   "on": "2026-12-07"
   },
   "ne/niger-reports-agricultural-deficits-in-5-286-villages-b2d2e2": {
    "s": 80,
@@ -260,10 +268,6 @@
    "s": 54,
    "on": "2026-11-29"
   },
-  "rw/five-eu-states-plan-rwanda-return-hub-for-rejected-asylum-fe71b3": {
-   "s": 56,
-   "on": "2026-11-28"
-  },
   "rw/rwanda-rejects-eccas-criticism-as-bloc-advances-withdrawal-fe7b37": {
    "s": 84,
    "on": "2026-11-29"
@@ -292,13 +296,13 @@
    "s": 86,
    "on": "2026-12-06"
   },
+  "sn/senegal-raises-cfa80-billion-in-regional-debt-sale-6bf258": {
+   "s": 85,
+   "on": "2026-12-07"
+  },
   "sn/senegal-s-bilateral-creditors-form-committee-to-negotiate-a98088": {
    "s": 90,
    "on": "2026-12-03"
-  },
-  "sn/sonko-urges-senegal-s-president-to-dissolve-parliament-from-ec92b9": {
-   "s": 64,
-   "on": "2026-11-28"
   },
   "so/somalia-chief-justice-asks-imf-and-world-bank-to-halt-4ff5d6": {
    "s": 86,
@@ -324,6 +328,10 @@
    "s": 75,
    "on": "2026-11-29"
   },
+  "ss/south-sudan-opposition-leader-returns-to-juba-after-c5d9a3": {
+   "s": 80,
+   "on": "2026-12-07"
+  },
   "ss/south-sudan-records-2-86-million-voter-registrations-ahead-fe8144": {
    "s": 83,
    "on": "2026-12-01"
@@ -332,13 +340,13 @@
    "s": 74,
    "on": "2026-11-29"
   },
+  "tg/paris-court-hears-bollore-case-over-alleged-togo-port-383c52": {
+   "s": 57,
+   "on": "2026-12-07"
+  },
   "tn/tunisia-signs-agreement-for-100-mw-solar-plant-in-remada-64ae73": {
    "s": 86,
    "on": "2026-12-06"
-  },
-  "tz/tanzania-secures-4-7-billion-us-dollars-in-climate-48aeca": {
-   "s": 88,
-   "on": "2026-11-28"
   },
   "ug/uedcl-seeks-14-electricity-tariff-rise-for-2027-691ea1": {
    "s": 93,
@@ -360,10 +368,6 @@
    "s": 87,
    "on": "2026-12-04"
   },
-  "za/johannesburg-raises-residential-water-tariffs-from-tuesday-bf71cc": {
-   "s": 95,
-   "on": "2026-11-28"
-  },
   "za/manamela-admits-r650-million-disability-training-programme-8e1aa3": {
    "s": 60,
    "on": "2026-12-06"
@@ -372,17 +376,13 @@
    "s": 84,
    "on": "2026-11-29"
   },
-  "za/mashaba-returns-as-johannesburg-mayor-beating-the-da-s-556f66": {
-   "s": 76,
-   "on": "2026-11-28"
-  },
   "za/south-africa-cuts-petrol-prices-by-at-least-r3-52-d90803": {
    "s": 52,
    "on": "2026-12-01"
   },
-  "zm/bank-of-zambia-holds-policy-rate-at-10-75-e0dd49": {
-   "s": 60,
-   "on": "2026-11-28"
+  "za/transnet-declares-force-majeure-after-cyberattack-disrupts-d5c16d": {
+   "s": 70,
+   "on": "2026-12-07"
   },
   "zm/comesa-attracts-us-36-billion-in-investment-in-2025-25773e": {
    "s": 56,
@@ -403,6 +403,10 @@
   "zw/zimbabwe-central-bank-cuts-policy-rate-to-25-e0d2d1": {
    "s": 63,
    "on": "2026-11-29"
+  },
+  "zw/zimbabwe-cuts-vehicle-and-household-broadcast-licence-fees-ca24c2": {
+   "s": 91,
+   "on": "2026-12-07"
   }
  }
 }
