@@ -2239,3 +2239,9 @@ a.ask-story{text-decoration:none}
 }
 .ticker-wrap{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 68px));mask-image:linear-gradient(90deg,#000 calc(100% - 96px),transparent calc(100% - 68px))}
 .ask-open .ticker-wrap,html.ask-moved .ticker-wrap{-webkit-mask-image:none;mask-image:none}
+
+/* 7 Dec 2026: skip links on the front page, shown on keyboard focus only. */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:3000;padding:12px 16px;border-radius:8px;background:var(--green-bright);color:#0c0c0c;font:700 14px/1 var(--sans);text-decoration:none}
+.skip-link:focus{top:12px}
+.skip-link--side{display:none}
+@media (min-width:1080px){.skip-link--top{display:none}.skip-link--side{display:block}}

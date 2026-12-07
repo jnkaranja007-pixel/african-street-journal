@@ -55,6 +55,58 @@ function Split-ShareLines($Graphics, $Font, [string]$Text, [single]$Width, $Form
   return ,$lines
 }
 
+# Where the story's country is on the card. A small country - Gambia, Rwanda, Togo,
+# Lesotho - is a few green pixels that vanish in a WhatsApp preview, and an island state
+# (Seychelles, Mauritius, Comoros, Cabo Verde, Sao Tome) is not drawn on its card at all,
+# so the card rings it in the map's lime (Dec 2026).
+# - Get-ShareCountryBox: the box round the green pixels of the country card's map
+#   (x 640 and right), measured once per card per run.
+# - Get-ShareCountrySpot: for a card with no green, the country's centre from the map
+#   data (data/app-core.js cx, cy), placed with the scale measured on five large
+#   countries' cards in Dec 2026: x = 668.2 + 0.5024 mx, y = 38.3 + 0.5486 my (within 7px).
+$script:ShareCountryBox = @{}
+function Get-ShareCountryBox($Bitmap, [string]$Code) {
+  if ($script:ShareCountryBox.ContainsKey($Code)) { return $script:ShareCountryBox[$Code] }
+  $box = $null
+  $rect = New-Object Drawing.Rectangle(640, 30, 560, 580)
+  $data = $Bitmap.LockBits($rect, [Drawing.Imaging.ImageLockMode]::ReadOnly, [Drawing.Imaging.PixelFormat]::Format24bppRgb)
+  try {
+    $stride = $data.Stride
+    $bytes = New-Object byte[] ($stride * $rect.Height)
+    [Runtime.InteropServices.Marshal]::Copy($data.Scan0, $bytes, 0, $bytes.Length)
+    $minX = 9999; $minY = 9999; $maxX = -1; $maxY = -1
+    for ($y = 0; $y -lt $rect.Height; $y += 2) {
+      $row = $y * $stride
+      for ($x = 0; $x -lt $rect.Width; $x += 2) {
+        $i = $row + $x * 3
+        $b = $bytes[$i]; $gr = $bytes[$i + 1]; $r = $bytes[$i + 2]
+        if ($gr -gt 140 -and ($gr - $r) -gt 45 -and ($gr - $b) -gt 35) {
+          if ($x -lt $minX) { $minX = $x }; if ($x -gt $maxX) { $maxX = $x }
+          if ($y -lt $minY) { $minY = $y }; if ($y -gt $maxY) { $maxY = $y }
+        }
+      }
+    }
+    if ($maxX -ge 0) {
+      $w = $maxX - $minX + 2; $h = $maxY - $minY + 2
+      $box = @{ x = 640 + $minX + $w / 2.0; y = 30 + $minY + $h / 2.0; size = [double][Math]::Max($w, $h) }
+    }
+  } finally { $Bitmap.UnlockBits($data) }
+  $script:ShareCountryBox[$Code] = $box
+  return $box
+}
+$script:ShareGeo = $null
+function Get-ShareCountrySpot([string]$Root, [string]$Code) {
+  if ($null -eq $script:ShareGeo) {
+    $script:ShareGeo = @{}
+    try {
+      $src = [IO.File]::ReadAllText((Join-Path $Root 'data\app-core.js'))
+      foreach ($m in [regex]::Matches($src, '"id":"([a-z]{2})","d":"[^"]*"[^}]*?"cx":(-?[\d.]+),"cy":(-?[\d.]+)')) {
+        $script:ShareGeo[$m.Groups[1].Value] = @{ x = 668.2 + 0.5024 * [double]$m.Groups[2].Value; y = 38.3 + 0.5486 * [double]$m.Groups[3].Value; size = 0.0 }
+      }
+    } catch { Write-Host "[share-image] map data unreadable: $($_.Exception.Message)" }
+  }
+  return $script:ShareGeo[$Code]
+}
 function New-StoryShareImage([string]$BasePath, [string]$OutPath, [string]$Code, [string]$Kicker, [string]$Headline) {
   if (-not (Initialize-ShareImage)) { return $false }
   if (-not (Test-Path $BasePath) -or -not $Headline) { return $false }
@@ -73,6 +125,21 @@ function New-StoryShareImage([string]$BasePath, [string]$OutPath, [string]$Code,
     $g.TextRenderingHint = [Drawing.Text.TextRenderingHint]::AntiAlias
     $g.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::AntiAlias
     $fmt = [Drawing.StringFormat]::GenericTypographic
+
+    # A ring round a country too small to see in a preview (under 40px across). Mauritius
+    # lies just off the card's right edge, so the ring is kept on the card.
+    $spot = Get-ShareCountryBox $bmp $Code
+    if (-not $spot) { $spot = Get-ShareCountrySpot (Split-Path (Split-Path $BasePath -Parent) -Parent) $Code }
+    if ($spot -and $spot.size -lt 40) {
+      $rad = [Math]::Max(22.0, $spot.size / 2.0 + 14.0)
+      $cx = [Math]::Min($spot.x, 1200 - $rad - 6); $cy = $spot.y
+      $halo = New-Object Drawing.Pen($bg, 9.0)
+      $g.DrawEllipse($halo, [single]($cx - $rad), [single]($cy - $rad), [single](2 * $rad), [single](2 * $rad))
+      $halo.Dispose()
+      $ring = New-Object Drawing.Pen([Drawing.Color]::FromArgb(134, 207, 85), 4.0)
+      $g.DrawEllipse($ring, [single]($cx - $rad), [single]($cy - $rad), [single](2 * $rad), [single](2 * $rad))
+      $ring.Dispose()
+    }
 
     # Kicker, spaced like the card's own "TODAY'S DESK".
     $kFont = Get-ShareFont @('Consolas', 'Courier New') 22 ([Drawing.FontStyle]::Regular)

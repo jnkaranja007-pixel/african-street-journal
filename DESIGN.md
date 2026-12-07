@@ -111,3 +111,10 @@ one. On a phone it shows the language code ("EN", "SW"). Do not add language lin
 the About menu or the footer again; the owner asked for a single place (Dec 2026). A
 story's own "Soma kwa Kiswahili" line under its opening is an offer of that story, not a
 second switcher, and stays.
+
+## Share cards
+
+A story shared to WhatsApp, X or Telegram shows its own card (`scripts/share-image.ps1`):
+the headline over the map with the story's country lit. A country under 40px across on the
+card (Gambia, Rwanda, Togo, Lesotho) and the island states, which the map does not draw,
+get a lime ring, so a reader can see where the story is in a small preview (Dec 2026).
