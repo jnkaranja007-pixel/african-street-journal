@@ -92,6 +92,17 @@ Two themes, light by default (since 11 Nov 2026). Colours are CSS variables on `
 ## The footer
 
 Every generated page ends with the same footer (`$footerHtml` in the builder): the name set
-large, the promise, follow buttons (WhatsApp first), the 55 countries by region, the
-language editions, and the pages about the paper. The WhatsApp button at the end of a
-story reads its address from that footer.
+large, the promise, follow buttons (WhatsApp first), the 55 countries by region, and the
+pages about the paper. The WhatsApp button at the end of a story reads its address from
+that footer.
+
+## Changing language
+
+There is one place to change language on every page: the globe button in the masthead,
+just before About. On the front page app.js draws it and switches the page in place; on
+every other page the builders write it into the HTML (`scripts/lang-menu.ps1`), so it
+works with no script, and each language links to this page's translation when there is
+one. On a phone it shows the language code ("EN", "SW"). Do not add language links to
+the About menu or the footer again; the owner asked for a single place (Dec 2026). A
+story's own "Soma kwa Kiswahili" line under its opening is an offer of that story, not a
+second switcher, and stays.

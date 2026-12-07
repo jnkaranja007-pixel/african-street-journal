@@ -35,21 +35,10 @@ $root = Split-Path $PSScriptRoot -Parent
 
 # The language editions (scripts/build-lang-pages.ps1, after the desk; one per file in
 # data/i18n): pages that have a translated twin name it with hreflang, so search engines
-# show French, Portuguese, Swahili or Arabic readers that page.
-$langEditions = New-Object System.Collections.Generic.List[object]
-foreach ($leFile in @(Get-ChildItem -Path (Join-Path $root 'data\i18n') -Filter '*.json' -ErrorAction SilentlyContinue | Sort-Object Name)) {
-  $leCode = $leFile.BaseName
-  $leSeg = $leCode
-  $leScope = @()
-  try { $leJ = [IO.File]::ReadAllText($leFile.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json; if ($leJ.path) { $leSeg = [string]$leJ.path }; $leName = ''; $leScope = @($leJ.scope | Where-Object { $_ }) } catch {}; try { $leName = [string]$leJ.name } catch {}
-  if (-not (Test-Path (Join-Path (Join-Path $root $leSeg) 'index.html'))) { continue }
-  $leSet = New-Object System.Collections.Generic.HashSet[string]
-  $leList = Join-Path $root "data\pages-$leCode.json"
-  if (Test-Path $leList) {
-    try { foreach ($fp in @(([IO.File]::ReadAllText($leList, [Text.Encoding]::UTF8) | ConvertFrom-Json).pages)) { [void]$leSet.Add("$($fp.code)/$($fp.slug)") } } catch {}
-  }
-  $langEditions.Add([pscustomobject]@{ code = $leCode; seg = $leSeg; pages = $leSet; scope = $leScope; name = $leName })
-}
+# show French, Portuguese, Swahili or Arabic readers that page. The same list makes the
+# one language button in every masthead (lang-menu.ps1).
+. (Join-Path $PSScriptRoot 'lang-menu.ps1')     # Get-LangEditionList, Get-LangMenu
+$langEditions = Get-LangEditionList $root
 function Get-LangAlternates([string]$Canonical) {
   $path = $Canonical.Substring($BaseUrl.Length).Trim('/')
   $isCountry = $path -match '^[a-z]{2}$'
@@ -261,9 +250,29 @@ footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2
 .masthead>a:not(:first-child){display:inline-flex;align-items:center;min-height:44px}
 /* 4 Dec 2026: on a phone the masthead row (name, "/ Ethiopia", About) was wider than the screen, and the name was the part cut, to "The African Street Jou...". The name never shrinks now; the crumb gives way on phones (the story end links to the country twice). */
 @media (max-width:520px){.masthead>a:first-child{flex-shrink:0!important;overflow:visible!important}.masthead>span[aria-hidden],.masthead>a:not(:first-child){display:none!important}}
+/* 7 Dec 2026: one place to change language, the globe button before About (scripts/lang-menu.ps1), as on the front page. On a phone it shows the code ("EN") and the name is set at 17px so the row fits a 360px screen. */
+.asj-lang{position:relative;display:inline-block;margin-left:auto;padding-left:10px}
+.asj-lang~.asj-info--right{margin-left:0!important}
+.asj-lang>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;color:var(--c-8f8a83);white-space:nowrap;-webkit-user-select:none;user-select:none}
+.asj-lang>summary::-webkit-details-marker{display:none}.asj-lang>summary::marker{content:''}
+.asj-lang>summary svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.asj-lang>summary::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.asj-lang[open]>summary::after{transform:translateY(1px) rotate(225deg)}
+.asj-lang>summary:hover,.asj-lang>summary:focus-visible,.asj-lang[open]>summary{color:var(--c-66bb6a);outline:none}
+.asj-lang>summary:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:3px}
+.asj-lang-code{display:none}
+.masthead .asj-lang-menu{position:absolute;top:100%;right:0;z-index:2000;min-width:220px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:var(--c-161616);border:1px solid var(--c-2c2c2c);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.3);padding:6px 0;white-space:normal;text-align:left}
+.masthead .asj-lang-menu a,.masthead .asj-lang-menu a:visited{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:6px 16px;color:var(--c-cfcbc6)!important;text-decoration:none;font-size:16px!important;font-weight:500!important;line-height:1.25}
+.masthead .asj-lang-menu small{color:var(--c-8f8a83);font-size:12.5px;font-weight:400;line-height:1.3}
+.masthead .asj-lang-menu a:hover,.masthead .asj-lang-menu a:focus-visible{background:var(--c-1f241f);color:var(--c-66bb6a)!important;outline:none}
+.masthead .asj-lang-menu a[aria-current]{color:var(--c-66bb6a)!important;font-weight:700!important;box-shadow:inset 3px 0 0 var(--c-66bb6a)}
+html[dir=rtl] .asj-lang{margin-left:0;margin-right:auto;padding-left:0;padding-right:10px}html[dir=rtl] .masthead .asj-lang-menu{right:auto;left:0;text-align:right}html[dir=rtl] .masthead .asj-lang-menu a[aria-current]{box-shadow:inset -3px 0 0 var(--c-66bb6a)}
+@media (max-width:520px){.asj-lang-name,.asj-lang>summary::after{display:none}.asj-lang-code{display:inline}.asj-lang,html[dir=rtl] .asj-lang{padding-left:0;padding-right:0}.asj-lang>summary{gap:4px}.asj-lang~.asj-info--right{padding-left:0!important}}
+@media (max-width:400px){.masthead>a.brand-lockup:first-child{font-size:17px!important}}
+@media (max-width:340px){.masthead>a.brand-lockup:first-child{font-size:15.5px!important}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=165" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=166" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -303,8 +312,9 @@ $sameAsLd = if ($sameAs) { ',"sameAs":[' + $sameAs + ']' } else { '' }
 # opened a raw XML file - it is explained on About and the text-only edition instead.
 # The footer (Dec 2026), set the way a paper sets one: the name large, the promise, follow
 # buttons a thumb can hit (48px; the old text links were 17px tall), the 55 countries by
-# region, the language editions and the pages about the paper. Every generated page
-# carries the same one.
+# region and the pages about the paper. Every generated page carries the same one. The
+# language editions moved out of it (7 Dec 2026): a page has one place to change language,
+# the globe button in its masthead (lang-menu.ps1).
 $footButtons = @()
 if ($socialWhatsapp) { $footButtons += "<a class=""foot-wa"" href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp channel</a>" }
 if ($socialTelegram) { $footButtons += "<a href=""$socialTelegram"" rel=""me noopener"">Telegram</a>" }
@@ -317,17 +327,20 @@ $footRegions = foreach ($rg in @('North Africa', 'West Africa', 'Central Africa'
   if (-not $rgCodes.Count) { continue }
   "<div><h2>$rg</h2>" + (($rgCodes | ForEach-Object { "<a href=""$BaseUrl/$_/"">$(Esc $info[$_].name)</a>" }) -join '') + '</div>'
 }
-$footLangs = (@($langEditions | Where-Object { $_.name }) | ForEach-Object { "<a href=""$BaseUrl/$($_.seg)/"" lang=""$($_.code)"">$(Esc $_.name)</a>" }) -join ''
 $footerHtml = '<footer class="site-foot">' +
   "<a class=""foot-mark brand-lockup"" href=""$BaseUrl/""><em>The</em> African Street <b>Journal</b></a>" +
   '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
   $(if ($footButtons.Count) { '<div class="foot-follow"><span>Follow the paper</span>' + ($footButtons -join '') + '</div>' } else { '' }) +
   '<nav class="foot-regions" aria-label="Countries by region">' + ($footRegions -join '') + '</nav>' +
-  $(if ($footLangs) { '<nav class="foot-langs" aria-label="Language editions"><h2>Read in</h2>' + $footLangs + '</nav>' } else { '' }) +
   "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/countries/"">Text-only edition</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
   $siteScript + '</footer>'
 
 $infoMenu = '<details class="asj-info asj-info--right"><summary>About</summary><div class="asj-info-menu"><a href="'+$BaseUrl+'/countries/">Text-only edition</a><a href="'+$BaseUrl+'/topics/">Topics</a><a href="'+$BaseUrl+'/markets/">Markets</a><a href="'+$BaseUrl+'/about/">About</a><a href="'+$BaseUrl+'/contact/">Contact</a><a href="'+$BaseUrl+'/corrections/">Corrections</a><a href="'+$BaseUrl+'/privacy/">Privacy</a></div></details>'
+# The one language button, before About in every masthead: this page in each language
+# that has it (lang-menu.ps1).
+function LangMenu([string]$Path, [string]$Url) {
+  return Get-LangMenu -Editions $langEditions -Current 'en' -Path $Path -SelfUrl $Url -EnglishUrl $Url -BaseUrl $BaseUrl -CountryName { param($c) if ($info[$c]) { $info[$c].name } else { $c.ToUpper() } }
+}
 
 
 # Same analytics loader as index.html. These pages are where search traffic lands, so
@@ -703,12 +716,12 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=166">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu $code $canonical)$infoMenu</div>
 <div class="meta">$(Esc $meta.region)$(if($meta.capital){" &middot; Capital $(Esc $meta.capital)"})</div>
 <h1>$(Esc $name)</h1>
 <div class="meta">$($stories.Count) stories$(if($when){" &middot; updated $when"})</div>
@@ -989,13 +1002,13 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=166">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to story</a>
 <div class="wrap">
-  <header class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="$BaseUrl/$($sp.code)/">$(Esc $sp.country)</a>$infoMenu</header>
+  <header class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="$BaseUrl/$($sp.code)/">$(Esc $sp.country)</a>$(LangMenu "$($sp.code)/$($sp.slug)" $storyCanonical)$infoMenu</header>
   <main id="main">
   <article class="story">
   <header class="story-head">
@@ -1219,12 +1232,12 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=166">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu '' $tpUrl)$infoMenu</div>
 <h1>$($tp.title)</h1>
 $($tp.body)
 $footerHtml
@@ -1295,12 +1308,12 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=166">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="$BaseUrl/topics/">Topics</a>$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="$BaseUrl/topics/">Topics</a>$(LangMenu '' $tUrl)$infoMenu</div>
 <h1>$(Esc $tName)</h1>
 <p class="meta">The latest $($tList.Count) stories on $(Esc $tName) from across Africa.</p>
 <nav class="related" aria-label="$(Esc $tName) stories"><ul>$tItems</ul></nav>
@@ -1330,12 +1343,12 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=166">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu '' $tiUrl)$infoMenu</div>
 <h1>Topics</h1>
 <p class="meta">Every story we have published in the last $StoryDays days, by subject.</p>
 <nav class="related" aria-label="Topics"><ul>$($topicIndex.ToString())</ul></nav>
@@ -1416,7 +1429,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=166">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -1485,13 +1498,13 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=165">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=166">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu '' "$BaseUrl/countries/")$infoMenu</div>
 <main id="main">
 <h1>Text-only edition</h1>
 <p class="hub-intro">The lead story from each of Africa&rsquo;s 55 countries, in plain text with no maps or images. Built for slow connections and small data bundles. Tap a headline to read the story, or a country to see all of its coverage.</p>

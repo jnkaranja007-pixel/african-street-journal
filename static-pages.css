@@ -143,3 +143,23 @@ footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2
 .masthead>a:not(:first-child){display:inline-flex;align-items:center;min-height:44px}
 /* 4 Dec 2026: on a phone the masthead row (name, "/ Ethiopia", About) was wider than the screen, and the name was the part cut, to "The African Street Jou...". The name never shrinks now; the crumb gives way on phones (the story end links to the country twice). */
 @media (max-width:520px){.masthead>a:first-child{flex-shrink:0!important;overflow:visible!important}.masthead>span[aria-hidden],.masthead>a:not(:first-child){display:none!important}}
+/* 7 Dec 2026: one place to change language, the globe button before About (scripts/lang-menu.ps1), as on the front page. On a phone it shows the code ("EN") and the name is set at 17px so the row fits a 360px screen. */
+.asj-lang{position:relative;display:inline-block;margin-left:auto;padding-left:10px}
+.asj-lang~.asj-info--right{margin-left:0!important}
+.asj-lang>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;color:var(--c-8f8a83);white-space:nowrap;-webkit-user-select:none;user-select:none}
+.asj-lang>summary::-webkit-details-marker{display:none}.asj-lang>summary::marker{content:''}
+.asj-lang>summary svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.asj-lang>summary::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.asj-lang[open]>summary::after{transform:translateY(1px) rotate(225deg)}
+.asj-lang>summary:hover,.asj-lang>summary:focus-visible,.asj-lang[open]>summary{color:var(--c-66bb6a);outline:none}
+.asj-lang>summary:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:3px}
+.asj-lang-code{display:none}
+.masthead .asj-lang-menu{position:absolute;top:100%;right:0;z-index:2000;min-width:220px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:var(--c-161616);border:1px solid var(--c-2c2c2c);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.3);padding:6px 0;white-space:normal;text-align:left}
+.masthead .asj-lang-menu a,.masthead .asj-lang-menu a:visited{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:6px 16px;color:var(--c-cfcbc6)!important;text-decoration:none;font-size:16px!important;font-weight:500!important;line-height:1.25}
+.masthead .asj-lang-menu small{color:var(--c-8f8a83);font-size:12.5px;font-weight:400;line-height:1.3}
+.masthead .asj-lang-menu a:hover,.masthead .asj-lang-menu a:focus-visible{background:var(--c-1f241f);color:var(--c-66bb6a)!important;outline:none}
+.masthead .asj-lang-menu a[aria-current]{color:var(--c-66bb6a)!important;font-weight:700!important;box-shadow:inset 3px 0 0 var(--c-66bb6a)}
+html[dir=rtl] .asj-lang{margin-left:0;margin-right:auto;padding-left:0;padding-right:10px}html[dir=rtl] .masthead .asj-lang-menu{right:auto;left:0;text-align:right}html[dir=rtl] .masthead .asj-lang-menu a[aria-current]{box-shadow:inset -3px 0 0 var(--c-66bb6a)}
+@media (max-width:520px){.asj-lang-name,.asj-lang>summary::after{display:none}.asj-lang-code{display:inline}.asj-lang,html[dir=rtl] .asj-lang{padding-left:0;padding-right:0}.asj-lang>summary{gap:4px}.asj-lang~.asj-info--right{padding-left:0!important}}
+@media (max-width:400px){.masthead>a.brand-lockup:first-child{font-size:17px!important}}
+@media (max-width:340px){.masthead>a.brand-lockup:first-child{font-size:15.5px!important}}

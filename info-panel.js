@@ -341,9 +341,12 @@
 // Language editions (v149), each built by scripts/build-lang-pages.ps1 under its own
 // folder with the English page's address: French, Portuguese, Swahili and Arabic carry
 // the whole edition; Amharic, Hausa, Somali and isiZulu carry their regions' stories.
-// - Every menu gains one "Languages" row linking the other editions: to this story's or
-//   country's twin when the page names one (hreflang), otherwise to that edition's
-//   country page or front page. A regional edition is offered only on its countries' pages.
+// - One place to change language (7 Dec 2026): the globe button in the masthead, written
+//   into each page by the builders (scripts/lang-menu.ps1) and drawn by app.js on the
+//   front page. A page built before then gets the same button here, linking to this
+//   story's or country's twin when the page names one (hreflang), otherwise to that
+//   edition's country page or front page, and loses the old "Languages" row in its menu
+//   and "Read in" row in its footer.
 // - An English story page offers its translation under the byline in the languages its
 //   country reads (Swahili in Nairobi, Hausa in Kano, Arabic in Cairo, Portuguese in
 //   Luanda) and in the reader's own browser language.
@@ -391,10 +394,6 @@
   var SURFACE = 'var(--c-161616,var(--surface,#161616))';
   var SANS = "system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif";
   var CSS =
-    '.asj-info .asj-info-menu>.asj-langs{grid-column:1 / -1;display:flex!important;flex-wrap:wrap;align-items:center;gap:2px;margin:6px 0 0!important;padding:8px 2px 0 10px!important;border-top:1px solid ' + RULE + '}' +
-    '.asj-info .asj-info-menu .asj-langs span{flex:1 0 100%;padding:2px 0 4px;color:' + MUTED + ';font:500 14px/1.2 ' + SANS + ';letter-spacing:0;text-transform:none}' +
-    '.asj-info .asj-info-menu .asj-langs a,.asj-info .asj-info-menu .asj-langs a:visited{display:inline-flex!important;align-items:center;min-height:38px;padding:0 9px!important;border-radius:8px;color:' + INK + '!important;font:500 15px/1 ' + SANS + '!important;letter-spacing:0!important;text-transform:none!important;text-decoration:none}' +
-    '.asj-info .asj-info-menu .asj-langs a:hover,.asj-info .asj-info-menu .asj-langs a:focus-visible{background:' + HOVER_BG + ';color:' + GREEN + '!important;outline:none}' +
     '.asj-lang-note a+a{margin-inline-start:14px}' +
     '.asj-fb{margin:28px 0 8px;padding:16px;border:1px solid ' + RULE + ';border-radius:10px}' +
     '.asj-fb h2{margin:0 0 12px}' +
@@ -415,17 +414,16 @@
   var m = /^\/([a-z]{2})\/([a-z0-9-]+\/)?$/.exec(path);
   var country = m && paths.indexOf(m[1]) < 0 ? m[1] : '';
 
-  // On the front page a language is a setting of the page itself (app.js langPicker), so
-  // its links reopen the front page in that language instead of leaving for the edition.
+  // On the front page a language is a setting of the page itself (app.js langPicker).
   var HOME = /^\/(index\.html)?$/.test(location.pathname);
-  function offered(e) { return e.code !== lang && (HOME || !e.regional || e.countries.indexOf(country) >= 0); }
   function twin(code) {
     var l = document.querySelector('link[rel="alternate"][hreflang="' + code + '"]');
     return l ? l.getAttribute('href') : '';
   }
+  // A regional edition has country pages for its own countries only.
   function target(e) {
-    if (HOME) return '/?lang=' + e.code + location.hash;
-    return twin(e.code) || (country ? '/' + e.path + '/' + country + '/' : '/' + e.path + '/');
+    if (e.code === 'en') return twin('en') || path;
+    return twin(e.code) || (country && (!e.regional || e.countries.indexOf(country) >= 0) ? '/' + e.path + '/' + country + '/' : '/' + e.path + '/');
   }
   function relabel() {
     if (lang === 'en') return;
@@ -440,31 +438,37 @@
     var st = document.createElement('style'); st.id = 'asj-langs-style'; st.textContent = CSS;
     (document.head || document.documentElement).appendChild(st);
   }
-  function menuRow() {
-    Array.prototype.forEach.call(document.querySelectorAll('.asj-info-menu'), function (menu) {
-      Array.prototype.forEach.call(menu.querySelectorAll('a.asj-lang-fr'), function (old) { old.remove(); });
-      var row = menu.querySelector('.asj-langs');
-      if (!row) {
-        row = document.createElement('div'); row.className = 'asj-langs';
-        var label = document.createElement('span'); label.textContent = W.languages; row.appendChild(label);
-        if (HOME && lang !== 'en') {
-          var en = document.createElement('a');
-          en.lang = 'en'; en.textContent = 'English'; en.href = '/?lang=en' + location.hash;
-          row.appendChild(en);
-        }
-        EDITIONS.forEach(function (e) {
-          if (!offered(e)) return;
-          var a = document.createElement('a');
-          a.lang = e.code; a.hreflang = e.code; a.dir = e.dir; a.textContent = e.name;
-          a.setAttribute('data-lang', e.code);
-          row.appendChild(a);
-        });
-        menu.insertBefore(row, menu.querySelector('.asj-follow'));
-      }
-      Array.prototype.forEach.call(row.querySelectorAll('a[data-lang]'), function (a) {
-        a.href = target(EDITIONS[codes.indexOf(a.getAttribute('data-lang'))]);
-      });
+  // The globe button on a page built before scripts/lang-menu.ps1 wrote it into the HTML
+  // (the same markup, styled by static-pages.css), and the old language links removed.
+  function regionName(code) {
+    try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code.toUpperCase()) || code.toUpperCase(); } catch (e) { return code.toUpperCase(); }
+  }
+  function langButton() {
+    if (HOME) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.asj-info-menu .asj-langs, .asj-info-menu a.asj-lang-fr, .site-foot .foot-langs'), function (old) { old.remove(); });
+    var info = document.querySelector('.masthead > .asj-info');
+    if (document.querySelector('.asj-lang') || !info) return;
+    // The editions' own menu carried an "English" link; English is in the button now.
+    Array.prototype.forEach.call(document.querySelectorAll('.asj-info-menu a[hreflang="en"]'), function (old) { old.remove(); });
+    var curName = me ? me.name : 'English';
+    var d = document.createElement('details'); d.className = 'asj-lang';
+    var s = document.createElement('summary');
+    s.setAttribute('aria-label', (lang === 'en' ? 'Language' : W.languages) + ': ' + curName);
+    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>' +
+      '<span class="asj-lang-name"></span><span class="asj-lang-code" aria-hidden="true"></span>';
+    s.querySelector('.asj-lang-name').textContent = curName;
+    s.querySelector('.asj-lang-code').textContent = lang.toUpperCase();
+    var menu = document.createElement('div'); menu.className = 'asj-lang-menu';
+    [{ code: 'en', name: 'English', dir: 'ltr' }].concat(EDITIONS).forEach(function (e) {
+      var a = document.createElement('a');
+      a.lang = e.code; a.hreflang = e.code; a.setAttribute('data-lang', e.code);
+      if (e.code === lang) { a.href = location.pathname; a.setAttribute('aria-current', 'true'); } else a.href = target(e);
+      var n = document.createElement('span'); n.dir = e.dir; n.textContent = e.name; a.appendChild(n);
+      if (e.regional) { var sm = document.createElement('small'); sm.textContent = e.countries.map(regionName).join(', '); a.appendChild(sm); }
+      menu.appendChild(a);
     });
+    d.appendChild(s); d.appendChild(menu);
+    info.parentNode.insertBefore(d, info);
   }
   // The "read it in Swahili" line goes under the opening paragraph, not the byline: on a
   // phone the byline is already low, and a line above the story pushed the opening
@@ -506,7 +510,7 @@
       fetch(url, { method: 'HEAD', credentials: 'same-origin' }).then(function (r) {
         if (!r.ok) return;
         note(e, url);
-        Array.prototype.forEach.call(document.querySelectorAll('.asj-langs a[data-lang="' + e.code + '"]'), function (a) { a.href = url; });
+        Array.prototype.forEach.call(document.querySelectorAll('.asj-lang a[data-lang="' + e.code + '"]'), function (a) { a.href = url; });
       }).catch(function () {});
     });
   }
@@ -564,7 +568,7 @@
   }
   function start() {
     style();
-    menuRow();
+    langButton();
     relabel();
     if (lang !== 'en') document.addEventListener('click', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('.asj-theme')) setTimeout(relabel, 0); });
     offerTranslations();
@@ -597,7 +601,7 @@
     var lang = (document.documentElement.lang || 'en').slice(0, 2);
     var words = {
       en: ['Newer news is in', 'Refresh'], fr: ['Des nouvelles plus r\u00e9centes', 'Actualiser'],
-      pt: ['H00e1 not00edcias mais recentes', 'Atualizar'], sw: ['Habari mpya zimefika', 'Onyesha upya'],
+      pt: ['H\u00e1 not\u00edcias mais recentes', 'Atualizar'], sw: ['Habari mpya zimefika', 'Onyesha upya'],
       ar: ['\u0648\u0635\u0644\u062a \u0623\u062e\u0628\u0627\u0631 \u0623\u062d\u062f\u062b', '\u062a\u062d\u062f\u064a\u062b']
     }[lang] || ['Newer news is in', 'Refresh'];
     if (/\/markets\//.test(location.pathname) && lang === 'en') words[0] = 'Newer figures are in';

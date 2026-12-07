@@ -1,0 +1,93 @@
+# One language button on every generated page (Dec 2026).
+#
+# Readers had two or three places to change language: a "Languages" row that
+# info-panel.js added inside the About menu, the "Read in" row in the footer of every
+# English page, and on the front page its own language button as well. The owner asked
+# for one place. Every page now carries one button in its masthead, the same globe the
+# front page shows (app.js langPicker), written into the page's HTML so it works with no
+# script at all (Opera Mini, data saver). Each language links to this page's
+# translation when there is one, otherwise to that edition's page for the country,
+# otherwise to the edition's front page. Amharic, Hausa, Somali and isiZulu translate
+# their own countries' stories only, so the menu says which countries.
+#
+# Dot-sourced by build-static-pages.ps1 (English pages) and build-lang-pages.ps1 (the
+# editions). info-panel.js builds the same button on pages written before this file.
+
+# The order the front page's menu uses.
+$script:LangMenuOrder = @('fr', 'pt', 'sw', 'ar', 'am', 'ha', 'so', 'zu')
+
+# Every edition that is published: one per file in data/i18n whose front page exists.
+# pages: "code/slug" of each translated story, from data/pages-<code>.json.
+function Get-LangEditionList([string]$Root) {
+  $list = New-Object System.Collections.Generic.List[object]
+  $files = @(Get-ChildItem -Path (Join-Path $Root 'data\i18n') -Filter '*.json' -ErrorAction SilentlyContinue)
+  $files = @($files | Sort-Object { $i = [Array]::IndexOf($script:LangMenuOrder, $_.BaseName); if ($i -lt 0) { 99 } else { $i } }, Name)
+  foreach ($f in $files) {
+    $code = $f.BaseName
+    $seg = $code; $name = ''; $dir = 'ltr'; $scope = @(); $label = ''
+    try {
+      $j = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json
+      if ($j.path) { $seg = [string]$j.path }
+      $name = [string]$j.name
+      if ($j.dir) { $dir = [string]$j.dir }
+      $scope = @($j.scope | Where-Object { $_ })
+      try { $label = [string]$j.app.Language } catch { $label = '' }
+    } catch {}
+    if (-not (Test-Path (Join-Path (Join-Path $Root $seg) 'index.html'))) { continue }
+    $set = New-Object System.Collections.Generic.HashSet[string]
+    $pagesFile = Join-Path $Root "data\pages-$code.json"
+    if (Test-Path $pagesFile) {
+      try { foreach ($p in @(([IO.File]::ReadAllText($pagesFile, [Text.Encoding]::UTF8) | ConvertFrom-Json).pages)) { [void]$set.Add("$($p.code)/$($p.slug)") } } catch {}
+    }
+    $list.Add([pscustomobject]@{ code = $code; seg = $seg; pages = $set; scope = $scope; name = $name; dir = $dir; label = $label })
+  }
+  return , $list
+}
+
+# The button. $Path is the page's address under the site root without slashes:
+# "ke/<slug>" for a story, "ke" for a country page, "" for any other page.
+# $SelfUrl is this page's own address and $EnglishUrl its English original (the same
+# address on an English page). $CountryName turns a country code into a name for the
+# regional editions' notes.
+function Get-LangMenu {
+  param(
+    $Editions,
+    [string]$Current = 'en',
+    [string]$Path = '',
+    [string]$SelfUrl = '',
+    [string]$EnglishUrl = '',
+    [string]$BaseUrl = '',
+    [string]$Label = 'Language',
+    [scriptblock]$CountryName = { param($c) $c.ToUpper() }
+  )
+  if (-not $Editions -or -not $Editions.Count) { return '' }
+  $enc = { param($s) [Net.WebUtility]::HtmlEncode([string]$s) }
+  $cc = if ($Path -match '^([a-z]{2})(/|$)') { $Matches[1] } else { '' }
+  $isStory = $Path -match '^[a-z]{2}/[a-z0-9-]+$'
+  if (-not $Label) { $Label = 'Language' }
+
+  $items = New-Object System.Collections.Generic.List[string]
+  $curName = 'English'
+  $mark = if ($Current -eq 'en') { ' aria-current="true"' } else { '' }
+  $enHref = if ($Current -eq 'en' -and $SelfUrl) { $SelfUrl } elseif ($EnglishUrl) { $EnglishUrl } else { "$BaseUrl/" }
+  $items.Add("<a href=""$enHref"" lang=""en"" hreflang=""en"" data-lang=""en""$mark><span>English</span></a>")
+  foreach ($e in $Editions) {
+    if (-not $e.name) { continue }
+    $regional = @($e.scope).Count -gt 0
+    if ($e.code -eq $Current) {
+      $curName = $e.name
+      $href = if ($SelfUrl) { $SelfUrl } else { "$BaseUrl/$($e.seg)/" }
+      $mark = ' aria-current="true"'
+    } else {
+      $mark = ''
+      if ($isStory -and $e.pages.Contains($Path)) { $href = "$BaseUrl/$($e.seg)/$Path/" }
+      elseif ($cc -and (-not $regional -or $e.scope -contains $cc)) { $href = "$BaseUrl/$($e.seg)/$cc/" }
+      else { $href = "$BaseUrl/$($e.seg)/" }
+    }
+    $note = ''
+    if ($regional) { $note = '<small>' + (& $enc ((@($e.scope | ForEach-Object { & $CountryName $_ })) -join ', ')) + '</small>' }
+    $items.Add("<a href=""$href"" lang=""$($e.code)"" hreflang=""$($e.code)"" data-lang=""$($e.code)""$mark><span dir=""$($e.dir)"">$(& $enc $e.name)</span>$note</a>")
+  }
+  $globe = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
+  return "<details class=""asj-lang""><summary aria-label=""$(& $enc $Label): $(& $enc $curName)"">$globe<span class=""asj-lang-name"">$(& $enc $curName)</span><span class=""asj-lang-code"" aria-hidden=""true"">$($Current.ToUpper())</span></summary><div class=""asj-lang-menu"">$($items -join '')</div></details>"
+}
