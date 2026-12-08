@@ -107,6 +107,27 @@ function Get-ShareCountrySpot([string]$Root, [string]$Code) {
   }
   return $script:ShareGeo[$Code]
 }
+# A ring round a country too small to see in a preview (under 40px across), drawn on a
+# 1200 x 630 card whose map is the country card's. Mauritius lies just off the card's
+# right edge, so the ring is kept on the card. A card that already has its ring (the
+# country cards carry one since Dec 2026) reads as large, because the ring is lime too,
+# and is left alone. Returns $true when it drew a ring.
+function Add-ShareCountryRing($Graphics, $Bitmap, [string]$Code, [string]$Root, $Background) {
+  $spot = Get-ShareCountryBox $Bitmap $Code
+  if (-not $spot) { $spot = Get-ShareCountrySpot $Root $Code }
+  if (-not $spot -or $spot.size -ge 40) { return $false }
+  $Graphics.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::AntiAlias
+  $rad = [Math]::Max(22.0, $spot.size / 2.0 + 14.0)
+  $cx = [Math]::Min($spot.x, 1200 - $rad - 6); $cy = $spot.y
+  $halo = New-Object Drawing.Pen($Background, 9.0)
+  $Graphics.DrawEllipse($halo, [single]($cx - $rad), [single]($cy - $rad), [single](2 * $rad), [single](2 * $rad))
+  $halo.Dispose()
+  $ring = New-Object Drawing.Pen([Drawing.Color]::FromArgb(134, 207, 85), 4.0)
+  $Graphics.DrawEllipse($ring, [single]($cx - $rad), [single]($cy - $rad), [single](2 * $rad), [single](2 * $rad))
+  $ring.Dispose()
+  return $true
+}
+
 function New-StoryShareImage([string]$BasePath, [string]$OutPath, [string]$Code, [string]$Kicker, [string]$Headline) {
   if (-not (Initialize-ShareImage)) { return $false }
   if (-not (Test-Path $BasePath) -or -not $Headline) { return $false }
@@ -117,7 +138,9 @@ function New-StoryShareImage([string]$BasePath, [string]$OutPath, [string]$Code,
     $g = [Drawing.Graphics]::FromImage($bmp)
     $g.DrawImage($base, 0, 0, 1200, 630)
     $bg = $bmp.GetPixel(20, 20)
-    $coverRight = if ($Code -eq 'cv') { 642 } else { 652 }
+    # Cabo Verde's card rings its islands from x=632, so the cover stops just short (the
+    # card's own text ends at x=627).
+    $coverRight = if ($Code -eq 'cv') { 631 } else { 652 }
     $brush = New-Object Drawing.SolidBrush($bg)
     $g.FillRectangle($brush, 0, 40, $coverRight, 250)
     $g.FillRectangle($brush, 0, 290, 690, 200)
@@ -126,20 +149,7 @@ function New-StoryShareImage([string]$BasePath, [string]$OutPath, [string]$Code,
     $g.SmoothingMode = [Drawing.Drawing2D.SmoothingMode]::AntiAlias
     $fmt = [Drawing.StringFormat]::GenericTypographic
 
-    # A ring round a country too small to see in a preview (under 40px across). Mauritius
-    # lies just off the card's right edge, so the ring is kept on the card.
-    $spot = Get-ShareCountryBox $bmp $Code
-    if (-not $spot) { $spot = Get-ShareCountrySpot (Split-Path (Split-Path $BasePath -Parent) -Parent) $Code }
-    if ($spot -and $spot.size -lt 40) {
-      $rad = [Math]::Max(22.0, $spot.size / 2.0 + 14.0)
-      $cx = [Math]::Min($spot.x, 1200 - $rad - 6); $cy = $spot.y
-      $halo = New-Object Drawing.Pen($bg, 9.0)
-      $g.DrawEllipse($halo, [single]($cx - $rad), [single]($cy - $rad), [single](2 * $rad), [single](2 * $rad))
-      $halo.Dispose()
-      $ring = New-Object Drawing.Pen([Drawing.Color]::FromArgb(134, 207, 85), 4.0)
-      $g.DrawEllipse($ring, [single]($cx - $rad), [single]($cy - $rad), [single](2 * $rad), [single](2 * $rad))
-      $ring.Dispose()
-    }
+    [void](Add-ShareCountryRing $g $bmp $Code (Split-Path (Split-Path $BasePath -Parent) -Parent) $bg)
 
     # Kicker, spaced like the card's own "TODAY'S DESK".
     $kFont = Get-ShareFont @('Consolas', 'Courier New') 22 ([Drawing.FontStyle]::Regular)

@@ -2,6 +2,7 @@
 // Run on a machine with Chrome:  node tools/og/make-og-cards.js
 // Per-country rather than per-story on purpose: 55 files that never change, instead of
 // ~230 new PNGs a night growing the repository by megabytes a day.
+// Afterwards run tools/og/ring-og-cards.ps1, which rings the small countries and islands.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const puppeteer = require(process.env.PUPPETEER || 'puppeteer-core');
 const root = path.resolve(__dirname, '../..');

@@ -118,6 +118,8 @@ A story shared to WhatsApp, X or Telegram shows its own card (`scripts/share-ima
 the headline over the map with the story's country lit. A country under 40px across on the
 card (Gambia, Rwanda, Togo, Lesotho) and the island states, which the map does not draw,
 get a lime ring, so a reader can see where the story is in a small preview (Dec 2026).
+The country cards (`og/<cc>.jpg`, shown for a link to a country page) carry the same
+ring (`tools/og/ring-og-cards.ps1`).
 
 On a phone, the share row also offers a **Status image** (`share.js`): a tall 1080 x 1920
 picture of the story for WhatsApp Status, where much of Africa passes news on and a link
