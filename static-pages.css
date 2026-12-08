@@ -162,7 +162,7 @@ footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2
 html[dir=rtl] .asj-lang{margin-left:0;margin-right:auto;padding-left:0;padding-right:10px}html[dir=rtl] .masthead .asj-lang-menu{right:auto;left:0;text-align:right}html[dir=rtl] .masthead .asj-lang-menu a[aria-current]{box-shadow:inset -3px 0 0 var(--c-66bb6a)}
 @media (max-width:520px){.asj-lang-name,.asj-lang>summary::after{display:none}.asj-lang-code{display:inline}.asj-lang,html[dir=rtl] .asj-lang{padding-left:0;padding-right:0}.asj-lang>summary{gap:4px}.asj-lang~.asj-info--right{padding-left:0!important}}
 @media (max-width:400px){.masthead>a.brand-lockup:first-child{font-size:17px!important}}
-@media (max-width:340px){.masthead>a.brand-lockup:first-child{font-size:15.5px!important}}
 /* 7 Dec 2026: on a phone the masthead's crumb ("/ Gambia") is hidden, so a reader arriving from WhatsApp could not see which country a story is from. The kicker names it there: "Gambia . Politics". */
 .story-head .meta .meta-cc{display:none}
 @media (max-width:520px){.story-head .meta a.meta-cc{display:inline-flex}.story-head .meta span.meta-cc{display:inline;white-space:pre}}
+@media (max-width:340px){.masthead>a.brand-lockup:first-child{font-size:15.5px!important}}
