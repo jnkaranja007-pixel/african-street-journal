@@ -132,20 +132,33 @@ app never see the button.
 
 ## File photos
 
-Some story pages carry a photo of the building or city the story is about: the central
-bank for a rate decision, parliament for a vote, the capital when the headline names it
-(Dec 2026). The list is `data/photos.json`, one entry per country and kind, and
-`tools/photos/fetch-photos.ps1` makes the 720 x 405 files in `photos/`.
+Some story pages carry a file photo of what the story is about (Dec 2026). Two lists feed
+it: `data/photos.json` (central banks, parliaments and capitals, one entry per country
+and kind) and `data/photos-more.json` (one entry per line: named public figures, cities
+and regions, airports, ports, dams, mines, universities, hospitals, stock exchanges, and
+the farms and fuel depots behind each country's main crops and energy).
+`tools/photos/fetch-photos.ps1` makes the files: 720 x 405 for places and things in
+`photos/`, `photos/places/` and `photos/things/`, and 400 x 500 head-and-shoulders
+portraits in `photos/people/`.
 
-- Only freely licensed pictures from Wikimedia Commons, credited in the caption with the
-  author, the licence and a link to the source. Never the outlets' own photos: they are
-  theirs, and our stories link them instead.
-- Never people, and never a picture that claims to show the event. The caption opens
-  "File photo".
-- A story about deaths, attacks, floods, fire or disease gets no photo, so a sunny
-  skyline never sits beside a tragedy.
+- Only freely licensed pictures from Wikimedia Commons (no non-commercial, no-derivatives
+  or fair-use files), credited in the caption with the author, the licence and a link to
+  the source. Never the outlets' own photos: they are theirs, and our stories link them
+  instead.
+- Never a picture that claims to show the event. The caption opens "File photo" and gives
+  the year the picture was taken. Portraits are of named public figures only (presidents
+  past and present, prime ministers, speakers, opposition and faction leaders), never
+  private people. They sit small beside their caption, not across the page.
+- Which photo: a named institution or person in the headline first, then a city or the
+  capital, then a topic photo (an airport story gets the country's main airport). The
+  earliest name in the headline wins. A topic photo is skipped when the headline names a
+  different airport, mine, port or hospital, and a crop photo only fits a story about
+  that crop.
+- A story about deaths, attacks, floods, fire, disease, funerals, robbery, sinkings or
+  people missing gets no photo, so a sunny skyline or a smiling minister never sits
+  beside a tragedy.
 - Readers on Save-Data or a 2G/3G connection never download it; the page loads it lazily
-  for everyone else (about 50 KB).
+  for everyone else (about 50 KB, portraits about 25 KB).
 
 ## Related coverage
 

@@ -183,6 +183,9 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .photo figcaption{font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-948e85);margin-top:8px}
 .photo figcaption a{color:inherit}
 .photo-kind{font-weight:600;color:var(--c-b4aea6);margin-right:2px}
+.photo--person{display:flex;align-items:flex-end;gap:14px}
+.photo--person img{width:96px;height:auto;flex:0 0 96px;aspect-ratio:4/5;object-fit:cover}
+.photo--person figcaption{margin-top:0}
 .asj-lite .photo{display:none}
 /* Week ahead (week-ahead.ps1): dated lines from our stories, by day. */
 .wa{list-style:none;margin:0;padding:0!important}
@@ -305,7 +308,7 @@ html[dir=rtl] .asj-lang{margin-left:0;margin-right:auto;padding-left:0;padding-r
 @media (max-width:340px){.masthead>a.brand-lockup:first-child{font-size:15.5px!important}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=171" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=172" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -749,7 +752,7 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=172">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -924,12 +927,16 @@ $threadWords = @{}
 foreach ($c in $info.Keys) { $threadWords[$c] = @([string]$info[$c].name) }
 $threadIndex = New-StoryThreadIndex $threadRecs $threadWords
 
-# File photos (Dec 2026): a freely licensed picture of the building or city a story is
-# about, from the list in data/photos.json (tools/photos/fetch-photos.ps1 makes the
-# files). Never the outlets' own photos, which are theirs, never people, and never a
-# picture claiming to show the event: the caption says "File photo" and names the author,
-# the licence and the source. A story about deaths, attacks, floods or disease gets none,
-# so a sunny skyline never sits beside a tragedy.
+# File photos (Dec 2026): a freely licensed picture of what a story is about, from Wikimedia
+# Commons. data/photos.json holds each country's central bank, parliament and capital;
+# data/photos-more.json adds portraits of named public figures (presidents, opposition
+# leaders, ministers), other cities, and the main airports, ports, stock exchanges, dams,
+# mines, universities and hospitals, plus a farm and a fuel station for each country
+# (tools/photos/fetch-photos.ps1 makes the files). Never the outlets' own photos, which are
+# theirs, and never a picture claiming to show the event: the caption says "File photo",
+# gives a portrait's year and names the author, the licence and the source. A story about
+# deaths, attacks, floods or disease gets none, so a sunny skyline never sits beside a
+# tragedy.
 $storyPhotos = @{}
 $photoListPath = Join-Path $root 'data\photos.json'
 if (Test-Path $photoListPath) {
@@ -938,7 +945,7 @@ if (Test-Path $photoListPath) {
     foreach ($pc in $photoList.PSObject.Properties) { $storyPhotos[$pc.Name] = $pc.Value }
   } catch { Write-Host "[static] data/photos.json unreadable: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 }
-$photoHarm = '(?i)\b(kill\w*|dead|death\w*|dies|died|attack\w*|bomb\w*|flood\w*|fire|fires|blaze|burn\w*|crash\w*|collaps\w*|shot|shoot\w*|gunm[ae]n|murder\w*|massacre\w*|kidnap\w*|abduct\w*|rape\w*|war|clash\w*|injur\w*|wound\w*|outbreak|ebola|cholera|mpox|famine|drown\w*|militant\w*|jihadist\w*|insurgen\w*|terror\w*|explos\w*|stampede\w*|victims?|bodies|body)\b'
+$photoHarm = '(?i)\b(kill\w*|dead|death\w*|dies|died|attack\w*|bomb\w*|flood\w*|fire|fires|blaze|burn\w*|crash\w*|collaps\w*|shot|shoot\w*|gunm[ae]n|murder\w*|massacre\w*|kidnap\w*|abduct\w*|rape\w*|war|clash\w*|injur\w*|wound\w*|outbreak|ebola|cholera|mpox|famine|drown\w*|militant\w*|jihadist\w*|insurgen\w*|terror\w*|explos\w*|stampede\w*|victims?|bodies|body|die|airstrikes?|drone strikes?|shelling|ambush\w*|siege|funerals?|burial|buried|eulogy|half-mast|mourn\w*|condolences?|violen\w*|armed (men|man|gangs?|groups?|bandits?|robbers?)|gunpoint|bandits?|robber(y|ies|s)?|robbed|sinks|sank|sinking|capsiz\w*|shipwreck\w*|displace\w*|assault\w*|missing (child|children|girls?|boys?|persons?|people|men|man|woman|women|students?)|recovery (search|operation)s?)\b'
 $photoBank = '(?i)\b(central bank|reserve bank|monetary policy|policy rate|key rate|benchmark rate|repo rate|lending rate|interest rates?|BCEAO|BEAC)\b'
 $photoHouse = '(?i)\b(parliament\w*|national assembly|lawmakers?|legislat\w*|senate|senators?|(?-i:MPs?|Speaker))\b'
 $photoShown = 0
@@ -946,31 +953,130 @@ function Get-FoldedText([string]$s) {
   $d = $s.Normalize([Text.NormalizationForm]::FormD)
   return ([regex]::Replace($d, '\p{Mn}', '')).Normalize([Text.NormalizationForm]::FormC)
 }
-function Get-StoryPhoto([string]$Code, [string]$Headline, [string]$Dek) {
+# Each entry of photos-more.json names its subject ("match", a regex run on the headline
+# with accents folded), may name what rules it out ("not"), and, for things, the generic
+# words that let it stand for its topic ("keywords": a farm for a farming story).
+$photoMore = @{}
+$photoMorePath = Join-Path $root 'data\photos-more.json'
+if (Test-Path $photoMorePath) {
+  try {
+    $photoMoreList = [IO.File]::ReadAllText($photoMorePath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    foreach ($pe in $photoMoreList) {
+      if (-not $pe.code -or -not $pe.file) { continue }
+      $pm = [pscustomobject]@{
+        e = $pe
+        rx = $(if ($pe.match) { [regex]::new("(?<![\w-])(?:$($pe.match))(?!\w)") } else { $null })
+        kw = $(if ($pe.keywords) { [regex]::new([string]$pe.keywords) } else { $null })
+        not = $(if ($pe.not) { [regex]::new([string]$pe.not) } else { $null })
+        words = [System.Collections.Generic.HashSet[string]]::new([string[]]@((Get-FoldedText ([string]$pe.subject)) -split '[\s-]+'))
+      }
+      if (-not $photoMore.ContainsKey([string]$pe.code)) { $photoMore[[string]$pe.code] = [System.Collections.Generic.List[object]]::new() }
+      $photoMore[[string]$pe.code].Add($pm)
+    }
+  } catch { Write-Host "[static] data/photos-more.json unreadable: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+}
+# A surname stands for the person only when the word before it is a title, a possessive,
+# part of their own name or an ordinary headline word: "Ibrahim Mahama" is not John
+# Mahama, "Idriss Deby" is not Mahamat Deby, "Janet Museveni" is not her husband. The same
+# holds for a named place of business: "Lusophone University of Cape Verde" is another one.
+$photoPrevWord = [regex]::new("([A-Z][\w'\u2019.-]*)\s+$")
+$photoTitle = [regex]::new("^(?:(?:Ex|ex|Former|former)-)?(?:President|Vice|Prime|Premier|Minister|King|Queen|Prince|Speaker|Chief|General|Gen|Lt|Lieutenant|Captain|Capt|Colonel|Col|Major|Marshal|Field|Mr|Mrs|Ms|Dr|Prof|Former|Ex|Senator|Governor|Leader|Opposition|Junta|Sheikh|Emir|Mayor|MP|Hon|Deputy|Interim|Transitional|Incumbent|Pastor|Bishop|Imam|President-elect|PM|VP|CS|Maj|Brig|Lt-Gen)\.?$|['\u2019]s$|^(?:A|An|The|Why|How|What|When|Where|Who|After|As|Before|Inside|With|Without|Under|Over|Did|Does|Do|Can|Could|Will|Would|Should|Is|Are|Was|Were|In|On|At|For|From|To|By|If|Despite|Amid|Ahead|Behind|Against|While|Once|Since|Until|Now|And|But|Or|Not|No|Exclusive|Analysis|Explainer|Opinion)$")
+# A generic story word does not bring a named airport, university or mine when the headline
+# names a different one ("Wilson Airport", "Moi University", "Kibali gold mine").
+$photoNamed = @{
+  airport = [regex]::new("\b[A-Z][\w'\u2019.-]*(?:\s+[A-Z][\w'\u2019.-]*){0,3}\s+(?:[Ii]nternational\s+)?[Aa]irports?\b")
+  university = [regex]::new("\bUniversit(?:y|e) (?:of |de |du )?[A-Z][\w'\u2019.-]*|\b[A-Z][\w'\u2019.-]*\s+University\b")
+  hospital = [regex]::new("\b[A-Z][\w'\u2019.-]*(?:\s+[A-Z][\w'\u2019.-]*){0,3}\s+(?:[a-z]+\s+)?[Hh]ospitals?\b")
+  port = [regex]::new("\b[Pp]ort of [A-Z][\w'\u2019.-]*|\b[A-Z][\w'\u2019.-]*\s+(?:Port|Harbour|port|harbour)\b")
+  mine = [regex]::new("\b[A-Z][\w'\u2019.-]*\s+(?:[a-z]+\s+){0,2}[Mm]ines?\b")
+  dam = [regex]::new("\b[A-Z][\w'\u2019.-]*\s+(?:Dam|dam|hydro|hydropower|hydroelectric)\b")
+  exchange = [regex]::new("\b[A-Z][\w'\u2019.-]*\s+(?:Stock|Securities)\s+Exchange\b")
+}
+function Get-PhotoMatchAt($P, [string]$Head) {
+  # Where the headline first names the entry's subject, or -1.
+  if (-not $P.rx -or ($P.not -and $P.not.IsMatch($Head))) { return -1 }
+  foreach ($m in $P.rx.Matches($Head)) {
+    if ($P.e.kind -ne 'place') {
+      $pw = $photoPrevWord.Match($Head.Substring(0, $m.Index))
+      if ($pw.Success) {
+        $w = $pw.Groups[1].Value
+        if (-not ($photoTitle.IsMatch($w) -or $P.words.Contains($w))) { continue }
+      }
+    }
+    return $m.Index
+  }
+  return -1
+}
+function Get-StoryPhoto([string]$Code, [string]$Headline, [string]$Dek, [string]$Country = '') {
   $set = $storyPhotos[$Code]
-  if (-not $set) { return $null }
+  $more = $photoMore[$Code]
+  if (-not $set -and -not $more) { return $null }
   # Harm anywhere in the story's opening rules a photo out; the subject must be in the
   # headline (a summary's aside about "lawmakers" elsewhere is no reason for one).
   if ("$Headline $Dek" -match $photoHarm) { return $null }
-  if ($set.centralbank -and ($Headline -match $photoBank -or $Headline.Contains([string]$set.centralbank.subject))) { return $set.centralbank }
-  if ($set.legislature -and $Headline -match $photoHouse) { return $set.legislature }
+  $head = Get-FoldedText $Headline
+  # First choice: the central bank, parliament, person or named place of business the
+  # headline names first. Then a city it names, then a generic topic photo.
+  $best = $null; $at = [int]::MaxValue
+  if ($set.centralbank) {
+    $m = [regex]::Match($head, $photoBank)
+    $i = if ($m.Success) { $m.Index } else { $head.IndexOf((Get-FoldedText ([string]$set.centralbank.subject))) }
+    if ($i -ge 0 -and $i -lt $at) { $best = $set.centralbank; $at = $i }
+  }
+  if ($set.legislature) { $m = [regex]::Match($head, $photoHouse); if ($m.Success -and $m.Index -lt $at) { $best = $set.legislature; $at = $m.Index } }
+  foreach ($p in @($more | Where-Object { $_.e.kind -ne 'place' })) {
+    $i = Get-PhotoMatchAt $p $head
+    if ($i -ge 0 -and $i -lt $at) { $best = $p.e; $at = $i }
+  }
+  if ($best) { return $best }
+  foreach ($p in @($more | Where-Object { $_.e.kind -eq 'place' })) {
+    $i = Get-PhotoMatchAt $p $head
+    if ($i -ge 0 -and $i -lt $at) { $best = $p.e; $at = $i }
+  }
   # The capital only when the headline names it: "Guinea-Bissau" names the country, not
   # the city. Sao Tome's headlines use the city's name for the whole country, so it has none.
-  if ($Code -eq 'st') { return $null }
-  $head = Get-FoldedText $Headline
-  foreach ($k in 'capital', 'capital2', 'capital3') {
-    $p = $set.$k
-    if (-not $p -or -not $p.city) { continue }
-    $city = [regex]::Escape((Get-FoldedText ([string]$p.city)))
-    if ($head -match "(?<!Guinea-)\b$city\b(?! and Pr)") { return $p }
+  if ($set -and $Code -ne 'st') {
+    foreach ($k in 'capital', 'capital2', 'capital3') {
+      $p = $set.$k
+      if (-not $p -or -not $p.city) { continue }
+      $city = [regex]::Escape((Get-FoldedText ([string]$p.city)))
+      $m = [regex]::Match($head, "(?<!Guinea-)\b$city\b(?! and Pr)")
+      if ($m.Success -and $m.Index -lt $at) { $best = $p; $at = $m.Index }
+    }
   }
-  return $null
+  if ($best) { return $best }
+  $stem = if ($Country) { $Country.Substring(0, [Math]::Min(5, $Country.Length)) } else { '' }
+  foreach ($p in @($more | Where-Object { $_.kw })) {
+    if ($p.not -and $p.not.IsMatch($head)) { continue }
+    # "top-flight" is not a flight, "non-diamond" not a diamond.
+    $m = $p.kw.Match($head)
+    while ($m.Success -and $m.Index -gt 0 -and $head[$m.Index - 1] -eq '-') { $m = $m.NextMatch() }
+    if (-not $m.Success -or $m.Index -ge $at) { continue }
+    $nrx = $photoNamed[[string]$p.e.topic]
+    if ($nrx) {
+      $other = $false
+      foreach ($nm in $nrx.Matches($head)) {
+        if ($stem -and $nm.Value.StartsWith($stem)) { continue }
+        if (-not ($p.rx -and $p.rx.IsMatch($nm.Value))) { $other = $true; break }
+      }
+      if ($other) { continue }
+    }
+    $best = $p.e; $at = $m.Index
+  }
+  return $best
 }
 function Get-StoryPhotoHtml($Photo) {
   $credit = if ($Photo.credit) { Esc $Photo.credit } else { 'Wikimedia Commons' }
   $lic = if ($Photo.licenseUrl) { "<a href=""$(Esc $Photo.licenseUrl)"" rel=""license nofollow noopener"" target=""_blank"">$(Esc $Photo.license)</a>" } else { Esc $Photo.license }
+  $by = "Photo: <a href=""$(Esc $Photo.source)"" rel=""nofollow noopener"" target=""_blank"">$credit</a>, $lic, via Wikimedia Commons"
+  if ($Photo.shape -eq 'portrait') {
+    # A head-and-shoulders portrait beside its caption, dated: a leader's picture ages.
+    $when = if ($Photo.year) { ", $($Photo.year)" } else { '' }
+    return "<figure class=""photo photo--person""><img src=""$BaseUrl/$($Photo.file)"" width=""400"" height=""500"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"">" +
+      "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject)$when. $by</figcaption></figure>"
+  }
   return "<figure class=""photo""><img src=""$BaseUrl/$($Photo.file)"" width=""720"" height=""405"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"">" +
-    "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject). Photo: <a href=""$(Esc $Photo.source)"" rel=""nofollow noopener"" target=""_blank"">$credit</a>, $lic, via Wikimedia Commons</figcaption></figure>"
+    "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject). $by</figcaption></figure>"
 }
 $threadPages = 0
 $threadInv = [Globalization.CultureInfo]::InvariantCulture
@@ -1084,7 +1190,7 @@ foreach ($sp in $pagesToWrite) {
   }
   # A file photo when the story is about a central bank, a parliament or the capital.
   $photoHtml = ''; $photoHead = ''
-  $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek)
+  $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek) ([string]$sp.country)
   if ($photo -and (Test-Path (Join-Path $root $photo.file))) {
     $photoShown++
     $photoHtml = Get-StoryPhotoHtml $photo
@@ -1144,7 +1250,7 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=172">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1379,7 +1485,7 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=172">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1455,7 +1561,7 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=172">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1490,7 +1596,7 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=172">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1563,7 +1669,7 @@ $waHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=172">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1650,7 +1756,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=172">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -1719,7 +1825,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=172">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
