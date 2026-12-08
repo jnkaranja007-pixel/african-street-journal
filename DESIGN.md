@@ -129,3 +129,38 @@ caption. The reader's own phone draws it from the share card when they tap, so i
 no data until then and nothing is uploaded; 190px stay clear at the top and bottom, where
 WhatsApp lays its name bar and reply box. Browsers that cannot hand a picture to another
 app never see the button.
+
+## File photos
+
+Some story pages carry a photo of the building or city the story is about: the central
+bank for a rate decision, parliament for a vote, the capital when the headline names it
+(Dec 2026). The list is `data/photos.json`, one entry per country and kind, and
+`tools/photos/fetch-photos.ps1` makes the 720 x 405 files in `photos/`.
+
+- Only freely licensed pictures from Wikimedia Commons, credited in the caption with the
+  author, the licence and a link to the source. Never the outlets' own photos: they are
+  theirs, and our stories link them instead.
+- Never people, and never a picture that claims to show the event. The caption opens
+  "File photo".
+- A story about deaths, attacks, floods, fire or disease gets no photo, so a sunny
+  skyline never sits beside a tragedy.
+- Readers on Save-Data or a 2G/3G connection never download it; the page loads it lazily
+  for everyone else (about 50 KB).
+
+## Related coverage
+
+A story page lists the other stories on the same subject from the same country, in the
+order they happened, with this story marked in the line (`scripts/story-threads.ps1`).
+An older story whose subject has moved on points to the newest one just under its byline
+("Newer on this"). Two stories are on one subject when their headlines share a word that
+is not a name and their headlines and summaries share phrases that few of that country's
+stories carry; a shared president's name alone never links them.
+
+## The week ahead
+
+`/week-ahead/` lists what our own reporting says is set for the next 14 days: votes,
+central bank decisions, budgets, court dates, deadlines (`scripts/week-ahead.ps1`).
+Every line is a sentence from one of our stories of the last 30 days and links it, so
+every date has a named source; we add no dates of our own. The end of a range ("runs
+until 10 December") is left out, a bare weekday counts only in a line that plainly looks
+ahead, and a story that a later report says was postponed or called off drops off.

@@ -55,6 +55,8 @@ function Get-LangAlternates([string]$Canonical) {
 . (Join-Path $PSScriptRoot 'story-shape.ps1')   # Get-IsoDay, Get-StorySlug, Import-PublishedEdition
 . (Join-Path $PSScriptRoot 'share-image.ps1')   # New-StoryShareImage
 . (Join-Path $PSScriptRoot 'news-ranking.ps1')  # Get-NewsDeskTerms, Get-StoryPlaceIssue
+. (Join-Path $PSScriptRoot 'story-threads.ps1') # New-StoryThreadIndex, Get-StoryThread
+. (Join-Path $PSScriptRoot 'week-ahead.ps1')    # Get-WeekAhead
 $placeRegistry = [IO.File]::ReadAllText((Join-Path $root 'data\sources.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
 $BaseUrl = $BaseUrl.TrimEnd('/')
 
@@ -163,6 +165,34 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .related li a{display:block;padding:10px 0;border-bottom:1px solid var(--c-1f1f1f);color:var(--c-ebe8e4);text-decoration:none;font:700 17px/1.3 'Playfair Display','Playfair',Georgia,serif}
 .related li a:hover{color:var(--c-66bb6a)}
 .rel-topic{display:block;font:700 10px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--c-66bb6a);margin-bottom:2px}
+/* Related coverage (story-threads.ps1): a dated line of the stories on one subject. */
+.thread ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--c-2f6b3b)}
+.thread li{position:relative;display:flex;gap:12px;align-items:baseline;padding:10px 0 10px 16px;border-bottom:1px solid var(--c-1f1f1f)}
+.thread li::before{content:'';position:absolute;left:-7px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--c-131313);border:2px solid var(--c-66bb6a)}
+.thread time{flex:none;min-width:52px;font:500 13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-948e85)}
+.thread a{display:block;color:var(--c-ebe8e4);text-decoration:none;font:600 16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+.thread a:hover{color:var(--c-66bb6a)}
+.thread-here span{font:600 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-66bb6a)}
+.thread li.thread-here::before{background:var(--c-66bb6a)}
+.thread-newer{font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--c-66bb6a);background:var(--c-181818);color:var(--c-b4aea6)}
+.thread-newer a{color:var(--c-ebe8e4);font-weight:600}
+.thread-newer time{margin-left:4px;color:var(--c-948e85)}
+/* File photos (data/photos.json): a freely licensed picture, captioned as a file photo. */
+.photo{margin:20px 0 24px}
+.photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--c-181818);border-radius:4px}
+.photo figcaption{font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-948e85);margin-top:8px}
+.photo figcaption a{color:inherit}
+.photo-kind{font-weight:600;color:var(--c-b4aea6);margin-right:2px}
+.asj-lite .photo{display:none}
+/* Week ahead (week-ahead.ps1): dated lines from our stories, by day. */
+.wa{list-style:none;margin:0;padding:0!important}
+.page .wa li{padding:12px 0;border-bottom:1px solid var(--c-1f1f1f);max-width:none}
+.wa-tag{display:block;font:500 13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-948e85);margin-bottom:2px}
+.wa-kind{color:var(--c-66bb6a);font-weight:600;margin-left:6px}
+.wa a{color:var(--c-ebe8e4);text-decoration:none;font:600 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wa a:hover{color:var(--c-66bb6a)}
+.wa-line{display:block;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-b4aea6);margin-top:4px}
+.page .wa-note{font-size:14px;color:var(--c-948e85);margin-top:28px}
 
 .page h2{margin-top:30px}
 .page ul{padding-left:20px}
@@ -275,7 +305,7 @@ html[dir=rtl] .asj-lang{margin-left:0;margin-right:auto;padding-left:0;padding-r
 @media (max-width:340px){.masthead>a.brand-lockup:first-child{font-size:15.5px!important}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=170" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=171" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -335,10 +365,10 @@ $footerHtml = '<footer class="site-foot">' +
   '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
   $(if ($footButtons.Count) { '<div class="foot-follow"><span>Follow the paper</span>' + ($footButtons -join '') + '</div>' } else { '' }) +
   '<nav class="foot-regions" aria-label="Countries by region">' + ($footRegions -join '') + '</nav>' +
-  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/countries/"">Text-only edition</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
+  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/countries/"">Text-only edition</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
   $siteScript + '</footer>'
 
-$infoMenu = '<details class="asj-info asj-info--right"><summary>About</summary><div class="asj-info-menu"><a href="'+$BaseUrl+'/countries/">Text-only edition</a><a href="'+$BaseUrl+'/topics/">Topics</a><a href="'+$BaseUrl+'/markets/">Markets</a><a href="'+$BaseUrl+'/about/">About</a><a href="'+$BaseUrl+'/contact/">Contact</a><a href="'+$BaseUrl+'/corrections/">Corrections</a><a href="'+$BaseUrl+'/privacy/">Privacy</a></div></details>'
+$infoMenu = '<details class="asj-info asj-info--right"><summary>About</summary><div class="asj-info-menu"><a href="'+$BaseUrl+'/countries/">Text-only edition</a><a href="'+$BaseUrl+'/topics/">Topics</a><a href="'+$BaseUrl+'/week-ahead/">Week ahead</a><a href="'+$BaseUrl+'/markets/">Markets</a><a href="'+$BaseUrl+'/about/">About</a><a href="'+$BaseUrl+'/contact/">Contact</a><a href="'+$BaseUrl+'/corrections/">Corrections</a><a href="'+$BaseUrl+'/privacy/">Privacy</a></div></details>'
 # The one language button, before About in every masthead: this page in each language
 # that has it (lang-menu.ps1).
 function LangMenu([string]$Path, [string]$Url) {
@@ -719,7 +749,7 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=170">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -871,6 +901,82 @@ $feedItems = New-Object System.Collections.Generic.List[object]
 $pagesToWrite = New-Object System.Collections.Generic.List[object]
 foreach ($x in $storyPages) { $pagesToWrite.Add($x) }
 foreach ($x in $archivePages) { $pagesToWrite.Add($x) }
+
+# Related coverage (scripts/story-threads.ps1): every live story, today's and kept, indexed
+# by country, so a page can list the stories on its subject before and after it.
+$threadRecs = New-Object System.Collections.Generic.List[object]
+$threadSeen = @{}
+foreach ($x in $pagesToWrite) {
+  $tk = "$($x.code)/$($x.slug)"
+  if ($threadSeen.ContainsKey($tk)) { continue }
+  $threadSeen[$tk] = $true
+  $tday = Get-IsoDay (Get-IsoInstant $x.brief.published)
+  if (-not $tday) { $tday = Get-IsoDay $x.when }
+  $threadRecs.Add([pscustomobject]@{ key = $tk; code = $x.code; slug = $x.slug; headline = [string]$x.brief.headline; dek = [string]$x.brief.dek; day = [string]$tday })
+}
+foreach ($p in $pagesOnDisk) {
+  $tk = "$($p.code)/$($p.slug)"
+  if ($p.superseded -or -not $p.headline -or $threadSeen.ContainsKey($tk) -or -not $liveKeys.ContainsKey($tk)) { continue }
+  $threadSeen[$tk] = $true
+  $threadRecs.Add([pscustomobject]@{ key = $tk; code = $p.code; slug = $p.slug; headline = [string]$p.headline; dek = [string]$p.dek; day = [string](Get-IsoDay $p.when) })
+}
+$threadWords = @{}
+foreach ($c in $info.Keys) { $threadWords[$c] = @([string]$info[$c].name) }
+$threadIndex = New-StoryThreadIndex $threadRecs $threadWords
+
+# File photos (Dec 2026): a freely licensed picture of the building or city a story is
+# about, from the list in data/photos.json (tools/photos/fetch-photos.ps1 makes the
+# files). Never the outlets' own photos, which are theirs, never people, and never a
+# picture claiming to show the event: the caption says "File photo" and names the author,
+# the licence and the source. A story about deaths, attacks, floods or disease gets none,
+# so a sunny skyline never sits beside a tragedy.
+$storyPhotos = @{}
+$photoListPath = Join-Path $root 'data\photos.json'
+if (Test-Path $photoListPath) {
+  try {
+    $photoList = [IO.File]::ReadAllText($photoListPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    foreach ($pc in $photoList.PSObject.Properties) { $storyPhotos[$pc.Name] = $pc.Value }
+  } catch { Write-Host "[static] data/photos.json unreadable: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+}
+$photoHarm = '(?i)\b(kill\w*|dead|death\w*|dies|died|attack\w*|bomb\w*|flood\w*|fire|fires|blaze|burn\w*|crash\w*|collaps\w*|shot|shoot\w*|gunm[ae]n|murder\w*|massacre\w*|kidnap\w*|abduct\w*|rape\w*|war|clash\w*|injur\w*|wound\w*|outbreak|ebola|cholera|mpox|famine|drown\w*|militant\w*|jihadist\w*|insurgen\w*|terror\w*|explos\w*|stampede\w*|victims?|bodies|body)\b'
+$photoBank = '(?i)\b(central bank|reserve bank|monetary policy|policy rate|key rate|benchmark rate|repo rate|lending rate|interest rates?|BCEAO|BEAC)\b'
+$photoHouse = '(?i)\b(parliament\w*|national assembly|lawmakers?|legislat\w*|senate|senators?|(?-i:MPs?|Speaker))\b'
+$photoShown = 0
+function Get-FoldedText([string]$s) {
+  $d = $s.Normalize([Text.NormalizationForm]::FormD)
+  return ([regex]::Replace($d, '\p{Mn}', '')).Normalize([Text.NormalizationForm]::FormC)
+}
+function Get-StoryPhoto([string]$Code, [string]$Headline, [string]$Dek) {
+  $set = $storyPhotos[$Code]
+  if (-not $set) { return $null }
+  # Harm anywhere in the story's opening rules a photo out; the subject must be in the
+  # headline (a summary's aside about "lawmakers" elsewhere is no reason for one).
+  if ("$Headline $Dek" -match $photoHarm) { return $null }
+  if ($set.centralbank -and ($Headline -match $photoBank -or $Headline.Contains([string]$set.centralbank.subject))) { return $set.centralbank }
+  if ($set.legislature -and $Headline -match $photoHouse) { return $set.legislature }
+  # The capital only when the headline names it: "Guinea-Bissau" names the country, not
+  # the city. Sao Tome's headlines use the city's name for the whole country, so it has none.
+  if ($Code -eq 'st') { return $null }
+  $head = Get-FoldedText $Headline
+  foreach ($k in 'capital', 'capital2', 'capital3') {
+    $p = $set.$k
+    if (-not $p -or -not $p.city) { continue }
+    $city = [regex]::Escape((Get-FoldedText ([string]$p.city)))
+    if ($head -match "(?<!Guinea-)\b$city\b(?! and Pr)") { return $p }
+  }
+  return $null
+}
+function Get-StoryPhotoHtml($Photo) {
+  $credit = if ($Photo.credit) { Esc $Photo.credit } else { 'Wikimedia Commons' }
+  $lic = if ($Photo.licenseUrl) { "<a href=""$(Esc $Photo.licenseUrl)"" rel=""license nofollow noopener"" target=""_blank"">$(Esc $Photo.license)</a>" } else { Esc $Photo.license }
+  return "<figure class=""photo""><img src=""$BaseUrl/$($Photo.file)"" width=""720"" height=""405"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"">" +
+    "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject). Photo: <a href=""$(Esc $Photo.source)"" rel=""nofollow noopener"" target=""_blank"">$credit</a>, $lic, via Wikimedia Commons</figcaption></figure>"
+}
+$threadPages = 0
+$threadInv = [Globalization.CultureInfo]::InvariantCulture
+function Format-ThreadDay([string]$Day) {
+  try { return [datetime]::ParseExact($Day, 'yyyy-MM-dd', $threadInv).ToString('d MMM', $threadInv) } catch { return $Day }
+}
 foreach ($sp in $pagesToWrite) {
   $b = $sp.brief
   $paragraphs = @($b.paragraphs | ForEach-Object { [string]$_ } | Where-Object { $_.Trim() })
@@ -953,6 +1059,38 @@ foreach ($sp in $pagesToWrite) {
   $xText = [Uri]::EscapeDataString([string]$b.headline)
   $moreSrc = if ($sp.archived) { @($sp.more) } else { @($storyPages | Where-Object { $_.code -eq $sp.code -and $_.slug -ne $sp.slug } | Select-Object -First 4) }
   $latestSrc = if ($sp.archived) { @($sp.latest) } else { @($leadPages | Where-Object { $_.code -ne $sp.code } | Select-Object -First 4) }
+  # Related coverage: the stories on this subject in the order they happened, this one
+  # among them, and on an older page a line under the byline pointing to the newest.
+  $threadHtml = ''; $newerHtml = ''
+  $selfKey = "$($sp.code)/$($sp.slug)"
+  $thread = @(Get-StoryThread $threadIndex $selfKey 6 | Where-Object { $_ })
+  if ($thread.Count) {
+    $threadPages++
+    $selfDay = [string]$threadIndex.docs[$selfKey].r.day
+    $items = [System.Collections.Generic.List[string]]::new()
+    $placed = $false
+    foreach ($h in $thread) {
+      if (-not $placed -and [string]::CompareOrdinal([string]$h.r.day, $selfDay) -gt 0) {
+        $items.Add("<li class=""thread-here""><time datetime=""$selfDay"">$(Format-ThreadDay $selfDay)</time><span>This story</span></li>"); $placed = $true
+      }
+      $items.Add("<li><time datetime=""$($h.r.day)"">$(Format-ThreadDay $h.r.day)</time><a href=""$BaseUrl/$($h.r.code)/$($h.r.slug)/"">$(Esc $h.r.headline)</a></li>")
+    }
+    if (-not $placed) { $items.Add("<li class=""thread-here""><time datetime=""$selfDay"">$(Format-ThreadDay $selfDay)</time><span>This story</span></li>") }
+    $threadHtml = "<section class=""thread"" aria-labelledby=""thread-h""><h2 class=""section-label"" id=""thread-h"">Related coverage</h2><ol>$($items -join '')</ol></section>"
+    $newer = @($thread | Where-Object { [string]::CompareOrdinal([string]$_.r.day, $selfDay) -gt 0 -and $_.share -ge 0.35 } | Select-Object -Last 1)
+    if ($newer.Count) { $newerHtml = "<p class=""thread-newer"">Newer on this: <a href=""$BaseUrl/$($newer[0].r.code)/$($newer[0].r.slug)/"">$(Esc $newer[0].r.headline)</a> <time datetime=""$($newer[0].r.day)"">$(Format-ThreadDay $newer[0].r.day)</time></p>" }
+    $inThread = @{}; foreach ($h in $thread) { $inThread[$h.r.key] = $true }
+    $moreSrc = @($moreSrc | Where-Object { -not $inThread.ContainsKey("$($_.code)/$($_.slug)") })
+  }
+  # A file photo when the story is about a central bank, a parliament or the capital.
+  $photoHtml = ''; $photoHead = ''
+  $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek)
+  if ($photo -and (Test-Path (Join-Path $root $photo.file))) {
+    $photoShown++
+    $photoHtml = Get-StoryPhotoHtml $photo
+    # Save-Data and 2G/3G readers skip it: a lazy image that is not displayed is not fetched.
+    $photoHead = "<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))document.documentElement.className+=' asj-lite'})()</script>"
+  }
   $moreHtml = (@($moreSrc | ForEach-Object {
     "<li><a href=""$BaseUrl/$($_.code)/$($_.slug)/"">$(if (Get-ShownTopic $_.brief.topic) { '<span class="rel-topic">' + (Esc $_.brief.topic) + '</span>' })$(Esc $_.brief.headline)</a></li>" }) -join '')
   $latestHtml = (@($latestSrc | ForEach-Object {
@@ -984,6 +1122,7 @@ $(Get-LangAlternates $storyCanonical)
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
+$photoHead
 $analytics
 <!-- Headline font, non-blocking (display=swap: Georgia first, Playfair when it arrives).
      Data saver: with Save-Data on, or on 3G and slower, it is not fetched at all (~60-90 KB
@@ -1005,7 +1144,7 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=170">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1019,8 +1158,11 @@ $analytics
   <h1>$(Esc $b.headline)</h1>
   <p class="dek">$(Esc $dek)</p>
   <p class="byline">$(if($bylineSrc){"$bylineSrc &middot; "})$(if($published){"<time datetime=""$published"">$(Esc $(Get-IsoDay $published))</time> &middot; "})$readMin min read</p>
+$newerHtml
   </header>
+$photoHtml
 $($bodyHtml.ToString())
+$threadHtml
   <div class="share-after">
   <p class="share-label">Share this story</p>
   <div class="share" data-url="$storyCanonical" data-title="$(Esc $b.headline)">
@@ -1106,6 +1248,8 @@ foreach ($p in $superseded) {
   if ($p.home -and $p.movedTo -ne $target) { Write-MovedStoryPage $p $target; $moved++ }
 }
 Write-Host "[static] $storyBuilt story pages ($shareDrawn share images drawn), $($earlierUrls.Count) earlier pages kept, $swept swept past $StoryDays days, $archiveRebuilt kept pages rebuilt from the archive and $archivePatched patched, $moved older addresses redirected, $withdrawn withdrawn as off-country, $wsjWithdrawn withdrawn below the Wall Street Journal bar, $orphaned redirects to removed pages dropped" -ForegroundColor DarkGray
+Write-Host "[static] related coverage on $threadPages story pages ($($threadRecs.Count) stories indexed)" -ForegroundColor DarkGray
+Write-Host "[static] file photos on $photoShown story pages" -ForegroundColor DarkGray
 
 # The same earlier stories for the app's country view (data/earlier/<cc>.json, a few KB,
 # loaded when a country opens): headline, page and day of the 30 newest that are not in
@@ -1235,7 +1379,7 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=170">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1311,7 +1455,7 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=170">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1346,7 +1490,7 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=170">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1363,6 +1507,80 @@ $footerHtml
 [IO.File]::WriteAllText((Join-Path $topicsRoot 'index.html'), $tiHtml, (New-Object Text.UTF8Encoding($false)))
 $urls.Add($tiUrl)
 Write-Host "[static] $($topicOrder.Count) topic pages" -ForegroundColor DarkGray
+
+# --- week ahead: what our stories say is coming (scripts/week-ahead.ps1) -------------
+# /week-ahead/ lists the dated, forward-looking lines in the last 30 days of stories
+# (a rate decision, a ruling, a vote, a deadline) by day for the next 14 days. Every
+# entry links the story it came from, which names its sources; nothing here is dated
+# by us. Rebuilt on every run, so yesterday drops off by itself.
+$waSeen = @{}
+$waPages = New-Object System.Collections.Generic.List[object]
+foreach ($x in $pagesToWrite) {
+  $wk = "$($x.code)/$($x.slug)"
+  if ($waSeen.ContainsKey($wk)) { continue }
+  $waSeen[$wk] = $true
+  $waPages.Add($x)
+}
+$waToday = (Get-Date).ToUniversalTime().Date
+$waEntries = @(Get-WeekAhead $waPages $waToday 14 $BaseUrl)
+$waInv = [Globalization.CultureInfo]::InvariantCulture
+$waKindOrder = @{}
+$waKi = 0
+foreach ($kd in $script:WeekKinds) { $waKindOrder[$kd.label] = $waKi; $waKi++ }
+$waBody = New-Object System.Text.StringBuilder
+foreach ($g in @($waEntries | Group-Object -Property day | Sort-Object Name)) {
+  $gd = [datetime]::ParseExact($g.Name, 'yyyy-MM-dd', $waInv)
+  $label = $gd.ToString('dddd d MMMM', $waInv)
+  if ($gd -eq $waToday) { $label = "Today, $label" } elseif ($gd -eq $waToday.AddDays(1)) { $label = "Tomorrow, $label" }
+  [void]$waBody.Append("<section class=""wa-day"" aria-labelledby=""d$($g.Name)""><h2 class=""section-label"" id=""d$($g.Name)"">$label</h2><ul class=""wa"">")
+  $ordered = @($g.Group | Sort-Object -Property @{ Expression = { if ($_.kind) { $waKindOrder[$_.kind] } else { 99 } } }, @{ Expression = { [string]$_.country } }, @{ Expression = { $_.headline } })
+  foreach ($e in $ordered) {
+    $tag = Esc ([string]$e.country)
+    if ($e.kind) { $tag = "$tag <span class=""wa-kind"">$(Esc $e.kind)</span>" }
+    $line = if ($e.line) { "<span class=""wa-line"">$(Esc $e.line)</span>" } else { '' }
+    [void]$waBody.Append("<li><span class=""wa-tag"">$tag</span><a href=""$($e.url)"">$(Esc $e.headline)</a>$line</li>")
+  }
+  [void]$waBody.Append('</ul></section>')
+}
+if (-not $waEntries.Count) { [void]$waBody.Append('<p class="meta">No dated events in the last 30 days of our reporting fall in the next two weeks.</p>') }
+$waUrl = "$BaseUrl/week-ahead/"
+$waRoot = Join-Path $root 'week-ahead'
+if (-not (Test-Path $waRoot)) { New-Item -ItemType Directory -Path $waRoot -Force | Out-Null }
+$waHtml = @"
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="max-image-preview:large">
+<title>The week ahead in Africa | The African Street Journal</title>
+<meta name="description" content="Votes, central bank decisions, budgets, court dates and deadlines across Africa in the next two weeks, from our own reporting.">
+<link rel="canonical" href="$waUrl">
+<meta property="og:title" content="The week ahead in Africa">
+<meta property="og:description" content="Votes, central bank decisions, budgets, court dates and deadlines in the next two weeks, from our own reporting.">
+<meta property="og:url" content="$waUrl">
+<meta property="og:image" content="$BaseUrl/og-image.png">
+<meta name="theme-color" content="#131313">
+<script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
+$analytics
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
+<link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
+</head>
+<body>
+<div class="wrap page">
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu '' $waUrl)$infoMenu</div>
+<h1>The week ahead</h1>
+<p class="meta">What our reporting says is set for the next 14 days, across Africa. Each line comes from one of our stories, which names its sources. Plans move, so the story has the detail.</p>
+$($waBody.ToString())
+<p class="wa-note">Dates are read from stories published in the last 30 days. A story that a later report says was postponed or called off is left out.</p>
+$footerHtml
+</div>
+</body>
+</html>
+"@
+[IO.File]::WriteAllText((Join-Path $waRoot 'index.html'), $waHtml, (New-Object Text.UTF8Encoding($false)))
+$urls.Add($waUrl)
+Write-Host "[static] week ahead: $($waEntries.Count) dated entries" -ForegroundColor DarkGray
 
 # --- digest: the edition as posts to paste -----------------------------------------
 # /digest/ (noindex, not in the sitemap). WhatsApp and Facebook are where most readers
@@ -1432,7 +1650,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=170">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -1501,7 +1719,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=170">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=171">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

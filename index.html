@@ -74,7 +74,7 @@ function asjAnalytics() {
   }
 }
 </script>
-<script src="data/analytics-config.js?v=170" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
+<script src="data/analytics-config.js?v=171" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <!-- Data saver: with Save-Data on, or on 3G and slower, the decorative headline font
      (~60-90 KB on a first visit) is not fetched at all; headlines use Georgia. The same
      test sets window.ASJ_SAVE_DATA in app.js. -->
@@ -114,11 +114,11 @@ function asjAnalytics() {
 <!-- The reader's language (app.js langPicker): ?lang= in the address wins and is kept;
      otherwise the one kept from last time. Decided here, in the head, so its file starts
      downloading alongside app.js instead of after it (it is written in before app.js below). -->
-<script>(function(){var l='',q=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);try{l=localStorage.getItem('asj-lang')||''}catch(e){}if(q){l=q[1]==='en'?'':q[1];try{if(l)localStorage.setItem('asj-lang',l);else localStorage.removeItem('asj-lang')}catch(e){}}if(!/^(fr|pt|sw|ar|am|ha|so|zu)$/.test(l))return;window.ASJ_LANG_CODE=l;document.documentElement.lang=l;var p=document.createElement('link');p.rel='preload';p.as='script';p.href='data/lang-'+l+'.js?v=170';document.head.appendChild(p)}());</script>
-<link rel="preload" href="app.js?v=170" as="script">
-<link rel="preload" href="data/app-core.js?v=170" as="script">
-<link rel="preload" href="data/briefs.js?v=170" as="script">
-<link rel="stylesheet" href="styles.css?v=170">
+<script>(function(){var l='',q=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);try{l=localStorage.getItem('asj-lang')||''}catch(e){}if(q){l=q[1]==='en'?'':q[1];try{if(l)localStorage.setItem('asj-lang',l);else localStorage.removeItem('asj-lang')}catch(e){}}if(!/^(fr|pt|sw|ar|am|ha|so|zu)$/.test(l))return;window.ASJ_LANG_CODE=l;document.documentElement.lang=l;var p=document.createElement('link');p.rel='preload';p.as='script';p.href='data/lang-'+l+'.js?v=171';document.head.appendChild(p)}());</script>
+<link rel="preload" href="app.js?v=171" as="script">
+<link rel="preload" href="data/app-core.js?v=171" as="script">
+<link rel="preload" href="data/briefs.js?v=171" as="script">
+<link rel="stylesheet" href="styles.css?v=171">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="/feed.xml">
 </head>
 <body>
@@ -126,12 +126,12 @@ function asjAnalytics() {
 <a class="skip-link skip-link--top" href="#home-front-top">Skip to top stories</a><a class="skip-link skip-link--side" href="#home-front-side">Skip to top stories</a>
 
 <div class="masthead">
-  <span class="masthead-left"><details class="asj-info" style="margin-left:0"><summary>About</summary><div class="asj-info-menu"><a href="/countries/">Text-only edition</a><a href="/markets/">Markets</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a></div></details></span>
+  <span class="masthead-left"><details class="asj-info" style="margin-left:0"><summary>About</summary><div class="asj-info-menu"><a href="/countries/">Text-only edition</a><a href="/markets/">Markets</a><a href="/week-ahead/">Week ahead</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a></div></details></span>
   <div class="masthead-kicker"><span>DAILY NEWS</span><span class="kicker-dot" aria-hidden="true">&middot;</span><span>ALL 55 COUNTRIES</span></div>
   <span class="masthead-right"><button class="wire-entry" id="wire-entry" type="button" aria-label="Open today's stories" title="Open today's stories"> <span class="wire-entry-label">Today's stories</span> <span class="wire-entry-count" id="wire-entry-count">ASJ Wire</span> <span class="wire-entry-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span> </button><button class="my-africa-entry" type="button" data-desk-open hidden aria-expanded="false" aria-controls="your-desk" aria-label="My Africa" title="My Africa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></svg><span class="my-africa-count"></span></button></span>
   <div class="mobile-masthead">
     <a class="mobile-wordmark" href="./" aria-label="The African Street Journal home">ASJ</a>
-    <span class="mobile-wordmark-name">African Street<br>Journal</span><details class="asj-info asj-info--m"><summary>About</summary><div class="asj-info-menu"><a href="/countries/">Text-only edition</a><a href="/markets/">Markets</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a></div></details>
+    <span class="mobile-wordmark-name">African Street<br>Journal</span><details class="asj-info asj-info--m"><summary>About</summary><div class="asj-info-menu"><a href="/countries/">Text-only edition</a><a href="/markets/">Markets</a><a href="/week-ahead/">Week ahead</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a></div></details>
     <button class="my-africa-entry" type="button" data-desk-open hidden aria-expanded="false" aria-controls="your-desk" aria-label="My Africa"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.5-4.2 6.1-.8z"/></svg><span class="my-africa-count"></span></button>
     <button class="wire-entry mobile-wire-entry" data-wire-entry type="button" aria-label="Open today's stories" title="Open today's stories">
       <span class="wire-entry-count">ASJ Wire</span>
@@ -515,25 +515,25 @@ function asjAnalytics() {
 
 <div class="asj-install" id="asj-install" role="region" aria-label="Add to home screen" hidden></div>
 
-<script src="data/app-core.js?v=170"></script>
+<script src="data/app-core.js?v=171"></script>
 <!-- One version for every asset. The deferred half is fetched by app.js rather than a
      script tag, so it needs the number too or a code change ships with stale prose. -->
-<script>window.ASJ_ASSET_VERSION='170';</script>
-<script src="data/country-facts.js?v=170" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
-<script src="data/indices.js?v=170" onerror="window.ASJ_INDICES=null"></script>
-<script src="data/briefs.js?v=170" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
-<script src="data/archive/index.js?v=170" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
-<script src="data/supabase-config.js?v=170" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
-<script src="data/newsletter-config.js?v=170" onerror="window.ASJ_NEWSLETTER=null"></script>
-<script src="data/social-config.js?v=170" onerror="window.ASJ_SOCIAL=null"></script>
+<script>window.ASJ_ASSET_VERSION='171';</script>
+<script src="data/country-facts.js?v=171" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
+<script src="data/indices.js?v=171" onerror="window.ASJ_INDICES=null"></script>
+<script src="data/briefs.js?v=171" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
+<script src="data/archive/index.js?v=171" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
+<script src="data/supabase-config.js?v=171" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
+<script src="data/newsletter-config.js?v=171" onerror="window.ASJ_NEWSLETTER=null"></script>
+<script src="data/social-config.js?v=171" onerror="window.ASJ_SOCIAL=null"></script>
 <!-- The language file (scripts/build-lang-data.ps1), chosen in the head, runs before
      app.js, so the page draws in that language from the start. -->
-<script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=170"><'+'/script>');</script>
+<script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=171"><'+'/script>');</script>
 
-<script src="app.js?v=170"></script>
-<script src="story-kit.js?v=170" defer></script>
-<script src="fx-trend.js?v=170" defer></script>
-<script src="country-sidebar.js?v=170" defer></script>
-<script src="/info-panel.js?v=170" defer></script>
+<script src="app.js?v=171"></script>
+<script src="story-kit.js?v=171" defer></script>
+<script src="fx-trend.js?v=171" defer></script>
+<script src="country-sidebar.js?v=171" defer></script>
+<script src="/info-panel.js?v=171" defer></script>
 </body>
 </html>
