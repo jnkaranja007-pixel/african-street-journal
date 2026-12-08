@@ -306,6 +306,21 @@ $(Get-FeedbackBox $url $enUrl ([string]$b.headline))
   Write-Page (Join-Path (Join-Path (Join-Path $langRoot $r.code) $r.slug) 'index.html') $html
 }
 
+# A story page is written once, when it is new, so an older page kept its "Latest" links
+# to stories taken down since: in Dec 2026, 26 Hausa pages linked a deleted page and showed
+# its broken headline ("<a>" in place of a figure). Drop links to pages that are gone.
+$relRe = [regex]('<li><a href="' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2})/([^/"]+)/">.*?</a></li>')
+$dropGone = [Text.RegularExpressions.MatchEvaluator]{ param($m) if ($pages.Contains("$($m.Groups[1].Value)/$($m.Groups[2].Value)")) { $m.Value } else { '' } }
+$relFixed = 0
+foreach ($r in $all) {
+  $file = Join-Path (Join-Path (Join-Path $langRoot $r.code) $r.slug) 'index.html'
+  if (-not (Test-Path $file)) { continue }
+  $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+  $new = $relRe.Replace($text, $dropGone)
+  if ($new -ne $text) { [IO.File]::WriteAllText($file, $new, $utf8); $relFixed++ }
+}
+if ($relFixed) { Write-Host "[lang] $Lang : removed links to taken-down stories from $relFixed pages" }
+
 # --- country pages -------------------------------------------------------------------
 function Get-ListPage([string]$title, [string]$dek, [string]$url, [string]$enUrl, [string]$crumb, [string]$bodyHtml) {
   return @"
