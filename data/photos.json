@@ -1,0 +1,1081 @@
+{
+    "eg":  {
+               "capital":  {
+                               "file":  "photos/eg-cairo.jpg",
+                               "subject":  "Cairo",
+                               "credit":  "Faris El-Gwely",
+                               "license":  "CC BY 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Cairo_Skyline_(2020).jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Cairo_Skyline_%282020%29.jpg/960px-Cairo_Skyline_%282020%29.jpg",
+                               "city":  "Cairo"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/eg-central-bank.jpg",
+                                   "subject":  "Central Bank of Egypt",
+                                   "credit":  "Ibrahim.ID",
+                                   "license":  "CC BY 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Egyptian_Central_Bank_building.jpg",
+                                   "thumb":  "https://upload.wikimedia.org/wikipedia/commons/7/70/Egyptian_Central_Bank_building.jpg"
+                               }
+           },
+    "sd":  {
+               "capital":  {
+                               "file":  "photos/sd-khartoum.jpg",
+                               "subject":  "Khartoum",
+                               "credit":  "Arwa51o",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Elmek_Nimir_Bridge.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Elmek_Nimir_Bridge.jpg/960px-Elmek_Nimir_Bridge.jpg",
+                               "city":  "Khartoum"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/sd-central-bank.jpg",
+                                   "subject":  "Bank of Sudan",
+                                   "credit":  "Mussapedia",
+                                   "license":  "CC0",
+                                   "licenseUrl":  "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Cbank.sudan.JPG",
+                                   "thumb":  "https://upload.wikimedia.org/wikipedia/commons/e/ef/Cbank.sudan.JPG"
+                               }
+           },
+    "ma":  {
+               "capital":  {
+                               "file":  "photos/ma-rabat.jpg",
+                               "subject":  "Rabat",
+                               "credit":  "Pline",
+                               "license":  "CC BY-SA 3.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Kasbah_des_Oudaias_P1060356.JPG",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Kasbah_des_Oudaias_P1060356.JPG/960px-Kasbah_des_Oudaias_P1060356.JPG",
+                               "city":  "Rabat"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/ma-central-bank.jpg",
+                                   "subject":  "Bank Al-Maghrib",
+                                   "credit":  "",
+                                   "license":  "CC0",
+                                   "licenseUrl":  "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Bank_Al-Maghrib,_Rabat.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Bank_Al-Maghrib%2C_Rabat.jpg/960px-Bank_Al-Maghrib%2C_Rabat.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/ma-parliament.jpg",
+                                   "subject":  "Parliament of Morocco",
+                                   "credit":  "Anass Sedrati",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8.jpg/960px-%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86_%D8%A7%D9%84%D9%85%D8%BA%D8%B1%D8%A8.jpg"
+                               }
+           },
+    "dz":  {
+               "capital":  {
+                               "file":  "photos/dz-algiers.jpg",
+                               "subject":  "Algiers",
+                               "credit":  "LBM1948",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Argel_3.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Argel_3.jpg/960px-Argel_3.jpg",
+                               "city":  "Algiers"
+                           }
+           },
+    "tn":  {
+               "capital":  {
+                               "file":  "photos/tn-tunis.jpg",
+                               "subject":  "Tunis",
+                               "credit":  "Citizen59 from Tunis, Tunisie",
+                               "license":  "CC BY-SA 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Panoramique_du_centre_de_Tunis_(3197369985)_(cropped).jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Panoramique_du_centre_de_Tunis_%283197369985%29_%28cropped%29.jpg/960px-Panoramique_du_centre_de_Tunis_%283197369985%29_%28cropped%29.jpg",
+                               "city":  "Tunis"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/tn-central-bank.jpg",
+                                   "subject":  "Central Bank of Tunisia",
+                                   "credit":  "Citizen59",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:CentralBankTunisia2008.JPG",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/CentralBankTunisia2008.JPG/960px-CentralBankTunisia2008.JPG"
+                               }
+           },
+    "ly":  {
+               "capital":  {
+                               "file":  "photos/ly-tripoli.jpg",
+                               "subject":  "Tripoli",
+                               "credit":  "Daniel and Kate Pett",
+                               "license":  "CC BY 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius_Arch_Tripoli_Libya.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Marcus_Aurelius_Arch_Tripoli_Libya.jpg/960px-Marcus_Aurelius_Arch_Tripoli_Libya.jpg",
+                               "city":  "Tripoli"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/ly-central-bank.jpg",
+                                   "subject":  "Central Bank of Libya",
+                                   "credit":  "weisserstier from Wien, Austria",
+                                   "license":  "CC BY 2.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Central_Bank_of_Libya.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Central_Bank_of_Libya.jpg/960px-Central_Bank_of_Libya.jpg"
+                               }
+           },
+    "et":  {
+               "capital":  {
+                               "file":  "photos/et-addis-ababa.jpg",
+                               "subject":  "Addis Ababa",
+                               "credit":  "DaneyWiki",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:AddisView.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/AddisView.jpg/960px-AddisView.jpg",
+                               "city":  "Addis Ababa"
+                           }
+           },
+    "er":  {
+               "capital":  {
+                               "file":  "photos/er-asmara.jpg",
+                               "subject":  "Asmara",
+                               "credit":  "sailko",
+                               "license":  "CC BY-SA 3.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Fiat_tagliero,_09.JPG",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Fiat_tagliero%2C_09.JPG/960px-Fiat_tagliero%2C_09.JPG",
+                               "city":  "Asmara"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/er-central-bank.jpg",
+                                   "subject":  "Bank of Eritrea",
+                                   "credit":  "Sailko",
+                                   "license":  "CC BY 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Asmara,_banca_dell%27eritrea.JPG",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Asmara%2C_banca_dell%27eritrea.JPG/960px-Asmara%2C_banca_dell%27eritrea.JPG"
+                               }
+           },
+    "td":  {
+               "capital":  {
+                               "file":  "photos/td-n-djamena.jpg",
+                               "subject":  "N\u0027Djamena",
+                               "credit":  "Yacoub",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Place_de_la_nation4_(Tchad).jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Place_de_la_nation4_%28Tchad%29.jpg/960px-Place_de_la_nation4_%28Tchad%29.jpg",
+                               "city":  "N\u0027Djamena"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/beac-yaounde.jpg",
+                                   "subject":  "Bank of Central African States (BEAC), Yaoundé",
+                                   "credit":  "Albert Bergonzo",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Yaounde-BEAC.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Yaounde-BEAC.jpg/960px-Yaounde-BEAC.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/td-parliament.jpg",
+                                   "subject":  "National Assembly",
+                                   "credit":  "Abakar B",
+                                   "license":  "CC0",
+                                   "licenseUrl":  "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Le_palais_de_la_democratie_du_Tchad.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Le_palais_de_la_democratie_du_Tchad.jpg/960px-Le_palais_de_la_democratie_du_Tchad.jpg"
+                               }
+           },
+    "ne":  {
+               "capital":  {
+                               "file":  "photos/ne-niamey.jpg",
+                               "subject":  "Niamey",
+                               "credit":  "Roland Huziaker",
+                               "license":  "CC BY-SA 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Niamey_from_grand_mosque_theatre_2006.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Niamey_from_grand_mosque_theatre_2006.jpg/960px-Niamey_from_grand_mosque_theatre_2006.jpg",
+                               "city":  "Niamey"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/bceao-abidjan.jpg",
+                                   "subject":  "Central Bank of West African States (BCEAO), Abidjan",
+                                   "credit":  "Citizen59",
+                                   "license":  "CC BY 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:BrancheBCEAOAbidjanFeb2016.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/BrancheBCEAOAbidjanFeb2016.jpg/960px-BrancheBCEAOAbidjanFeb2016.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/ne-parliament.jpg",
+                                   "subject":  "National Assembly of Niger, Niamey",
+                                   "credit":  "Lars Rosendahl Appelquist",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Niamey,_Niger_10.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Niamey%2C_Niger_10.jpg/960px-Niamey%2C_Niger_10.jpg"
+                               }
+           },
+    "mr":  {
+               "capital":  {
+                               "file":  "photos/mr-nouakchott.jpg",
+                               "subject":  "Nouakchott",
+                               "credit":  "Laminesall96",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:15-Nouakchott-eH-R0058185.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/15-Nouakchott-eH-R0058185.jpg/960px-15-Nouakchott-eH-R0058185.jpg",
+                               "city":  "Nouakchott"
+                           }
+           },
+    "ml":  {
+               "capital":  {
+                               "file":  "photos/ml-bamako.jpg",
+                               "subject":  "Bamako",
+                               "credit":  "Mark Fischer",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Bamako_ACI_2000_Aeriel.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Bamako_ACI_2000_Aeriel.jpg/960px-Bamako_ACI_2000_Aeriel.jpg",
+                               "city":  "Bamako"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/bceao-abidjan.jpg",
+                                   "subject":  "Central Bank of West African States (BCEAO), Abidjan",
+                                   "credit":  "Citizen59",
+                                   "license":  "CC BY 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:BrancheBCEAOAbidjanFeb2016.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/BrancheBCEAOAbidjanFeb2016.jpg/960px-BrancheBCEAOAbidjanFeb2016.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/ml-parliament.jpg",
+                                   "subject":  "National Assembly",
+                                   "credit":  "Laurent Schaffar",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "http://creativecommons.org/licenses/by-sa/3.0/",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Bamako_ass.nat.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Bamako_ass.nat.jpg/960px-Bamako_ass.nat.jpg"
+                               }
+           },
+    "sn":  {
+               "capital":  {
+                               "file":  "photos/sn-dakar.jpg",
+                               "subject":  "Dakar",
+                               "credit":  "Jeff Attaway",
+                               "license":  "CC BY 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Pointe_des_Almadies_-_Senegal.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Pointe_des_Almadies_-_Senegal.jpg/960px-Pointe_des_Almadies_-_Senegal.jpg",
+                               "city":  "Dakar"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/bceao-abidjan.jpg",
+                                   "subject":  "Central Bank of West African States (BCEAO), Abidjan",
+                                   "credit":  "Citizen59",
+                                   "license":  "CC BY 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:BrancheBCEAOAbidjanFeb2016.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/BrancheBCEAOAbidjanFeb2016.jpg/960px-BrancheBCEAOAbidjanFeb2016.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/sn-parliament.jpg",
+                                   "subject":  "National Assembly",
+                                   "credit":  "HaguardDuNord",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Dakar_-_Assembl%C3%A9e_nationale.JPG",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Dakar_-_Assembl%C3%A9e_nationale.JPG/960px-Dakar_-_Assembl%C3%A9e_nationale.JPG"
+                               }
+           },
+    "gm":  {
+               "capital":  {
+                               "file":  "photos/gm-banjul.jpg",
+                               "subject":  "Banjul",
+                               "credit":  "IsaacTuray",
+                               "license":  "CC0",
+                               "licenseUrl":  "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Banjul_Gambia_skyline.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Banjul_Gambia_skyline.jpg/960px-Banjul_Gambia_skyline.jpg",
+                               "city":  "Banjul"
+                           }
+           },
+    "gn":  {
+               "capital":  {
+                               "file":  "photos/gn-conakry.jpg",
+                               "subject":  "Conakry",
+                               "credit":  "Alpha hmd",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Un_aper%C3%A7u_de_la_ville_de_conakry.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Un_aper%C3%A7u_de_la_ville_de_conakry.jpg/960px-Un_aper%C3%A7u_de_la_ville_de_conakry.jpg",
+                               "city":  "Conakry"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/gn-central-bank.jpg",
+                                   "subject":  "Central Bank of the Republic of Guinea",
+                                   "credit":  "Ourysow92",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Banque_central_de_la_r%C3%A9publique_de_Guinee.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Banque_central_de_la_r%C3%A9publique_de_Guinee.jpg/960px-Banque_central_de_la_r%C3%A9publique_de_Guinee.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/gn-parliament.jpg",
+                                   "subject":  "National Assembly",
+                                   "credit":  "Aboubacarkhoraa",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Entre_principal_du_palais_du_peuple_conakry.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Entre_principal_du_palais_du_peuple_conakry.jpg/960px-Entre_principal_du_palais_du_peuple_conakry.jpg"
+                               }
+           },
+    "gw":  {
+               "capital":  {
+                               "file":  "photos/gw-bissau.jpg",
+                               "subject":  "Bissau",
+                               "credit":  "jbdodane",
+                               "license":  "CC BY 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:20130610_-_Monumento_aos_Her%C3%B3is_da_Independ%C3%AAncia.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/20130610_-_Monumento_aos_Her%C3%B3is_da_Independ%C3%AAncia.jpg/960px-20130610_-_Monumento_aos_Her%C3%B3is_da_Independ%C3%AAncia.jpg",
+                               "city":  "Bissau"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/bceao-abidjan.jpg",
+                                   "subject":  "Central Bank of West African States (BCEAO), Abidjan",
+                                   "credit":  "Citizen59",
+                                   "license":  "CC BY 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:BrancheBCEAOAbidjanFeb2016.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/BrancheBCEAOAbidjanFeb2016.jpg/960px-BrancheBCEAOAbidjanFeb2016.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/gw-parliament.jpg",
+                                   "subject":  "National People\u0027s Assembly",
+                                   "credit":  "Colleen Taugher from Lewiston Idaho, USA",
+                                   "license":  "CC BY 2.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Assembleia_Nacional_da_Guin%C3%A9-Bissau.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Assembleia_Nacional_da_Guin%C3%A9-Bissau.jpg/960px-Assembleia_Nacional_da_Guin%C3%A9-Bissau.jpg"
+                               }
+           },
+    "lr":  {
+               "capital":  {
+                               "file":  "photos/lr-monrovia.jpg",
+                               "subject":  "Monrovia",
+                               "credit":  "blk24ga",
+                               "license":  "CC BY 3.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Liberia,_Africa_-_panoramio_(256).jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Liberia%2C_Africa_-_panoramio_%28256%29.jpg/960px-Liberia%2C_Africa_-_panoramio_%28256%29.jpg",
+                               "city":  "Monrovia"
+                           }
+           },
+    "cv":  {
+               "capital":  {
+                               "file":  "photos/cv-praia.jpg",
+                               "subject":  "Praia",
+                               "credit":  "Xandu",
+                               "license":  "Public domain",
+                               "licenseUrl":  "",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Praia_Harbor.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Praia_Harbor.jpg/960px-Praia_Harbor.jpg",
+                               "city":  "Praia"
+                           }
+           },
+    "gh":  {
+               "capital":  {
+                               "file":  "photos/gh-accra.jpg",
+                               "subject":  "Accra",
+                               "credit":  "Goldenwabbit",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Accra_town.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Accra_town.jpg/960px-Accra_town.jpg",
+                               "city":  "Accra"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/gh-central-bank.jpg",
+                                   "subject":  "Bank of Ghana",
+                                   "credit":  "Natsubee",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Bank_of_Ghana_High_Street.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Bank_of_Ghana_High_Street.jpg/960px-Bank_of_Ghana_High_Street.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/gh-parliament.jpg",
+                                   "subject":  "Parliament of Ghana",
+                                   "credit":  "Wgsohne",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Parliament_House_(State_House)_%E2%80%93_Parliament_of_Ghana.jpg",
+                                   "thumb":  "https://upload.wikimedia.org/wikipedia/commons/8/89/Parliament_House_%28State_House%29_%E2%80%93_Parliament_of_Ghana.jpg"
+                               }
+           },
+    "ci":  {
+               "capital":  {
+                               "file":  "photos/ci-yamoussoukro.jpg",
+                               "subject":  "Yamoussoukro",
+                               "credit":  "HONORE BOSSON",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Inphb_de_Yamoussoukro_(Bosson).jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Inphb_de_Yamoussoukro_%28Bosson%29.jpg/960px-Inphb_de_Yamoussoukro_%28Bosson%29.jpg",
+                               "city":  "Yamoussoukro"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/bceao-abidjan.jpg",
+                                   "subject":  "Central Bank of West African States (BCEAO), Abidjan",
+                                   "credit":  "Citizen59",
+                                   "license":  "CC BY 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:BrancheBCEAOAbidjanFeb2016.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/BrancheBCEAOAbidjanFeb2016.jpg/960px-BrancheBCEAOAbidjanFeb2016.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/ci-parliament.jpg",
+                                   "subject":  "Parliament of Ivory Coast",
+                                   "credit":  "Zenman",
+                                   "license":  "Public domain",
+                                   "licenseUrl":  "",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Asnat_codivoire.jpg",
+                                   "thumb":  "https://upload.wikimedia.org/wikipedia/commons/b/b8/Asnat_codivoire.jpg"
+                               }
+           },
+    "bf":  {
+               "capital":  {
+                               "file":  "photos/bf-ouagadougou.jpg",
+                               "subject":  "Ouagadougou",
+                               "credit":  "The black photographer",
+                               "license":  "CC0",
+                               "licenseUrl":  "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Monument_aux_h%C3%A9ros_nationaux_-_Ouagadougou_-_2024.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Monument_aux_h%C3%A9ros_nationaux_-_Ouagadougou_-_2024.jpg/960px-Monument_aux_h%C3%A9ros_nationaux_-_Ouagadougou_-_2024.jpg",
+                               "city":  "Ouagadougou"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/bceao-abidjan.jpg",
+                                   "subject":  "Central Bank of West African States (BCEAO), Abidjan",
+                                   "credit":  "Citizen59",
+                                   "license":  "CC BY 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:BrancheBCEAOAbidjanFeb2016.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/BrancheBCEAOAbidjanFeb2016.jpg/960px-BrancheBCEAOAbidjanFeb2016.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/bf-parliament.jpg",
+                                   "subject":  "National Assembly of Burkina Faso",
+                                   "credit":  "Sputniktilt",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Assemblee_Nationale_Burkina_Faso.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Assemblee_Nationale_Burkina_Faso.jpg/960px-Assemblee_Nationale_Burkina_Faso.jpg"
+                               }
+           },
+    "sl":  {
+               "capital":  {
+                               "file":  "photos/sl-freetown.jpg",
+                               "subject":  "Freetown",
+                               "credit":  "David Hond",
+                               "license":  "CC BY 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Freetown-aerialview.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Freetown-aerialview.jpg/960px-Freetown-aerialview.jpg",
+                               "city":  "Freetown"
+                           },
+               "legislature":  {
+                                   "file":  "photos/sl-parliament.jpg",
+                                   "subject":  "Parliament of Sierra Leone",
+                                   "credit":  "Jared \u0026 Melanie \u0026 Huxley Ponchot",
+                                   "license":  "CC BY 2.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Parliament_of_Sierra_Leone_(1428823795).jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Parliament_of_Sierra_Leone_%281428823795%29.jpg/960px-Parliament_of_Sierra_Leone_%281428823795%29.jpg"
+                               }
+           },
+    "tg":  {
+               "capital":  {
+                               "file":  "photos/tg-lome.jpg",
+                               "subject":  "Lomé",
+                               "credit":  "Hermannkass",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Monuments_de_l%27ind%C3%A9pendance_et_Palais_des_congr%C3%A8s_de_Lom%C3%A9.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Monuments_de_l%27ind%C3%A9pendance_et_Palais_des_congr%C3%A8s_de_Lom%C3%A9.jpg/960px-Monuments_de_l%27ind%C3%A9pendance_et_Palais_des_congr%C3%A8s_de_Lom%C3%A9.jpg",
+                               "city":  "Lomé"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/bceao-abidjan.jpg",
+                                   "subject":  "Central Bank of West African States (BCEAO), Abidjan",
+                                   "credit":  "Citizen59",
+                                   "license":  "CC BY 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:BrancheBCEAOAbidjanFeb2016.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/BrancheBCEAOAbidjanFeb2016.jpg/960px-BrancheBCEAOAbidjanFeb2016.jpg"
+                               }
+           },
+    "bj":  {
+               "capital":  {
+                               "file":  "photos/bj-porto-novo.jpg",
+                               "subject":  "Porto-Novo",
+                               "credit":  "Élisée.Adad",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Porto-Novo_vue.jpg",
+                               "thumb":  "https://upload.wikimedia.org/wikipedia/commons/0/08/Porto-Novo_vue.jpg",
+                               "city":  "Porto-Novo"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/bceao-abidjan.jpg",
+                                   "subject":  "Central Bank of West African States (BCEAO), Abidjan",
+                                   "credit":  "Citizen59",
+                                   "license":  "CC BY 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:BrancheBCEAOAbidjanFeb2016.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/BrancheBCEAOAbidjanFeb2016.jpg/960px-BrancheBCEAOAbidjanFeb2016.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/bj-parliament.jpg",
+                                   "subject":  "National Assembly",
+                                   "credit":  "Ginette Fleure Adandé (VOA)",
+                                   "license":  "Public domain",
+                                   "licenseUrl":  "",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Buildings_of_the_National_Assembly_of_Benin_2019.jpg",
+                                   "thumb":  "https://upload.wikimedia.org/wikipedia/commons/8/86/Buildings_of_the_National_Assembly_of_Benin_2019.jpg"
+                               }
+           },
+    "cm":  {
+               "capital":  {
+                               "file":  "photos/cm-yaounde.jpg",
+                               "subject":  "Yaoundé",
+                               "credit":  "Bdx",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Yaound%C3%A9_view_from_central_market_(2014).JPG",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Yaound%C3%A9_view_from_central_market_%282014%29.JPG/960px-Yaound%C3%A9_view_from_central_market_%282014%29.JPG",
+                               "city":  "Yaoundé"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/beac-yaounde.jpg",
+                                   "subject":  "Bank of Central African States (BEAC), Yaoundé",
+                                   "credit":  "Albert Bergonzo",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Yaounde-BEAC.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Yaounde-BEAC.jpg/960px-Yaounde-BEAC.jpg"
+                               }
+           },
+    "ga":  {
+               "capital":  {
+                               "file":  "photos/ga-libreville.jpg",
+                               "subject":  "Libreville",
+                               "credit":  "Global Photographer",
+                               "license":  "CC BY-SA 3.0",
+                               "licenseUrl":  "http://creativecommons.org/licenses/by-sa/3.0/",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Libreville1.jpg",
+                               "thumb":  "https://upload.wikimedia.org/wikipedia/commons/5/54/Libreville1.jpg",
+                               "city":  "Libreville"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/beac-yaounde.jpg",
+                                   "subject":  "Bank of Central African States (BEAC), Yaoundé",
+                                   "credit":  "Albert Bergonzo",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Yaounde-BEAC.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Yaounde-BEAC.jpg/960px-Yaounde-BEAC.jpg"
+                               }
+           },
+    "cf":  {
+               "capital":  {
+                               "file":  "photos/cf-bangui.jpg",
+                               "subject":  "Bangui",
+                               "credit":  "Alllexxxis",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Bangui_City_Centre.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Bangui_City_Centre.jpg/960px-Bangui_City_Centre.jpg",
+                               "city":  "Bangui"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/beac-yaounde.jpg",
+                                   "subject":  "Bank of Central African States (BEAC), Yaoundé",
+                                   "credit":  "Albert Bergonzo",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Yaounde-BEAC.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Yaounde-BEAC.jpg/960px-Yaounde-BEAC.jpg"
+                               }
+           },
+    "cd":  {
+               "capital":  {
+                               "file":  "photos/cd-kinshasa.jpg",
+                               "subject":  "Kinshasa",
+                               "credit":  "Garcia-Pavilion",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Vue_Kinshasa.jpg",
+                               "thumb":  "https://upload.wikimedia.org/wikipedia/commons/3/3c/Vue_Kinshasa.jpg",
+                               "city":  "Kinshasa"
+                           }
+           },
+    "rw":  {
+               "capital":  {
+                               "file":  "photos/rw-kigali.jpg",
+                               "subject":  "Kigali",
+                               "credit":  "Adrien K",
+                               "license":  "CC BY 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Kigali2018Cropped.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Kigali2018Cropped.jpg/960px-Kigali2018Cropped.jpg",
+                               "city":  "Kigali"
+                           },
+               "legislature":  {
+                                   "file":  "photos/rw-parliament.jpg",
+                                   "subject":  "Parliament of Rwanda",
+                                   "credit":  "Emmanuelkwizera",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:An_aerial_view_of_new_look_of_Rwanda_Parliament_Building_in_Kimihurura,_Kigali_on_May_16,_2019._Emmanuel_Kwizera.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/An_aerial_view_of_new_look_of_Rwanda_Parliament_Building_in_Kimihurura%2C_Kigali_on_May_16%2C_2019._Emmanuel_Kwizera.jpg/960px-An_aerial_view_of_new_look_of_Rwanda_Parliament_Building_in_Kimihurura%2C_Kigali_on_May_16%2C_2019._Emmanuel_Kwizera.jpg"
+                               }
+           },
+    "tz":  {
+               "capital":  {
+                               "file":  "photos/tz-dodoma.jpg",
+                               "subject":  "Dodoma",
+                               "credit":  "Mangapwani",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Scene_at_Nyerere_Square,_Dodoma_City.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Scene_at_Nyerere_Square%2C_Dodoma_City.jpg/960px-Scene_at_Nyerere_Square%2C_Dodoma_City.jpg",
+                               "city":  "Dodoma"
+                           }
+           },
+    "ke":  {
+               "capital":  {
+                               "file":  "photos/ke-nairobi.jpg",
+                               "subject":  "Nairobi",
+                               "credit":  "Daryona",
+                               "license":  "CC BY-SA 3.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Nairobi,_view_from_KICC.JPG",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Nairobi%2C_view_from_KICC.JPG/960px-Nairobi%2C_view_from_KICC.JPG",
+                               "city":  "Nairobi"
+                           },
+               "legislature":  {
+                                   "file":  "photos/ke-parliament.jpg",
+                                   "subject":  "Parliament of Kenya",
+                                   "credit":  "mwanasimba from La Réunion",
+                                   "license":  "CC BY-SA 2.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/2.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Kenyan_parliament_in_Nairobi_(3201224078).jpg",
+                                   "thumb":  "https://upload.wikimedia.org/wikipedia/commons/1/1a/Kenyan_parliament_in_Nairobi_%283201224078%29.jpg"
+                               }
+           },
+    "mw":  {
+               "capital":  {
+                               "file":  "photos/mw-lilongwe.jpg",
+                               "subject":  "Lilongwe",
+                               "credit":  "Brian Dell",
+                               "license":  "Public domain",
+                               "licenseUrl":  "",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Lilongwe_Area_2.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Lilongwe_Area_2.jpg/960px-Lilongwe_Area_2.jpg",
+                               "city":  "Lilongwe"
+                           },
+               "legislature":  {
+                                   "file":  "photos/mw-parliament.jpg",
+                                   "subject":  "National Assembly",
+                                   "credit":  "Achipungu",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Parliament_Building_of_Malawi.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Parliament_Building_of_Malawi.jpg/960px-Parliament_Building_of_Malawi.jpg"
+                               }
+           },
+    "zm":  {
+               "capital":  {
+                               "file":  "photos/zm-lusaka.jpg",
+                               "subject":  "Lusaka",
+                               "credit":  "Matthew Grollnek",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Downtown_Lusaka.JPG",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Downtown_Lusaka.JPG/960px-Downtown_Lusaka.JPG",
+                               "city":  "Lusaka"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/zm-central-bank.jpg",
+                                   "subject":  "Bank of Zambia",
+                                   "credit":  "Yameliode",
+                                   "license":  "CC BY 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Bank_of_Zambia.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Bank_of_Zambia.jpg/960px-Bank_of_Zambia.jpg"
+                               }
+           },
+    "mz":  {
+               "capital":  {
+                               "file":  "photos/mz-maputo.jpg",
+                               "subject":  "Maputo",
+                               "credit":  "AmigoDia",
+                               "license":  "CC BY-SA 3.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Maputo_seen_from_southeast_-_October_2006.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Maputo_seen_from_southeast_-_October_2006.jpg/960px-Maputo_seen_from_southeast_-_October_2006.jpg",
+                               "city":  "Maputo"
+                           }
+           },
+    "ug":  {
+               "capital":  {
+                               "file":  "photos/ug-kampala.jpg",
+                               "subject":  "Kampala",
+                               "credit":  "kousek_cz",
+                               "license":  "CC BY 3.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/3.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:View_from_7th_floor_on_Crane_Chambers_at_Kampala_road_-_panoramio.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/View_from_7th_floor_on_Crane_Chambers_at_Kampala_road_-_panoramio.jpg/960px-View_from_7th_floor_on_Crane_Chambers_at_Kampala_road_-_panoramio.jpg",
+                               "city":  "Kampala"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/ug-central-bank.jpg",
+                                   "subject":  "Bank of Uganda",
+                                   "credit":  "Yameliode",
+                                   "license":  "CC BY 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Bank_of_Uganda.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Bank_of_Uganda.jpg/960px-Bank_of_Uganda.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/ug-parliament.jpg",
+                                   "subject":  "Parliament of Uganda",
+                                   "credit":  "Andrew Regan",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Parliament-Of-Uganda.JPG",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Parliament-Of-Uganda.JPG/960px-Parliament-Of-Uganda.JPG"
+                               }
+           },
+    "ao":  {
+               "capital":  {
+                               "file":  "photos/ao-luanda.jpg",
+                               "subject":  "Luanda",
+                               "credit":  "Lars Rohwer",
+                               "license":  "CC BY-SA 3.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Luanda_feb09_ost01.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Luanda_feb09_ost01.jpg/960px-Luanda_feb09_ost01.jpg",
+                               "city":  "Luanda"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/ao-central-bank.jpg",
+                                   "subject":  "National Bank of Angola",
+                                   "credit":  "David Stanley from Nanaimo, Canada",
+                                   "license":  "CC BY 2.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Banco_Nacional_de_Angola_in_Luanda_-_Angola_2015.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Banco_Nacional_de_Angola_in_Luanda_-_Angola_2015.jpg/960px-Banco_Nacional_de_Angola_in_Luanda_-_Angola_2015.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/ao-parliament.jpg",
+                                   "subject":  "National Assembly of Angola",
+                                   "credit":  "David Stanley from Nanaimo, Canada",
+                                   "license":  "CC BY 2.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:National_Assembly_Building_(19898889148).jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/National_Assembly_Building_%2819898889148%29.jpg/960px-National_Assembly_Building_%2819898889148%29.jpg"
+                               }
+           },
+    "km":  {
+               "capital":  {
+                               "file":  "photos/km-moroni.jpg",
+                               "subject":  "Moroni",
+                               "credit":  "Woodlouse",
+                               "license":  "CC BY-SA 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Moroni_harbour_(2).jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Moroni_harbour_%282%29.jpg/960px-Moroni_harbour_%282%29.jpg",
+                               "city":  "Moroni"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/km-central-bank.jpg",
+                                   "subject":  "Central Bank of the Comoros",
+                                   "credit":  "attou66",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Banque_Central_Moroni.jpg",
+                                   "thumb":  "https://upload.wikimedia.org/wikipedia/commons/2/28/Banque_Central_Moroni.jpg"
+                               }
+           },
+    "sz":  {
+               "capital":  {
+                               "file":  "photos/sz-mbabane.jpg",
+                               "subject":  "Mbabane",
+                               "credit":  "Athena Lao from Bulgaria",
+                               "license":  "CC BY 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Mbabane_(6035476964).jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Mbabane_%286035476964%29.jpg/960px-Mbabane_%286035476964%29.jpg",
+                               "city":  "Mbabane"
+                           },
+               "legislature":  {
+                                   "file":  "photos/sz-parliament.jpg",
+                                   "subject":  "Parliament of Eswatini, Lobamba",
+                                   "credit":  "Bernard Gagnon",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Parliament_building_of_Eswatini,_Lobamba.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Parliament_building_of_Eswatini%2C_Lobamba.jpg/960px-Parliament_building_of_Eswatini%2C_Lobamba.jpg"
+                               }
+           },
+    "ls":  {
+               "capital":  {
+                               "file":  "photos/ls-maseru.jpg",
+                               "subject":  "Maseru",
+                               "credit":  "OER Africa",
+                               "license":  "CC BY 2.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Maseru_from_Parliament_Hill.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Maseru_from_Parliament_Hill.jpg/960px-Maseru_from_Parliament_Hill.jpg",
+                               "city":  "Maseru"
+                           }
+           },
+    "mg":  {
+               "capital":  {
+                               "file":  "photos/mg-antananarivo.jpg",
+                               "subject":  "Antananarivo",
+                               "credit":  "Sascha Grabow www.saschagrabow.com",
+                               "license":  "CC BY-SA 3.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Lake_Anosy,_Central_Antananarivo,_Capital_of_Madagascar,_Photo_by_Sascha_Grabow.jpg",
+                               "thumb":  "https://upload.wikimedia.org/wikipedia/commons/b/b5/Lake_Anosy%2C_Central_Antananarivo%2C_Capital_of_Madagascar%2C_Photo_by_Sascha_Grabow.jpg",
+                               "city":  "Antananarivo"
+                           }
+           },
+    "bw":  {
+               "capital":  {
+                               "file":  "photos/bw-gaborone.jpg",
+                               "subject":  "Gaborone",
+                               "credit":  "Njengabenngugi",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Gaborone_skyline.JPG",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Gaborone_skyline.JPG/960px-Gaborone_skyline.JPG",
+                               "city":  "Gaborone"
+                           },
+               "legislature":  {
+                                   "file":  "photos/bw-parliament.jpg",
+                                   "subject":  "National Assembly of Botswana",
+                                   "credit":  "Iulus Ascanius at English Wikipedia",
+                                   "license":  "Public domain",
+                                   "licenseUrl":  "",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:BotswanaParliament.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/BotswanaParliament.jpg/960px-BotswanaParliament.jpg"
+                               }
+           },
+    "zw":  {
+               "capital":  {
+                               "file":  "photos/zw-harare.jpg",
+                               "subject":  "Harare",
+                               "credit":  "Radozw at Serbian Wikipedia",
+                               "license":  "CC BY-SA 3.0",
+                               "licenseUrl":  "http://creativecommons.org/licenses/by-sa/3.0/",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Harare_skyline.jpg",
+                               "thumb":  "https://upload.wikimedia.org/wikipedia/commons/8/8c/Harare_skyline.jpg",
+                               "city":  "Harare"
+                           },
+               "legislature":  {
+                                   "file":  "photos/zw-parliament.jpg",
+                                   "subject":  "Parliament of Zimbabwe",
+                                   "credit":  "Parliament of Zimbabwe",
+                                   "license":  "Public domain",
+                                   "licenseUrl":  "",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Parlament_of_Zimbabwe.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Parlament_of_Zimbabwe.jpg/960px-Parlament_of_Zimbabwe.jpg"
+                               }
+           },
+    "za":  {
+               "capital":  {
+                               "file":  "photos/za-pretoria.jpg",
+                               "subject":  "Pretoria",
+                               "credit":  "Petrus Potgieter, Petrus at en.wikipedia",
+                               "license":  "Public domain",
+                               "licenseUrl":  "",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Pretoria_CBD1.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Pretoria_CBD1.jpg/960px-Pretoria_CBD1.jpg",
+                               "city":  "Pretoria"
+                           },
+               "capital2":  {
+                                "file":  "photos/za-cape-town.jpg",
+                                "subject":  "Cape Town",
+                                "credit":  "Diego Delso",
+                                "license":  "CC BY-SA 4.0",
+                                "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                "source":  "https://commons.wikimedia.org/wiki/File:Ciudad_del_Cabo_desde_Cabeza_de_Le%C3%B3n,_Sud%C3%A1frica,_2018-07-22,_DD_34.jpg",
+                                "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Ciudad_del_Cabo_desde_Cabeza_de_Le%C3%B3n%2C_Sud%C3%A1frica%2C_2018-07-22%2C_DD_34.jpg/960px-Ciudad_del_Cabo_desde_Cabeza_de_Le%C3%B3n%2C_Sud%C3%A1frica%2C_2018-07-22%2C_DD_34.jpg",
+                                "city":  "Cape Town"
+                            },
+               "capital3":  {
+                                "file":  "photos/za-bloemfontein.jpg",
+                                "subject":  "Bloemfontein",
+                                "credit":  "South African Tourism from South Africa",
+                                "license":  "CC BY 2.0",
+                                "licenseUrl":  "https://creativecommons.org/licenses/by/2.0",
+                                "source":  "https://commons.wikimedia.org/wiki/File:Bloemfontein,_Free_State,_South_Africa_(20351086709).jpg",
+                                "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Bloemfontein%2C_Free_State%2C_South_Africa_%2820351086709%29.jpg/960px-Bloemfontein%2C_Free_State%2C_South_Africa_%2820351086709%29.jpg",
+                                "city":  "Bloemfontein"
+                            },
+               "legislature":  {
+                                   "file":  "photos/za-parliament.jpg",
+                                   "subject":  "Parliament of South Africa, Cape Town",
+                                   "credit":  "PhilippN",
+                                   "license":  "CC BY-SA 3.0",
+                                   "licenseUrl":  "http://creativecommons.org/licenses/by-sa/3.0/",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Houses_of_Parliament_(Cape_Town).jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Houses_of_Parliament_%28Cape_Town%29.jpg/960px-Houses_of_Parliament_%28Cape_Town%29.jpg"
+                               }
+           },
+    "mu":  {
+               "capital":  {
+                               "file":  "photos/mu-port-louis.jpg",
+                               "subject":  "Port Louis",
+                               "credit":  "Arne Müseler",
+                               "license":  "CC BY-SA 3.0 de",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Mauritius_port_louis.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Mauritius_port_louis.jpg/960px-Mauritius_port_louis.jpg",
+                               "city":  "Port Louis"
+                           },
+               "legislature":  {
+                                   "file":  "photos/mu-parliament.jpg",
+                                   "subject":  "National Assembly of Mauritius",
+                                   "credit":  "Karsten Ratzke",
+                                   "license":  "CC0",
+                                   "licenseUrl":  "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Port_Louis,_Parliament_Building.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Port_Louis%2C_Parliament_Building.jpg/960px-Port_Louis%2C_Parliament_Building.jpg"
+                               }
+           },
+    "st":  {
+               "capital":  {
+                               "file":  "photos/st-sao-tome.jpg",
+                               "subject":  "São Tomé",
+                               "credit":  "wsrolim",
+                               "license":  "CC BY-SA 4.0",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Org_4cd8129a56d8fa1d_1582100284000.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Org_4cd8129a56d8fa1d_1582100284000.jpg/960px-Org_4cd8129a56d8fa1d_1582100284000.jpg",
+                               "city":  "São Tomé"
+                           }
+           },
+    "na":  {
+               "capital":  {
+                               "file":  "photos/na-windhoek.jpg",
+                               "subject":  "Windhoek",
+                               "credit":  "Bries",
+                               "license":  "CC BY-SA 2.5",
+                               "licenseUrl":  "https://creativecommons.org/licenses/by-sa/2.5",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Windhoek-Skyline.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Windhoek-Skyline.jpg/960px-Windhoek-Skyline.jpg",
+                               "city":  "Windhoek"
+                           },
+               "legislature":  {
+                                   "file":  "photos/na-parliament.jpg",
+                                   "subject":  "Parliament of Namibia",
+                                   "credit":  "Harald Süpfle",
+                                   "license":  "CC BY-SA 2.5",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/2.5",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Parlament_Windhuk.JPG",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Parlament_Windhuk.JPG/960px-Parlament_Windhuk.JPG"
+                               }
+           },
+    "sc":  {
+               "capital":  {
+                               "file":  "photos/sc-victoria.jpg",
+                               "subject":  "Victoria",
+                               "credit":  "A.Savin",
+                               "license":  "FAL",
+                               "licenseUrl":  "http://artlibre.org/licence/lal/en",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Victoria_view_from_Bel_Eau_asv2024-09_img3.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Victoria_view_from_Bel_Eau_asv2024-09_img3.jpg/960px-Victoria_view_from_Bel_Eau_asv2024-09_img3.jpg",
+                               "city":  "Victoria"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/sc-central-bank.jpg",
+                                   "subject":  "Central Bank of Seychelles",
+                                   "credit":  "Photographer for the Seychelles News Agency",
+                                   "license":  "CC BY 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Central_Bank_of_Seychelles.jpg",
+                                   "thumb":  "https://upload.wikimedia.org/wikipedia/commons/c/c1/Central_Bank_of_Seychelles.jpg"
+                               }
+           },
+    "bi":  {
+               "capital":  {
+                               "file":  "photos/bi-gitega.jpg",
+                               "subject":  "Gitega",
+                               "credit":  "NIHEREWENIMANA Richard",
+                               "license":  "CC0",
+                               "licenseUrl":  "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                               "source":  "https://commons.wikimedia.org/wiki/File:Centre_ville_de_Gitega.jpg",
+                               "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Centre_ville_de_Gitega.jpg/960px-Centre_ville_de_Gitega.jpg",
+                               "city":  "Gitega"
+                           },
+               "centralbank":  {
+                                   "file":  "photos/bi-central-bank.jpg",
+                                   "subject":  "Bank of the Republic of Burundi",
+                                   "credit":  "NnieAndersson",
+                                   "license":  "CC0",
+                                   "licenseUrl":  "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Republic_bank_of_Burundi.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Republic_bank_of_Burundi.jpg/960px-Republic_bank_of_Burundi.jpg"
+                               }
+           },
+    "cg":  {
+               "centralbank":  {
+                                   "file":  "photos/beac-yaounde.jpg",
+                                   "subject":  "Bank of Central African States (BEAC), Yaoundé",
+                                   "credit":  "Albert Bergonzo",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Yaounde-BEAC.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Yaounde-BEAC.jpg/960px-Yaounde-BEAC.jpg"
+                               }
+           },
+    "gq":  {
+               "centralbank":  {
+                                   "file":  "photos/beac-yaounde.jpg",
+                                   "subject":  "Bank of Central African States (BEAC), Yaoundé",
+                                   "credit":  "Albert Bergonzo",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Yaounde-BEAC.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Yaounde-BEAC.jpg/960px-Yaounde-BEAC.jpg"
+                               }
+           },
+    "ng":  {
+               "centralbank":  {
+                                   "file":  "photos/ng-central-bank.jpg",
+                                   "subject":  "Central Bank of Nigeria",
+                                   "credit":  "GodwinPaya",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:Central_Bank_of_Nigeria.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Central_Bank_of_Nigeria.jpg/960px-Central_Bank_of_Nigeria.jpg"
+                               },
+               "legislature":  {
+                                   "file":  "photos/ng-parliament.jpg",
+                                   "subject":  "National Assembly of Nigeria, Abuja",
+                                   "credit":  "Ovinuchi Prince Ejiohuo",
+                                   "license":  "CC BY-SA 4.0",
+                                   "licenseUrl":  "https://creativecommons.org/licenses/by-sa/4.0",
+                                   "source":  "https://commons.wikimedia.org/wiki/File:The_National_Assembly_Globe.jpg",
+                                   "thumb":  "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/The_National_Assembly_Globe.jpg/960px-The_National_Assembly_Globe.jpg"
+                               }
+           }
+}
