@@ -991,7 +991,23 @@ $photoNamed = @{
   mine = [regex]::new("\b[A-Z][\w'\u2019.-]*\s+(?:[a-z]+\s+){0,2}[Mm]ines?\b")
   dam = [regex]::new("\b[A-Z][\w'\u2019.-]*\s+(?:Dam|dam|hydro|hydropower|hydroelectric)\b")
   exchange = [regex]::new("\b[A-Z][\w'\u2019.-]*\s+(?:Stock|Securities)\s+Exchange\b")
+  stadium = [regex]::new("\b[A-Z][\w'\u2019.-]*(?:\s+[A-Z][\w'\u2019.-]*){0,3}\s+Stadium\b|\b(?:Stade|Estadio) [A-Z0-9]")
+  power = [regex]::new("\b[A-Z][\w'\u2019.-]*(?:\s+[A-Z][\w'\u2019.-]*){0,2}\s+(?:[Pp]ower\s+(?:[Ss]tation|[Pp]lant)|[Ss]olar\s+(?:[Pp]lant|[Pp]ark|[Ff]arm)|[Ww]ind\s+(?:[Ff]arm|[Pp]ower))\b")
+  landmark = [regex]::new("\b[A-Z][\w'\u2019.-]*(?:\s+[A-Z][\w'\u2019.-]*){0,3}\s+(?:National Park|Game Reserve|National Reserve|Reserve|Falls|Mountains?|Island|Delta|Forest)\b|\b(?:Lake|Mount|Mt\.?)\s+[A-Z][\w'\u2019.-]*")
 }
+# Whether the headline names a different airport, stadium, park or the like from the one
+# the entry shows ("Wilson Airport" is not JKIA, "Kruger National Park" not Table Mountain).
+function Test-PhotoOtherNamed($P, [string]$Head, [string]$Stem) {
+  $nrx = $photoNamed[[string]$P.e.topic]
+  if (-not $nrx) { return $false }
+  foreach ($nm in $nrx.Matches($Head)) {
+    if ($Stem -and $nm.Value.StartsWith($Stem)) { continue }
+    if (-not ($P.rx -and $P.rx.IsMatch($nm.Value))) { return $true }
+  }
+  return $false
+}
+# Where a country's capital photo lives when data/photos.json has none.
+$photoCapitalPlace = @{ ng = 'ng-abuja'; cg = 'cg-brazzaville'; gq = 'gq-malabo'; dj = 'dj-djibouti-city'; so = 'so-mogadishu'; ss = 'ss-juba' }
 function Get-PhotoMatchAt($P, [string]$Head) {
   # Where the headline first names the entry's subject, or -1.
   if (-not $P.rx -or ($P.not -and $P.not.IsMatch($Head))) { return -1 }
@@ -1007,7 +1023,7 @@ function Get-PhotoMatchAt($P, [string]$Head) {
   }
   return -1
 }
-function Get-StoryPhoto([string]$Code, [string]$Headline, [string]$Dek, [string]$Country = '') {
+function Get-StoryPhoto([string]$Code, [string]$Headline, [string]$Dek, [string]$Country = '', [string]$Topic = '') {
   $set = $storyPhotos[$Code]
   $more = $photoMore[$Code]
   if (-not $set -and -not $more) { return $null }
@@ -1052,18 +1068,27 @@ function Get-StoryPhoto([string]$Code, [string]$Headline, [string]$Dek, [string]
     $m = $p.kw.Match($head)
     while ($m.Success -and $m.Index -gt 0 -and $head[$m.Index - 1] -eq '-') { $m = $m.NextMatch() }
     if (-not $m.Success -or $m.Index -ge $at) { continue }
-    $nrx = $photoNamed[[string]$p.e.topic]
-    if ($nrx) {
-      $other = $false
-      foreach ($nm in $nrx.Matches($head)) {
-        if ($stem -and $nm.Value.StartsWith($stem)) { continue }
-        if (-not ($p.rx -and $p.rx.IsMatch($nm.Value))) { $other = $true; break }
-      }
-      if ($other) { continue }
-    }
+    if (Test-PhotoOtherNamed $p $head $stem) { continue }
     $best = $p.e; $at = $m.Index
   }
-  return $best
+  if ($best) { return $best }
+  # Nothing in the headline has a picture of its own (Dec 2026, the owner wants every story
+  # illustrated): a sports story gets the national stadium, a political one the parliament,
+  # and any other the capital. The caption names what the photo shows, so it never claims
+  # to be the story's own scene.
+  if ($Topic -eq 'Sport') {
+    foreach ($p in @($more | Where-Object { $_.e.topic -eq 'stadium' })) {
+      if (-not ($p.not -and $p.not.IsMatch($head)) -and -not (Test-PhotoOtherNamed $p $head '')) { return $p.e }
+    }
+  }
+  if ($Topic -eq 'Politics' -and $set -and $set.legislature) { return $set.legislature }
+  $caps = @()
+  if ($set) { $caps = @(foreach ($k in 'capital', 'capital2', 'capital3') { if ($set.$k) { $set.$k } }) }
+  if (-not $caps.Count -and $photoCapitalPlace[$Code]) { $caps = @($more | Where-Object { $_.e.id -eq $photoCapitalPlace[$Code] } | ForEach-Object { $_.e }) }
+  if (-not $caps.Count) { return $null }
+  # A capital with more than one photo takes turns by headline, the same turn on every build.
+  $sum = 0; foreach ($ch in $Headline.ToCharArray()) { $sum += [int]$ch }
+  return $caps[$sum % $caps.Count]
 }
 function Get-StoryPhotoHtml($Photo) {
   $credit = if ($Photo.credit) { Esc $Photo.credit } else { 'Wikimedia Commons' }
@@ -1190,7 +1215,7 @@ foreach ($sp in $pagesToWrite) {
   }
   # A file photo when the story is about a central bank, a parliament or the capital.
   $photoHtml = ''; $photoHead = ''
-  $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek) ([string]$sp.country)
+  $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek) ([string]$sp.country) ([string]$b.topic)
   if ($photo -and (Test-Path (Join-Path $root $photo.file))) {
     $photoShown++
     $photoHtml = Get-StoryPhotoHtml $photo

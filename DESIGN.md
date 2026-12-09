@@ -153,7 +153,10 @@ portraits in `photos/people/`.
   capital, then a topic photo (an airport story gets the country's main airport). The
   earliest name in the headline wins. A topic photo is skipped when the headline names a
   different airport, mine, port or hospital, and a crop photo only fits a story about
-  that crop.
+  that crop. When nothing in the headline has a picture, a sports story gets the national
+  stadium, a political one the parliament, and any other the capital (Dec 2026: the owner
+  wants every story illustrated). Topic photos now also cover national stadiums, top
+  courts, power stations and landmarks for tourism stories.
 - A story about deaths, attacks, floods, fire, disease, funerals, robbery, sinkings or
   people missing gets no photo, so a sunny skyline or a smiling minister never sits
   beside a tragedy.
