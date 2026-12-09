@@ -2,15 +2,11 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-08T14:56:29Z",
+ "updated": "2026-12-09T14:39:39Z",
  "items": {
   "ao/angola-s-central-bank-expects-inflation-near-7-by-year-end-f164a2": {
    "s": 73,
    "on": "2026-12-05"
-  },
-  "ao/angola-signs-1-45-billion-de-dolares-in-financing-for-soyo-a0d502": {
-   "s": 102,
-   "on": "2026-11-30"
   },
   "ao/imf-forecasts-angola-growth-slowing-to-3-3-in-2027-3298e0": {
    "s": 88,
@@ -27,10 +23,6 @@
   "cd/dangote-group-considers-15-billion-investment-in-dr-congo-ae1779": {
    "s": 69,
    "on": "2026-12-03"
-  },
-  "cd/dr-congo-deputies-push-to-scrap-16-property-vat-in-2027-2e4e76": {
-   "s": 50,
-   "on": "2026-11-30"
   },
   "cd/tshisekedi-and-kagame-s-peace-accord-leaves-eastern-congo-e25af6": {
    "s": 81,
@@ -60,9 +52,9 @@
    "s": 54,
    "on": "2026-12-05"
   },
-  "cv/cape-verde-presidential-abstention-reaches-record-68-3-001142": {
-   "s": 79,
-   "on": "2026-11-30"
+  "ci/ivory-coast-senators-approve-2027-state-budget-of-18-466-1-c47cf4": {
+   "s": 68,
+   "on": "2026-12-09"
   },
   "dz/algeria-rules-out-foreign-borrowing-to-fund-2027-budget-d042fa": {
    "s": 76,
@@ -120,6 +112,14 @@
    "s": 76,
    "on": "2026-12-01"
   },
+  "gm/barrow-wins-third-five-year-term-as-gambia-awaits-new-551bed": {
+   "s": 93,
+   "on": "2026-12-09"
+  },
+  "gm/eu-mission-says-barrow-used-state-resources-in-gambia-3fde28": {
+   "s": 83,
+   "on": "2026-12-09"
+  },
   "gm/gambia-s-electoral-commission-declares-barrow-winner-of-d80d0e": {
    "s": 79,
    "on": "2026-12-07"
@@ -164,9 +164,9 @@
    "s": 76,
    "on": "2026-12-02"
   },
-  "lr/liberia-sends-us-5-7-billion-bea-mountain-deal-to-7c7190": {
-   "s": 74,
-   "on": "2026-11-30"
+  "mg/madagascar-s-assembly-schedules-rajoelina-impeachment-vote-0aabe7": {
+   "s": 79,
+   "on": "2026-12-09"
   },
   "mg/madagascar-seeks-former-president-and-prime-minister-ed475e": {
    "s": 69,
@@ -180,10 +180,6 @@
    "s": 81,
    "on": "2026-12-04"
   },
-  "mu/mauritius-raises-policy-rate-to-5-as-inflation-reaches-6-4-c83ee7": {
-   "s": 92,
-   "on": "2026-11-30"
-  },
   "mw/malawi-arrests-five-officers-over-us-201-000-cancer-funds-251b1a": {
    "s": 69,
    "on": "2026-12-06"
@@ -196,17 +192,25 @@
    "s": 64,
    "on": "2026-12-07"
   },
+  "mw/malawi-s-government-revives-fuel-deal-with-zimbabwe-b307c5": {
+   "s": 59,
+   "on": "2026-12-09"
+  },
   "mz/chapo-launches-238m-jobs-programme-targeting-261-000-people-df0307": {
    "s": 90,
    "on": "2026-12-02"
   },
-  "mz/mozambique-banking-association-holds-december-prime-rate-at-995d20": {
-   "s": 50,
-   "on": "2026-11-30"
-  },
   "mz/mozambique-s-central-bank-holds-benchmark-rate-at-9-25-920b6d": {
    "s": 53,
    "on": "2026-12-01"
+  },
+  "na/bank-of-namibia-holds-repo-rate-at-7-as-inflation-rises-bf6fc5": {
+   "s": 82,
+   "on": "2026-12-09"
+  },
+  "na/namibia-s-annual-inflation-rises-to-6-5-in-november-82260a": {
+   "s": 87,
+   "on": "2026-12-09"
   },
   "na/namibia-s-central-bank-sees-growth-slowing-to-2-in-2027-c35cef": {
    "s": 83,
@@ -220,17 +224,9 @@
    "s": 80,
    "on": "2026-12-02"
   },
-  "ne/niger-sanctions-three-chinese-oil-companies-over-08c816": {
-   "s": 91,
-   "on": "2026-11-30"
-  },
   "ne/tiani-reshapes-niger-s-military-after-august-coup-attempt-a601fa": {
    "s": 59,
    "on": "2026-12-04"
-  },
-  "ng/dangote-refinery-allots-5-33-billion-shares-after-n5-85-24fd2f": {
-   "s": 65,
-   "on": "2026-11-30"
   },
   "ng/dangote-refinery-raises-2-billion-in-africa-s-largest-ipo-cafff0": {
    "s": 71,
@@ -264,6 +260,10 @@
    "s": 65,
    "on": "2026-12-03"
   },
+  "ng/tinubu-signs-constitutional-change-allowing-states-to-2ab7c3": {
+   "s": 69,
+   "on": "2026-12-09"
+  },
   "ng/tinubu-to-sign-state-police-bill-on-tuesday-cae327": {
    "s": 39,
    "on": "2026-12-08"
@@ -279,10 +279,6 @@
   "sd/uae-leaves-sudan-quad-after-peace-priorities-fail-to-win-a5e6f6": {
    "s": 82,
    "on": "2026-12-02"
-  },
-  "sn/faye-allocates-cfa5-billion-for-eastern-senegal-businesses-90e47d": {
-   "s": 79,
-   "on": "2026-11-30"
   },
   "sn/faye-leaves-senegal-s-election-timetable-unclear-777472": {
    "s": 61,
@@ -332,6 +328,10 @@
    "s": 83,
    "on": "2026-12-01"
   },
+  "tg/ghana-suspends-130-mw-peak-allocation-for-togo-and-benin-4d80a3": {
+   "s": 93,
+   "on": "2026-12-09"
+  },
   "tg/paris-court-hears-bollore-case-over-alleged-togo-port-383c52": {
    "s": 57,
    "on": "2026-12-07"
@@ -351,14 +351,6 @@
   "ug/uganda-s-central-bank-pulls-ush1-3-trillion-to-support-a956f0": {
    "s": 85,
    "on": "2026-12-02"
-  },
-  "ug/uganda-s-government-cancels-sgr-railway-contract-leaving-d60c9b": {
-   "s": 88,
-   "on": "2026-11-30"
-  },
-  "ug/ugandan-banks-raise-lending-rates-lifting-costs-for-eee5e7": {
-   "s": 85,
-   "on": "2026-11-30"
   },
   "za/da-s-chabalala-wins-emfuleni-mayoralty-ending-anc-rule-9af727": {
    "s": 87,
@@ -380,6 +372,10 @@
    "s": 97,
    "on": "2026-12-08"
   },
+  "za/transnet-restores-south-africa-s-five-container-terminals-f00240": {
+   "s": 91,
+   "on": "2026-12-09"
+  },
   "zm/comesa-attracts-us-36-billion-in-investment-in-2025-25773e": {
    "s": 56,
    "on": "2026-12-05"
@@ -391,10 +387,6 @@
   "zm/lusaka-court-sets-december-15-ruling-on-opposition-leaders-0f2dca": {
    "s": 81,
    "on": "2026-12-06"
-  },
-  "zm/zambia-and-drc-launch-us-668-million-power-interconnector-2230ec": {
-   "s": 75,
-   "on": "2026-11-30"
   },
   "zw/zimbabwe-cuts-vehicle-and-household-broadcast-licence-fees-ca24c2": {
    "s": 91,
