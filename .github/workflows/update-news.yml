@@ -414,6 +414,10 @@ jobs:
         if: steps.guard.outputs.stale == 'true'
         continue-on-error: true
         shell: pwsh
+        env:
+          # Optional. When set, the newest stories also go through Bing's URL
+          # Submission API (see the script). Empty means IndexNow only.
+          BING_WEBMASTER_API_KEY: ${{ secrets.BING_WEBMASTER_API_KEY }}
         run: |
           # Tells Bing and other IndexNow engines about the homepage and every story
           # from the last 48 hours. Logs the HTTP code; never fails the run.

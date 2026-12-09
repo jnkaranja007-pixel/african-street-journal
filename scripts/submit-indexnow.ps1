@@ -35,6 +35,42 @@ try {
       Write-Host "IndexNow: $(([uri]$endpoint).Host) HTTP $($resp.StatusCode)$why"
     } catch { Write-Host "IndexNow: $(([uri]$endpoint).Host) request failed - $($_.Exception.Message)" }
   }
+
+  # Bing's own URL Submission API. The IndexNow pings do reach Bing (Yandex shares every
+  # ping with it: 1,700 URLs listed in Bing Webmaster Tools by 9 Dec 2026, despite the
+  # 403 above), but on 9 Dec Bing had indexed 195 pages and none of the stories; it
+  # listed them as "Discovered but not crawled", because few sites link here yet. A URL
+  # submitted through this API is fetched within the day. The quota (100 a day on 9 Dec)
+  # is shared with the manual form in Bing Webmaster Tools, so the newest stories go
+  # first. Off until the owner adds the BING_WEBMASTER_API_KEY secret (Bing Webmaster
+  # Tools, Settings, API access). The API wants the key in the query string; it is
+  # never printed.
+  $bingKey = ([string]$env:BING_WEBMASTER_API_KEY) -replace '[^A-Za-z0-9]', ''
+  if ($bingKey) {
+    $api = 'https://ssl.bing.com/webmaster/api.svc/json'
+    $siteParam = [uri]::EscapeDataString("$site/")
+    $left = 0
+    try {
+      $quota = Invoke-RestMethod -Uri "$api/GetUrlSubmissionQuota?siteUrl=$siteParam&apikey=$bingKey" -TimeoutSec 30
+      $left = [int]$quota.d.DailyQuota
+      Write-Host "Bing submission: $left URLs left in today's quota"
+    } catch {
+      Write-Host "Bing submission: quota check failed - $(([string]$_.Exception.Message).Replace($bingKey, '***'))"
+    }
+    # Stories only: the homepage and country pages are already in Bing's index.
+    $fresh = @($urls | Select-Object -Skip 1 -Unique | Select-Object -First $left)
+    if ($fresh.Count) {
+      $bingBody = @{ siteUrl = "$site/"; urlList = $fresh } | ConvertTo-Json -Depth 4
+      try {
+        $resp = Invoke-WebRequest -Uri "$api/SubmitUrlbatch?apikey=$bingKey" -Method Post -ContentType 'application/json; charset=utf-8' -Body $bingBody -TimeoutSec 60 -UseBasicParsing -SkipHttpErrorCheck
+        $why = if ([int]$resp.StatusCode -ge 400) { ' ' + ([string]$resp.Content).Trim().Replace($bingKey, '***') } else { '' }
+        if ($why.Length -gt 220) { $why = $why.Substring(0, 220) }
+        Write-Host "Bing submission: sent $($fresh.Count) stories, HTTP $($resp.StatusCode)$why"
+      } catch {
+        Write-Host "Bing submission: request failed - $(([string]$_.Exception.Message).Replace($bingKey, '***'))"
+      }
+    }
+  }
 } catch {
   Write-Host "IndexNow: request failed - $($_.Exception.Message)"
 }
