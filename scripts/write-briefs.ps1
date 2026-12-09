@@ -2190,7 +2190,9 @@ foreach ($code in $codes) {
   # That makes cross-story fact leakage impossible and lets unchanged assignments hit cache.
   # Two reserves, not one: the WSJ bar and the standards editor both drop stories, and
   # a reserve is only written when an earlier story was dropped.
-  $n    = [Math]::Min($MaxBriefs + 2, [Math]::Max(1, $items.Count))
+  # Big countries carry more stories (Get-NewsCountryExtraSlots in news-ranking.ps1).
+  $maxHere = $MaxBriefs + (Get-NewsCountryExtraSlots $code)
+  $n    = [Math]::Min($maxHere + 2, [Math]::Max(1, $items.Count))
   $briefList = New-Object System.Collections.Generic.List[object]
   $edDropsHere = 0
   # Soft news the editor graded 2 on standards (a forum, a visit, a ceremony): held
@@ -2200,7 +2202,7 @@ foreach ($code in $codes) {
   $storyCacheKeys = @{}
   $lastErr = ''
   for ($i = 0; $i -lt $n; $i++) {
-    if ($briefList.Count -ge $MaxBriefs) { break }
+    if ($briefList.Count -ge $maxHere) { break }
     $it = $items[$i]
     # A report the meter scored low, from one outlet, is the weakest copy in the paper:
     # 37 of the 244 stories on 12 Nov 2026. It still runs where it is all a country has
@@ -2542,20 +2544,20 @@ weekday, write that instead of a month. Do not add facts while repairing.
       }
     }
     $briefList.Add($oneBrief)
-    if ($i -ge $MaxBriefs) { $reserveCandidatesUsed++ }
+    if ($i -ge $maxHere) { $reserveCandidatesUsed++ }
     Start-Sleep -Milliseconds $DelayMs
   }
   # The reserves did not fill the column: the held stories run after all, in the order
   # the meter ranked them.
   foreach ($h in $edHeld) {
-    if ($briefList.Count -ge $MaxBriefs) { break }
+    if ($briefList.Count -ge $maxHere) { break }
     $briefList.Add($h.Brief)
     Add-EditorGrades 'final' $h.Grades
     $editorHeldUsed++
   }
 
   $briefs = if ($briefList.Count -ge $MinBriefs) {
-    @($briefList.ToArray() | Select-Object -First $MaxBriefs)
+    @($briefList.ToArray() | Select-Object -First $maxHere)
   } else { $null }
 
   if (-not $briefs) {

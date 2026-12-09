@@ -685,7 +685,8 @@ foreach ($code in $codes) {
   $eligible = @($scored.ToArray() | Where-Object { $_.score -ge $MinCandidateScore })
   # Today's news only (MaxAgeHours above). An item with no time is kept: the score
   # already marks it down. With nothing recent, the country keeps one older story.
-  $countryLimit = $PerCountry
+  # Big countries rank more candidates for their longer column (Get-NewsCountryExtraSlots).
+  $countryLimit = $PerCountry + (Get-NewsCountryExtraSlots $code)
   if ($MaxAgeHours -gt 0 -and $eligible.Count) {
     $recent = @($eligible | Where-Object { $null -eq $_.ageHours -or [double]$_.ageHours -le $MaxAgeHours })
     if ($recent.Count) {

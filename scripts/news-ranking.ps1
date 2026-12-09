@@ -789,6 +789,21 @@ function Get-ForeignCapitalTerms([string]$Root, [string]$Code) {
   return $out.ToArray()
 }
 
+# Extra stories a big country's page carries, over the desk's default (five stories from
+# six candidates). Until Dec 2026 every country had five, so Nigeria's 230 million people
+# got the same column as the Seychelles' 130,000; on 9 Dec 2026 the feeds held twelve
+# usable candidates for Nigeria, Kenya, South Africa, Ghana and most of the other big
+# countries. The owner approved the extra spend (about 30 stories a day). Seven of the
+# most populous get three more, the next eleven one more. fetch-news.ps1 adds the same
+# number to the candidates it ranks, write-briefs.ps1 to the stories it writes.
+$script:NEWS_COUNTRY_EXTRA_SLOTS = @{
+  ng = 3; et = 3; eg = 3; cd = 3; za = 3; ke = 3; tz = 3
+  gh = 1; ug = 1; dz = 1; ma = 1; sd = 1; ao = 1; mz = 1; ci = 1; cm = 1; mg = 1; ne = 1
+}
+function Get-NewsCountryExtraSlots([string]$Code) {
+  return [int]$script:NEWS_COUNTRY_EXTRA_SLOTS[([string]$Code).ToLowerInvariant()]
+}
+
 # Other names for each country, as the paper's French-, Portuguese- and Spanish-language
 # outlets and its own English copy write them. data/sources.json has one English name per
 # country (and match terms for some), so on 4 Nov 2026 Folha 8's Ebola count "NA
