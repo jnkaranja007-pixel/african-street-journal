@@ -206,6 +206,11 @@ function Invoke-Translate($items, [string]$key) {
 }
 
 try {
+  # Left for the workflow when the model turns this language away (HTTP 503 twice), so it
+  # can come back to it once the other languages are done (9 Dec 2026: Swahili and Arabic
+  # got nothing at 18:00 UTC while Somali and Zulu, a few minutes later, got through).
+  $overloadMark = Join-Path ([IO.Path]::GetTempPath()) "asj-translate-overload-$Lang"
+  Remove-Item -LiteralPath $overloadMark -ErrorAction SilentlyContinue
   $key = ([string]$env:GEMINI_API_KEY).Trim()
   if (-not $key -and -not $DryRun) { Write-Host "$tag GEMINI_API_KEY not set; no translations."; exit 0 }
 
@@ -250,7 +255,7 @@ try {
       # row means the model is down or overloaded (24 Nov 2026: HTTP 503 all day), so stop
       # here and leave the time to the other languages instead of burning the whole budget.
       $failsInRow++
-      if ($failsInRow -ge 2) { Write-Host "$tag two requests in a row failed; stopping this language for this run"; break }
+      if ($failsInRow -ge 2) { Write-Host "$tag two requests in a row failed; stopping this language for this run"; [IO.File]::WriteAllText($overloadMark, 'overloaded'); break }
       continue
     }
     $failsInRow = 0

@@ -69,6 +69,22 @@ jobs:
               ./scripts/build-lang-data.ps1 -Lang $l
             } catch { Write-Host "::warning::[$l] $($_.Exception.Message)" }
           }
+          # Second pass. Gemini's HTTP 503 comes and goes: on 9 Dec 2026 Swahili and Arabic
+          # were turned away at 18:00 UTC while Somali and Zulu got through minutes later. A
+          # language that stopped for that (translate-briefs.ps1 leaves a mark) gets what
+          # time is left once the others are done.
+          foreach ($l in ($env:LANGS -split '\s+' | Where-Object { $_ })) {
+            $mark = Join-Path ([IO.Path]::GetTempPath()) "asj-translate-overload-$l"
+            if (-not (Test-Path $mark)) { continue }
+            $left = [int][Math]::Floor($total - $clock.Elapsed.TotalMinutes)
+            if ($left -lt 5) { Write-Host "[$l] model was busy; no time left for a second try"; break }
+            Write-Host "[$l] model was busy earlier; second try with $([Math]::Min([int]$env:MINUTES, $left)) minute(s)"
+            try {
+              ./scripts/translate-briefs.ps1 -Lang $l -Minutes ([Math]::Min([int]$env:MINUTES, $left))
+              ./scripts/build-lang-pages.ps1 -Lang $l
+              ./scripts/build-lang-data.ps1 -Lang $l
+            } catch { Write-Host "::warning::[$l] $($_.Exception.Message)" }
+          }
           exit 0
 
       - name: Publish
