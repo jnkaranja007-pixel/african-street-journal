@@ -45,6 +45,10 @@ Worker -> Settings -> Trigger events (Cron Triggers) -> Add, twice:
 The next morning, open https://github.com/jnkaranja007-pixel/african-street-journal/actions/workflows/update-news.yml.
 The run should say **workflow_dispatch** and start at 01:40 UTC, not hours later. Its
 summary page shows "Written at ... in Nairobi". If nothing ran, the Worker's Logs tab
-says why (a wrong or expired token shows as "GitHub answered 401").
+says why (a wrong or expired token shows as "GitHub answered 401"). The cron events
+page says "Success" even when the desk was not started, because the Worker catches
+the error and logs it; read the Logs, not the cron list. "Invalid header value" meant
+a newline or space had been pasted with the token (18 Nov - 9 Dec 2026); the Worker
+now drops anything that cannot be part of a token.
 
 When the token expires, make a new one (step 1) and replace the secret (step 3).

@@ -15,11 +15,17 @@ const REPO = 'jnkaranja007-pixel/african-street-journal';
 const WORKFLOW = 'update-news.yml';
 
 async function startDesk(env) {
-  if (!env.GITHUB_TOKEN) throw new Error('GITHUB_TOKEN secret is not set');
+  // The token is pasted by hand into the Cloudflare secret box, and a newline or space
+  // carried in with it makes fetch refuse the header ("Invalid header value") before
+  // anything is sent: from 18 Nov to 9 Dec 2026 every cron fired, reported Success and
+  // started nothing. GitHub tokens are only letters, digits and underscores, so
+  // anything else is dropped.
+  const token = String(env.GITHUB_TOKEN || '').replace(/[^A-Za-z0-9_]/g, '');
+  if (!token) throw new Error('GITHUB_TOKEN secret is not set');
   const res = await fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + WORKFLOW + '/dispatches', {
     method: 'POST',
     headers: {
-      Authorization: 'Bearer ' + env.GITHUB_TOKEN,
+      Authorization: 'Bearer ' + token,
       Accept: 'application/vnd.github+json',
       'X-GitHub-Api-Version': '2022-11-28',
       'User-Agent': 'asj-desk-trigger',
