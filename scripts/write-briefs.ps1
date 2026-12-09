@@ -1596,9 +1596,13 @@ $script:rankFailures = 0
 $script:rankReordered = 0
 # Story numbers whose dek the editor read as a different event from its headline.
 $script:rankMismatch = @()
+# Story numbers the editor read as the same event as another, better story in the column.
+$script:rankDuplicate = @()
+$script:rankDuplicatesDropped = 0
 function Invoke-CountryRanking([string]$CountryName, $Stories) {
   $n = @($Stories).Count
   $script:rankMismatch = @()
+  $script:rankDuplicate = @()
   if ($n -lt 2) { return $null }
   $route = $null
   if ($script:rewriteRoute -and -not $script:rewriteRoute.dead) { $route = $script:rewriteRoute }
@@ -1628,7 +1632,14 @@ more about the event in its own headline. If one is about a different event (hea
 a politician attacks the president; summary: the country nears the end of an outbreak),
 list its number under "mismatch". Most days there are none.
 
-Return ONLY a JSON object: {"order":[<the story numbers, most important first>],"mismatch":[<story numbers, or none>]}
+Last, two stories may report the same event: the same decision, vote, result, ruling,
+match, announcement or incident, from two outlets or two angles ("police urge calm as
+the trial opens" and "police urge calm before the trial"). Two different events on one
+subject are not the same event: two days of one trial, a budget vote and a budget
+complaint, two attacks. For each pair that is the same event, list the number of the
+story that tells less under "duplicate". Most days there are none.
+
+Return ONLY a JSON object: {"order":[<the story numbers, most important first>],"mismatch":[<story numbers, or none>],"duplicate":[<story numbers, or none>]}
 "@
   $body = [ordered]@{
     model = $route.model
@@ -1668,6 +1679,13 @@ Return ONLY a JSON object: {"order":[<the story numbers, most important first>],
     }
     # An editor that flags most of a column has misread the task; act on none of it.
     if ($flagged.Count -and $flagged.Count -le [Math]::Max(1, [int][Math]::Floor($n / 2))) { $script:rankMismatch = $flagged.ToArray() }
+    # Same rule for duplicates, and the column always keeps at least one story.
+    $dupes = New-Object System.Collections.Generic.List[int]
+    foreach ($v in @(($m.Value | ConvertFrom-Json).duplicate)) {
+      $idx = -1
+      if ([int]::TryParse([string]$v, [ref]$idx) -and $idx -ge 0 -and $idx -lt $n -and -not $dupes.Contains($idx)) { $dupes.Add($idx) }
+    }
+    if ($dupes.Count -and $dupes.Count -le [int][Math]::Floor($n / 2)) { $script:rankDuplicate = $dupes.ToArray() }
     # A story the answer left out keeps its place after the ones it ranked.
     for ($k = 0; $k -lt $n; $k++) { if (-not $order.Contains($k)) { $order.Add($k) } }
     return $order.ToArray()
@@ -2806,6 +2824,18 @@ weekday, write that instead of a month. Do not add facts while repairing.
       $deksRepaired++
     }
   }
+  # The weaker of two stories on one event leaves the column. The feed clusters were
+  # separate, so both were written: on 9 Dec 2026 Comoros ran "Comoros airport manager
+  # fails to ease staff tensions" and "Airport manager's lawyer denies calling Comorian
+  # staff incompetent", and the 30 days before had about ten such pairs ("Mozambique
+  # police urge calm as ... Mondlane goes on trial" over "... before Mondlane trial").
+  if ($rankOrder -and @($script:rankDuplicate).Count) {
+    foreach ($di in @($script:rankDuplicate)) {
+      Write-Host ('      [rank] {0}: dropped, same event as another story: "{1}"' -f $code, [string]$clean[$di]['headline']) -ForegroundColor DarkYellow
+      $script:rankDuplicatesDropped++
+    }
+    $rankOrder = @($rankOrder | Where-Object { @($script:rankDuplicate) -notcontains $_ })
+  }
   if ($rankOrder) {
     $scoresDesc = @($cleanRanked.ToArray() | ForEach-Object { $_.score } | Sort-Object -Descending)
     $prevScore = $null
@@ -2824,8 +2854,8 @@ weekday, write that instead of a month. Do not add facts while repairing.
   }
   $result[[string]$code] = $cleanSorted.ToArray()
   $frontNames[[string]$code] = $name
-  $stories += $clean.Count
-  Write-Host ("  {0}  {1,-30} {2} on-site stories" -f $code, $name, $clean.Count) -ForegroundColor Green
+  $stories += $cleanSorted.Count
+  Write-Host ("  {0}  {1,-30} {2} on-site stories" -f $code, $name, $cleanSorted.Count) -ForegroundColor Green
   Start-Sleep -Milliseconds $DelayMs
 }
 
@@ -2895,6 +2925,7 @@ $metrics = [ordered]@{
   apiCalls = $apiCalls
   countriesRanked = $script:rankCalls - $script:rankFailures
   countryRankFailures = $script:rankFailures
+  sameEventDropped = $script:rankDuplicatesDropped
   frontPageStories = $frontPicked
   frontPageFailures = $script:frontFailures
   countriesReorderedByRanking = $script:rankReordered

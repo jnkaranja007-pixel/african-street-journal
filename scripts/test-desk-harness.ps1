@@ -95,7 +95,12 @@ $responder = {
     # The stand-in editor also reads the council story's dek as a different event.
     $off = @()
     foreach ($rm in [regex]::Matches($PromptText, '(?m)^\[(\d+)\] ([^\r\n]+)')) { if ($rm.Groups[2].Value -match 'council adopts') { $off += [int]$rm.Groups[1].Value } }
-    return ([ordered]@{ order = @($found | Sort-Object r | ForEach-Object { $_.i }); mismatch = $off } | ConvertTo-Json -Compress)
+    # In the same-event run it also reads one story as a repeat of another.
+    $dup = @()
+    if ($env:ASJ_HARNESS_DUP) {
+      foreach ($rm in [regex]::Matches($PromptText, '(?m)^\[(\d+)\] ([^\r\n]+)')) { if ($rm.Groups[2].Value -match $env:ASJ_HARNESS_DUP) { $dup += [int]$rm.Groups[1].Value } }
+    }
+    return ([ordered]@{ order = @($found | Sort-Object r | ForEach-Object { $_.i }); mismatch = $off; duplicate = $dup } | ConvertTo-Json -Compress)
   }
   # The dek rewrite for a story the editor flagged (Get-RepairedDek).
   if ($PromptText -match 'WRITE THE SUMMARY LINE') {
@@ -285,8 +290,11 @@ $silentLogPath = Join-Path $tmp 'writer-silent.log'
 $editorOutPath = Join-Path $tmp 'out-editor.json'
 $editorMetricsPath = Join-Path $tmp 'metrics-editor.json'
 $editorLogPath = Join-Path $tmp 'writer-editor.log'
+$dupOutPath = Join-Path $tmp 'out-dup.json'
+$dupMetricsPath = Join-Path $tmp 'metrics-dup.json'
+$dupLogPath = Join-Path $tmp 'writer-dup.log'
 $saved = @{}
-foreach ($k in 'ASJ_OPENROUTER_URL','OPENROUTER_API_KEY','GEMINI_API_KEY','ASJ_PROVIDER','ASJ_MODEL','ASJ_FALLBACK_MODELS','ASJ_REWRITE_MODEL','ASJ_EDITOR_MODEL','ASJ_EDITOR_REVISE') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
+foreach ($k in 'ASJ_OPENROUTER_URL','OPENROUTER_API_KEY','GEMINI_API_KEY','ASJ_PROVIDER','ASJ_MODEL','ASJ_FALLBACK_MODELS','ASJ_REWRITE_MODEL','ASJ_EDITOR_MODEL','ASJ_EDITOR_REVISE','ASJ_HARNESS_DUP') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
 try {
   $env:ASJ_OPENROUTER_URL = "http://127.0.0.1:$port/"
   $env:OPENROUTER_API_KEY = 'stand-in-key'
@@ -330,6 +338,14 @@ try {
   $editorExit = $LASTEXITCODE
   $editorRequests = @($log.requests)[$beforeEditor..($log.requests.Count - 1)]
   $editorPrompts = @($log.prompts)[$beforeEditor..($log.prompts.Count - 1)]
+  # And with the ranking editor reading the ambulance story as a repeat of another.
+  $env:ASJ_EDITOR_MODEL = 'none'
+  $env:ASJ_EDITOR_REVISE = $null
+  $env:ASJ_HARNESS_DUP = 'ambulances'
+  & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $dupOutPath `
+    -MetricsFile $dupMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $dupLogPath
+  $dupExit = $LASTEXITCODE
+  $env:ASJ_HARNESS_DUP = $null
 } finally {
   foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
   $listener.Stop()
@@ -451,6 +467,21 @@ try {
   Assert-Harness 'soft news is held for a reserve, and runs when the country would be short' ($edById.ContainsKey('fert') -and [int]$edMetrics.editorHeldSoft -eq 1 -and [int]$edMetrics.editorHeldSoftUsed -eq 1 -and (Get-Content $editorLogPath -Raw) -match 'held as soft news') ("held {0} used {1}" -f $edMetrics.editorHeldSoft, $edMetrics.editorHeldSoftUsed)
   Assert-Harness 'the final grades are higher than the first' ([double]$edMetrics.editorGradesFinal.context -gt [double]$edMetrics.editorGradesFirst.context) ("context {0} -> {1}" -f $edMetrics.editorGradesFirst.context, $edMetrics.editorGradesFinal.context)
   Assert-Harness 'the editor run spends nothing on the writer that the plain run did not, beyond the two rewrites' ([int]$edMetrics.apiCalls -le [int]$metrics.apiCalls + 2) ("calls {0} against {1}" -f $edMetrics.apiCalls, $metrics.apiCalls)
+
+  # 9 Dec 2026: Comoros ran two stories on one airport row.
+  Write-Host '[harness] two stories on one event' -ForegroundColor Cyan
+  $script:logPath = $dupLogPath
+  if ($dupExit -ne 0) { Get-Content $dupLogPath | Select-Object -Last 30 | ForEach-Object { Write-Host "    $_" } }
+  Assert-Harness 'writer exits cleanly' ($dupExit -eq 0) "exit $dupExit"
+  $dupStories = @(([IO.File]::ReadAllText($dupOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx)
+  $dupMetrics = [IO.File]::ReadAllText($dupMetricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $dupIds = @($dupStories | ForEach-Object { [string]$_.articleId })
+  Assert-Harness 'the story the ranking reads as a repeat leaves the column; the rest keep their order' (($dupIds -join ',') -eq 'cholera,fert,tele,port,budget' -and [int]$dupMetrics.sameEventDropped -eq 1 -and [int]$dupMetrics.storiesWritten -eq 5 -and (Get-Content $dupLogPath -Raw) -match 'same event as another story') ("order {0}; dropped {1}; written {2}" -f ($dupIds -join ','), $dupMetrics.sameEventDropped, $dupMetrics.storiesWritten)
+  $dupScores = @($dupStories | ForEach-Object { [double]$_.selectionScore })
+  $dupDown = $true
+  for ($k = 1; $k -lt $dupScores.Count; $k++) { if ($dupScores[$k] -ge $dupScores[$k - 1]) { $dupDown = $false } }
+  Assert-Harness 'the column''s scores still fall in its order' ($dupDown -and [int]$dupStories[2].countryRank -eq 3) ($dupScores -join ',')
+  Assert-Harness 'the plain run dropped nothing as a repeat' ([int]$metrics.sameEventDropped -eq 0)
   Write-Host "[harness] OK - $passed checks"
 } finally {
   Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
