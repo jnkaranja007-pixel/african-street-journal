@@ -522,6 +522,11 @@ foreach ($case in @(
   @('bf', 'prizes of 2 000 000 FCFA and FCFA 1 000 000; a chick costs 1 050 F CFA', 'prizes of CFA2,000,000 and CFA1,000,000; a chick costs CFA1,050'),
   @('ga', 'setting the budget at 18 CFA466,1 billion; receiving 2 000 CFA000; costs 1 CFA350', 'setting the budget at CFA18,466.1 billion; receiving CFA2,000,000; costs CFA1,350'),
   @('ci', 'on 26 November 2026, 500 CFA francs and grade 5 pupils', 'on 26 November 2026, CFA500 and grade 5 pupils'),
+  @('ci', 'a 2027 budget of 18 466,1 milliards FCFA', 'a 2027 budget of CFA18,466.1 billion'),
+  @('sn', 'flags 21,04 milliards of CFA francs missing', 'flags CFA21.04 billion missing'),
+  @('cm', 'after CFA franc 124.5 billion in lost revenue', 'after CFA124.5 billion in lost revenue'),
+  @('bi', 'Storms destroy 2 052 homes in 2026 and 96 386 learners; E400 000', 'Storms destroy 2,052 homes in 2026 and 96,386 learners; E400,000'),
+  @('sn', 'Senegal hosts 2026 100 delegates', 'Senegal hosts 2026 100 delegates'),
   @('ao', 'Angola signs 1.45 billion de dolares in financing; 300 million de dolares norte-americanos', 'Angola signs US$1.45 billion in financing; US$300 million')
 )) {
   $got = ConvertTo-HouseFigures $case[1] $case[0]

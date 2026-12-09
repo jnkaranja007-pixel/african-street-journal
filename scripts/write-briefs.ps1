@@ -2571,7 +2571,8 @@ weekday, write that instead of a month. Do not add facts while repairing.
 
     $headline = ([string]$b.headline).Trim()
     if ($headline.Length -gt 100) { $rejectReasons.Add('headline over 100 chars'); continue }
-    if ($headline.Length -gt 90) { $headline = $headline.Substring(0, 87).TrimEnd() + '...' }
+    # 91-100 characters run whole. Cutting them at 87 with "..." printed headlines that
+    # stopped mid-word ("displace tens of t...", 9 Dec 2026); over 100 is refused above.
     $dek = ([string]$b.dek).Trim()
     if (-not $dek) { $rejectReasons.Add('invalid dek'); continue }
     $dek = Limit-DeskSentence $dek 180

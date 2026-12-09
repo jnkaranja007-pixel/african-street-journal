@@ -20,7 +20,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'story-shape.ps1')
 
-$sp = '[ ' + [char]0x00a0 + [char]0x202f + ']'
+$sp = '[ ' + [char]0x00a0 + [char]0x2009 + [char]0x202f + ']'
 $broken = @(
   # "18 CFA466,1 billion", "2 000 CFA000", "1 CFA350"
   ('(?<![\d.,])\d{1,3}(?:' + $sp + '\d{3})*' + $sp + 'CFA\d{3}(?:,\d{1,2})?(?!\d)'),
@@ -29,7 +29,15 @@ $broken = @(
   # "25,1 %", "466,1 billion"
   '(?<![\d.,])\d+,\d{1,2}(?!\d)\s?(?:%|million\b|billion\b|trillion\b)',
   # "1.45 billion de dolares" (30 Nov 2026), with or without the accent
-  ('(?<![\d.,])\d[\d.,]*(?:\s(?:million|billion|trillion))?\s+de\s+d[o' + [string][char]0x00F3 + ']lares(?:\s+(?:norte-)?americanos|\s+estadunidenses)?(?![\p{L}])')
+  ('(?<![\d.,])\d[\d.,]*(?:\s(?:million|billion|trillion))?\s+de\s+d[o' + [string][char]0x00F3 + ']lares(?:\s+(?:norte-)?americanos|\s+estadunidenses)?(?![\p{L}])'),
+  # "18 466,1 milliards FCFA", "21,04 milliards of CFA francs" (9 Dec 2026)
+  ('(?<![\d.,])\d{1,3}(?:' + $sp + '\d{3})*(?:,\d{1,2})?' + $sp + 'milliards?\b(?:\s+(?:of|de)\s+(?:CFA\s+francs?|FCFA|F\s?CFA|CFAF)|' + $sp + '(?:FCFA|F\s?CFA|CFAF))?'),
+  # "CFA franc 124.5 billion"
+  '(?<![\p{L}\p{N}])CFA\s+francs?\s+\d[\d.,]*(?:\s(?:million|billion|trillion))?',
+  # "2 052 homes", "96 386 learners"; never a phone number ("0800 722 203")
+  ('(?<![\d.,])(?<!\d' + $sp + ')\d{1,3}(?:' + $sp + '\d{3})+(?!\d|,\d)(?!' + $sp + '\d)'),
+  # "5,998.5 billion de francs CFA", "3,164 billion de dinars"
+  '\d\s(?:million|billion|trillion)\s+de\s+(?:francs?\s+CFA|\p{Ll}+)'
 )
 $any = '(?:' + ($broken -join '|') + ')'
 

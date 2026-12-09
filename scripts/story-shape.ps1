@@ -775,7 +775,12 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
   # billion" and "2 000 CFA000" (23-29 Nov 2026), so a spaced amount is taken whole and
   # written the paper's way (18,466.1; 2,000,000). The first rule mends text already
   # printed that way.
-  $sp = '[ \u00a0\u202f]'
+  $sp = '[ \u00a0\u2009\u202f]'
+  # French magnitude words left in English ("18 466,1 milliards FCFA", "21,04 milliards of
+  # CFA francs", 9 Dec 2026), and the currency named after its amount or before it in words.
+  $out = [regex]::Replace($out, '(\d)' + $sp + 'milliards?\b', '$1 billion')
+  $out = [regex]::Replace($out, '(\d[\d.,]*\s(?:million|billion|trillion))\s+(?:of|de)\s+(?:CFA\s+francs?|FCFA|F\s?CFA|CFAF)(?![\p{L}\p{N}])', '$1 CFA')
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])CFA\s+francs?\s+(?=\d)', 'CFA')
   $spaced = '(\d{1,3}(?:' + $sp + '\d{3})+(?:,\d{1,2})?)(?!\d)'
   $fix = { param($v) (($v -replace ',(\d{1,2})$', '.$1') -replace $sp, ',') }
   $out = [regex]::Replace($out, '(?<![\d.,])(\d{1,3}(?:' + $sp + '\d{3})*)' + $sp + 'CFA(\d{3}(?:,\d{1,2})?)(?!\d)', {
@@ -787,6 +792,15 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
   # never an English thousands group.
   $out = [regex]::Replace($out, '(?<![\d.,])(\d+),(\d{1,2})(?=\s?(?:%|million\b|billion\b|trillion\b))', '$1.$2')
   $out = [regex]::Replace($out, '(\d)\s+%', '$1%')
+  # Any other French-spaced count ("2 052 homes", "96 386 learners", "E400 000") takes
+  # English commas. A group starts after a non-digit and has one to three digits, so a
+  # year before a number never joins it; one that follows another number and a space is
+  # left alone, which keeps phone numbers ("0800 722 203", "01 50 179 179") as written.
+  $out = [regex]::Replace($out, '(?<![\d.,])(?<!\d' + $sp + ')(\d{1,3}(?:' + $sp + '\d{3})+)(?!\d|,\d)(?!' + $sp + '\d)', { param($m) $m.Groups[1].Value -replace $sp, ',' })
+  # "billion de dinars", "billion de francs CFA": the French "de" left between an English
+  # magnitude and its currency.
+  $out = [regex]::Replace($out, '(\d[\d.,]*\s(?:million|billion|trillion))\s+de\s+francs?\s+CFA(?![\p{L}\p{N}])', 'CFA$1')
+  $out = [regex]::Replace($out, '(\d\s(?:million|billion|trillion))\s+de\s+(?=\p{Ll})', '$1 ')
   $amount = '(\d[\d.,]*(?:\s(?:million|billion|trillion))?)'
   $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])(?:CFAF|FCFA|F\s?CFA|CFA)\s?(?=\d)', 'CFA')
   $out = [regex]::Replace($out, $amount + '\s?(?:FCFA|F\s?CFA|CFAF|CFA\s+francs?|CFA)(?![\p{L}\p{N}])', 'CFA${1}')
