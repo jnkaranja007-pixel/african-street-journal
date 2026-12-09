@@ -50,6 +50,9 @@ $script:EDITION_PATHS = @(
   'data/briefs.js','data/briefs-full.js','data/briefs-state.json','data/archive','data/earlier','data/ask-archive.json','topics','digest',
   'sitemap.xml','news-sitemap.xml','feed.xml','robots.txt','static-pages.css','404.html',
   'about','privacy','contact','corrections','methods','countries','data/fx-history.json',
+  # The week-ahead page (Dec 2026) was built every run but never published until it was
+  # listed here: every page linked to a 404.
+  'week-ahead',
   # The front page's top-story blocks (build-home-front.ps1, 4 Dec 2026). Only those two
   # blocks change; a hand edit elsewhere in index.html merges on the rebase.
   'index.html'
