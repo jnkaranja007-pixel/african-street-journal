@@ -19,7 +19,7 @@ How it stays honest:
 
 If the Worker is down, busy or not configured, the panel shows the story list as before.
 
-Deployed 1 Dec 2026 as `asj-ask` at https://asj-ask.jnkaranja007.workers.dev/ask. It was pasted into the dashboard
+Deployed 1 Dec 2026 as `asj-ask`; since 10 Dec 2026 the site calls it at https://ask.africanstreetjournal.com/ask (a Custom Domain on the Worker, so the page no longer shows the account name in a workers.dev address). It was pasted into the dashboard
 from this file, so after a change here, paste it again (Edit code > Deploy).
 
 ## Deploy (about ten minutes, no Node needed)
