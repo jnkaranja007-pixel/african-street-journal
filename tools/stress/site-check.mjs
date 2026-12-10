@@ -76,7 +76,16 @@ for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 
     const ids = await pg.evaluate(() => paths.map(p => p.id));
     for (const id of ids) for (const route of ['', '/signals', '/investors', '/farmers', '/diaspora', '/atlas']) {
       await pg.evaluate(h => { location.hash = h; }, '#/' + id + route); await pg.waitForTimeout(120);
-      const txt = await pg.evaluate(() => (document.getElementById('country-view') || document.body).innerText);
+      // The stories' own words are left out: on 10 Dec 2026 a real headline ("Nigeria's
+      // remittance reforms remain undefined in report") failed this check.
+      const txt = await pg.evaluate(() => {
+        let t = (document.getElementById('country-view') || document.body).innerText;
+        const briefs = (typeof AI_BRIEFS !== 'undefined' ? AI_BRIEFS : null) || (window.UNITED_AFRICA_BRIEFS || {}).byCountry || {};
+        for (const list of Object.values(briefs)) for (const s of Array.isArray(list) ? list : []) {
+          for (const k of ['headline', 'dek', 'why']) if (s && typeof s[k] === 'string' && s[k]) t = t.split(s[k]).join(' ');
+        }
+        return t;
+      });
       for (const bad of ['NaN', 'undefined', 'Infinity', '[object Object]']) if (txt.includes(bad)) fail(id + route + ' shows "' + bad + '"');
     }
   }
