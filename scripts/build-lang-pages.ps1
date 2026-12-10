@@ -218,7 +218,15 @@ function Get-LangPhoto($r) {
   if (-not $T.photoFile) { return '' }
   $enPage = Join-Path $root "$($r.code)\$($r.slug)\index.html"
   if (-not (Test-Path $enPage)) { return '' }
-  $m = $photoFigure.Match([IO.File]::ReadAllText($enPage, [Text.Encoding]::UTF8))
+  $enHtml = [IO.File]::ReadAllText($enPage, [Text.Encoding]::UTF8)
+  # An English story that moved to a new address leaves a redirect; its picture is there.
+  $mv = [regex]::Match($enHtml, '<meta http-equiv="refresh" content="0; url=https?://[^/"]+/([a-z]{2})/([^/"]+)/"')
+  if ($mv.Success) {
+    $enPage = Join-Path $root "$($mv.Groups[1].Value)\$($mv.Groups[2].Value)\index.html"
+    if (-not (Test-Path $enPage)) { return '' }
+    $enHtml = [IO.File]::ReadAllText($enPage, [Text.Encoding]::UTF8)
+  }
+  $m = $photoFigure.Match($enHtml)
   if (-not $m.Success) { return '' }
   $cls = $m.Groups[1].Value; $src = $m.Groups[2].Value; $cap = $m.Groups[6].Value
   $img = "<img src=""$src"" width=""$($m.Groups[3].Value)"" height=""$($m.Groups[4].Value)"" alt=""{ALT}"" loading=""lazy"" decoding=""async"">"
@@ -365,6 +373,52 @@ foreach ($r in $all) {
   if ($new -ne $text) { [IO.File]::WriteAllText($file, $new, $utf8); $relFixed++ }
 }
 if ($relFixed) { Write-Host "[lang] $Lang : removed links to taken-down stories from $relFixed pages" }
+
+# Older pages get their picture too (10 Dec 2026, owner): pages written before pictures came to
+# the language editions had none, and the ones written earlier that day had it above the
+# opening paragraph. The translation of an older story is no longer in the store, so the page
+# is not rebuilt: the English page's picture is put after its opening paragraph in place.
+# Every story page on disk, not only those in data/pages-<lang>.json: about 1,600 Arabic pages
+# from November were live but missing from that list (written while the 21 Nov date bug lost
+# entries), and they need their picture as much.
+$figRe = [regex]'\n?<figure class="photo[^"]*">.*?</figure>'
+$picFixed = 0
+$onDisk = @(Get-ChildItem -Path $langRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^[a-z]{2}$' } |
+  ForEach-Object { $cc = $_.Name; Get-ChildItem -Path $_.FullName -Directory | ForEach-Object { [pscustomobject]@{ code = $cc; slug = $_.Name } } })
+foreach ($r in $onDisk) {
+  $file = Join-Path (Join-Path (Join-Path $langRoot $r.code) $r.slug) 'index.html'
+  if (-not (Test-Path $file)) { continue }
+  $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+  if ($text.IndexOf('name="asj-story"') -lt 0) { continue }
+  # The story's own header, not the masthead's: the dek before it is no opening paragraph.
+  $sh = $text.IndexOf('<header class="story-head"')
+  if ($sh -lt 0) { continue }
+  $head = $text.IndexOf('</header>', $sh)
+  if ($head -lt 0) { continue }
+  # A picture placed inside the header (an earlier version of this pass) is moved too.
+  $text0 = $text
+  $inHead = $figRe.Match($text, $sh, $head - $sh)
+  if ($inHead.Success) {
+    $text = $text.Remove($inHead.Index, $inHead.Length)
+    $head = $text.IndexOf('</header>', $sh)
+  }
+  $fig = $text.IndexOf('<figure class="photo', $head)
+  $lead = $text.IndexOf('</p>', $head)
+  if ($fig -ge 0 -and $lead -ge 0 -and $fig -gt $lead) { continue }
+  $photo = Get-LangPhoto $r
+  if (-not $photo) { continue }
+  $body = $text.Substring($head)
+  $body = $figRe.Replace($body, '', 1)
+  $at = $body.IndexOf('</p>')
+  if ($at -lt 0) { continue }
+  $new = $text.Substring(0, $head) + $body.Insert($at + 4, "`n" + $photo)
+  if ($new.IndexOf('asj-lite') -lt 0) {
+    $hl = $new.IndexOf('<link rel="alternate" hreflang="en"')
+    if ($hl -ge 0) { $new = $new.Insert($hl, $photoLite + "`n") }
+  }
+  if ($new -ne $text0) { [IO.File]::WriteAllText($file, $new, $utf8); $picFixed++ }
+}
+if ($picFixed) { Write-Host "[lang] $Lang : added the picture to $picFixed older pages" }
 
 # --- country pages -------------------------------------------------------------------
 function Get-ListPage([string]$title, [string]$dek, [string]$url, [string]$enUrl, [string]$crumb, [string]$bodyHtml) {

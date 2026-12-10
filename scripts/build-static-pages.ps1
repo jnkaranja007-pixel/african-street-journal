@@ -1168,6 +1168,65 @@ function Get-StoryPhotoHtml($Photo) {
   return "<figure class=""photo""><img src=""$BaseUrl/$($Photo.file)"" width=""720"" height=""405"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"">" +
     "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject). $by</figcaption></figure>"
 }
+
+# A kept page no archived edition carries is not rebuilt (above), so on 10 Dec 2026 about
+# 3,200 October and November pages still had no picture. The owner wants every story
+# illustrated: such a page gets its picture in place, chosen as a new page's would be from
+# its headline, summary and topic, and put after the opening paragraph.
+$photoHeadScript = "<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))document.documentElement.className+=' asj-lite'})()</script>"
+$keptPhotoAdded = 0
+# A kept page that is never rebuilt and has its picture above the opening paragraph (179 on
+# 10 Dec) has it moved below, as on a new page.
+$keptPhotoMoved = 0
+$figLine = [regex]'\n?<figure class="photo[^"]*">.*?</figure>'
+foreach ($p in $pagesOnDisk) {
+  if (-not $p.dir) { continue }
+  $pageFile = Join-Path $p.dir 'index.html'
+  if (-not (Test-Path $pageFile)) { continue }
+  $html = [IO.File]::ReadAllText($pageFile, [Text.Encoding]::UTF8)
+  $sh = $html.IndexOf('<header class="story-head"')
+  if ($sh -lt 0) { continue }
+  $he = $html.IndexOf('</header>', $sh)
+  if ($he -lt 0) { continue }
+  $fig = $html.IndexOf('<figure class="photo')
+  if ($fig -ge 0) {
+    $lead = $html.IndexOf('</p>', $he)
+    if ($lead -lt 0 -or $fig -gt $lead) { continue }
+    $fm = $figLine.Match($html, [Math]::Max(0, $fig - 1))
+    if (-not $fm.Success) { continue }
+    $figHtml = $fm.Value.TrimStart("`n")
+    $rest = $html.Remove($fm.Index, $fm.Length)
+    $he2 = $rest.IndexOf('</header>', $rest.IndexOf('<header class="story-head"'))
+    $lead = $rest.IndexOf('</p>', $he2)
+    if ($lead -lt 0) { continue }
+    [IO.File]::WriteAllText($pageFile, $rest.Insert($lead + 4, "`n" + $figHtml), (New-Object Text.UTF8Encoding($false)))
+    $keptPhotoMoved++
+    continue
+  }
+  if (-not $p.code) { continue }
+  $headBlock = $html.Substring($sh, $he - $sh)
+  $h1 = [regex]::Match($headBlock, '<h1>(.*?)</h1>')
+  if (-not $h1.Success) { continue }
+  $headline = [Net.WebUtility]::HtmlDecode($h1.Groups[1].Value)
+  $dk = [regex]::Match($headBlock, '<p class="dek">(.*?)</p>')
+  $dek = if ($dk.Success) { [Net.WebUtility]::HtmlDecode($dk.Groups[1].Value) } else { '' }
+  $tp = [regex]::Match($headBlock, '<div class="meta">.*?/topics/[^"]*">([^<]+)</a>')
+  $topic = if ($tp.Success) { [Net.WebUtility]::HtmlDecode($tp.Groups[1].Value) } else { '' }
+  $country = if ($info[$p.code]) { [string]$info[$p.code].name } else { '' }
+  $photo = Get-StoryPhoto $p.code $headline $dek $country $topic
+  if (-not $photo -or -not (Test-Path (Join-Path $root $photo.file))) { continue }
+  $lead = $html.IndexOf('</p>', $he)
+  if ($lead -lt 0) { continue }
+  $new = $html.Insert($lead + 4, "`n" + (Get-StoryPhotoHtml $photo))
+  if ($new.IndexOf('asj-lite') -lt 0) {
+    $hl = $new.IndexOf('<link rel="alternate" hreflang="en"')
+    if ($hl -lt 0) { $hl = $new.IndexOf('</head>') }
+    if ($hl -ge 0) { $new = $new.Insert($hl, $photoHeadScript + "`n") }
+  }
+  [IO.File]::WriteAllText($pageFile, $new, (New-Object Text.UTF8Encoding($false)))
+  $keptPhotoAdded++
+}
+if ($keptPhotoAdded -or $keptPhotoMoved) { Write-Host "[static] kept pages: a picture added to $keptPhotoAdded, moved below the opening paragraph on $keptPhotoMoved" -ForegroundColor DarkGray }
 $threadPages = 0
 $threadInv = [Globalization.CultureInfo]::InvariantCulture
 function Format-ThreadDay([string]$Day) {
