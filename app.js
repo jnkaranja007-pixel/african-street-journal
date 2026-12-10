@@ -1305,12 +1305,15 @@ if (editionLineEl && AI_BRIEFS_AT) {
           question,
           history: history.slice(-2),
           lang: LANG ? LANG.code : 'en',
+          // The edition's date: a story in it is today's news even when its outlet reported it
+          // the day before (10 Dec 2026: Barrow's win, filed 8 Dec, led the 9 Dec edition).
+          edition: String(AI_BRIEFS_AT || '').slice(0, 10),
           pick: !!pick,
           // A question with no country, topic or subject of its own: the list is the paper's
           // ranking, and the Worker answers from its top stories.
           broad: !!pick && !res.codes.length && !res.topics.length && !res.words.length,
           stories: sources.map((s, i) => ({ country: s.country, date: String(s.date || '').slice(0, 10), headline: s.headline,
-            dek: i < 10 ? s.dek : String(s.dek || '').slice(0, 200), text: i < 10 ? s.text || '' : '', url: s.url || '' }))
+            dek: i < 10 ? s.dek : String(s.dek || '').slice(0, 200), text: i < 10 ? s.text || '' : '', url: s.url || '', ed: s.ed === true }))
         })
       });
       clearTimeout(timer);
@@ -1408,7 +1411,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
     // text of one it chooses (only the first few carry their text from here).
     const fromEdition = (it, withText) => ({
       key: it.key, url: it.story.slug ? (it.story.lang && LANG ? '/' + LANG.path : '') + '/' + it.code + '/' + it.story.slug + '/' : '',
-      country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: withText ? storyText(it.story) : ''
+      country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: withText ? storyText(it.story) : '', ed: true
     });
     const fromArchive = x => ({ url: x.url, country: x.country, date: x.date, headline: x.headline, dek: x.dek });
     let sources = context.map(it => fromEdition(it, true)).concat(earlier.map(fromArchive));

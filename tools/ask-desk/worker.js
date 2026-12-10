@@ -233,6 +233,8 @@ function clean(input) {
       // Only the first stories may carry their text; the rest is fetched when chosen.
       body: i < LIMITS.stories ? text(s && s.text, LIMITS.text) : '',
       url: STORY_PATH.test(url) ? url : '',
+      // ed: the story is in today's edition, whatever day its outlet first reported it.
+      ed: !!(s && s.ed === true),
       i
     };
   }).filter(s => s.headline);
@@ -240,7 +242,15 @@ function clean(input) {
   const history = (Array.isArray(input.history) ? input.history : []).slice(-LIMITS.turns).map(t => ({
     q: text(t && t.q, LIMITS.turn), a: text(t && t.a, LIMITS.turn)
   })).filter(t => t.q);
-  return { question, stories, history, lang, pick, broad };
+  const edition = /^\d{4}-\d{2}-\d{2}$/.test(String(input.edition || '')) ? String(input.edition) : '';
+  return { question, stories, history, lang, pick, broad, edition };
+}
+
+// How a story is dated for the model: "today" when it is in today's edition (its outlet may
+// have reported it the day before), otherwise the day it was reported. A page from before
+// v174 sends no edition and keeps the plain dates.
+function storyWhen(s, job) {
+  return job.edition && s.ed ? 'today' : s.date;
 }
 
 // Step 1 when the page sends a long list: the model reads only the headlines and
@@ -248,10 +258,10 @@ function clean(input) {
 // differently from the story ("fuel" for "petrol", "why does Senegal need the IMF" for a
 // story on its debt) still finds it. Returns positions in job.stories, or null on failure.
 async function pickStories(key, model, job, deadline) {
-  const list = job.stories.map((s, k) => '[' + (k + 1) + '] ' + [s.country, s.date].filter(Boolean).join(', ') + ': ' + s.headline + (s.dek ? ' - ' + s.dek.slice(0, 200) : '')).join('\n');
+  const list = job.stories.map((s, k) => '[' + (k + 1) + '] ' + [s.country, storyWhen(s, job)].filter(Boolean).join(', ') + ': ' + s.headline + (s.dek ? ' - ' + s.dek.slice(0, 200) : '')).join('\n');
   const earlier = job.history.length ? 'EARLIER IN THE CONVERSATION\n' + job.history.map(t => 'Reader: ' + t.q).join('\n') + '\n\n' : '';
   const messages = [
-    { role: 'system', content: 'You choose which of a news site\'s stories its desk should read to answer a reader\'s question. Reply with the numbers of the stories to read, at most ' + PICK + ', most useful first, separated by commas, and nothing else. First the stories that answer the question directly, then the ones closest to it (same country, same subject). The question may be in any language; the stories may be in another. If none bears on it, reply with the numbers of the closest ones anyway.' },
+    { role: 'system', content: 'You choose which of a news site\'s stories its desk should read to answer a reader\'s question. Reply with the numbers of the stories to read, at most ' + PICK + ', most useful first, separated by commas, and nothing else. Stories marked "today" are the latest edition: when an older story covers the same thing, choose today\'s. First the stories that answer the question directly, then the ones closest to it (same country, same subject). The question may be in any language; the stories may be in another. If none bears on it, reply with the numbers of the closest ones anyway.' },
     { role: 'user', content: earlier + 'QUESTION\n' + job.question + '\n\nSTORIES\n' + list }
   ];
   const controller = new AbortController();
@@ -309,7 +319,7 @@ function decodeHtml(s) {
 
 async function callModel(key, models, job, paid, smart, deadline) {
   const storyBlock = job.stories.length
-    ? job.stories.map(s => '[' + s.n + '] ' + [s.country, s.date].filter(Boolean).join(', ') + '\n' + s.headline +
+    ? job.stories.map(s => '[' + s.n + '] ' + [s.country, storyWhen(s, job)].filter(Boolean).join(', ') + '\n' + s.headline +
         (s.dek ? '\n' + s.dek : '') + (s.body ? '\n' + s.body : '')).join('\n\n')
     : '(No stories matched this question.)';
   const language = job.lang && job.lang !== 'en'
@@ -319,7 +329,13 @@ async function callModel(key, models, job, paid, smart, deadline) {
   const roundup = job.broad
     ? '\n- The reader wants the top news. The stories are in the paper\'s order of importance: give the first 2 or 3, most important first, one or two sentences each. No background.'
     : '';
-  const messages = [{ role: 'system', content: SYSTEM + '\n' + language + roundup }];
+  // 10 Dec 2026: an answer on the 9 Dec edition led with a trade fair from an earlier
+  // edition and did not say so. Each story is marked "today" (in the edition) or with its
+  // date; the model otherwise has no idea what "today" is.
+  const today = job.edition
+    ? '\n- Today\'s edition is dated ' + job.edition + '; its stories are marked "today". Use them first. Use an older story only when today\'s do not answer the question, and then say when it happened ("on 8 December"), never "today" or "this week".'
+    : '';
+  const messages = [{ role: 'system', content: SYSTEM + '\n' + language + roundup + today }];
   job.history.forEach(t => {
     messages.push({ role: 'user', content: t.q });
     if (t.a) messages.push({ role: 'assistant', content: t.a });
