@@ -1306,6 +1306,9 @@ if (editionLineEl && AI_BRIEFS_AT) {
           history: history.slice(-2),
           lang: LANG ? LANG.code : 'en',
           pick: !!pick,
+          // A question with no country, topic or subject of its own: the list is the paper's
+          // ranking, and the Worker answers from its top stories.
+          broad: !!pick && !res.codes.length && !res.topics.length && !res.words.length,
           stories: sources.map((s, i) => ({ country: s.country, date: String(s.date || '').slice(0, 10), headline: s.headline,
             dek: i < 10 ? s.dek : String(s.dek || '').slice(0, 200), text: i < 10 ? s.text || '' : '', url: s.url || '' }))
         })
@@ -3641,7 +3644,9 @@ function foldForSearch(text) {
 const ASK_STOP = new Set(('what whats what\'s is are was were the a an in on of for to about at from by with and or ' +
   'how why who where when which does do did has have had there this that these those any some ' +
   'happening happened happen going latest news today now this week tell me show give find stories story ' +
-  'please can could you i we our my it its into over under after before up down new').split(' '));
+  'please can could you i we our my it its into over under after before up down new ' +
+  // 10 Dec 2026: "recent stories" searched for the word "recent" and found a trade fair.
+  'recent recently newest important update updates briefing summary overview catch').split(' '));
 function askTerms(folded) {
   return String(folded || '').replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/)
     .filter(w => w.length >= 2 && !ASK_STOP.has(w));
