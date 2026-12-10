@@ -163,10 +163,12 @@ jobs:
           } catch { Write-Host "Key limit check unavailable: $($_.Exception.Message)" }
           if ($null -eq $remaining) { exit 0 }
           Write-Host ("OpenRouter credit remaining: `${0:N2}" -f $remaining)
-          if ($remaining -lt 2) {
+          # Dec 2026: the desk spends about $0.35 a day (6-9 Dec: $7.15 to $6.16, before big
+          # countries got more stories), so $2 gave five days of warning. $4 gives ten.
+          if ($remaining -lt 4) {
             $title = 'ASJ OpenRouter credit is low'
-            $nights = [Math]::Floor($remaining / 0.14)
-            $body = "@jnkaranja007-pixel - OpenRouter credit is down to `$$('{0:N2}' -f $remaining), about $nights more nightly editions at ~`$0.13 each. Top up at https://openrouter.ai/settings/credits.$limitNote (If GEMINI_API_KEY is set, the desk falls back to Google's free tier when credit runs out.)"
+            $nights = [Math]::Floor($remaining / 0.35)
+            $body = "@jnkaranja007-pixel - OpenRouter credit is down to `$$('{0:N2}' -f $remaining), about $nights more days of editions at ~`$0.35 a day. Top up at https://openrouter.ai/settings/credits.$limitNote (If GEMINI_API_KEY is set, the desk falls back to Google's free tier when credit runs out.)"
             $existing = gh issue list --state open --search "$title in:title" --json number,title --limit 5 | ConvertFrom-Json | Where-Object { $_.title -eq $title } | Select-Object -First 1
             if ($existing) { gh issue comment $existing.number --body $body } else { gh issue create --title $title --body $body }
             ./scripts/send-owner-alert.ps1 -Text ("ASJ: OpenRouter credit is down to `${0:N2}. Top up at https://openrouter.ai/settings/credits" -f $remaining)
