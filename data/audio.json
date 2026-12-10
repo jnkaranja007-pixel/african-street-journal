@@ -2,11 +2,15 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-09T17:23:49Z",
+ "updated": "2026-12-10T17:06:21Z",
  "items": {
   "ao/angola-s-central-bank-expects-inflation-near-7-by-year-end-f164a2": {
    "s": 73,
    "on": "2026-12-05"
+  },
+  "ao/angola-s-ruling-party-names-manuel-homem-as-2027-da653f": {
+   "s": 80,
+   "on": "2026-12-10"
   },
   "ao/imf-forecasts-angola-growth-slowing-to-3-3-in-2027-3298e0": {
    "s": 88,
@@ -16,13 +20,13 @@
    "s": 56,
    "on": "2026-12-04"
   },
-  "bi/rebel-fighters-take-luvungi-as-refugees-head-toward-burundi-34357a": {
-   "s": 79,
-   "on": "2026-12-01"
-  },
   "cd/dangote-group-considers-15-billion-investment-in-dr-congo-ae1779": {
    "s": 69,
    "on": "2026-12-03"
+  },
+  "cd/dr-congo-asks-un-security-council-for-immediate-ceasefire-3809fa": {
+   "s": 91,
+   "on": "2026-12-10"
   },
   "cd/tshisekedi-and-kagame-s-peace-accord-leaves-eastern-congo-e25af6": {
    "s": 81,
@@ -36,9 +40,9 @@
    "s": 88,
    "on": "2026-12-07"
   },
-  "cg/congo-pharmacists-threaten-nationwide-pharmacy-shutdown-2af1d6": {
-   "s": 68,
-   "on": "2026-12-01"
+  "cd/who-chief-urges-six-month-truces-to-protect-ebola-response-e75cbb": {
+   "s": 83,
+   "on": "2026-12-10"
   },
   "cg/congo-s-growth-estimate-rises-to-5-6-on-higher-oil-and-gas-c0a8f4": {
    "s": 71,
@@ -60,6 +64,10 @@
    "s": 76,
    "on": "2026-12-06"
   },
+  "eg/egypt-lifts-fuel-prices-by-up-to-19-2-in-second-rise-this-c5900e": {
+   "s": 87,
+   "on": "2026-12-10"
+  },
   "eg/suez-canal-revenue-rises-105-to-us-780-million-in-november-68f5c3": {
    "s": 100,
    "on": "2026-12-04"
@@ -80,6 +88,10 @@
    "s": 74,
    "on": "2026-12-04"
   },
+  "ga/gabon-s-parliament-authorises-cfa235-68-billion-in-loans-2857f8": {
+   "s": 92,
+   "on": "2026-12-10"
+  },
   "gh/appiah-kubi-demands-assurance-state-lost-no-money-on-cedi-3c7fb1": {
    "s": 65,
    "on": "2026-12-05"
@@ -96,10 +108,6 @@
    "s": 95,
    "on": "2026-12-07"
   },
-  "gh/ghana-prosecutor-separates-sml-case-to-move-six-accused-aa9c16": {
-   "s": 76,
-   "on": "2026-12-01"
-  },
   "gh/ghana-s-ruling-party-could-push-mahama-third-term-92b04c": {
    "s": 70,
    "on": "2026-12-08"
@@ -107,10 +115,6 @@
   "gm/barrow-pledges-new-port-airport-and-railway-study-in-880264": {
    "s": 77,
    "on": "2026-12-05"
-  },
-  "gm/barrow-pledges-to-respect-gambia-s-dec-5-election-result-706416": {
-   "s": 76,
-   "on": "2026-12-01"
   },
   "gm/barrow-wins-third-five-year-term-as-gambia-awaits-new-551bed": {
    "s": 93,
@@ -156,10 +160,6 @@
    "s": 80,
    "on": "2026-12-07"
   },
-  "lr/boakai-signs-us-5-7-billion-bea-mountain-deal-a5637a": {
-   "s": 81,
-   "on": "2026-12-01"
-  },
   "lr/liberia-s-senate-sends-us-5-7-billion-infrastructure-deal-8d5b89": {
    "s": 76,
    "on": "2026-12-02"
@@ -200,13 +200,17 @@
    "s": 90,
    "on": "2026-12-02"
   },
-  "mz/mozambique-s-central-bank-holds-benchmark-rate-at-9-25-920b6d": {
-   "s": 53,
-   "on": "2026-12-01"
+  "mz/mozambique-s-parliament-approves-2027-budget-despite-3026cd": {
+   "s": 58,
+   "on": "2026-12-10"
   },
   "na/bank-of-namibia-holds-repo-rate-at-7-as-inflation-rises-bf6fc5": {
    "s": 82,
    "on": "2026-12-09"
+  },
+  "na/namibia-holds-repo-rate-at-7-as-inflation-reaches-6-5-bf6fc5": {
+   "s": 93,
+   "on": "2026-12-10"
   },
   "na/namibia-s-annual-inflation-rises-to-6-5-in-november-82260a": {
    "s": 87,
@@ -220,6 +224,10 @@
    "s": 88,
    "on": "2026-12-07"
   },
+  "na/namibia-s-inflation-reaches-6-5-as-transport-prices-lead-82260a": {
+   "s": 83,
+   "on": "2026-12-10"
+  },
   "ne/niger-reports-agricultural-deficits-in-5-286-villages-b2d2e2": {
    "s": 80,
    "on": "2026-12-02"
@@ -227,14 +235,6 @@
   "ne/tiani-reshapes-niger-s-military-after-august-coup-attempt-a601fa": {
    "s": 59,
    "on": "2026-12-04"
-  },
-  "ng/dangote-refinery-raises-2-billion-in-africa-s-largest-ipo-cafff0": {
-   "s": 71,
-   "on": "2026-12-01"
-  },
-  "ng/lagos-apc-calls-atiku-s-handover-demand-premature-c94e5c": {
-   "s": 77,
-   "on": "2026-12-01"
   },
   "ng/lagos-proposes-n4-69-trillion-budget-sets-n2-46-trillion-d65fda": {
    "s": 50,
@@ -260,6 +260,10 @@
    "s": 65,
    "on": "2026-12-03"
   },
+  "ng/tinubu-raises-retired-police-pensions-with-payments-d39de4": {
+   "s": 85,
+   "on": "2026-12-10"
+  },
   "ng/tinubu-signs-constitutional-change-allowing-states-to-2ab7c3": {
    "s": 69,
    "on": "2026-12-09"
@@ -279,10 +283,6 @@
   "sd/uae-leaves-sudan-quad-after-peace-priorities-fail-to-win-a5e6f6": {
    "s": 82,
    "on": "2026-12-02"
-  },
-  "sn/faye-leaves-senegal-s-election-timetable-unclear-777472": {
-   "s": 61,
-   "on": "2026-12-01"
   },
   "sn/senegal-creates-separate-land-agency-outside-tax-8820ba": {
    "s": 86,
@@ -308,6 +308,14 @@
    "s": 84,
    "on": "2026-12-03"
   },
+  "so/us-britain-eu-and-igad-condemn-fighting-in-baidoa-7068ca": {
+   "s": 98,
+   "on": "2026-12-10"
+  },
+  "ss/canada-suspends-south-sudan-embassy-over-civil-war-fears-acd3ae": {
+   "s": 57,
+   "on": "2026-12-10"
+  },
   "ss/five-south-sudan-parties-reject-election-fees-and-warn-of-56fbb5": {
    "s": 98,
    "on": "2026-12-03"
@@ -323,10 +331,6 @@
   "ss/south-sudan-opposition-leader-returns-to-juba-after-c5d9a3": {
    "s": 80,
    "on": "2026-12-07"
-  },
-  "ss/south-sudan-records-2-86-million-voter-registrations-ahead-fe8144": {
-   "s": 83,
-   "on": "2026-12-01"
   },
   "tg/ghana-suspends-130-mw-peak-allocation-for-togo-and-benin-4d80a3": {
    "s": 93,
@@ -360,9 +364,9 @@
    "s": 60,
    "on": "2026-12-06"
   },
-  "za/south-africa-cuts-petrol-prices-by-at-least-r3-52-d90803": {
-   "s": 52,
-   "on": "2026-12-01"
+  "za/south-africa-raises-business-tv-licence-fees-87-from-0018f4": {
+   "s": 84,
+   "on": "2026-12-10"
   },
   "za/transnet-declares-force-majeure-after-cyberattack-disrupts-d5c16d": {
    "s": 70,
@@ -379,10 +383,6 @@
   "zm/comesa-attracts-us-36-billion-in-investment-in-2025-25773e": {
    "s": 56,
    "on": "2026-12-05"
-  },
-  "zm/hichilema-breaks-ground-on-zambia-drc-power-links-1b9f0a": {
-   "s": 67,
-   "on": "2026-12-01"
   },
   "zm/lusaka-court-sets-december-15-ruling-on-opposition-leaders-0f2dca": {
    "s": 81,
