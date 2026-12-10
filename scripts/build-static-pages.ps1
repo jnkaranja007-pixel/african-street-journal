@@ -1025,13 +1025,49 @@ function Get-PhotoMatchAt($P, [string]$Head) {
   }
   return -1
 }
+# Locator maps (Dec 2026, tools/photos/make-locator-maps.ps1): photos/map-<cc>.jpg shows the
+# country in green among its neighbours. The owner wants every story illustrated, and a
+# picture that makes sense beside it: a map is what a paper runs when no photo fits, above
+# all beside deaths, attacks and floods, because it says where and claims nothing else. A
+# story filed on one country's desk about another ("Hamdok urges action to stop Sudan war"
+# on Somalia's) shows the country the headline names; its own country when it names that.
+$photoMapRx = @{}
+foreach ($mc in $info.Keys) {
+  $alts = @([regex]::Escape((Get-FoldedText ([string]$info[$mc].name))))
+  switch ($mc) {
+    'cd' { $alts += 'DRC', 'Democratic Republic of (the )?Congo', 'Congo-Kinshasa' }
+    'cg' { $alts += 'Congo-Brazzaville' }
+    'ci' { $alts += 'Ivory Coast', "Cote d['\u2019]Ivoire" }
+    'cv' { $alts += 'Cape Verde' }
+    'sz' { $alts += 'Swaziland' }
+    'st' { $alts += 'Sao Tome' }
+    'gm' { $alts += 'The Gambia' }
+  }
+  # "South Sudan" is not Sudan, "Equatorial Guinea" and "Guinea-Bissau" not Guinea.
+  $photoMapRx[$mc] = [regex]::new("(?<!(?:South|Equatorial|New|Papua) )(?<![\w-])(?:$($alts -join '|'))(?![\w-])")
+}
+function Get-StoryMap([string]$Code, [string]$Headline) {
+  $head = Get-FoldedText $Headline
+  $pick = $Code
+  if (-not ($photoMapRx[$Code] -and $photoMapRx[$Code].IsMatch($head))) {
+    $at = [int]::MaxValue
+    foreach ($mc in $photoMapRx.Keys) {
+      $m = $photoMapRx[$mc].Match($head)
+      if ($m.Success -and $m.Index -lt $at) { $pick = $mc; $at = $m.Index }
+    }
+  }
+  $file = "photos/map-$pick.jpg"
+  if (-not (Test-Path (Join-Path $root $file))) { $pick = $Code; $file = "photos/map-$Code.jpg" }
+  $name = if ($info[$pick]) { [string]$info[$pick].name } else { '' }
+  return [pscustomobject]@{ kind = 'map'; file = $file; subject = $name; shape = 'wide' }
+}
 function Get-StoryPhoto([string]$Code, [string]$Headline, [string]$Dek, [string]$Country = '', [string]$Topic = '') {
   $set = $storyPhotos[$Code]
   $more = $photoMore[$Code]
-  if (-not $set -and -not $more) { return $null }
   # Harm anywhere in the story's opening rules a photo out; the subject must be in the
   # headline (a summary's aside about "lawmakers" elsewhere is no reason for one).
-  if ("$Headline $Dek" -match $photoHarm) { return $null }
+  if ("$Headline $Dek" -match $photoHarm) { return Get-StoryMap $Code $Headline }
+  if (-not $set -and -not $more) { return Get-StoryMap $Code $Headline }
   $head = Get-FoldedText $Headline
   # First choice: the central bank, parliament, person or named place of business the
   # headline names first. Then a city it names, then a generic topic photo.
@@ -1075,24 +1111,41 @@ function Get-StoryPhoto([string]$Code, [string]$Headline, [string]$Dek, [string]
   }
   if ($best) { return $best }
   # Nothing in the headline has a picture of its own (Dec 2026, the owner wants every story
-  # illustrated): a sports story gets the national stadium, a political one the parliament,
-  # and any other the capital. The caption names what the photo shows, so it never claims
-  # to be the story's own scene.
-  if ($Topic -eq 'Sport') {
-    foreach ($p in @($more | Where-Object { $_.e.topic -eq 'stadium' })) {
+  # illustrated with a picture that makes sense beside it). The story's topic picks the
+  # country's photo of that kind: a stadium for sport, a farm for farming, a hospital for
+  # health, a university for a story about students. Politics and business get the
+  # parliament or the capital's skyline, as wire services run them. Anything else - and
+  # any topic the country has no fitting photo for - gets the map: a skyline beside a boxing
+  # result or a school-shoe offer read as random (60% of 9 Dec's stories had one). The
+  # caption names what the picture shows, so it never claims to be the story's own scene.
+  $topicPhoto = switch ($Topic) {
+    'Sport' { 'stadium' }
+    'Agriculture' { 'farm' }
+    'Health' { 'hospital' }
+    'Education' { if ("$Headline $Dek" -match '(?i)\b(universit\w*|students?|graduat\w*|tertiary|lecturers?|campus\w*)\b') { 'university' } }
+    default { '' }
+  }
+  if ($topicPhoto) {
+    foreach ($p in @($more | Where-Object { $_.e.topic -eq $topicPhoto })) {
       if (-not ($p.not -and $p.not.IsMatch($head)) -and -not (Test-PhotoOtherNamed $p $head '')) { return $p.e }
     }
   }
   if ($Topic -eq 'Politics' -and $set -and $set.legislature) { return $set.legislature }
+  if ($Topic -notin 'Politics', 'Business') { return Get-StoryMap $Code $Headline }
   $caps = @()
   if ($set) { $caps = @(foreach ($k in 'capital', 'capital2', 'capital3') { if ($set.$k) { $set.$k } }) }
   if (-not $caps.Count -and $photoCapitalPlace[$Code]) { $caps = @($more | Where-Object { $_.e.id -eq $photoCapitalPlace[$Code] } | ForEach-Object { $_.e }) }
-  if (-not $caps.Count) { return $null }
+  if (-not $caps.Count) { return Get-StoryMap $Code $Headline }
   # A capital with more than one photo takes turns by headline, the same turn on every build.
   $sum = 0; foreach ($ch in $Headline.ToCharArray()) { $sum += [int]$ch }
   return $caps[$sum % $caps.Count]
 }
 function Get-StoryPhotoHtml($Photo) {
+  if ($Photo.kind -eq 'map') {
+    # Our own drawing, from the front-page map's borders: no outside credit to give.
+    return "<figure class=""photo photo--map""><img src=""$BaseUrl/$($Photo.file)"" width=""720"" height=""405"" alt=""Map of $(Esc $Photo.subject) and its neighbours"" loading=""lazy"" decoding=""async"">" +
+      "<figcaption><span class=""photo-kind"">Map</span> $(Esc $Photo.subject), shown in green.</figcaption></figure>"
+  }
   $credit = if ($Photo.credit) { Esc $Photo.credit } else { 'Wikimedia Commons' }
   $lic = if ($Photo.licenseUrl) { "<a href=""$(Esc $Photo.licenseUrl)"" rel=""license nofollow noopener"" target=""_blank"">$(Esc $Photo.license)</a>" } else { Esc $Photo.license }
   $by = "Photo: <a href=""$(Esc $Photo.source)"" rel=""nofollow noopener"" target=""_blank"">$credit</a>, $lic, via Wikimedia Commons"
@@ -1421,19 +1474,21 @@ Write-Host "[static] ask archive: $($askArchive.Count) earlier stories" -Foregro
 # these reads as anonymous, and Google News expects them.
 $trustPages = [ordered]@{
   about = @{ title = 'About'; desc = 'What The African Street Journal is, how the desk works and how to reach us.'; body = @"
-<p>The African Street Journal covers all 55 African countries, every day. Stories are short, written in plain English and built to load on any phone, over any connection.</p>
-<p>Africa's news is reported by hundreds of local outlets, and most of it never travels beyond the country where it happened. Each morning we read that reporting, select what matters and publish a concise account of it, with the original outlet named and linked.</p>
-<h2>How the desk works</h2>
-<p>An automated desk reads public news feeds from outlets across the continent, groups reports of the same event and ranks them by public consequence. Elections, budgets, courts, health, food, power, jobs, trade and security lead. Gossip, sponsored content, opinion and tabloid items are left out.</p>
-<p>AI language models write each story, using only the facts in the source report. Software checks every story before it runs: each figure must appear in the source, and the outlet must be named and linked. A story that fails is dropped, not published. A separate editor model then grades each story against our standards and holds back those that fall short.</p>
-<p>We summarise; we do not report from the ground. Credit for every story belongs to the journalists who broke it. Read them, and support them.</p>
+<p>The African Street Journal is a daily summary of the news from every African country. Each story is a short account of a report by a local newspaper, broadcaster or news site, and it names and links that report.</p>
+<p>Most news in Africa is reported by outlets in the country where it happens, and little of it reaches readers next door. A reader in Accra seldom sees what Nairobi's papers carried that morning, or the other way round. We put those reports side by side.</p>
+<h2>Who writes it</h2>
+<p>Software produces this paper, and AI models write the stories. Readers should know that before they read a word of it.</p>
+<p>Each morning the desk collects the latest reports from a few hundred African outlets, groups reports of the same event and ranks them by how much they touch people's lives. Elections, budgets, prices, jobs, courts, health and security come first. Opinion pieces, paid content and celebrity gossip are left out.</p>
+<p>A model writes each story from its source report and nothing else. Before anything is published, a script checks that every number in the story appears in the source and that the source is named and linked; stories that fail are dropped. A second model then reads each story against our style guide and holds back the weak ones.</p>
+<p>The system still makes mistakes. When we find one, or a reader points one out, we fix it; see <a href="$BaseUrl/corrections/">corrections</a>.</p>
+<p>We do not report from the ground. The reporting belongs to the journalists who did it, and every story ends with a link to their work.</p>
 <h2 id="low-data">On a small data bundle</h2>
-$(if ($socialWhatsapp) { "<p>The cheapest way to follow us is our <a href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp channel</a>: the day's top stories arrive as short messages in the app you already use. Following is free, and we never see your number.</p>" })
-<p>The <a href="$BaseUrl/countries/">text-only edition</a> carries the lead story from every country as plain text, with no maps or images. Story pages are mostly text as well.</p>
-$(if ($langEditions.Count) { "<h2 id=""languages"">In your language</h2><p>Every day's stories are also published in " + ((@($langEditions | Where-Object { $_.name } | ForEach-Object { "<a href=""$BaseUrl/$($_.seg)/"" lang=""$($_.code)"" hreflang=""$($_.code)"">$(Esc $_.name)</a>" })) -join ', ') + ". AI language models translate them from the English edition, under the same checks: every figure must cross over unchanged. Each translated story links to its English original, and the newer editions carry a box for telling us when a translation reads wrong.</p>" })
+$(if ($socialWhatsapp) { "<p>Our <a href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp channel</a> sends the day's top stories as short messages. It costs nothing to follow, and we cannot see your number.</p>" })
+<p>The <a href="$BaseUrl/countries/">text-only edition</a> has the lead story from each country with no maps or pictures.</p>
+$(if ($langEditions.Count) { "<h2 id=""languages"">Other languages</h2><p>The day's stories are also published in " + ((@($langEditions | Where-Object { $_.name } | ForEach-Object { "<a href=""$BaseUrl/$($_.seg)/"" lang=""$($_.code)"" hreflang=""$($_.code)"">$(Esc $_.name)</a>" })) -join ', ') + ". AI models translate them from the English stories, and the same script checks that every number comes through unchanged. Each translation links to the English story. If a translation reads badly, tell us; the newer editions have a box on every page for it.</p>" })
 <h2 id="ask">Ask the desk</h2>
-<p>The Ask button on the <a href="$BaseUrl/">front page</a> answers questions about the news from our own reporting, with every story it used linked. An AI model writes the answer; anything it adds from general knowledge, beyond our stories, is labelled as such.</p>
-<p>Prefer a news reader app? Add <code>$BaseUrl/feed.xml</code> to Feedly, Inoreader or any RSS reader for every headline as it is published, or a single country's feed, such as Kenya's <code>$BaseUrl/ke/feed.xml</code>.</p>
+<p>The Ask button on the <a href="$BaseUrl/">front page</a> answers questions from our own stories and links the ones it used. An AI model writes the answer, and anything it adds from general knowledge is marked as such.</p>
+<p>To follow us in a news reader, add <code>$BaseUrl/feed.xml</code>, or one country's feed, such as Kenya's <code>$BaseUrl/ke/feed.xml</code>.</p>
 <h2>Contact</h2>
 <p>Write to <a href="mailto:hello@africanstreetjournal.com">hello@africanstreetjournal.com</a> with questions, tips or complaints. The <a href="$BaseUrl/contact/">contact page</a> explains what helps us act quickly. To report an error in a story, see <a href="$BaseUrl/corrections/">corrections</a>.</p>
 "@ }
