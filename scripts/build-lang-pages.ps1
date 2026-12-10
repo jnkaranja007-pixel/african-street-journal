@@ -197,6 +197,16 @@ $all = @($pages.Values | Sort-Object -Property @{ Expression = { $_.published };
 $byCountry = @{}
 foreach ($r in $all) { if (-not $byCountry.ContainsKey($r.code)) { $byCountry[$r.code] = New-Object System.Collections.Generic.List[object] }; $byCountry[$r.code].Add($r) }
 
+# The picture goes after the opening paragraph (10 Dec 2026): above it, the headline, summary,
+# byline and a 16:9 photo filled a phone screen and the news itself started below it, which
+# the site check (opening sentence on the first phone screen) caught on 3 of 10 pages.
+function Add-PhotoAfterLead([string]$Body, [string]$Photo) {
+  if (-not $Photo) { return $Body }
+  $at = $Body.IndexOf('</p>')
+  if ($at -lt 0) { return $Photo + "`n" + $Body }
+  return $Body.Insert($at + 4, "`n" + $Photo)
+}
+
 # The English page's picture, captioned in this language (Dec 2026: the owner wants every
 # story illustrated, in every edition). build-static-pages.ps1 chooses it (Get-StoryPhoto)
 # and runs before this, so the figure is read off the English page: the same file photo or
@@ -308,8 +318,7 @@ $headCommon
   <p class="dek">$(Esc $r.dek)</p>
   <p class="byline">$byline &middot; <time datetime="$($r.published)">$(Esc $day)</time> &middot; <bdi>$(if ($T.readFormat) { Esc ([string]$T.readFormat).Replace('{n}', [string]$mins) } else { "$mins $(Esc $T.readMin)" })</bdi></p>
   </header>
-$photoHtml
-$paras
+$(Add-PhotoAfterLead $paras $photoHtml)
 <p class="why"><b>$(Esc $T.why)</b>$(Esc ([string]$fr.why))</p>
 <p class="meta"><a href="$enUrl" hreflang="en" lang="en">$(Esc $T.readEnglish) $arrow</a> $(Esc $T.note)</p>
 $(Get-FeedbackBox $url $enUrl ([string]$b.headline))

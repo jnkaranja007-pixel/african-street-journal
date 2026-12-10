@@ -1046,6 +1046,16 @@ foreach ($mc in $info.Keys) {
   # "South Sudan" is not Sudan, "Equatorial Guinea" and "Guinea-Bissau" not Guinea.
   $photoMapRx[$mc] = [regex]::new("(?<!(?:South|Equatorial|New|Papua) )(?<![\w-])(?:$($alts -join '|'))(?![\w-])")
 }
+# The picture goes after the opening paragraph (10 Dec 2026): above it, the headline, summary,
+# byline and a 16:9 photo filled a phone screen and the news itself started below it, which
+# the site check (opening sentence on the first phone screen) caught on 3 of 10 pages.
+function Add-PhotoAfterLead([string]$Body, [string]$Photo) {
+  if (-not $Photo) { return $Body }
+  $at = $Body.IndexOf('</p>')
+  if ($at -lt 0) { return $Photo + "`n" + $Body }
+  return $Body.Insert($at + 4, "`n" + $Photo)
+}
+
 function Get-StoryMap([string]$Code, [string]$Headline) {
   $head = Get-FoldedText $Headline
   $pick = $Code
@@ -1346,8 +1356,7 @@ $analytics
   <p class="byline">$(if($bylineSrc){"$bylineSrc &middot; "})$(if($published){"<time datetime=""$published"">$(Esc $(Get-IsoDay $published))</time> &middot; "})$readMin min read</p>
 $newerHtml
   </header>
-$photoHtml
-$($bodyHtml.ToString())
+$(Add-PhotoAfterLead $bodyHtml.ToString() $photoHtml)
 $threadHtml
   <div class="share-after">
   <p class="share-label">Share this story</p>
