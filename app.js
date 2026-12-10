@@ -1026,6 +1026,21 @@ if (editionLineEl && AI_BRIEFS_AT) {
     }).sort((a, b) => b.n.length - a.n.length);
     return index;
   }
+  // Today's news (10 Dec 2026, the owner: "it should be today, not reference past news").
+  // An edition carries stories its outlets filed over two or three days; Barrow's win, filed
+  // 8 Dec, led the 9 Dec edition, and Ask answered "top news today" with it. Today is now the
+  // newest day, up to the reader's own date, on which the edition has at least five stories,
+  // and only stories filed that day count as today's. When that day is not the reader's
+  // today (the morning before a late edition), nothing is called today and the answer dates
+  // what it tells.
+  function freshDay() {
+    const now = new Date();
+    const local = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const counts = {};
+    buildIndex().forEach(it => { const d = String(it.date || '').slice(0, 10); if (d && d <= local) counts[d] = (counts[d] || 0) + 1; });
+    const day = Object.keys(counts).filter(d => counts[d] >= 5).sort().pop() || '';
+    return { day, today: !!day && day === local, isNew: d => !!day && String(d || '').slice(0, 10) >= day };
+  }
 
   // Which countries a question names, by country or capital ("Nairobi" is Kenya).
   function countriesIn(folded) {
@@ -1268,6 +1283,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
     }) + '</p>').join('');
   }
   async function written(bubble, question, res, sources, pick) {
+    const fresh = freshDay();
     const status = document.createElement('p');
     status.className = 'ask-writing';
     status.textContent = AT('writing', 'Writing an answer from these stories\u2026');
@@ -1305,15 +1321,14 @@ if (editionLineEl && AI_BRIEFS_AT) {
           question,
           history: history.slice(-2),
           lang: LANG ? LANG.code : 'en',
-          // The edition's date: a story in it is today's news even when its outlet reported it
-          // the day before (10 Dec 2026: Barrow's win, filed 8 Dec, led the 9 Dec edition).
-          edition: String(AI_BRIEFS_AT || '').slice(0, 10),
+          // The day whose stories are today's news, when it is the reader's today (freshDay).
+          edition: fresh.today ? fresh.day : '',
           pick: !!pick,
           // A question with no country, topic or subject of its own: the list is the paper's
           // ranking, and the Worker answers from its top stories.
           broad: !!pick && !res.codes.length && !res.topics.length && !res.words.length,
           stories: sources.map((s, i) => ({ country: s.country, date: String(s.date || '').slice(0, 10), headline: s.headline,
-            dek: i < 10 ? s.dek : String(s.dek || '').slice(0, 200), text: i < 10 ? s.text || '' : '', url: s.url || '', ed: s.ed === true }))
+            dek: i < 10 ? s.dek : String(s.dek || '').slice(0, 200), text: i < 10 ? s.text || '' : '', url: s.url || '', ed: s.ed === true && fresh.today }))
         })
       });
       clearTimeout(timer);
@@ -1409,9 +1424,10 @@ if (editionLineEl && AI_BRIEFS_AT) {
     }
     // Each story goes with the address of its own page, so the Worker can read the full
     // text of one it chooses (only the first few carry their text from here).
+    const fresh = freshDay();
     const fromEdition = (it, withText) => ({
       key: it.key, url: it.story.slug ? (it.story.lang && LANG ? '/' + LANG.path : '') + '/' + it.code + '/' + it.story.slug + '/' : '',
-      country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: withText ? storyText(it.story) : '', ed: true
+      country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: withText ? storyText(it.story) : '', ed: fresh.isNew(it.date)
     });
     const fromArchive = x => ({ url: x.url, country: x.country, date: x.date, headline: x.headline, dek: x.dek });
     let sources = context.map(it => fromEdition(it, true)).concat(earlier.map(fromArchive));
@@ -1438,6 +1454,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
       }
       if (res.topics.length) all.filter(it => res.topics.includes(it.topic)).slice(0, 20).forEach(it => add(fromEdition(it, false)));
       all.forEach(it => add(fromEdition(it, false)));
+      // "What is the top news today?" names nothing, so the Worker answers from the first
+      // six: today's stories go first, still in the paper's order, and older ones after.
+      if (!res.codes.length && !res.topics.length && !res.words.length && fresh.day) {
+        pool.sort((a, b) => (fresh.isNew(b.date) ? 1 : 0) - (fresh.isNew(a.date) ? 1 : 0));
+      }
       if (pool.length > 6) { sources = pool; pick = true; }
     }
     lastSources = sources;
