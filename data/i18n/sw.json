@@ -146,7 +146,9 @@
     "fbWrong": "Maana si sahihi",
     "fbNote": "Nini kibadilishwe? (si lazima)",
     "fbSend": "Tuma",
-    "fbThanks": "Asante! Maoni yako yametumwa."
+    "fbThanks": "Asante! Maoni yako yametumwa.",
+    "photoFile": "Picha ya kumbukumbu",
+    "photoMap": "Ramani"
   },
   "topics": {
     "Business": "Biashara",

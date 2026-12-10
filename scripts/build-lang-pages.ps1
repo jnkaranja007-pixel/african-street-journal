@@ -197,6 +197,40 @@ $all = @($pages.Values | Sort-Object -Property @{ Expression = { $_.published };
 $byCountry = @{}
 foreach ($r in $all) { if (-not $byCountry.ContainsKey($r.code)) { $byCountry[$r.code] = New-Object System.Collections.Generic.List[object] }; $byCountry[$r.code].Add($r) }
 
+# The English page's picture, captioned in this language (Dec 2026: the owner wants every
+# story illustrated, in every edition). build-static-pages.ps1 chooses it (Get-StoryPhoto)
+# and runs before this, so the figure is read off the English page: the same file photo or
+# locator map. The caption keeps what needs no translating - a portrait's name and year, the
+# photographer and the licence - and drops the English name of a place or building, which
+# stays in the alt text. A map is captioned with the country's name in this language.
+$photoFigure = [regex]::new('<figure class="(photo[^"]*)"><img src="([^"]+)" width="(\d+)" height="(\d+)" alt="([^"]*)"[^>]*><figcaption>(.*?)</figcaption></figure>')
+function Get-LangPhoto($r) {
+  if (-not $T.photoFile) { return '' }
+  $enPage = Join-Path $root "$($r.code)\$($r.slug)\index.html"
+  if (-not (Test-Path $enPage)) { return '' }
+  $m = $photoFigure.Match([IO.File]::ReadAllText($enPage, [Text.Encoding]::UTF8))
+  if (-not $m.Success) { return '' }
+  $cls = $m.Groups[1].Value; $src = $m.Groups[2].Value; $cap = $m.Groups[6].Value
+  $img = "<img src=""$src"" width=""$($m.Groups[3].Value)"" height=""$($m.Groups[4].Value)"" alt=""{ALT}"" loading=""lazy"" decoding=""async"">"
+  $mm = [regex]::Match($src, '/photos/map-([a-z]{2})\.jpg$')
+  if ($mm.Success) {
+    $place = Esc (Get-CountryName $mm.Groups[1].Value)
+    return "<figure class=""$cls"">" + $img.Replace('{ALT}', "$(Esc $T.photoMap): $place") +
+      "<figcaption><span class=""photo-kind"">$(Esc $T.photoMap)</span> <bdi>$place</bdi></figcaption></figure>"
+  }
+  $cm = [regex]::Match($cap, 'Photo: (.*), via Wikimedia Commons$')
+  $credit = if ($cm.Success) { $cm.Groups[1].Value } else { 'Wikimedia Commons' }
+  $who = ''
+  if ($cls -match 'photo--person') {
+    $pm = [regex]::Match($cap, '</span> (.*?)\. Photo: ')
+    if ($pm.Success) { $who = ' <bdi>' + $pm.Groups[1].Value + '</bdi>.' }
+  }
+  return "<figure class=""$cls"">" + $img.Replace('{ALT}', $m.Groups[5].Value) +
+    "<figcaption><span class=""photo-kind"">$(Esc $T.photoFile)</span>$who <bdi>$credit</bdi> &middot; Wikimedia Commons</figcaption></figure>"
+}
+# Save-Data and 2G/3G readers skip the picture, as on the English pages.
+$photoLite = "<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))document.documentElement.className+=' asj-lite'})()</script>"
+
 function Get-RelatedList($items, [switch]$CountryLabel) {
   $li = foreach ($r in $items) {
     $label = if ($CountryLabel) { Get-CountryName $r.code } else { Get-Topic $r.topic }
@@ -219,7 +253,8 @@ foreach ($f in $fresh) {
   $words = (($fr.paragraphs -join ' ') -split '\s+').Count
   $mins = [Math]::Max(1, [int][Math]::Round($words / 200.0))
   $day = Format-Day $r.published
-  $image = if (Test-Path (Join-Path $root "og\$($r.code).jpg")) { "$BaseUrl/og/$($r.code).jpg" } else { "$BaseUrl/og-image.png" }
+  $photoHtml = Get-LangPhoto $r
+  $image =if (Test-Path (Join-Path $root "og\$($r.code).jpg")) { "$BaseUrl/og/$($r.code).jpg" } else { "$BaseUrl/og-image.png" }
   $more = @($byCountry[$r.code] | Where-Object { $_.slug -ne $r.slug } | Select-Object -First 3)
   $latest = @($all | Where-Object { $_.code -ne $r.code } | Select-Object -First 4)
   $ld = [ordered]@{
@@ -243,7 +278,7 @@ foreach ($f in $fresh) {
 <meta name="description" content="$(Esc $r.dek)">
 <link rel="canonical" href="$url">
 <meta name="asj-story" content="$($r.id)">
-<meta name="asj-published" content="$($r.published)">
+<meta name="asj-published" content="$($r.published)">$(if ($photoHtml) { "`n$photoLite" })
 <link rel="alternate" hreflang="en" href="$enUrl">
 <link rel="alternate" hreflang="$Lang" href="$url">
 <link rel="alternate" hreflang="x-default" href="$enUrl">
@@ -273,6 +308,7 @@ $headCommon
   <p class="dek">$(Esc $r.dek)</p>
   <p class="byline">$byline &middot; <time datetime="$($r.published)">$(Esc $day)</time> &middot; <bdi>$(if ($T.readFormat) { Esc ([string]$T.readFormat).Replace('{n}', [string]$mins) } else { "$mins $(Esc $T.readMin)" })</bdi></p>
   </header>
+$photoHtml
 $paras
 <p class="why"><b>$(Esc $T.why)</b>$(Esc ([string]$fr.why))</p>
 <p class="meta"><a href="$enUrl" hreflang="en" lang="en">$(Esc $T.readEnglish) $arrow</a> $(Esc $T.note)</p>

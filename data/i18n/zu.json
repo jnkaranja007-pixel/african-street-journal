@@ -141,7 +141,9 @@
     "fbWrong": "Incazelo ayilungile",
     "fbNote": "Yini okufanele ishintshwe? (akuphoqelekile)",
     "fbSend": "Thumela",
-    "fbThanks": "Siyabonga! Umbono wakho uthunyelwe."
+    "fbThanks": "Siyabonga! Umbono wakho uthunyelwe.",
+    "photoFile": "Isithombe sangaphambilini",
+    "photoMap": "Imephu"
   },
   "topics": {
     "Business": "Ezebhizinisi", "Security": "Ezokuphepha", "Sport": "Ezemidlalo", "Agriculture": "Ezolimo", "Education": "Ezemfundo",

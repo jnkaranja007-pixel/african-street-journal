@@ -142,7 +142,9 @@
     "fbWrong": "ትርጉሙ ተሳስቷል",
     "fbNote": "ምን መቀየር አለበት? (አማራጭ)",
     "fbSend": "ላክ",
-    "fbThanks": "እናመሰግናለን! አስተያየትዎ ተልኳል።"
+    "fbThanks": "እናመሰግናለን! አስተያየትዎ ተልኳል።",
+    "photoFile": "የማህደር ፎቶ",
+    "photoMap": "ካርታ"
   },
   "topics": {
     "Business": "ንግድ", "Security": "ደህንነት", "Sport": "ስፖርት", "Agriculture": "ግብርና", "Education": "ትምህርት",

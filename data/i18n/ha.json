@@ -141,7 +141,9 @@
     "fbWrong": "Ma'ana ba daidai ba",
     "fbNote": "Me ya kamata a canza? (ba dole ba)",
     "fbSend": "Aika",
-    "fbThanks": "Na gode! An aika da ra'ayinka."
+    "fbThanks": "Na gode! An aika da ra'ayinka.",
+    "photoFile": "Hoton ajiya",
+    "photoMap": "Taswira"
   },
   "topics": {
     "Business": "Kasuwanci", "Security": "Tsaro", "Sport": "Wasanni", "Agriculture": "Noma", "Education": "Ilimi",

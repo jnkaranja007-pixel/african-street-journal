@@ -140,7 +140,9 @@
     "fbWrong": "Macnaha waa khalad",
     "fbNote": "Maxaa la beddelaa? (ikhtiyaari)",
     "fbSend": "Dir",
-    "fbThanks": "Mahadsanid! Fikradaada waa la diray."
+    "fbThanks": "Mahadsanid! Fikradaada waa la diray.",
+    "photoFile": "Sawir hore",
+    "photoMap": "Khariidad"
   },
   "topics": {
     "Business": "Ganacsi", "Security": "Amni", "Sport": "Ciyaaraha", "Agriculture": "Beeraha", "Education": "Waxbarasho",

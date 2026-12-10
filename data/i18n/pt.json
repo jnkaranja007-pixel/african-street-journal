@@ -146,7 +146,9 @@
     "fbWrong": "Sentido errado",
     "fbNote": "O que deve mudar? (opcional)",
     "fbSend": "Enviar",
-    "fbThanks": "Obrigado! A sua opinião foi enviada."
+    "fbThanks": "Obrigado! A sua opinião foi enviada.",
+    "photoFile": "Foto de arquivo",
+    "photoMap": "Mapa"
   },
   "topics": {
     "Business": "Economia",

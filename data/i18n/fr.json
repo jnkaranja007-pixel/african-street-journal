@@ -146,7 +146,9 @@
     "fbWrong": "Sens erroné",
     "fbNote": "Que faut-il changer ? (facultatif)",
     "fbSend": "Envoyer",
-    "fbThanks": "Merci ! Votre avis a bien été envoyé."
+    "fbThanks": "Merci ! Votre avis a bien été envoyé.",
+    "photoFile": "Photo d'archive",
+    "photoMap": "Carte"
   },
   "topics": {
     "Business": "Économie",
