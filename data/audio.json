@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-10T18:58:07Z",
+ "updated": "2026-12-11T02:46:39Z",
  "items": {
   "ao/angola-s-central-bank-expects-inflation-near-7-by-year-end-f164a2": {
    "s": 73,
@@ -28,6 +28,10 @@
    "s": 91,
    "on": "2026-12-10"
   },
+  "cd/dr-congo-demands-effective-cease-fire-and-frn-withdrawal-3809fa": {
+   "s": 87,
+   "on": "2026-12-11"
+  },
   "cd/tshisekedi-and-kagame-s-peace-accord-leaves-eastern-congo-e25af6": {
    "s": 81,
    "on": "2026-12-04"
@@ -39,6 +43,10 @@
   "cd/union-sacree-launches-kinshasa-petition-for-constitution-a036b1": {
    "s": 88,
    "on": "2026-12-07"
+  },
+  "cd/who-chief-asks-un-security-council-for-six-month-ebola-e75cbb": {
+   "s": 82,
+   "on": "2026-12-11"
   },
   "cd/who-chief-urges-six-month-truces-to-protect-ebola-response-e75cbb": {
    "s": 83,
@@ -60,6 +68,10 @@
    "s": 68,
    "on": "2026-12-09"
   },
+  "ci/ouattara-weighs-brother-for-ivory-coast-vice-presidency-ca96fa": {
+   "s": 71,
+   "on": "2026-12-11"
+  },
   "dz/algeria-rules-out-foreign-borrowing-to-fund-2027-budget-d042fa": {
    "s": 76,
    "on": "2026-12-06"
@@ -72,13 +84,9 @@
    "s": 100,
    "on": "2026-12-04"
   },
-  "er/ethiopian-army-allied-forces-claim-97-killed-in-strike-near-eefb1c": {
-   "s": 59,
-   "on": "2026-12-02"
-  },
-  "et/afdb-approves-135-6-million-for-ethiopia-s-economic-reforms-ef056f": {
-   "s": 103,
-   "on": "2026-12-02"
+  "er/uk-suspends-visitor-visas-for-eritreans-over-migrant-returns-d3ee94": {
+   "s": 82,
+   "on": "2026-12-11"
   },
   "et/ethiopia-s-parliament-ratifies-national-dialogue-418a0d": {
    "s": 70,
@@ -95,6 +103,10 @@
   "gh/appiah-kubi-demands-assurance-state-lost-no-money-on-cedi-3c7fb1": {
    "s": 65,
    "on": "2026-12-05"
+  },
+  "gh/bank-of-ghana-revises-rules-for-setting-monetary-policy-5a22d2": {
+   "s": 76,
+   "on": "2026-12-11"
   },
   "gh/ghana-arrests-six-over-cyberattacks-on-banking-system-056154": {
    "s": 85,
@@ -140,17 +152,9 @@
    "s": 77,
    "on": "2026-12-08"
   },
-  "gn/guinea-targets-18-of-gdp-in-domestic-revenue-by-2030-c0b14c": {
-   "s": 86,
-   "on": "2026-12-02"
-  },
   "gw/guinea-bissau-farmers-federation-seeks-consultant-for-62b946": {
    "s": 87,
    "on": "2026-12-06"
-  },
-  "ke/kenya-launches-commercial-oil-production-at-20-000-barrels-c86957": {
-   "s": 83,
-   "on": "2026-12-02"
   },
   "ke/kenya-s-high-court-voids-2-5-billion-us-health-deal-over-695ac8": {
    "s": 85,
@@ -160,9 +164,17 @@
    "s": 80,
    "on": "2026-12-07"
   },
-  "lr/liberia-s-senate-sends-us-5-7-billion-infrastructure-deal-8d5b89": {
-   "s": 76,
-   "on": "2026-12-02"
+  "lr/liberia-s-house-sends-bea-mountain-s-us-5-7-billion-deal-to-0122d8": {
+   "s": 88,
+   "on": "2026-12-11"
+  },
+  "ly/eight-us-lawmakers-ask-rubio-to-press-libya-and-turkey-on-9fbedb": {
+   "s": 81,
+   "on": "2026-12-11"
+  },
+  "mg/madagascar-mps-face-109-vote-test-on-rajoelina-s-court-3c3ed2": {
+   "s": 70,
+   "on": "2026-12-11"
   },
   "mg/madagascar-s-assembly-schedules-rajoelina-impeachment-vote-0aabe7": {
    "s": 79,
@@ -196,10 +208,6 @@
    "s": 59,
    "on": "2026-12-09"
   },
-  "mz/chapo-launches-238m-jobs-programme-targeting-261-000-people-df0307": {
-   "s": 90,
-   "on": "2026-12-02"
-  },
   "mz/mozambique-s-parliament-approves-2027-budget-despite-3026cd": {
    "s": 58,
    "on": "2026-12-10"
@@ -228,9 +236,9 @@
    "s": 83,
    "on": "2026-12-10"
   },
-  "ne/niger-reports-agricultural-deficits-in-5-286-villages-b2d2e2": {
+  "ne/niger-turkiye-venture-starts-industrial-gold-production-at-269525": {
    "s": 80,
-   "on": "2026-12-02"
+   "on": "2026-12-11"
   },
   "ne/tiani-reshapes-niger-s-military-after-august-coup-attempt-a601fa": {
    "s": 59,
@@ -243,10 +251,6 @@
   "ng/nigeria-s-market-capitalisation-slips-to-n229-67tn-48070f": {
    "s": 122,
    "on": "2026-12-04"
-  },
-  "ng/nigeria-s-senate-passes-n66-46-trillion-revised-2026-budget-711723": {
-   "s": 81,
-   "on": "2026-12-02"
   },
   "ng/nigeria-s-state-oil-company-signs-chinese-backed-refinery-2c64a8": {
    "s": 60,
@@ -272,17 +276,13 @@
    "s": 39,
    "on": "2026-12-08"
   },
+  "sd/cir-documents-siege-tactics-and-94-infrastructure-attacks-0c4a29": {
+   "s": 103,
+   "on": "2026-12-11"
+  },
   "sd/drone-strikes-kill-seven-displaced-civilians-and-damage-4d236d": {
    "s": 83,
    "on": "2026-12-05"
-  },
-  "sd/rubio-urges-regional-powers-to-press-sudan-s-warring-sides-7dd411": {
-   "s": 76,
-   "on": "2026-12-02"
-  },
-  "sd/uae-leaves-sudan-quad-after-peace-priorities-fail-to-win-a5e6f6": {
-   "s": 82,
-   "on": "2026-12-02"
   },
   "sn/senegal-creates-separate-land-agency-outside-tax-8820ba": {
    "s": 86,
@@ -299,10 +299,6 @@
   "so/fighting-in-baidoa-leaves-nearly-80-somali-soldiers-dead-931bfc": {
    "s": 83,
    "on": "2026-12-08"
-  },
-  "so/somalia-chief-justice-asks-imf-and-world-bank-to-halt-4ff5d6": {
-   "s": 86,
-   "on": "2026-12-02"
   },
   "so/somalia-s-chief-justice-asks-lenders-to-freeze-budget-aid-4ff5d6": {
    "s": 84,
@@ -351,10 +347,6 @@
   "ug/uedcl-seeks-14-electricity-tariff-rise-for-2027-691ea1": {
    "s": 93,
    "on": "2026-12-06"
-  },
-  "ug/uganda-s-central-bank-pulls-ush1-3-trillion-to-support-a956f0": {
-   "s": 85,
-   "on": "2026-12-02"
   },
   "za/da-s-chabalala-wins-emfuleni-mayoralty-ending-anc-rule-9af727": {
    "s": 87,
