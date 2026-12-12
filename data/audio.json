@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-11T20:16:02Z",
+ "updated": "2026-12-12T02:41:47Z",
  "items": {
   "ao/angola-s-central-bank-expects-inflation-near-7-by-year-end-f164a2": {
    "s": 73,
@@ -20,10 +20,6 @@
    "s": 56,
    "on": "2026-12-04"
   },
-  "cd/dangote-group-considers-15-billion-investment-in-dr-congo-ae1779": {
-   "s": 69,
-   "on": "2026-12-03"
-  },
   "cd/dr-congo-asks-un-security-council-for-immediate-ceasefire-3809fa": {
    "s": 91,
    "on": "2026-12-10"
@@ -31,6 +27,10 @@
   "cd/dr-congo-demands-effective-cease-fire-and-frn-withdrawal-3809fa": {
    "s": 87,
    "on": "2026-12-11"
+  },
+  "cd/dr-congo-regulator-orders-kamoa-copper-to-cut-ties-with-213-d65e6b": {
+   "s": 62,
+   "on": "2026-12-12"
   },
   "cd/tshisekedi-and-kagame-s-peace-accord-leaves-eastern-congo-e25af6": {
    "s": 81,
@@ -51,6 +51,10 @@
   "cd/who-chief-urges-six-month-truces-to-protect-ebola-response-e75cbb": {
    "s": 83,
    "on": "2026-12-10"
+  },
+  "cg/congo-creates-national-mining-company-and-revokes-hinda-58519a": {
+   "s": 100,
+   "on": "2026-12-12"
   },
   "cg/congo-s-growth-estimate-rises-to-5-6-on-higher-oil-and-gas-c0a8f4": {
    "s": 71,
@@ -88,6 +92,10 @@
    "s": 82,
    "on": "2026-12-11"
   },
+  "et/ethiopia-needs-75-bondholder-approval-for-880-million-debt-0cfcd1": {
+   "s": 92,
+   "on": "2026-12-12"
+  },
   "et/ethiopia-s-parliament-ratifies-national-dialogue-418a0d": {
    "s": 70,
    "on": "2026-12-06"
@@ -95,6 +103,10 @@
   "et/ethiopian-lawmakers-back-abiy-s-move-to-executive-presidency-4258b2": {
    "s": 74,
    "on": "2026-12-04"
+  },
+  "ga/gabon-declares-measles-outbreak-in-greater-libreville-4f3819": {
+   "s": 81,
+   "on": "2026-12-12"
   },
   "ga/gabon-s-parliament-authorises-cfa235-68-billion-in-loans-2857f8": {
    "s": 92,
@@ -120,6 +132,10 @@
    "s": 95,
    "on": "2026-12-07"
   },
+  "gh/ghana-s-parliament-passes-42-excise-duty-on-imported-wine-c59d09": {
+   "s": 65,
+   "on": "2026-12-12"
+  },
   "gh/ghana-s-ruling-party-could-push-mahama-third-term-92b04c": {
    "s": 70,
    "on": "2026-12-08"
@@ -144,13 +160,13 @@
    "s": 79,
    "on": "2026-12-05"
   },
-  "gm/gambians-vote-on-5-december-as-barrow-seeks-a-third-term-02bde7": {
-   "s": 64,
-   "on": "2026-12-03"
-  },
   "gn/guinea-approves-nimba-mining-convention-as-minister-da7caf": {
    "s": 77,
    "on": "2026-12-08"
+  },
+  "gn/guinea-court-summons-conde-and-bollore-in-two-economic-dae624": {
+   "s": 93,
+   "on": "2026-12-12"
   },
   "gw/guinea-bissau-farmers-federation-seeks-consultant-for-62b946": {
    "s": 87,
@@ -196,10 +212,6 @@
    "s": 69,
    "on": "2026-12-06"
   },
-  "mw/malawi-court-keeps-k90-125-billion-hotel-sale-proceeds-8d5fbc": {
-   "s": 51,
-   "on": "2026-12-03"
-  },
   "mw/malawi-plans-60-dialysis-machines-for-four-central-hospitals-6ca90c": {
    "s": 64,
    "on": "2026-12-07"
@@ -236,6 +248,10 @@
    "s": 83,
    "on": "2026-12-10"
   },
+  "ne/niger-penalises-three-chinese-oil-companies-and-withdraws-0b18bc": {
+   "s": 65,
+   "on": "2026-12-12"
+  },
   "ne/niger-turkiye-venture-starts-industrial-gold-production-at-269525": {
    "s": 80,
    "on": "2026-12-11"
@@ -260,10 +276,6 @@
    "s": 88,
    "on": "2026-12-06"
   },
-  "ng/senate-committee-recommends-n66-4-trillion-2026-budget-66dd1b": {
-   "s": 65,
-   "on": "2026-12-03"
-  },
   "ng/tinubu-raises-retired-police-pensions-with-payments-d39de4": {
    "s": 85,
    "on": "2026-12-10"
@@ -284,6 +296,14 @@
    "s": 83,
    "on": "2026-12-05"
   },
+  "sd/un-security-council-extends-sudan-sanctions-to-february-12-a1047b": {
+   "s": 80,
+   "on": "2026-12-12"
+  },
+  "sn/imf-conditions-senegal-s-2-2-billion-loan-on-a-2027-budget-1c252d": {
+   "s": 53,
+   "on": "2026-12-12"
+  },
   "sn/senegal-creates-separate-land-agency-outside-tax-8820ba": {
    "s": 86,
    "on": "2026-12-06"
@@ -292,17 +312,9 @@
    "s": 85,
    "on": "2026-12-07"
   },
-  "sn/senegal-s-bilateral-creditors-form-committee-to-negotiate-a98088": {
-   "s": 90,
-   "on": "2026-12-03"
-  },
   "so/fighting-in-baidoa-leaves-nearly-80-somali-soldiers-dead-931bfc": {
    "s": 83,
    "on": "2026-12-08"
-  },
-  "so/somalia-s-chief-justice-asks-lenders-to-freeze-budget-aid-4ff5d6": {
-   "s": 84,
-   "on": "2026-12-03"
   },
   "so/us-britain-eu-and-igad-condemn-fighting-in-baidoa-7068ca": {
    "s": 98,
@@ -312,17 +324,21 @@
    "s": 57,
    "on": "2026-12-10"
   },
-  "ss/five-south-sudan-parties-reject-election-fees-and-warn-of-56fbb5": {
-   "s": 98,
-   "on": "2026-12-03"
-  },
   "ss/guterres-warns-south-sudan-faces-famine-risks-in-two-states-1374b3": {
    "s": 71,
    "on": "2026-12-05"
   },
+  "ss/south-sudan-begins-visas-for-february-2027-election-6a229f": {
+   "s": 73,
+   "on": "2026-12-12"
+  },
   "ss/south-sudan-closes-voter-registration-with-3-5-million-a6d2fe": {
    "s": 76,
    "on": "2026-12-06"
+  },
+  "ss/south-sudan-election-petition-set-for-first-court-hearing-f73268": {
+   "s": 67,
+   "on": "2026-12-12"
   },
   "ss/south-sudan-opposition-leader-returns-to-juba-after-c5d9a3": {
    "s": 80,
@@ -359,6 +375,10 @@
   "za/south-africa-raises-business-tv-licence-fees-87-from-0018f4": {
    "s": 84,
    "on": "2026-12-10"
+  },
+  "za/south-africa-s-january-fuel-outlook-shows-net-cuts-after-f2e76b": {
+   "s": 97,
+   "on": "2026-12-12"
   },
   "za/transnet-declares-force-majeure-after-cyberattack-disrupts-d5c16d": {
    "s": 70,
