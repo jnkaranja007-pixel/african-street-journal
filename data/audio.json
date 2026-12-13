@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-12T18:57:56Z",
+ "updated": "2026-12-13T02:38:32Z",
  "items": {
   "ao/angola-s-central-bank-expects-inflation-near-7-by-year-end-f164a2": {
    "s": 73,
@@ -11,14 +11,6 @@
   "ao/angola-s-ruling-party-names-manuel-homem-as-2027-da653f": {
    "s": 80,
    "on": "2026-12-10"
-  },
-  "ao/imf-forecasts-angola-growth-slowing-to-3-3-in-2027-3298e0": {
-   "s": 88,
-   "on": "2026-12-04"
-  },
-  "bf/burkina-faso-creates-extractive-sector-transparency-9a417a": {
-   "s": 56,
-   "on": "2026-12-04"
   },
   "cd/dr-congo-asks-un-security-council-for-immediate-ceasefire-3809fa": {
    "s": 91,
@@ -31,10 +23,6 @@
   "cd/dr-congo-regulator-orders-kamoa-copper-to-cut-ties-with-213-d65e6b": {
    "s": 62,
    "on": "2026-12-12"
-  },
-  "cd/tshisekedi-and-kagame-s-peace-accord-leaves-eastern-congo-e25af6": {
-   "s": 81,
-   "on": "2026-12-04"
   },
   "cd/tshisekedi-reshapes-dr-congo-s-military-command-with-new-c15d59": {
    "s": 88,
@@ -84,10 +72,6 @@
    "s": 87,
    "on": "2026-12-10"
   },
-  "eg/suez-canal-revenue-rises-105-to-us-780-million-in-november-68f5c3": {
-   "s": 100,
-   "on": "2026-12-04"
-  },
   "er/uk-suspends-visitor-visas-for-eritreans-over-migrant-returns-d3ee94": {
    "s": 82,
    "on": "2026-12-11"
@@ -99,10 +83,6 @@
   "et/ethiopia-s-parliament-ratifies-national-dialogue-418a0d": {
    "s": 70,
    "on": "2026-12-06"
-  },
-  "et/ethiopian-lawmakers-back-abiy-s-move-to-executive-presidency-4258b2": {
-   "s": 74,
-   "on": "2026-12-04"
   },
   "ga/gabon-declares-measles-outbreak-in-greater-libreville-4f3819": {
    "s": 81,
@@ -116,13 +96,13 @@
    "s": 65,
    "on": "2026-12-05"
   },
+  "gh/atlantic-lithium-delays-us-210-million-takeover-vote-to-2027-679e86": {
+   "s": 86,
+   "on": "2026-12-13"
+  },
   "gh/bank-of-ghana-revises-rules-for-setting-monetary-policy-5a22d2": {
    "s": 76,
    "on": "2026-12-11"
-  },
-  "gh/ghana-arrests-six-over-cyberattacks-on-banking-system-056154": {
-   "s": 85,
-   "on": "2026-12-04"
   },
   "gh/ghana-commits-us-1-billion-to-pwalugu-dam-with-25-000-tonne-bbd984": {
    "s": 75,
@@ -139,6 +119,10 @@
   "gh/ghana-s-ruling-party-could-push-mahama-third-term-92b04c": {
    "s": 70,
    "on": "2026-12-08"
+  },
+  "gh/ghana-to-ask-ecowas-to-consider-ending-yellow-fever-card-721492": {
+   "s": 66,
+   "on": "2026-12-13"
   },
   "gm/barrow-pledges-new-port-airport-and-railway-study-in-880264": {
    "s": 77,
@@ -176,6 +160,10 @@
    "s": 85,
    "on": "2026-12-08"
   },
+  "ke/ruto-raises-annual-government-internships-to-100-000-4fb5b3": {
+   "s": 77,
+   "on": "2026-12-13"
+  },
   "lr/boakai-dismisses-about-a-dozen-officials-after-liberia-da2ea6": {
    "s": 80,
    "on": "2026-12-07"
@@ -188,6 +176,10 @@
    "s": 81,
    "on": "2026-12-11"
   },
+  "ma/mohammed-vi-urges-new-phase-in-morocco-israel-ties-after-35ecef": {
+   "s": 75,
+   "on": "2026-12-13"
+  },
   "mg/madagascar-mps-face-109-vote-test-on-rajoelina-s-court-3c3ed2": {
    "s": 70,
    "on": "2026-12-11"
@@ -199,14 +191,6 @@
   "mg/madagascar-seeks-former-president-and-prime-minister-ed475e": {
    "s": 69,
    "on": "2026-12-05"
-  },
-  "ml/nine-european-states-ask-eu-to-restart-dialogue-with-mali-ef8b56": {
-   "s": 69,
-   "on": "2026-12-04"
-  },
-  "mr/mauritania-says-it-has-no-notice-from-bp-over-exit-from-gas-37bb4b": {
-   "s": 81,
-   "on": "2026-12-04"
   },
   "mw/malawi-arrests-five-officers-over-us-201-000-cancer-funds-251b1a": {
    "s": 69,
@@ -248,25 +232,29 @@
    "s": 83,
    "on": "2026-12-10"
   },
+  "ne/niger-deepens-border-security-ties-with-eastern-libyan-fd7695": {
+   "s": 86,
+   "on": "2026-12-13"
+  },
   "ne/niger-penalises-three-chinese-oil-companies-and-withdraws-0b18bc": {
    "s": 65,
    "on": "2026-12-12"
+  },
+  "ne/niger-s-junta-creates-new-state-intelligence-service-fb4cbd": {
+   "s": 53,
+   "on": "2026-12-13"
   },
   "ne/niger-turkiye-venture-starts-industrial-gold-production-at-269525": {
    "s": 80,
    "on": "2026-12-11"
   },
-  "ne/tiani-reshapes-niger-s-military-after-august-coup-attempt-a601fa": {
-   "s": 59,
-   "on": "2026-12-04"
-  },
   "ng/lagos-proposes-n4-69-trillion-budget-sets-n2-46-trillion-d65fda": {
    "s": 50,
    "on": "2026-12-05"
   },
-  "ng/nigeria-s-market-capitalisation-slips-to-n229-67tn-48070f": {
-   "s": 122,
-   "on": "2026-12-04"
+  "ng/nigeria-s-ruling-party-campaign-council-demands-prosecution-d4f6ad": {
+   "s": 91,
+   "on": "2026-12-13"
   },
   "ng/nigeria-s-state-oil-company-signs-chinese-backed-refinery-2c64a8": {
    "s": 60,
@@ -296,6 +284,10 @@
    "s": 83,
    "on": "2026-12-05"
   },
+  "sd/saudi-emirati-talks-discuss-sudan-s-leadership-and-03b761": {
+   "s": 76,
+   "on": "2026-12-13"
+  },
   "sd/un-security-council-extends-sudan-sanctions-to-february-12-a1047b": {
    "s": 80,
    "on": "2026-12-12"
@@ -315,6 +307,10 @@
   "so/fighting-in-baidoa-leaves-nearly-80-somali-soldiers-dead-931bfc": {
    "s": 83,
    "on": "2026-12-08"
+  },
+  "so/somalia-s-president-accepts-mediation-and-offers-national-795e86": {
+   "s": 71,
+   "on": "2026-12-13"
   },
   "so/us-britain-eu-and-igad-condemn-fighting-in-baidoa-7068ca": {
    "s": 98,
@@ -364,10 +360,6 @@
    "s": 93,
    "on": "2026-12-06"
   },
-  "za/da-s-chabalala-wins-emfuleni-mayoralty-ending-anc-rule-9af727": {
-   "s": 87,
-   "on": "2026-12-04"
-  },
   "za/manamela-admits-r650-million-disability-training-programme-8e1aa3": {
    "s": 60,
    "on": "2026-12-06"
@@ -400,6 +392,10 @@
    "s": 81,
    "on": "2026-12-06"
   },
+  "zw/mutapa-energy-declares-first-us-28-5-million-dividend-6144a2": {
+   "s": 96,
+   "on": "2026-12-13"
+  },
   "zw/zimbabwe-cuts-vehicle-and-household-broadcast-licence-fees-ca24c2": {
    "s": 91,
    "on": "2026-12-07"
@@ -407,6 +403,10 @@
   "zw/zimbabwe-s-energy-regulator-trims-diesel-and-petrol-blend-8d385d": {
    "s": 83,
    "on": "2026-12-08"
+  },
+  "zw/zimbabwe-s-treasury-confirms-largest-hidden-bank-with-no-f8068a": {
+   "s": 65,
+   "on": "2026-12-13"
   }
  }
 }
