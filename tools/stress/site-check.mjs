@@ -77,13 +77,22 @@ for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 
     for (const id of ids) for (const route of ['', '/signals', '/investors', '/farmers', '/diaspora', '/atlas']) {
       await pg.evaluate(h => { location.hash = h; }, '#/' + id + route); await pg.waitForTimeout(120);
       // The stories' own words are left out: on 10 Dec 2026 a real headline ("Nigeria's
-      // remittance reforms remain undefined in report") failed this check.
+      // remittance reforms remain undefined in report") failed this check, and on 11 Dec it
+      // failed again from the archive's copy of it. Any sentence of the site's data that
+      // itself contains one of the words (wherever the page shows it) is taken out first.
       const txt = await pg.evaluate(() => {
         let t = (document.getElementById('country-view') || document.body).innerText;
-        const briefs = (typeof AI_BRIEFS !== 'undefined' ? AI_BRIEFS : null) || (window.UNITED_AFRICA_BRIEFS || {}).byCountry || {};
-        for (const list of Object.values(briefs)) for (const s of Array.isArray(list) ? list : []) {
-          for (const k of ['headline', 'dek', 'why']) if (s && typeof s[k] === 'string' && s[k]) t = t.split(s[k]).join(' ');
-        }
+        const bad = /NaN|undefined|Infinity/;
+        const seen = new Set();
+        const walk = (v, depth) => {
+          if (depth > 8 || v == null) return;
+          if (typeof v === 'string') { if (v.length >= 12 && bad.test(v)) seen.add(v); return; }
+          if (typeof v !== 'object') return;
+          for (const x of Array.isArray(v) ? v : Object.values(v)) walk(x, depth + 1);
+        };
+        walk(typeof AI_BRIEFS !== 'undefined' ? AI_BRIEFS : null, 0);
+        for (const k of ['UNITED_AFRICA_BRIEFS', 'UNITED_AFRICA_BRIEFS_FULL', 'UNITED_AFRICA_ARCHIVE_INDEX']) walk(window[k], 0);
+        for (const s of seen) t = t.split(s).join(' ');
         return t;
       });
       for (const bad of ['NaN', 'undefined', 'Infinity', '[object Object]']) if (txt.includes(bad)) fail(id + route + ' shows "' + bad + '"');
