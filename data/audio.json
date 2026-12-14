@@ -2,15 +2,15 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-13T18:29:32Z",
+ "updated": "2026-12-14T02:36:49Z",
  "items": {
-  "ao/angola-s-central-bank-expects-inflation-near-7-by-year-end-f164a2": {
-   "s": 73,
-   "on": "2026-12-05"
-  },
   "ao/angola-s-ruling-party-names-manuel-homem-as-2027-da653f": {
    "s": 80,
    "on": "2026-12-10"
+  },
+  "cd/congo-s-national-assembly-advances-96-article-public-32127f": {
+   "s": 76,
+   "on": "2026-12-14"
   },
   "cd/dr-congo-asks-un-security-council-for-immediate-ceasefire-3809fa": {
    "s": 91,
@@ -48,13 +48,13 @@
    "s": 71,
    "on": "2026-12-08"
   },
+  "ci/dangote-plans-west-african-fuel-pipeline-as-ivory-coast-a0f7eb": {
+   "s": 80,
+   "on": "2026-12-14"
+  },
   "ci/ivory-coast-court-sentences-two-ppa-ci-officials-to-36-925fe0": {
    "s": 67,
    "on": "2026-12-08"
-  },
-  "ci/ivory-coast-expands-its-2027-budget-envelope-52b579": {
-   "s": 54,
-   "on": "2026-12-05"
   },
   "ci/ivory-coast-senators-approve-2027-state-budget-of-18-466-1-c47cf4": {
    "s": 68,
@@ -71,6 +71,10 @@
   "eg/egypt-lifts-fuel-prices-by-up-to-19-2-in-second-rise-this-c5900e": {
    "s": 87,
    "on": "2026-12-10"
+  },
+  "eh/newmed-keeps-37-5-stake-in-western-sahara-exploration-f6c1c3": {
+   "s": 83,
+   "on": "2026-12-14"
   },
   "er/uk-suspends-visitor-visas-for-eritreans-over-migrant-returns-d3ee94": {
    "s": 82,
@@ -92,10 +96,6 @@
    "s": 92,
    "on": "2026-12-10"
   },
-  "gh/appiah-kubi-demands-assurance-state-lost-no-money-on-cedi-3c7fb1": {
-   "s": 65,
-   "on": "2026-12-05"
-  },
   "gh/atlantic-lithium-delays-us-210-million-takeover-vote-to-2027-679e86": {
    "s": 86,
    "on": "2026-12-13"
@@ -104,9 +104,9 @@
    "s": 76,
    "on": "2026-12-11"
   },
-  "gh/ghana-commits-us-1-billion-to-pwalugu-dam-with-25-000-tonne-bbd984": {
-   "s": 75,
-   "on": "2026-12-05"
+  "gh/ghana-accepts-gh-5-37-billion-in-treasury-bills-as-auction-b70eb6": {
+   "s": 87,
+   "on": "2026-12-14"
   },
   "gh/ghana-employers-told-to-update-payroll-for-new-tax-bands-b7fef0": {
    "s": 95,
@@ -124,10 +124,6 @@
    "s": 66,
    "on": "2026-12-13"
   },
-  "gm/barrow-pledges-new-port-airport-and-railway-study-in-880264": {
-   "s": 77,
-   "on": "2026-12-05"
-  },
   "gm/barrow-wins-third-five-year-term-as-gambia-awaits-new-551bed": {
    "s": 93,
    "on": "2026-12-09"
@@ -139,10 +135,6 @@
   "gm/gambia-s-electoral-commission-declares-barrow-winner-of-d80d0e": {
    "s": 79,
    "on": "2026-12-07"
-  },
-  "gm/gambians-vote-in-seven-candidate-race-for-president-c564a2": {
-   "s": 79,
-   "on": "2026-12-05"
   },
   "gn/guinea-approves-nimba-mining-convention-as-minister-da7caf": {
    "s": 77,
@@ -188,9 +180,9 @@
    "s": 79,
    "on": "2026-12-09"
   },
-  "mg/madagascar-seeks-former-president-and-prime-minister-ed475e": {
+  "mr/mauritania-s-interior-minister-backs-stronger-local-councils-c3058a": {
    "s": 69,
-   "on": "2026-12-05"
+   "on": "2026-12-14"
   },
   "mw/malawi-arrests-five-officers-over-us-201-000-cancer-funds-251b1a": {
    "s": 69,
@@ -203,6 +195,10 @@
   "mw/malawi-s-government-revives-fuel-deal-with-zimbabwe-b307c5": {
    "s": 59,
    "on": "2026-12-09"
+  },
+  "mz/exxon-weighs-two-lng-plants-with-investment-near-45-billion-76dc0f": {
+   "s": 55,
+   "on": "2026-12-14"
   },
   "mz/mozambique-s-parliament-approves-2027-budget-despite-3026cd": {
    "s": 58,
@@ -248,17 +244,9 @@
    "s": 80,
    "on": "2026-12-11"
   },
-  "ng/lagos-proposes-n4-69-trillion-budget-sets-n2-46-trillion-d65fda": {
-   "s": 50,
-   "on": "2026-12-05"
-  },
   "ng/nigeria-s-ruling-party-campaign-council-demands-prosecution-d4f6ad": {
    "s": 91,
    "on": "2026-12-13"
-  },
-  "ng/nigeria-s-state-oil-company-signs-chinese-backed-refinery-2c64a8": {
-   "s": 60,
-   "on": "2026-12-05"
   },
   "ng/nigeria-s-transparency-group-sues-ministry-over-50-000-d31b40": {
    "s": 88,
@@ -280,13 +268,13 @@
    "s": 103,
    "on": "2026-12-11"
   },
-  "sd/drone-strikes-kill-seven-displaced-civilians-and-damage-4d236d": {
-   "s": 83,
-   "on": "2026-12-05"
-  },
   "sd/saudi-emirati-talks-discuss-sudan-s-leadership-and-03b761": {
    "s": 76,
    "on": "2026-12-13"
+  },
+  "sd/sudan-s-warring-forces-advance-as-drone-use-worsens-48208b": {
+   "s": 71,
+   "on": "2026-12-14"
   },
   "sd/un-security-council-extends-sudan-sanctions-to-february-12-a1047b": {
    "s": 80,
@@ -299,6 +287,10 @@
   "sn/senegal-creates-separate-land-agency-outside-tax-8820ba": {
    "s": 86,
    "on": "2026-12-06"
+  },
+  "sn/senegal-detains-mp-bara-ndiaye-for-alleged-false-news-and-c61e83": {
+   "s": 73,
+   "on": "2026-12-14"
   },
   "sn/senegal-raises-cfa80-billion-in-regional-debt-sale-6bf258": {
    "s": 85,
@@ -319,10 +311,6 @@
   "ss/canada-suspends-south-sudan-embassy-over-civil-war-fears-acd3ae": {
    "s": 57,
    "on": "2026-12-10"
-  },
-  "ss/guterres-warns-south-sudan-faces-famine-risks-in-two-states-1374b3": {
-   "s": 71,
-   "on": "2026-12-05"
   },
   "ss/south-sudan-begins-visas-for-february-2027-election-6a229f": {
    "s": 73,
@@ -360,9 +348,17 @@
    "s": 93,
    "on": "2026-12-06"
   },
+  "za/anc-restates-ambassador-mandates-after-meyer-s-unauthorised-52abb7": {
+   "s": 81,
+   "on": "2026-12-14"
+  },
   "za/manamela-admits-r650-million-disability-training-programme-8e1aa3": {
    "s": 60,
    "on": "2026-12-06"
+  },
+  "za/ramaphosa-and-openai-s-altman-set-team-to-explore-ai-6c2f26": {
+   "s": 69,
+   "on": "2026-12-14"
   },
   "za/south-africa-raises-business-tv-licence-fees-87-from-0018f4": {
    "s": 84,
@@ -384,10 +380,6 @@
    "s": 91,
    "on": "2026-12-09"
   },
-  "zm/comesa-attracts-us-36-billion-in-investment-in-2025-25773e": {
-   "s": 56,
-   "on": "2026-12-05"
-  },
   "zm/lusaka-court-sets-december-15-ruling-on-opposition-leaders-0f2dca": {
    "s": 81,
    "on": "2026-12-06"
@@ -407,6 +399,10 @@
   "zw/zimbabwe-s-treasury-confirms-largest-hidden-bank-with-no-f8068a": {
    "s": 65,
    "on": "2026-12-13"
+  },
+  "zw/zimbabwe-to-combine-vehicle-licence-insurance-and-radio-25b876": {
+   "s": 74,
+   "on": "2026-12-14"
   }
  }
 }
