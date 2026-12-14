@@ -1476,7 +1476,10 @@ if ($EditorModel -and $env:OPENROUTER_API_KEY) {
 $script:editorCalls = 0
 $script:editorErrors = 0
 $script:editorErrorStreak = 0
-$script:editorClock = $null
+# The editor's own time, not the run's: until 14 Dec 2026 the clock started at the first
+# editor call and kept running while stories were written, so 9 to 98 stories a night went
+# out unread. It now runs only while an editor call is out (Invoke-EditorReview).
+$script:editorClock = New-Object Diagnostics.Stopwatch
 $script:editorGradeSums = @{ first = @{}; final = @{} }
 $script:editorGradeCounts = @{ first = 0; final = 0 }
 $script:rewriteCalls = 0
@@ -1810,6 +1813,7 @@ function Invoke-EditorReview($Story, $Item, [string]$CountryName) {
     usage = @{ include = $true }
   }
   $headers = @{ 'Authorization' = "Bearer $($route.key)"; 'Content-Type' = 'application/json'; 'HTTP-Referer' = 'https://africanstreetjournal.com'; 'X-Title' = 'ASJ standards editor' }
+  $script:editorClock.Start()
   try {
     $script:editorCalls++
     $resp = Invoke-WebRequest -Uri $route.url -Method Post -Headers $headers -Body ([Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json -Depth 8 -Compress))) -TimeoutSec 60 -UseBasicParsing -ErrorAction Stop
@@ -1833,6 +1837,8 @@ function Invoke-EditorReview($Story, $Item, [string]$CountryName) {
       Write-Host '      [editor] three failures in a row; stories go out as the checks passed them for the rest of the run' -ForegroundColor DarkYellow
     }
     return $null
+  } finally {
+    $script:editorClock.Stop()
   }
 }
 
@@ -2477,7 +2483,6 @@ weekday, write that instead of a month. Do not add facts while repairing.
     # The standards editor (scripts/editor-desk.ps1): the last gate, on a story that has
     # passed every fact, place, style and WSJ check. Drop, revise once, or pass.
     if ($script:editorRoute -and -not $script:editorRoute.dead) {
-      if (-not $script:editorClock) { $script:editorClock = [Diagnostics.Stopwatch]::StartNew() }
       if ($script:editorClock.Elapsed.TotalMinutes -ge $EditorBudgetMinutes -or $script:editorCalls -ge $EditorMaxCalls) {
         $editorSkipped++
       } else {
