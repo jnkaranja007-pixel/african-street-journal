@@ -786,6 +786,33 @@
       (headline ? '<a class="asj-kit-ask" href="' + esc(ask) + '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm.1 15.6a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm1.6-5.4c-.8.5-1 .8-1 1.5v.4h-1.9v-.5c0-1.3.4-1.9 1.4-2.6.8-.5 1.1-.9 1.1-1.5 0-.7-.5-1.2-1.4-1.2s-1.5.5-1.6 1.4H8.4c.1-2 1.5-3.2 3.6-3.2 2.1 0 3.4 1.1 3.4 2.8 0 1.2-.6 2-1.7 2.9z"/></svg><span><b>Ask the desk about this story</b><small>A short AI answer from our reporting, with every source linked.</small></span></a>' : '') +
       '</div>';
   }
+  // Runs fn once el reaches the screen, or has been scrolled past (16 Dec 2026). The map
+  // card, the country figures and "Earlier on this story" all sit after the story, so a
+  // reader who leaves after the opening paragraphs never fetches the locator outline
+  // (29 KB gzipped), the figures or the earlier-stories list. Most readers land on one
+  // story from search or a shared link, on a phone. The map card waits for the story's
+  // last paragraph, so it has loaded by the time the reader gets past it. The scroll
+  // check catches a jump straight past el (the End key, a tap on the status bar), which
+  // the observer alone never sees cross.
+  function whenNear(el, fn) {
+    if (!el || typeof IntersectionObserver !== 'function') { fn(); return; }
+    var done = false, io = null;
+    var run = function () {
+      if (done) return;
+      done = true;
+      if (io) io.disconnect();
+      window.removeEventListener('scroll', check);
+      fn();
+    };
+    var check = function () { if (window.pageYOffset > 0 && el.getBoundingClientRect().top < window.innerHeight) run(); };
+    io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) { run(); return; }
+      }
+    }, { rootMargin: '0px' });
+    io.observe(el);
+    window.addEventListener('scroll', check, { passive: true });
+  }
   function initStaticStory() {
     var article = document.querySelector('article.story');
     if (!article || article.getAttribute('data-kit')) return;
@@ -800,9 +827,9 @@
     var headline = (article.querySelector('h1') || {}).textContent || '';
     var dek = (article.querySelector('.dek') || {}).textContent || '';
     var topic = head && head.querySelector('.meta') ? head.querySelector('.meta').textContent : '';
-    var paragraphs = Array.prototype.slice.call(article.querySelectorAll('p'))
-      .filter(function (p) { return !p.className && p.parentNode === article; })
-      .map(function (p) { return p.textContent; });
+    var paraEls = Array.prototype.slice.call(article.querySelectorAll('p'))
+      .filter(function (p) { return !p.className && p.parentNode === article; });
+    var paragraphs = paraEls.map(function (p) { return p.textContent; });
     var home = new URL('.', BASE).href;
     var link = function (tab) { return home + '#/' + cc + '/' + tab; };
 
@@ -817,7 +844,9 @@
       visual.setAttribute('aria-label', 'This story at a glance');
       visual.hidden = true;
       place(visual);
-      mountVisual(visual, { cc: cc, country: country, headline: headline, dek: dek, paragraphs: paragraphs, topic: topic, link: link });
+      whenNear(paraEls[paraEls.length - 1] || after, function () {
+        mountVisual(visual, { cc: cc, country: country, headline: headline, dek: dek, paragraphs: paragraphs, topic: topic, link: link });
+      });
       var oldShare = head.querySelector('.share');
       if (oldShare) {
         var label = document.createElement('p');
@@ -883,7 +912,7 @@
     });
     paint();
 
-    ensureFacts(cc).then(function (f) {
+    whenNear(land, function () { ensureFacts(cc).then(function (f) {
       var cells = [];
       ['growth', 'inflation', 'unemployment', 'electricity', 'internet', 'extDebt'].forEach(function (key) {
         var e = wbFact(f, key), def = FACTS[key];
@@ -896,9 +925,9 @@
       figs.style.gridTemplateColumns = 'repeat(' + cells.length + ',minmax(0,1fr))';
       figs.hidden = false;
       figs.insertAdjacentHTML('afterend', '<a class="asj-kit-figs-more" href="' + esc(home + '#/' + cc) + '">' + esc(name) + ' in full: map, prices, markets →</a>');
-    });
+    }); });
 
-    getJson(BASE + 'data/earlier/' + cc + '.json').then(function (list) {
+    whenNear(land, function () { getJson(BASE + 'data/earlier/' + cc + '.json').then(function (list) {
       var hits = earlierOnThis(list, headline, dek, country, location.pathname);
       if (!hits.length) return;
       var box = land.querySelector('.asj-kit-earlier');
@@ -907,7 +936,7 @@
         return '<li>' + (day ? '<time datetime="' + esc(e.d) + '">' + esc(day) + '</time>' : '') + '<a href="' + esc(e.u) + '">' + esc(e.h) + '</a></li>';
       }).join('') + '</ul>';
       box.hidden = false;
-    }).catch(function () {});
+    }).catch(function () {}); });
   }
 
   window.ASJ_STORY_KIT = {
