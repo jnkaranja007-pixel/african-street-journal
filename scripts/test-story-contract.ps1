@@ -21,7 +21,7 @@ $parseErrors = $null
 $writerAst = [Management.Automation.Language.Parser]::ParseInput($writerSource, [ref]$parseTokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'writer could not be parsed for grounding tests' }
 $groundingDefinitions = New-Object System.Collections.Generic.List[string]
-foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-OverdueFutureDates')) {
+foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-OverdueFutureDates')) {
   $definition = $writerAst.FindAll({
     param($node)
     $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName
@@ -148,7 +148,10 @@ try {
   if ($missing.Count) { throw "the Ebola draft's figures should pass the number check, as on the desk: $($missing -join ', ')" }
   $missing = @(Get-ItemUngroundedMonths $ebolaDraft $ebola)
   if ($missing.Count -ne 1 -or $missing[0] -ne 'March 11, 2026') { throw "a month the source never gives was not caught: $($missing -join ', ')" }
-  if ((Get-ItemEvidenceText $ebola -NoStamps) -match '2026 18:36' -or (Get-ItemEvidenceText $ebola) -notmatch '2026 18:36') { throw '-NoStamps should drop the stamp and only -NoStamps' }
+  if ((Get-ItemEvidenceText $ebola -NoStamps) -match '18:36' -or (Get-ItemEvidenceText $ebola) -notmatch '18:36') { throw '-NoStamps should drop the stamp and only -NoStamps' }
+  # 15 Dec 2026: the stamp reads the same in every culture, with its weekday, never as
+  # "11/03/2026" (3 November in the US, 11 March elsewhere).
+  if ((Get-ItemEvidenceText $ebola) -notmatch '(?m)^2026-11-03 18:36 UTC \(Tuesday\)$') { throw "the packet stamp should read 2026-11-03 18:36 UTC (Tuesday): $(Get-ItemEvidenceText $ebola)" }
   Write-Host 'PASS a month the source never gives is caught though its numbers pass (Ebola, 4 Nov 2026)'
 
   # 5 Nov 2026: figures written against a currency letter were never read, and a decimal

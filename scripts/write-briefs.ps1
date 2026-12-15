@@ -2019,11 +2019,26 @@ Return ONLY a JSON object: {"order":[<the $want story numbers, most important fi
 }
 
 
+# A publication stamp as the writer reads it: "2026-12-05 09:03 UTC (Saturday)". Under
+# pwsh the feed's stamps arrive as [datetime], and [string] printed them in US order
+# ("12/05/2026 09:03:00"), which reads as 12 May to most of the world. The weekday is
+# there because sources write "on Monday" relative to the day they published. Seconds
+# are left out: they only gave the figure check stray numbers to match.
+function Format-PacketStamp($Value) {
+  $iso = Get-IsoInstant $Value
+  $t = [datetime]::MinValue
+  if (-not $iso -or -not [datetime]::TryParse($iso, [Globalization.CultureInfo]::InvariantCulture,
+        [Globalization.DateTimeStyles]::AdjustToUniversal -bor [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$t)) {
+    return [string]$Value
+  }
+  return $t.ToString("yyyy-MM-dd HH:mm 'UTC' (dddd)", [Globalization.CultureInfo]::InvariantCulture)
+}
+
 function Get-EvidencePacket($Item, [int]$Index) {
   $lines = New-Object System.Text.StringBuilder
   [void]$lines.AppendLine("[$Index] ASSIGNED - $($Item.title)")
   [void]$lines.AppendLine("    outlet: $($Item.source)")
-  if ($Item.published) { [void]$lines.AppendLine("    published: $($Item.published)") }
+  if ($Item.published) { [void]$lines.AppendLine("    published: $(Format-PacketStamp $Item.published)") }
   if ($Item.articleEvidence) {
     [void]$lines.AppendLine("    detailed source evidence: $($Item.articleEvidence)")
   } elseif ($Item.summary) {
@@ -2031,7 +2046,7 @@ function Get-EvidencePacket($Item, [int]$Index) {
   }
   foreach ($other in @($Item.alsoSources)) {
     if ($other.name) { [void]$lines.AppendLine("    additional outlet: $($other.name)") }
-    if ($other.published) { [void]$lines.AppendLine("    additional published: $($other.published)") }
+    if ($other.published) { [void]$lines.AppendLine("    additional published: $(Format-PacketStamp $other.published)") }
     if ($other.title) { [void]$lines.AppendLine("    additional title: $($other.title)") }
     if ($other.summary) { [void]$lines.AppendLine("    additional evidence: $($other.summary)") }
   }
@@ -2045,12 +2060,12 @@ function Get-ItemEvidenceText($Item, [switch]$NoStamps) {
   foreach ($value in @($Item.source, $Item.title, $Item.summary, $Item.articleEvidence)) {
     if ($value) { $parts.Add([string]$value) }
   }
-  if ($Item.published -and -not $NoStamps) { $parts.Add([string]$Item.published) }
+  if ($Item.published -and -not $NoStamps) { $parts.Add((Format-PacketStamp $Item.published)) }
   foreach ($other in @($Item.alsoSources)) {
     foreach ($value in @($other.name, $other.title, $other.summary)) {
       if ($value) { $parts.Add([string]$value) }
     }
-    if ($other.published -and -not $NoStamps) { $parts.Add([string]$other.published) }
+    if ($other.published -and -not $NoStamps) { $parts.Add((Format-PacketStamp $other.published)) }
   }
   return $parts.ToArray() -join "`n"
 }
