@@ -31,9 +31,6 @@ The night shift does those requests first. Plain words are fine, for example
       a day, each kept 14 days. Check that English story pages no longer name retired twins
       with hreflang, that retired pages redirect to the English story, and that the language
       sitemaps list no retired page. Report only.
-- [ ] Share photos (from 16 Dec): on 10 story pages built after 16 Dec whose photo is 1200 px
-      wide, og:image is the photo, og:image:width and height match the file, and the JSON-LD
-      "image" list has the photo first and og/<cc>.jpg second. Report only.
 - [ ] Dead source links (blocked 15 Dec: the cloud network blocks outlet sites): check the outlet links on the last 7 days of stories (at most 300
       URLs, 10-second timeout). List the outlets whose links fail most. Report only; do not
       drop outlets.
@@ -53,8 +50,11 @@ The night shift does those requests first. Plain words are fine, for example
       two weak focus states on home; fix needs an asset bump, proposed in the 16 Dec report.
       Tap targets fixed by the day session on 15 Dec (550afcc420, v177).
 - [x] Phone page weight (15 Dec 2026, report only): see reports/2026-12-16.md.
-- [x] Big images for Google (15 Dec 2026, proposal in reports/2026-12-16.md). Done on 15 Dec
-      for the 55 photos already 1200 px wide (550afcc420); the 720 px ones are not re-exported.
+- [x] Big images for Google (15 Dec 2026, proposal in reports/2026-12-16.md). Correction: the
+      55 files at 1200x675 are the locator maps (photos/map-<cc>.jpg), not photos; every real
+      photo is 720 px. build-static-pages.ps1 (550afcc420) now uses any non-map photo 1200 px
+      wide for og:image and the JSON-LD image list, but none exists yet, so nothing changed.
+      Re-exporting photos at 1200 px would add about 35 MB: wait until hosting moves.
 - [x] Language pictures (14 Dec 2026, day session): every story page in all eight editions
       has exactly one picture, placed after the opening paragraph.
 
