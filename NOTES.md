@@ -57,7 +57,10 @@ Day sessions keep this file current. Read it at the start of every run.
 - Front-end changes (`app.js`, `index.html`, CSS, `info-panel.js`, `share.js`, `sw.js`, page
   templates) need the asset version bumped by one everywhere it appears. It was 176 on
   15 Dec 2026; find the current one with `grep -o '?v=[0-9]*' index.html | sort -u`.
-  Commit cf393970ef shows every file a bump touches.
+  The hand-edited places are index.html, markets/index.html, sw.js (`const V`), share.js,
+  scripts/build-static-pages.ps1 and scripts/build-lang-pages.ps1; the other pages that
+  carry it (about/, topics/, week-ahead/ and so on) are rebuilt from those scripts. The
+  cloud clone is shallow, so old commits may be missing.
 - Parse-check every `.ps1` you change with pwsh:
   `pwsh -NoProfile -Command '$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile("<file>",[ref]$null,[ref]$e); $e.Count'`
   The result must be 0.
