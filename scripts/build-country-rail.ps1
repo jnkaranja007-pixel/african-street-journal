@@ -59,7 +59,13 @@ function Get-RailJson([string]$cc) {
         Invoke-WebRequest -Uri $endpoint -Method Post -Body @{ data = $q } -UseBasicParsing -TimeoutSec 240 `
           -UserAgent 'AfricanStreetJournal-build/1.0 (africanstreetjournal.com)' -OutFile $cache
         Start-Sleep -Seconds 5
-        return [IO.File]::ReadAllText($cache, [Text.Encoding]::UTF8)
+        $body = [IO.File]::ReadAllText($cache, [Text.Encoding]::UTF8)
+        # A busy Overpass server can answer 200 with an HTML error page. On 10 Dec 2026 one
+        # did for ci, ConvertFrom-Json threw and the whole monthly run failed. Treat it as a
+        # failed attempt, and never leave it in the cache.
+        if ($body.TrimStart().StartsWith('{')) { return $body }
+        Remove-Item -LiteralPath $cache -ErrorAction SilentlyContinue
+        throw "the server sent something other than JSON"
       } catch {
         Write-Host "  $cc $endpoint attempt $attempt failed: $($_.Exception.Message)" -ForegroundColor Yellow
         Start-Sleep -Seconds (15 * $attempt)
@@ -140,12 +146,13 @@ $firstCountry = $true
 $todo = if ($Only) { @($Only -split ',' | ForEach-Object { $_.Trim().ToLowerInvariant() }) } else { $CODES }
 foreach ($cc in $todo) {
   $raw = Get-RailJson $cc
+  $osm = $null
+  if ($raw) { try { $osm = $raw | ConvertFrom-Json } catch { Write-Host "  $cc response is not JSON: $($_.Exception.Message)" -ForegroundColor Yellow } }
   $countryJson = $null
-  if (-not $raw) {
+  if (-not $osm) {
     Write-Host "  $cc no response; keeping previous" -ForegroundColor Yellow
     if ($previous -and $previous.countries.$cc) { $countryJson = ($previous.countries.$cc | ConvertTo-Json -Depth 8 -Compress) }
   } else {
-    $osm = $raw | ConvertFrom-Json
     $groups = [ordered]@{}
     $total = 0.0; $sgr = 0.0
     $ways = New-Object System.Collections.Generic.List[object]
