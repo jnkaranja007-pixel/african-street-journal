@@ -2299,7 +2299,8 @@ in total; aim for about $deepAim. Everything else in the house style still appli
   attribution.
 - Paragraph 3: the context the packet gives: what led to this, the earlier decision,
   figure or dispute it follows, how it compares with before. A reader in another country
-  should understand why this happened.
+  should understand why this happened. Only background the packet states: what you know
+  about the country from elsewhere stays out, as everywhere in the story.
 - Paragraph 4: reactions, who is affected and how, and what happens next, with the dates
   the packet gives.$deepFifth
 - Every sentence still carries a fact from the packet. No sentence explains what the
