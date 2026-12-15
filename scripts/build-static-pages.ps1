@@ -308,7 +308,7 @@ html[dir=rtl] .asj-lang{margin-left:0;margin-right:auto;padding-left:0;padding-r
 @media (max-width:340px){.masthead>a.brand-lockup:first-child{font-size:15.5px!important}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=176" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=177" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -752,7 +752,7 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=176">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=177">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1150,6 +1150,25 @@ function Get-StoryPhoto([string]$Code, [string]$Headline, [string]$Dek, [string]
   $sum = 0; foreach ($ch in $Headline.ToCharArray()) { $sum += [int]$ch }
   return $caps[$sum % $caps.Count]
 }
+# The width and height of a JPEG, read from its header (cached): a photo 1200 px wide is big
+# enough for Google Discover and share previews, which want 1200 px (15 Dec 2026).
+$jpegSizes = @{}
+function Get-JpegSize([string]$Path) {
+  if ($jpegSizes.ContainsKey($Path)) { return $jpegSizes[$Path] }
+  $size = $null
+  try {
+    $d = [IO.File]::ReadAllBytes($Path)
+    $i = 2
+    while ($i + 9 -lt $d.Length -and $d[$i] -eq 0xFF) {
+      $m = $d[$i + 1]
+      $len = $d[$i + 2] * 256 + $d[$i + 3]
+      if ($m -ge 0xC0 -and $m -le 0xC3) { $size = @(($d[$i + 7] * 256 + $d[$i + 8]), ($d[$i + 5] * 256 + $d[$i + 6])); break }
+      $i += 2 + $len
+    }
+  } catch {}
+  $jpegSizes[$Path] = $size
+  return $size
+}
 function Get-StoryPhotoHtml($Photo) {
   if ($Photo.kind -eq 'map') {
     # Our own drawing, from the front-page map's borders: no outside credit to give.
@@ -1255,6 +1274,21 @@ foreach ($sp in $pagesToWrite) {
   $hasShare = Test-Path $shareFile
   $ogImage = if ($hasShare) { "${storyCanonical}share.jpg" } else { "$BaseUrl/og/$($sp.code).jpg" }
   $ogAlt = if ($hasShare) { [string]$b.headline } else { "$($sp.country) - The African Street Journal" }
+  # The story's file photo, chosen here so a big one can lead the share preview and the
+  # article's "image" list: a lead story keeps its drawn share card; any other story with a
+  # photo 1200 px wide shows that photo, the country card staying second in the list.
+  $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek) ([string]$sp.country) ([string]$b.topic)
+  $ogW = 1200; $ogH = 630
+  $ldImages = @($ogImage)
+  $bigPhotoFile = ''
+  if ($photo -and $photo.kind -ne 'map' -and $photo.shape -ne 'portrait' -and (Test-Path (Join-Path $root $photo.file))) {
+    $psz = Get-JpegSize (Join-Path $root $photo.file)
+    if ($psz -and $psz[0] -ge 1200) {
+      $bigPhotoFile = Join-Path $root $photo.file
+      $ldImages = @("$BaseUrl/$($photo.file)", $ogImage)
+      if (-not $hasShare) { $ogImage = "$BaseUrl/$($photo.file)"; $ogW = $psz[0]; $ogH = $psz[1]; $ogAlt = [string]$photo.subject }
+    }
+  }
   $appUrl = "$BaseUrl/?story=$([Uri]::EscapeDataString($sp.key))"
 
   $srcs = @($b.sources | Where-Object { $_ -and $_.url -and $_.url -match '^https?://' })
@@ -1295,7 +1329,7 @@ foreach ($sp in $pagesToWrite) {
   # Organization as author: the desk is the byline; no personal name is ever published.
   [void]$ld.Append(",""publisher"":{""@type"":""NewsMediaOrganization"",""name"":""The African Street Journal"",""url"":""$BaseUrl/"",""logo"":{""@type"":""ImageObject"",""url"":""$BaseUrl/icon-512.png""}$sameAsLd}")
   [void]$ld.Append(",""author"":{""@type"":""Organization"",""name"":""The African Street Journal"",""url"":""$BaseUrl/about/""}")
-  [void]$ld.Append(",""image"":[""$ogImage""],""mainEntityOfPage"":""$storyCanonical""")
+  [void]$ld.Append(",""image"":[" + ((@($ldImages | ForEach-Object { """$_""" })) -join ',') + "],""mainEntityOfPage"":""$storyCanonical""")
   [void]$ld.Append(",""contentLocation"":{""@type"":""Country"",""name"":""$(JsonEsc $sp.country)""}")
   if ($srcs.Count) {
     [void]$ld.Append(',"citation":[')
@@ -1339,7 +1373,6 @@ foreach ($sp in $pagesToWrite) {
   }
   # A file photo when the story is about a central bank, a parliament or the capital.
   $photoHtml = ''; $photoHead = ''
-  $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek) ([string]$sp.country) ([string]$b.topic)
   if ($photo -and (Test-Path (Join-Path $root $photo.file))) {
     $photoShown++
     $photoHtml = Get-StoryPhotoHtml $photo
@@ -1390,8 +1423,8 @@ $analytics
 <meta property="og:description" content="$(Esc $dek)">
 <meta property="og:url" content="$storyCanonical">
 <meta property="og:image" content="$ogImage">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="$ogW">
+<meta property="og:image:height" content="$ogH">
 <meta property="og:image:alt" content="$(Esc $ogAlt)">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="$(Esc $b.headline)">
@@ -1399,7 +1432,7 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=176">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=177">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1459,7 +1492,7 @@ $($srcHtml.ToString())
   [IO.File]::WriteAllText($pageFile, $storyHtml, (New-Object Text.UTF8Encoding($false)))
   $storyKept["$($sp.code)/$($sp.slug)"] = $true
   $urls.Add($storyCanonical)
-  $imgFile = if ($hasShare) { $shareFile } else { Join-Path $root "og\$($sp.code).jpg" }
+  $imgFile = if ($hasShare) { $shareFile } elseif ($bigPhotoFile) { $bigPhotoFile } else { Join-Path $root "og\$($sp.code).jpg" }
   $imgBytes = if (Test-Path $imgFile) { (Get-Item -LiteralPath $imgFile).Length } else { 0 }
   $feedItems.Add([pscustomobject]@{ title = [string]$b.headline; link = $storyCanonical; dek = $dek; published = $published; country = [string]$sp.country; code = [string]$sp.code
                                     image = $ogImage; imageBytes = $imgBytes; shareImage = $(if ($hasShare) { $ogImage } else { '' }) })
@@ -1635,7 +1668,7 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=176">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=177">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1711,7 +1744,7 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=176">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=177">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1746,7 +1779,7 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=176">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=177">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1819,7 +1852,7 @@ $waHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=176">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=177">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1906,7 +1939,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=176">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=177">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -1975,7 +2008,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=176">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=177">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

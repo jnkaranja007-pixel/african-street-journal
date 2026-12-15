@@ -46,6 +46,9 @@ function applyLang() {
       if (!t || !t.h) { if (story.headline) ASJ_LANG_EN.add(story.headline); continue; }
       if (!story.en) story.en = { headline: story.headline, dek: story.dek };
       story.lang = LANG.code;
+      // Since 15 Dec 2026 only some translated stories have a page of their own ("u");
+      // the others link and share their English page. Older data files mark none.
+      story.langPage = !LANG.paged || !!t.u;
       story.headline = t.h;
       if (t.d) story.dek = t.d;
       const f = full[id];
@@ -1426,7 +1429,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
     // text of one it chooses (only the first few carry their text from here).
     const fresh = freshDay();
     const fromEdition = (it, withText) => ({
-      key: it.key, url: it.story.slug ? (it.story.lang && LANG ? '/' + LANG.path : '') + '/' + it.code + '/' + it.story.slug + '/' : '',
+      key: it.key, url: it.story.slug ? (it.story.langPage && LANG ? '/' + LANG.path : '') + '/' + it.code + '/' + it.story.slug + '/' : '',
       country: it.country, date: it.date, headline: it.story.headline, dek: it.story.dek || '', text: withText ? storyText(it.story) : '', ed: fresh.isNew(it.date)
     });
     const fromArchive = x => ({ url: x.url, country: x.country, date: x.date, headline: x.headline, dek: x.dek });
@@ -3910,7 +3913,7 @@ function renderLangFeedback(story, context) {
   const cc = context.countryCode || '';
   const site = 'https://africanstreetjournal.com/';
   const english = story.slug && cc ? site + cc + '/' + story.slug + '/' : '';
-  const translated = story.slug && cc ? site + LANG.path + '/' + cc + '/' + story.slug + '/' : location.href;
+  const translated = story.slug && cc && story.langPage ? site + LANG.path + '/' + cc + '/' + story.slug + '/' : location.href;
   box.innerHTML = '<h2></h2><div class="story-reader-fb-opts"></div><label><span></span><textarea rows="3"></textarea></label>' +
     '<button type="button" class="story-reader-fb-send" disabled></button><p class="story-reader-fb-status" aria-live="polite"></p>';
   box.querySelector('h2').textContent = fb.title;
@@ -4222,7 +4225,7 @@ function readerShareUrl(record) {
   const shareCc = record.context?.countryCode;
   if (story.slug && shareCc) {
     // A translated story shares its page in that language (same slug, under its folder).
-    shareUrl.pathname = (story.lang && LANG ? '/' + LANG.path : '') + '/' + shareCc + '/' + story.slug + '/';
+    shareUrl.pathname = (story.langPage && LANG ? '/' + LANG.path : '') + '/' + shareCc + '/' + story.slug + '/';
   } else {
     // No page of its own: a hand-written brief with no articleId, or an edition older
     // than the retention window. The app link still opens the right story.
@@ -5069,6 +5072,11 @@ const FACT_LIMITS = {
 // inflation figure for DR Congo is 2.9% for 2016, South Sudan's growth -10.8% for 2015.
 // Those are shown as "last reported 2016", not as a number.
 const FACT_MAX_AGE = 7;
+// Growth, inflation and unemployment change from year to year: a 2022 inflation figure for
+// Zimbabwe (105%) or Sudan said nothing about prices in 2026 (audit, 15 Dec 2026). Those three
+// are shown only up to three years old.
+const FACT_FAST = { growth: 3, inflation: 3, unemployment: 3 };
+const factMaxAge = key => FACT_FAST[key] || FACT_MAX_AGE;
 
 function rawCountryFact(countryId, key) {
   const fact = countryFacts(countryId)?.wb?.[key];
@@ -5080,7 +5088,7 @@ function rawCountryFact(countryId, key) {
 
 function countryFact(countryId, key) {
   const fact = rawCountryFact(countryId, key);
-  return fact && fact.y >= new Date().getFullYear() - FACT_MAX_AGE ? fact : null;
+  return fact && fact.y >= new Date().getFullYear() - factMaxAge(key) ? fact : null;
 }
 
 // The year of a figure too old to show, or null.
@@ -5137,7 +5145,7 @@ function factGridHtml(countryId, group) {
     return '<div class="cv-empty">The World Bank does not publish figures for Western Sahara.</div>' + factCheckLinksHtml(countryId);
   }
   return '<div class="cv-facts">' + FACT_GROUPS[group].map(key => factCellHtml(countryId, key)).join('') + '</div>' +
-    '<div class="cv-fact-source">World Bank, World Development Indicators · latest year reported, none older than ' + (new Date().getFullYear() - FACT_MAX_AGE) +
+    '<div class="cv-fact-source">World Bank, World Development Indicators · latest year reported, none older than ' + (new Date().getFullYear() - FACT_MAX_AGE) + ' (growth, inflation and unemployment: ' + (new Date().getFullYear() - 3) + ')' +
       ' · median of the African countries that report it</div>' + factCheckLinksHtml(countryId);
 }
 

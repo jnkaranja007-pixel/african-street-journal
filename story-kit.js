@@ -181,13 +181,16 @@
     return d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()];
   }
   // A World Bank figure worth printing: present, physically possible, and not from
-  // another decade (the dossier draws the same line at seven years).
+  // another decade (the dossier draws the same line at seven years). Growth, inflation and
+  // unemployment move every year, so for those three the line is three years (15 Dec 2026:
+  // Zimbabwe's story pages showed "Inflation 105%, 2022").
+  var FAST = { growth: 3, inflation: 3, unemployment: 3 };
   function wbFact(f, key) {
     var e = f && f.wb && f.wb[key];
     if (!e || !isFinite(e.v)) return null;
     var lim = LIMITS[key];
     if (lim && (e.v < lim[0] || e.v > lim[1])) return null;
-    if (e.y && e.y < new Date().getFullYear() - 7) return null;
+    if (e.y && e.y < new Date().getFullYear() - (FAST[key] || 7)) return null;
     return e;
   }
 
@@ -453,7 +456,7 @@
     '.asj-kit-figs b{display:block;font:700 24px/1.1 var(--k-serif);color:var(--k-ink)}',
     '.asj-kit-figs span{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:var(--k-dim)}',
     '.asj-kit-figs a:hover b{color:var(--k-accent)}',
-    '.asj-kit-figs-more{display:block;padding:9px 0 0;font-size:13px;color:var(--k-dim)}',
+    '.asj-kit-figs-more{display:flex;align-items:center;min-height:44px;padding:0;font-size:13px;color:var(--k-dim)}',
     '.asj-kit-earlier{margin-top:24px}',
     '.asj-kit-earlier ul{list-style:none;margin:0;padding:0}',
     '.asj-kit-earlier li{margin:0;padding:11px 0;border-bottom:1px solid var(--k-rule)}',
@@ -466,7 +469,7 @@
     '.asj-kit-cta i{font-style:normal;font-size:24px;line-height:1}',
     '.asj-listen{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}',
     '.asj-listen[hidden],.asj-listen [hidden]{display:none!important}',
-    '.asj-listen button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 12px;border:1px solid var(--k-rule);border-radius:999px;background:var(--k-surface);color:var(--k-ink);font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}',
+    '.asj-listen button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--k-rule);border-radius:999px;background:var(--k-surface);color:var(--k-ink);font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}',
     '.asj-listen button:hover{border-color:var(--k-hi)}',
     '.asj-listen button:focus-visible{outline:2px solid var(--k-hi);outline-offset:2px}',
     '.asj-listen svg{width:16px;height:16px;fill:currentColor;flex:none}',

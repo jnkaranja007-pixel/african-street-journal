@@ -304,16 +304,22 @@
   var SANS = "system-ui,-apple-system,'Segoe UI',sans-serif";
   var CSS =
     '.asj-info .asj-info-menu{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 4px;width:min(320px,calc(100vw - 24px));min-width:0!important;max-height:calc(100vh - 96px);overflow:auto;padding:8px!important;border-radius:12px!important;text-transform:none!important}' +
-    '.asj-info .asj-info-menu>a,.asj-info .asj-info-menu>a:visited,.asj-info .asj-info-menu>.asj-theme{display:flex!important;align-items:center;min-height:42px;margin:0!important;padding:0 10px!important;border:0!important;border-radius:8px;background:none;color:' + INK + '!important;font:500 15px/1.25 ' + SANS + '!important;letter-spacing:0!important;text-transform:none!important;white-space:normal!important;text-align:left;width:auto!important;cursor:pointer}' +
+    '.asj-info .asj-info-menu>a,.asj-info .asj-info-menu>a:visited,.asj-info .asj-info-menu>.asj-theme{display:flex!important;align-items:center;min-height:44px;margin:0!important;padding:0 10px!important;border:0!important;border-radius:8px;background:none;color:' + INK + '!important;font:500 15px/1.25 ' + SANS + '!important;letter-spacing:0!important;text-transform:none!important;white-space:normal!important;text-align:left;width:auto!important;cursor:pointer}' +
     '.asj-info .asj-info-menu>a:hover,.asj-info .asj-info-menu>a:focus-visible,.asj-info .asj-info-menu>.asj-theme:hover,.asj-info .asj-info-menu>.asj-theme:focus-visible{background:' + HOVER_BG + '!important;color:' + GREEN + '!important;outline:none}' +
     '.asj-info .asj-info-menu>.asj-report{grid-column:1;position:relative;margin-top:9px!important;color:' + MUTED + '!important;font-size:14px!important}' +
     '.asj-info .asj-info-menu>.asj-theme{grid-column:2;margin-top:9px!important;color:' + MUTED + '!important;font-size:14px!important}' +
     '.asj-info .asj-info-menu>.asj-report::before{content:"";position:absolute;left:0;right:-200%;top:-6px;border-top:1px solid ' + RULE + '}' +
     '.asj-info .asj-info-menu>.asj-follow{grid-column:1 / -1;display:flex!important;align-items:center;gap:2px;margin:6px 0 0!important;padding:8px 2px 0 10px!important;border-top:1px solid ' + RULE + '}' +
     '.asj-info .asj-info-menu .asj-follow span{margin-right:auto;color:' + MUTED + ';font:500 14px/1 ' + SANS + ';letter-spacing:0;text-transform:none}' +
-    '.asj-info .asj-info-menu .asj-follow a,.asj-info .asj-info-menu .asj-follow a:visited{display:inline-flex!important;align-items:center;justify-content:center;width:40px;height:40px;min-height:0!important;padding:0!important;border-radius:50%;color:' + MUTED + '!important}' +
+    '.asj-info .asj-info-menu .asj-follow a,.asj-info .asj-info-menu .asj-follow a:visited{display:inline-flex!important;align-items:center;justify-content:center;width:44px;height:44px;min-height:0!important;padding:0!important;border-radius:50%;color:' + MUTED + '!important}' +
     '.asj-info .asj-info-menu .asj-follow a:hover,.asj-info .asj-info-menu .asj-follow a:focus-visible{background:' + HOVER_BG + ';color:' + GREEN + '!important;outline:none}' +
-    '.asj-info .asj-info-menu .asj-follow svg{width:19px;height:19px;fill:currentColor}';
+    '.asj-info .asj-info-menu .asj-follow svg{width:19px;height:19px;fill:currentColor}' +
+    // Tap targets of at least 44px (audit, 15 Dec 2026), without moving anything: the
+    // padding grows the tappable box and the negative margin gives the space back.
+    '.masthead>a.brand-lockup{padding-top:12px;padding-bottom:12px;margin-top:-12px;margin-bottom:-12px}' +
+    '.masthead .asj-info>summary{min-height:44px;margin-top:-6px;margin-bottom:-6px}' +
+    'footer .follow a{display:inline-block;padding:13px 8px;margin:-13px -8px}' +
+    'p>a.open{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0!important}';
   function add() {
     var old = document.getElementById('asj-follow-style'); if (old) old.remove();
     var st = document.getElementById('asj-menu-v2');
@@ -401,7 +407,7 @@
     '.asj-fb{margin:28px 0 8px;padding:16px;border:1px solid ' + RULE + ';border-radius:10px}' +
     '.asj-fb h2{margin:0 0 12px}' +
     '.asj-fb-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}' +
-    '.asj-fb button{font:500 15px/1.2 ' + SANS + ';min-height:42px;padding:10px 14px;border-radius:8px;border:1px solid ' + RULE + ';background:' + SURFACE + ';color:' + INK + ';cursor:pointer;letter-spacing:0;text-transform:none}' +
+    '.asj-fb button{font:500 15px/1.2 ' + SANS + ';min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid ' + RULE + ';background:' + SURFACE + ';color:' + INK + ';cursor:pointer;letter-spacing:0;text-transform:none}' +
     '.asj-fb-opts button[aria-pressed="true"]{border-color:' + GREEN + ';color:' + GREEN + ';box-shadow:inset 0 0 0 1px ' + GREEN + '}' +
     '.asj-fb label{display:block;margin:0 0 6px;color:' + MUTED + ';font:400 14px/1.4 ' + SANS + '}' +
     '.asj-fb textarea{display:block;width:100%;box-sizing:border-box;min-height:72px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid ' + RULE + ';background:' + SURFACE + ';color:' + INK + ';font:16px/1.5 ' + SANS + ';resize:vertical}' +
