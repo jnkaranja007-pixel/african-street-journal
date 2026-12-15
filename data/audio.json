@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-14T20:03:04Z",
+ "updated": "2026-12-15T02:46:13Z",
  "items": {
   "ao/angola-s-ruling-party-names-manuel-homem-as-2027-da653f": {
    "s": 80,
@@ -64,10 +64,6 @@
    "s": 71,
    "on": "2026-12-11"
   },
-  "dz/algeria-rules-out-foreign-borrowing-to-fund-2027-budget-d042fa": {
-   "s": 76,
-   "on": "2026-12-06"
-  },
   "eg/egypt-lifts-fuel-prices-by-up-to-19-2-in-second-rise-this-c5900e": {
    "s": 87,
    "on": "2026-12-10"
@@ -84,9 +80,9 @@
    "s": 92,
    "on": "2026-12-12"
   },
-  "et/ethiopia-s-parliament-ratifies-national-dialogue-418a0d": {
-   "s": 70,
-   "on": "2026-12-06"
+  "ga/eramet-comilog-reserves-3-hectares-in-nkok-for-manganese-5eb79a": {
+   "s": 80,
+   "on": "2026-12-15"
   },
   "ga/gabon-declares-measles-outbreak-in-greater-libreville-4f3819": {
    "s": 81,
@@ -111,6 +107,10 @@
   "gh/ghana-employers-told-to-update-payroll-for-new-tax-bands-b7fef0": {
    "s": 95,
    "on": "2026-12-07"
+  },
+  "gh/ghana-parliament-passes-bill-on-human-sexual-rights-again-a88464": {
+   "s": 71,
+   "on": "2026-12-15"
   },
   "gh/ghana-s-parliament-passes-42-excise-duty-on-imported-wine-c59d09": {
    "s": 65,
@@ -144,9 +144,9 @@
    "s": 93,
    "on": "2026-12-12"
   },
-  "gw/guinea-bissau-farmers-federation-seeks-consultant-for-62b946": {
-   "s": 87,
-   "on": "2026-12-06"
+  "ke/kenya-cuts-kerosene-by-ksh24-63-petrol-and-diesel-by-ksh3-36711b": {
+   "s": 89,
+   "on": "2026-12-15"
   },
   "ke/kenya-s-high-court-voids-2-5-billion-us-health-deal-over-695ac8": {
    "s": 85,
@@ -168,6 +168,10 @@
    "s": 81,
    "on": "2026-12-11"
   },
+  "ly/libya-keeps-un-refugee-agency-activities-suspended-f97ad4": {
+   "s": 72,
+   "on": "2026-12-15"
+  },
   "ma/mohammed-vi-urges-new-phase-in-morocco-israel-ties-after-35ecef": {
    "s": 75,
    "on": "2026-12-13"
@@ -180,13 +184,13 @@
    "s": 79,
    "on": "2026-12-09"
   },
+  "ml/goita-hands-mali-s-armed-forces-armoured-vehicles-and-735e73": {
+   "s": 79,
+   "on": "2026-12-15"
+  },
   "mr/mauritania-s-interior-minister-backs-stronger-local-councils-c3058a": {
    "s": 69,
    "on": "2026-12-14"
-  },
-  "mw/malawi-arrests-five-officers-over-us-201-000-cancer-funds-251b1a": {
-   "s": 69,
-   "on": "2026-12-06"
   },
   "mw/malawi-plans-60-dialysis-machines-for-four-central-hospitals-6ca90c": {
    "s": 64,
@@ -244,13 +248,13 @@
    "s": 80,
    "on": "2026-12-11"
   },
+  "ng/nigeria-fx-turnover-rises-to-3-69-billion-as-spot-deals-1350a7": {
+   "s": 92,
+   "on": "2026-12-15"
+  },
   "ng/nigeria-s-ruling-party-campaign-council-demands-prosecution-d4f6ad": {
    "s": 91,
    "on": "2026-12-13"
-  },
-  "ng/nigeria-s-transparency-group-sues-ministry-over-50-000-d31b40": {
-   "s": 88,
-   "on": "2026-12-06"
   },
   "ng/tinubu-raises-retired-police-pensions-with-payments-d39de4": {
    "s": 85,
@@ -263,6 +267,14 @@
   "ng/tinubu-to-sign-state-police-bill-on-tuesday-cae327": {
    "s": 39,
    "on": "2026-12-08"
+  },
+  "ng/tinubu-urges-g20-to-cut-borrowing-costs-and-invest-in-59d080": {
+   "s": 71,
+   "on": "2026-12-15"
+  },
+  "rw/imf-releases-35-7-million-to-rwanda-after-programme-review-d798dd": {
+   "s": 80,
+   "on": "2026-12-15"
   },
   "sd/cir-documents-siege-tactics-and-94-infrastructure-attacks-0c4a29": {
    "s": 103,
@@ -284,13 +296,13 @@
    "s": 53,
    "on": "2026-12-12"
   },
-  "sn/senegal-creates-separate-land-agency-outside-tax-8820ba": {
-   "s": 86,
-   "on": "2026-12-06"
-  },
   "sn/senegal-detains-mp-bara-ndiaye-for-alleged-false-news-and-c61e83": {
    "s": 73,
    "on": "2026-12-14"
+  },
+  "sn/senegal-prosecutor-suspends-case-against-mp-bara-ndiaye-bdeaf4": {
+   "s": 65,
+   "on": "2026-12-15"
   },
   "sn/senegal-raises-cfa80-billion-in-regional-debt-sale-6bf258": {
    "s": 85,
@@ -316,10 +328,6 @@
    "s": 73,
    "on": "2026-12-12"
   },
-  "ss/south-sudan-closes-voter-registration-with-3-5-million-a6d2fe": {
-   "s": 76,
-   "on": "2026-12-06"
-  },
   "ss/south-sudan-election-petition-set-for-first-court-hearing-f73268": {
    "s": 67,
    "on": "2026-12-12"
@@ -340,21 +348,9 @@
    "s": 72,
    "on": "2026-12-08"
   },
-  "tn/tunisia-signs-agreement-for-100-mw-solar-plant-in-remada-64ae73": {
-   "s": 86,
-   "on": "2026-12-06"
-  },
-  "ug/uedcl-seeks-14-electricity-tariff-rise-for-2027-691ea1": {
-   "s": 93,
-   "on": "2026-12-06"
-  },
   "za/anc-restates-ambassador-mandates-after-meyer-s-unauthorised-52abb7": {
    "s": 81,
    "on": "2026-12-14"
-  },
-  "za/manamela-admits-r650-million-disability-training-programme-8e1aa3": {
-   "s": 60,
-   "on": "2026-12-06"
   },
   "za/ramaphosa-and-openai-s-altman-set-team-to-explore-ai-6c2f26": {
    "s": 69,
@@ -380,9 +376,9 @@
    "s": 91,
    "on": "2026-12-09"
   },
-  "zm/lusaka-court-sets-december-15-ruling-on-opposition-leaders-0f2dca": {
-   "s": 81,
-   "on": "2026-12-06"
+  "za/trump-says-he-has-no-regrets-over-excluding-south-africa-151138": {
+   "s": 65,
+   "on": "2026-12-15"
   },
   "zw/mutapa-energy-declares-first-us-28-5-million-dividend-6144a2": {
    "s": 96,
@@ -391,6 +387,14 @@
   "zw/zimbabwe-cuts-vehicle-and-household-broadcast-licence-fees-ca24c2": {
    "s": 91,
    "on": "2026-12-07"
+  },
+  "zw/zimbabwe-faces-six-more-months-of-imf-reforms-before-march-aebf4d": {
+   "s": 71,
+   "on": "2026-12-15"
+  },
+  "zw/zimbabwe-pays-foreign-farm-investors-us-20-million-more-199510": {
+   "s": 72,
+   "on": "2026-12-15"
   },
   "zw/zimbabwe-s-energy-regulator-trims-diesel-and-petrol-blend-8d385d": {
    "s": 83,
