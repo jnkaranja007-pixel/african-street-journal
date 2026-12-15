@@ -24,6 +24,16 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Jobs (the top open one goes next; tick it with the date and commit when done)
 
+- [ ] Site size after language retirement (from 16 Dec): after the first language run with
+      build-lang-pages.ps1 -RetireDays 14, measure the published size (git ls-tree -r -l
+      origin/main, minus .github, scripts and docs) and the new pages a day per edition.
+      Expected: about 130 MB freed at once, then about 136 fr, 51 pt, 58 sw and 77 ar pages
+      a day, each kept 14 days. Check that English story pages no longer name retired twins
+      with hreflang, that retired pages redirect to the English story, and that the language
+      sitemaps list no retired page. Report only.
+- [ ] Share photos (from 16 Dec): on 10 story pages built after 16 Dec whose photo is 1200 px
+      wide, og:image is the photo, og:image:width and height match the file, and the JSON-LD
+      "image" list has the photo first and og/<cc>.jpg second. Report only.
 - [ ] Dead source links (blocked 15 Dec: the cloud network blocks outlet sites): check the outlet links on the last 7 days of stories (at most 300
       URLs, 10-second timeout). List the outlets whose links fail most. Report only; do not
       drop outlets.
@@ -41,8 +51,10 @@ The night shift does those requests first. Plain words are fine, for example
       evidence text is in the 16 Dec report for the owner.
 - [x] Accessibility pass (15 Dec 2026, report only): small tap targets on story pages and
       two weak focus states on home; fix needs an asset bump, proposed in the 16 Dec report.
+      Tap targets fixed by the day session on 15 Dec (550afcc420, v177).
 - [x] Phone page weight (15 Dec 2026, report only): see reports/2026-12-16.md.
-- [x] Big images for Google (15 Dec 2026, proposal in reports/2026-12-16.md).
+- [x] Big images for Google (15 Dec 2026, proposal in reports/2026-12-16.md). Done on 15 Dec
+      for the 55 photos already 1200 px wide (550afcc420); the 720 px ones are not re-exported.
 - [x] Language pictures (14 Dec 2026, day session): every story page in all eight editions
       has exactly one picture, placed after the opening paragraph.
 
