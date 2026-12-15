@@ -24,34 +24,25 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Jobs (the top open one goes next; tick it with the date and commit when done)
 
-- [ ] Language page lists: commit 63ae5c1c96 (15 Dec) puts about 1,700 lost pages per big
-      edition back on data/pages-<lang>.json and turns old duplicate addresses of a story
-      into redirects. After the first language run that includes it, check on the live site
-      and in the repo: pages-fr/pt/sw/ar.json grew by roughly 1,600-1,800 entries each, the
-      same story id is listed at most once per edition, an old duplicate address redirects
-      to the current one, and no "Latest" list is empty. Report the numbers. Fix
-      scripts/build-lang-pages.ps1 only for a clear bug.
-- [ ] Date bug sweep: search scripts/ for dates taken from ConvertFrom-Json with a [string]
-      cast or .Substring(0,10) instead of Get-IsoDay / Get-IsoInstant (pwsh turns them into
-      [datetime]). The cloud has pwsh 7, so reproduce each one before fixing it.
-- [ ] Dead source links: check the outlet links on the last 7 days of stories (at most 300
+- [ ] Dead source links (blocked 15 Dec: the cloud network blocks outlet sites): check the outlet links on the last 7 days of stories (at most 300
       URLs, 10-second timeout). List the outlets whose links fail most. Report only; do not
       drop outlets.
-- [ ] Accessibility pass on the home page, one English story and one Arabic story at phone
-      size (Playwright if it installs, otherwise read the HTML and CSS): missing alt text,
-      heading order, contrast, visible focus, tap targets under 44 px. Fix small things.
-- [ ] Phone page weight: bytes downloaded for the home page and one story page. List the
-      five biggest files and what could shrink without changing the look. Report only.
-- [ ] Big images for Google: Discover and Top Stories prefer images at least 1200 px wide.
-      Story photos are 720 px and the article data points at the country share image.
-      Write a short proposal (cost in page weight, what changes). Proposal only.
-- [ ] Ask smoke test: ask ask.africanstreetjournal.com two questions ("What is the top news
+- [ ] Ask smoke test (blocked 15 Dec: the cloud network blocks ask.africanstreetjournal.com): ask ask.africanstreetjournal.com two questions ("What is the top news
       today?" and "Latest from Kenya") and check the answers lead with today's edition, cite
       correctly and have no filler. At most two questions a night (they spend the Ask
       key's credit).
 
 ## Done
 
+- [x] Language page lists (15 Dec 2026, checked at 90f91c9f4, no change): fr +1,395, pt +1,442,
+      sw +1,341, ar +1,260; 0 duplicate ids, all redirects resolve, no empty Latest list.
+      Live site not checked (blocked from the cloud).
+- [x] Date bug sweep (15 Dec 2026, no change): no new bug. Known leftover in write-briefs
+      evidence text is in the 16 Dec report for the owner.
+- [x] Accessibility pass (15 Dec 2026, report only): small tap targets on story pages and
+      two weak focus states on home; fix needs an asset bump, proposed in the 16 Dec report.
+- [x] Phone page weight (15 Dec 2026, report only): see reports/2026-12-16.md.
+- [x] Big images for Google (15 Dec 2026, proposal in reports/2026-12-16.md).
 - [x] Language pictures (14 Dec 2026, day session): every story page in all eight editions
       has exactly one picture, placed after the opening paragraph.
 
@@ -62,7 +53,9 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Needs the owner (the night shift never does these)
 
-- Top up OpenRouter credit (about $4.38 on 14 Dec 2026, roughly $0.35 a day, so empty
+- Allow africanstreetjournal.com and ask.africanstreetjournal.com in the cloud environment's
+  network settings (live sweep, Ask test and link checks are blocked without it).
+- Top up OpenRouter credit ($4.05 on 15 Dec 2026; $4.38 on 14 Dec, roughly $0.35 a day, so empty
   around 26 Dec).
 - Send /start to @ASJDeskBot so desk alarms reach the phone.
 - Website link in the X, Instagram, YouTube, WhatsApp and Telegram bios; Google Publisher Center.
