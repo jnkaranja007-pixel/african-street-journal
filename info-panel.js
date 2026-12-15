@@ -319,7 +319,12 @@
     '.masthead>a.brand-lockup{padding-top:12px;padding-bottom:12px;margin-top:-12px;margin-bottom:-12px}' +
     '.masthead .asj-info>summary{min-height:44px;margin-top:-6px;margin-bottom:-6px}' +
     'footer .follow a{display:inline-block;padding:13px 8px;margin:-13px -8px}' +
-    'p>a.open{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0!important}';
+    'p>a.open{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0!important}' +
+    // A keyboard reader always sees where they are (night-shift report, 16 Dec 2026):
+    // many controls set outline:none and only change colour on focus, which is faint
+    // on the story-count button and the lead card. :focus-visible is keyboard focus
+    // only, so a tap or click draws no ring. Text fields keep their own focus style.
+    ':is(a,button,summary,[tabindex]):focus-visible{outline:2px solid ' + GREEN + '!important;outline-offset:2px}';
   function add() {
     var old = document.getElementById('asj-follow-style'); if (old) old.remove();
     var st = document.getElementById('asj-menu-v2');
