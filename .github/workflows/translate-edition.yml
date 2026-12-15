@@ -95,6 +95,9 @@ jobs:
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           # Folders are each language's "path": Somali lives in soomaali/ because so/ is Somalia.
           for d in fr pt sw ar am ha soomaali zu; do [ -d "$d" ] && git add --all -- "$d"; done
+          # Retiring an old translated page (build-lang-pages.ps1, -RetireDays) also takes its
+          # hreflang line off the English page; those English pages go in this commit.
+          git add -u -- '*/index.html'
           for l in fr pt sw ar am ha so zu; do
             for f in "data/briefs-$l.json" "data/pages-$l.json" "data/lang-$l.js" "data/lang-$l-full.js"; do [ -f "$f" ] && git add -- "$f"; done
           done

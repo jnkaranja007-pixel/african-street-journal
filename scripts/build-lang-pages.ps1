@@ -15,11 +15,24 @@
   Pages already on disk stay until they are -StoryDays old, like the English ones; the
   translation store only holds the live edition, so data/pages-<lang>.json keeps the list
   of every page the edition has published, for the country pages and the sitemap.
+
+  Since 15 Dec 2026 the site has had to stay under GitHub Pages' 1 GB limit. It was 745 MB
+  and growing by about 21 MB a day, 60% of that from translated pages. So:
+    - an edition for all of Africa (French, Portuguese, Swahili, Arabic) gives a page of
+      its own only to its readers' countries ("priority"), the front page and the
+      -TopStories best stories. Every story is still translated for the front page's
+      language menu; the rest simply get no separate page.
+    - after -RetireDays a translated page becomes a small redirect to the English story,
+      and leaves the page list, the sitemap and the English page's hreflang links.
+  A regional edition (with a "scope": Amharic, Hausa, Somali, Zulu) keeps every page for
+  -StoryDays, as before, unless -RetireDays is given.
 #>
 param(
   [string]$Lang = 'fr',
   [string]$BaseUrl = 'https://africanstreetjournal.com',
-  [int]$StoryDays = 90
+  [int]$StoryDays = 90,
+  [int]$RetireDays = 14,
+  [int]$TopStories = 25
 )
 
 $ErrorActionPreference = 'Stop'
@@ -72,7 +85,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=176" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=177" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -99,6 +112,7 @@ if ($i18n.font) {
 # A language for one region's readers (Hausa, Somali...) covers only its "scope"
 # countries: their country pages, and only those in the country list.
 $scope = @($i18n.scope | Where-Object { $_ })
+if ($scope.Count -and -not $PSBoundParameters.ContainsKey('RetireDays')) { $RetireDays = $StoryDays }
 
 # Under each story, readers say how the translation reads. The box is plain HTML;
 # info-panel.js turns the choice and the note into an email to the desk.
@@ -123,7 +137,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=176">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=177">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
@@ -166,15 +180,27 @@ if ($i18n.topics) { foreach ($tp in $i18n.topics.PSObject.Properties) { $topicBa
 $adopted = 0
 $redirected = 0
 $movedTo = @{}   # "cc/slug" of a page that redirects -> "cc/slug" of the story's page now
+$retired = @{}   # "cc/slug" of a page retired to the English story (see -RetireDays)
+$swept = 0
+$sweepCut = (Get-Date).ToUniversalTime().AddDays(-$StoryDays)
 foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^[a-z]{2}$' })) {
   foreach ($sd in @(Get-ChildItem -Path $cd.FullName -Directory)) {
     $k = "$($cd.Name)/$($sd.Name)"
     $listed = $pages.Contains($k)
     $file = Join-Path $sd.FullName 'index.html'
     if (-not (Test-Path $file)) { continue }
+    $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+    # A redirect page (a retired page, or the old address of a story that moved) goes once
+    # the story is -StoryDays old, like the English page it points to.
+    if ($text.IndexOf('http-equiv="refresh"') -ge 0) {
+      $stubPub = [regex]::Match($text, '<meta name="asj-published" content="([^"]+)"')
+      $stubWhen = $null
+      if ($stubPub.Success) { try { $stubWhen = [DateTimeOffset]::Parse([string](Get-IsoInstant $stubPub.Groups[1].Value), $inv).UtcDateTime } catch {} }
+      if ($stubWhen -and $stubWhen -lt $sweepCut) { Remove-Item -Recurse -Force -LiteralPath $sd.FullName; if ($listed) { $pages.Remove($k) }; $swept++; continue }
+      if ($text.IndexOf('content="0; url=' + "$BaseUrl/$k/" + '"') -ge 0) { $retired[$k] = 1; if ($listed) { $pages.Remove($k) }; continue }
+    }
     $enFile = Join-Path (Join-Path (Join-Path $root $cd.Name) $sd.Name) 'index.html'
     if (-not (Test-Path $enFile)) { continue }
-    $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
     $self = [regex]::Match($text, '<meta http-equiv="refresh" content="0; url=' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2})/([^/"]+)/"')
     if ($self.Success) { $movedTo[$k] = "$($self.Groups[1].Value)/$($self.Groups[2].Value)"; if ($listed) { $pages.Remove($k) }; continue }
     if ($text.IndexOf('http-equiv="refresh"') -ge 0) { continue }
@@ -224,6 +250,28 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
 }
 if ($adopted) { Write-Host "[$Lang] $adopted older pages on disk put back on the page list" }
 if ($redirected) { Write-Host "[$Lang] $redirected pages now redirect to the story's new address" }
+if ($swept) { Write-Host "[$Lang] $swept redirect pages past $StoryDays days removed" }
+
+# Which stories get a page of their own (see -TopStories): the readers' own countries,
+# the front page and the edition's best stories. A regional edition already translates
+# only its own countries, so every one of its stories gets a page.
+$pagePick = @{}
+if (-not $scope.Count) {
+  $prioSet = @{}
+  foreach ($pc in @($i18n.priority | Where-Object { $_ })) { $prioSet[[string]$pc] = $true }
+  $ranked = New-Object System.Collections.Generic.List[object]
+  foreach ($prop in $state.byCountry.PSObject.Properties) {
+    foreach ($b in @($prop.Value)) {
+      $id = [string]$b.articleId
+      if (-not $id) { continue }
+      if ($prioSet.ContainsKey($prop.Name) -or $b.frontRank) { $pagePick[$id] = $true }
+      $s = 0.0; [void][double]::TryParse([string]$b.selectionScore, [Globalization.NumberStyles]::Float, $inv, [ref]$s)
+      $ranked.Add([pscustomobject]@{ id = $id; s = $s })
+    }
+  }
+  foreach ($x in @($ranked | Sort-Object -Property s -Descending | Select-Object -First $TopStories)) { $pagePick[$x.id] = $true }
+}
+$notPicked = 0
 
 # A tag-like token in a translation ("<a>" where a figure belonged, Hausa, Dec 2026) is
 # never published; translate-briefs.ps1 now rejects it and does the story again.
@@ -249,6 +297,9 @@ foreach ($p in $store.stories.PSObject.Properties) {
   if (-not (Test-Path (Join-Path (Join-Path (Join-Path $root $code) $slug) 'index.html'))) { continue }
   $pub = Get-IsoInstant $b.published
   if (-not $pub) { continue }
+  if ($retired.ContainsKey("$code/$slug")) { continue }
+  # A story outside the pick keeps the page it already has, and gets none if it has none.
+  if (-not $scope.Count -and -not $pagePick.ContainsKey($p.Name) -and -not $pages.Contains("$code/$slug")) { $notPicked++; continue }
   $rec = [pscustomobject]@{ code = $code; slug = $slug; id = $p.Name; headline = [string]$fr.headline; dek = [string]$fr.dek; topic = [string]$b.topic
                             published = [string]$pub; frontRank = $b.frontRank; frontRankOn = [string](Get-IsoDay $b.frontRankOn); score = $b.selectionScore }
   $fresh.Add([pscustomobject]@{ rec = $rec; b = $b; fr = $fr })
@@ -266,6 +317,46 @@ foreach ($k in @($pages.Keys)) {
     $pages.Remove($k)
   }
 }
+
+# Retire pages past -RetireDays: each becomes a small redirect to the English story (its
+# links keep working, and search engines move to the English page), leaves the page list,
+# and the English page stops naming it with hreflang. A link to it from a newer page stays:
+# the redirect carries the reader to the English story.
+$retiredNow = 0
+if ($RetireDays -lt $StoryDays) {
+  $retireCut = (Get-Date).ToUniversalTime().AddDays(-$RetireDays)
+  $twinLine = [regex]('<link rel="alternate" hreflang="' + [regex]::Escape($Lang) + '" href="' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2}/[^/"]+)/">\r?\n?')
+  foreach ($k in @($pages.Keys)) {
+    $when = $null; try { $when = [DateTimeOffset]::Parse([string]$pages[$k].published, $inv).UtcDateTime } catch {}
+    if (-not $when -or $when -ge $retireCut) { continue }
+    $kp = $k -split '/'
+    $dir = Join-Path (Join-Path $langRoot $kp[0]) $kp[1]
+    $file = Join-Path $dir 'index.html'
+    $target = "$BaseUrl/$k/"
+    if (Test-Path $file) {
+      $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+      $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
+      Write-Page $file "<!doctype html>`n<html lang=""en"">`n<head>`n<meta charset=""utf-8"">`n<title>The African Street Journal</title>`n<link rel=""canonical"" href=""$target"">`n<meta http-equiv=""refresh"" content=""0; url=$target"">`n$keep`n<meta name=""viewport"" content=""width=device-width,initial-scale=1"">`n</head>`n<body><p><a href=""$target"">$target</a></p></body>`n</html>`n"
+      $share = Join-Path $dir 'share.jpg'
+      if (Test-Path $share) { Remove-Item -LiteralPath $share -Force }
+    }
+    $enFile = Join-Path (Join-Path (Join-Path $root $kp[0]) $kp[1]) 'index.html'
+    if (Test-Path $enFile) {
+      $enText = [IO.File]::ReadAllText($enFile, [Text.Encoding]::UTF8)
+      $enNew = $twinLine.Replace($enText, [Text.RegularExpressions.MatchEvaluator]{ param($m) if ($m.Groups[1].Value -eq $k) { '' } else { $m.Value } })
+      # The page's language menu (scripts/lang-menu.ps1) named the twin too: it now opens the
+      # edition's country page, as it does for a story with no translation, rather than a
+      # redirect straight back to this page.
+      $enNew = $enNew.Replace("href=""$BaseUrl/$seg/$k/""", "href=""$BaseUrl/$seg/$($kp[0])/""")
+      if ($enNew -ne $enText) { [IO.File]::WriteAllText($enFile, $enNew, $utf8) }
+    }
+    $pages.Remove($k)
+    $retired[$k] = 1
+    $retiredNow++
+  }
+}
+if ($retiredNow) { Write-Host "[$Lang] $retiredNow pages past $RetireDays days now redirect to the English story" }
+if ($notPicked) { Write-Host "[$Lang] $notPicked translated stories outside the readers' countries and the top $TopStories stay on the front page's language menu, with no page of their own" }
 $all = @($pages.Values | Sort-Object -Property @{ Expression = { $_.published }; Descending = $true })
 $byCountry = @{}
 foreach ($r in $all) { if (-not $byCountry.ContainsKey($r.code)) { $byCountry[$r.code] = New-Object System.Collections.Generic.List[object] }; $byCountry[$r.code].Add($r) }
@@ -333,6 +424,8 @@ function Get-RelatedList($items, [switch]$CountryLabel) {
 # --- story pages ---------------------------------------------------------------------
 foreach ($f in $fresh) {
   $r = $f.rec; $b = $f.b; $fr = $f.fr
+  # Retired in this run (an edition story already past -RetireDays): its redirect stays.
+  if ($retired.ContainsKey("$($r.code)/$($r.slug)")) { continue }
   $country = Get-CountryName $r.code
   $url = "$BaseUrl/$seg/$($r.code)/$($r.slug)/"
   $enUrl = "$BaseUrl/$($r.code)/$($r.slug)/"
@@ -440,7 +533,7 @@ $(Get-FeedbackBox $url $enUrl ([string]$b.headline))
 $relRe = [regex]('<li><a href="' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2})/([^/"]+)/">.*?</a></li>')
 $dropGone = [Text.RegularExpressions.MatchEvaluator]{ param($m)
   $key = "$($m.Groups[1].Value)/$($m.Groups[2].Value)"
-  if ($pages.Contains($key)) { return $m.Value }
+  if ($pages.Contains($key) -or $retired.ContainsKey($key)) { return $m.Value }
   $to = [string]$movedTo[$key]
   if ($to -and $pages.Contains($to) -and $text.IndexOf("href=""$BaseUrl/$seg/$to/""") -lt 0 -and -not $seenTo.ContainsKey($to)) { $seenTo[$to] = 1; return $m.Value.Replace("$BaseUrl/$seg/$key/", "$BaseUrl/$seg/$to/") }
   return ''
@@ -552,6 +645,8 @@ foreach ($code in $codes) {
   $country = Get-CountryName $code
   $items = if ($byCountry.ContainsKey($code)) { @($byCountry[$code] | Select-Object -First 60) } else { @() }
   $body = if ($items.Count) { Get-StoryList $items } else { "<p>$(Esc $T.countryEmpty)</p>" }
+  # Older stories, and those this edition gives no page of their own, are in English.
+  if ($T.englishEdition) { $body += "<p class=""meta""><a href=""$BaseUrl/$code/"" hreflang=""en"" lang=""en"">$(Esc $T.englishEdition) $(if ($i18n.dir -eq 'rtl') { '&larr;' } else { '&rarr;' })</a></p>" }
   Write-Page (Join-Path (Join-Path $langRoot $code) 'index.html') (Get-ListPage (Fill $T.countryTitle $country) (Fill $T.countryDek $country) "$BaseUrl/$seg/$code/" "$BaseUrl/$code/" " <span aria-hidden=""true"">/</span> <a href=""$BaseUrl/$seg/$code/"">$(Esc $country)</a>" $body)
 }
 

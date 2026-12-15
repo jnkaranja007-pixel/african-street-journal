@@ -32,6 +32,15 @@ $storePath = Join-Path $root "data\briefs-$Lang.json"
 if (-not (Test-Path $i18nPath)) { Write-Host "[$Lang] no $i18nPath; skipped"; exit 0 }
 $i18n = [IO.File]::ReadAllText($i18nPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
 
+# Since 15 Dec 2026 not every translated story has a page of its own in the edition
+# (build-lang-pages.ps1, -TopStories): "u" marks those that do, so the front page links
+# and shares the others' English page instead of a missing one.
+$paged = @{}
+$listPath = Join-Path $root "data\pages-$Lang.json"
+if (Test-Path $listPath) {
+  try { foreach ($r in @(([IO.File]::ReadAllText($listPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).pages)) { if ($r.id) { $paged[[string]$r.id] = $true } } } catch {}
+}
+
 $light = [ordered]@{}
 $full = [ordered]@{}
 if (Test-Path $storePath) {
@@ -40,6 +49,7 @@ if (Test-Path $storePath) {
     $s = $p.Value
     if (-not $s.headline) { continue }
     $light[$p.Name] = [ordered]@{ h = [string]$s.headline; d = [string]$s.dek }
+    if ($paged.ContainsKey($p.Name)) { $light[$p.Name].u = 1 }
     $full[$p.Name] = [ordered]@{ w = [string]$s.why; p = @($s.paragraphs | ForEach-Object { [string]$_ }) }
   }
 }
@@ -59,6 +69,7 @@ $head = [ordered]@{
   app = $i18n.app
   countries = $i18n.countries
   topics = $i18n.topics
+  paged = $true
   stories = $light
 }
 
