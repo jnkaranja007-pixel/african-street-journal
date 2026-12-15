@@ -152,6 +152,79 @@ $pages = [ordered]@{}   # "cc/slug" -> record
 # the runner threw on .Substring/.StartsWith here, so no language page was rebuilt).
 if (Test-Path $indexPath) { try { foreach ($r in @((Read-Json $indexPath).pages)) { $r.published = [string](Get-IsoInstant $r.published); $pages["$($r.code)/$($r.slug)"] = $r } } catch {} }
 
+# Pages on disk that the list lost. From 18 to 29 Nov 2026 the runs wrote story pages and
+# then threw (the 21 Nov date bug) before saving data/pages-<lang>.json, so about 1,700
+# pages per edition were live but missing from the sitemap, the feed, the country pages and
+# the 90-day clean-up. Each page carries its own record (asj-story, asj-published, the
+# headline, the summary and the topic), so read it back. A page whose English original is
+# gone (a withdrawn story) is not put back. When the English story moved to another address
+# and this edition already has the story there, the old page, listed or not, becomes a
+# redirect to it, as the English one did, so the story is not listed twice (14 Dec 2026:
+# French had 14 pages for one Sierra Leone story, 9 of them listed).
+$topicBack = @{}
+if ($i18n.topics) { foreach ($tp in $i18n.topics.PSObject.Properties) { $topicBack[[Net.WebUtility]::HtmlDecode([string]$tp.Value).Trim()] = $tp.Name } }
+$adopted = 0
+$redirected = 0
+$movedTo = @{}   # "cc/slug" of a page that redirects -> "cc/slug" of the story's page now
+foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^[a-z]{2}$' })) {
+  foreach ($sd in @(Get-ChildItem -Path $cd.FullName -Directory)) {
+    $k = "$($cd.Name)/$($sd.Name)"
+    $listed = $pages.Contains($k)
+    $file = Join-Path $sd.FullName 'index.html'
+    if (-not (Test-Path $file)) { continue }
+    $enFile = Join-Path (Join-Path (Join-Path $root $cd.Name) $sd.Name) 'index.html'
+    if (-not (Test-Path $enFile)) { continue }
+    $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+    $self = [regex]::Match($text, '<meta http-equiv="refresh" content="0; url=' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2})/([^/"]+)/"')
+    if ($self.Success) { $movedTo[$k] = "$($self.Groups[1].Value)/$($self.Groups[2].Value)"; if ($listed) { $pages.Remove($k) }; continue }
+    if ($text.IndexOf('http-equiv="refresh"') -ge 0) { continue }
+    # Follow the English story to its page now (a story told again moves each time its
+    # headline is rewritten: one Sierra Leone story had 19 old English addresses by 14 Dec).
+    $dest = ''
+    $enText = [IO.File]::ReadAllText($enFile, [Text.Encoding]::UTF8)
+    for ($hop = 0; $hop -lt 5; $hop++) {
+      $mv = [regex]::Match($enText, '<meta http-equiv="refresh" content="0; url=https?://[^/"]+/([a-z]{2})/([^/"]+)/"')
+      if (-not $mv.Success) { break }
+      $dest = "$($mv.Groups[1].Value)/$($mv.Groups[2].Value)"
+      $nextEn = Join-Path (Join-Path (Join-Path $root $mv.Groups[1].Value) $mv.Groups[2].Value) 'index.html'
+      if (-not (Test-Path $nextEn)) { $dest = ''; break }
+      $enText = [IO.File]::ReadAllText($nextEn, [Text.Encoding]::UTF8)
+    }
+    $twin = ''
+    if ($dest -and $dest -ne $k) { $twin = Join-Path (Join-Path (Join-Path $langRoot ($dest -split '/')[0]) ($dest -split '/')[1]) 'index.html' }
+    if ($twin -and (Test-Path $twin) -and ([IO.File]::ReadAllText($twin, [Text.Encoding]::UTF8)).IndexOf('http-equiv="refresh"') -lt 0) {
+      $target = "$BaseUrl/$seg/$dest/"
+      $movedTo[$k] = $dest
+      $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
+      Write-Page $file "<!doctype html>`n<html lang=""$Lang"" dir=""$($i18n.dir)"">`n<head>`n<meta charset=""utf-8"">`n<title>The African Street Journal</title>`n<link rel=""canonical"" href=""$target"">`n<meta http-equiv=""refresh"" content=""0; url=$target"">`n$keep`n<meta name=""viewport"" content=""width=device-width, initial-scale=1"">`n</head>`n<body>`n<p><a href=""$target"">$target</a></p>`n</body>`n</html>`n"
+      $share = Join-Path $sd.FullName 'share.jpg'
+      if (Test-Path $share) { Remove-Item -LiteralPath $share -Force }
+      if ($listed) { $pages.Remove($k) }
+      $redirected++
+      continue
+    }
+    if ($listed) { continue }
+    $mId =[regex]::Match($text, '<meta name="asj-story" content="([^"]+)"')
+    $mPub = [regex]::Match($text, '<meta name="asj-published" content="([^"]+)"')
+    $mH1 = [regex]::Match($text, '<h1[^>]*>(.*?)</h1>', 'Singleline')
+    if (-not ($mId.Success -and $mPub.Success -and $mH1.Success)) { continue }
+    $pub = Get-IsoInstant $mPub.Groups[1].Value
+    if (-not $pub) { continue }
+    $mDek = [regex]::Match($text, '<p class="dek">(.*?)</p>', 'Singleline')
+    $dek = ''
+    if ($mDek.Success) { $dek = [Net.WebUtility]::HtmlDecode(($mDek.Groups[1].Value -replace '<[^>]+>', '')).Trim() }
+    $topic = ''
+    $mTopic = [regex]::Match($text, '<div class="meta">[^<]*?&middot; ([^<]+)</div>')
+    if ($mTopic.Success) { $topic = [string]$topicBack[[Net.WebUtility]::HtmlDecode($mTopic.Groups[1].Value).Trim()] }
+    $pages[$k] = [pscustomobject]@{ code = $cd.Name; slug = $sd.Name; id = $mId.Groups[1].Value
+                                    headline = [Net.WebUtility]::HtmlDecode(($mH1.Groups[1].Value -replace '<[^>]+>', '')).Trim(); dek = $dek; topic = $topic
+                                    published = [string]$pub; frontRank = $null; frontRankOn = ''; score = $null }
+    $adopted++
+  }
+}
+if ($adopted) { Write-Host "[$Lang] $adopted older pages on disk put back on the page list" }
+if ($redirected) { Write-Host "[$Lang] $redirected pages now redirect to the story's new address" }
+
 # A tag-like token in a translation ("<a>" where a figure belonged, Hausa, Dec 2026) is
 # never published; translate-briefs.ps1 now rejects it and does the story again.
 $markup = '<\s*/?\s*[A-Za-z][^<>]{0,30}>'
@@ -361,18 +434,27 @@ $(Get-FeedbackBox $url $enUrl ([string]$b.headline))
 
 # A story page is written once, when it is new, so an older page kept its "Latest" links
 # to stories taken down since: in Dec 2026, 26 Hausa pages linked a deleted page and showed
-# its broken headline ("<a>" in place of a figure). Drop links to pages that are gone.
+# its broken headline ("<a>" in place of a figure). Drop links to pages that are gone. A link
+# to a page that now redirects (the story moved) points at the story's new page instead,
+# unless the list already links it there.
 $relRe = [regex]('<li><a href="' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2})/([^/"]+)/">.*?</a></li>')
-$dropGone = [Text.RegularExpressions.MatchEvaluator]{ param($m) if ($pages.Contains("$($m.Groups[1].Value)/$($m.Groups[2].Value)")) { $m.Value } else { '' } }
+$dropGone = [Text.RegularExpressions.MatchEvaluator]{ param($m)
+  $key = "$($m.Groups[1].Value)/$($m.Groups[2].Value)"
+  if ($pages.Contains($key)) { return $m.Value }
+  $to = [string]$movedTo[$key]
+  if ($to -and $pages.Contains($to) -and $text.IndexOf("href=""$BaseUrl/$seg/$to/""") -lt 0 -and -not $seenTo.ContainsKey($to)) { $seenTo[$to] = 1; return $m.Value.Replace("$BaseUrl/$seg/$key/", "$BaseUrl/$seg/$to/") }
+  return ''
+}
 $relFixed = 0
 foreach ($r in $all) {
   $file = Join-Path (Join-Path (Join-Path $langRoot $r.code) $r.slug) 'index.html'
   if (-not (Test-Path $file)) { continue }
   $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+  $seenTo = @{}
   $new = $relRe.Replace($text, $dropGone)
   if ($new -ne $text) { [IO.File]::WriteAllText($file, $new, $utf8); $relFixed++ }
 }
-if ($relFixed) { Write-Host "[lang] $Lang : removed links to taken-down stories from $relFixed pages" }
+if ($relFixed) { Write-Host "[lang] $Lang : fixed links to taken-down or moved stories on $relFixed pages" }
 
 # Older pages get their picture too (10 Dec 2026, owner): pages written before pictures came to
 # the language editions had none, and the ones written earlier that day had it above the
