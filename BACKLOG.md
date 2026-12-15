@@ -24,6 +24,17 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Jobs (the top open one goes next; tick it with the date and commit when done)
 
+- [ ] Deeper lead stories (from 16 Dec; d1fb5a12ea): read the desk-run-metrics artifact of the
+      16 Dec 01:40 UTC run for deepAssigned and deepWritten (about 37 assignments expected),
+      and the "[write] depth:" line in desk-write.log. Pick 8 published stories over 220
+      words and check each against its packet in the desk-evidence artifact: every fact,
+      name and figure is in the packet, the context paragraph is real background and not
+      padding or commentary, nothing is said twice. Also note the run's reported cost
+      against the $0.41 of 15 Dec, and whether the language run translated the longer
+      stories. Report only; the owner decides whether to keep it (-DeepMax 0 turns it off).
+- [ ] Date stamps in the packet (from 16 Dec; 7a852bc05f): in desk-write.log or the
+      desk-evidence artifact, confirm packets now read like "published: 2026-12-16 01:50 UTC
+      (Wednesday)", not "12/16/2026 01:50:03". Report only.
 - [ ] Site size after language retirement (from 16 Dec): after the first language run with
       build-lang-pages.ps1 -RetireDays 14, measure the published size (git ls-tree -r -l
       origin/main, minus .github, scripts and docs) and the new pages a day per edition.
@@ -48,6 +59,7 @@ The night shift does those requests first. Plain words are fine, for example
       evidence text is in the 16 Dec report for the owner.
 - [x] Accessibility pass (15 Dec 2026, report only): small tap targets on story pages and
       two weak focus states on home; fix needs an asset bump, proposed in the 16 Dec report.
+      Focus ring added on every page by the day session (81608c955a, v178).
       Tap targets fixed by the day session on 15 Dec (550afcc420, v177).
 - [x] Phone page weight (15 Dec 2026, report only): see reports/2026-12-16.md.
 - [x] Big images for Google (15 Dec 2026, proposal in reports/2026-12-16.md). Correction: the
