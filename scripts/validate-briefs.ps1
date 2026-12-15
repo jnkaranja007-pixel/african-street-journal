@@ -19,7 +19,9 @@ param(
   [int]$FreshStoriesPerCountry = 5,
   [string[]]$RequiredFreshCountries = @(),
   [int]$MinStoryWords = 70,
-  [int]$MaxStoryWords = 220,
+  # 400, not 220, since 15 Dec 2026: write-briefs gives a lead story with a long packet
+  # 4 or 5 paragraphs, up to 380 words (-DeepStoryWords); 400 here leaves headroom.
+  [int]$MaxStoryWords = 400,
   [string]$BriefsFile = ''
 )
 

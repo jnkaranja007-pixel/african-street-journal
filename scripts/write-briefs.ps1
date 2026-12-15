@@ -101,6 +101,13 @@ param(
   [double]$Temperature = 0.3,
   [int]$MinStoryWords = 70,
   [int]$MaxStoryWords = 220,
+  # Depth follows the evidence (15 Dec 2026): a country's first two assignments, when
+  # the packet holds at least -DeepEvidenceWords words, may run 4 or 5 paragraphs, up to
+  # -DeepStoryWords, at most -DeepMax such stories a run; -DeepMax 0 turns it off. See
+  # "LENGTH FOR THIS ASSIGNMENT" in the writing loop.
+  [int]$DeepEvidenceWords = 450,
+  [int]$DeepStoryWords = 380,
+  [int]$DeepMax = 40,
   [int]$MinEvidenceWords = 45,
   # A low-scored report from a single outlet is written only while the country has
   # fewer stories than this.
@@ -118,6 +125,15 @@ param(
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+# The writing loop raises $MaxStoryWords, $MaxOutputTokens and $itemParagraphMax for a
+# deep assignment and puts them back for the next one; the response schema and every
+# length check read the current values.
+$baseMaxStoryWords = $MaxStoryWords
+$baseMaxOutputTokens = $MaxOutputTokens
+$itemParagraphMax = 3
+$deepAssigned = 0
+$deepWritten = 0
 
 $root    = Split-Path $PSScriptRoot -Parent
 
@@ -1322,7 +1338,7 @@ function Invoke-ModelOnce([string]$prompt, [int]$ExpectedStories, [int]$Expected
         # prompt asks for 110-150, so this is a backstop with headroom rather than a
         # cliff the writer composes up against.
         dek = @{ type = 'string'; minLength = 20; maxLength = 170 }
-        paragraphs = @{ type = 'array'; minItems = 3; maxItems = 3; items = @{ type = 'string'; minLength = 20 } }
+        paragraphs = @{ type = 'array'; minItems = 3; maxItems = $itemParagraphMax; items = @{ type = 'string'; minLength = 20 } }
         wordCount = @{ type = 'integer'; minimum = $MinStoryWords; maximum = $MaxStoryWords }
         why = @{ type = 'string'; minLength = 20; maxLength = 320 }
         reach = @{ type = 'integer'; minimum = 1; maximum = 5 }
@@ -2055,6 +2071,18 @@ function Get-AssignmentEvidenceWordCount($Item) {
   return Get-WordCount ($parts.ToArray() -join "`n")
 }
 
+# Words in the packet as the writer sees it (Get-EvidencePacket): the article text or,
+# without one, the feed summary, plus each other outlet's summary. The article usually
+# contains the summary, so adding both would count the same words twice.
+function Get-PacketWordCount($Item) {
+  $main = if ($Item.articleEvidence) { [string]$Item.articleEvidence } else { [string]$Item.summary }
+  $n = Get-WordCount $main
+  foreach ($other in @($Item.alsoSources)) {
+    if ($other.summary) { $n += Get-WordCount ([string]$other.summary) }
+  }
+  return $n
+}
+
 function Get-DraftFactText($Brief) {
   $parts = New-Object System.Collections.Generic.List[string]
   foreach ($value in @($Brief.headline, $Brief.dek, $Brief.why, $Brief.body)) {
@@ -2206,6 +2234,7 @@ foreach ($code in $codes) {
   # country ends the run short.
   $edHeld = New-Object System.Collections.Generic.List[object]
   $storyCacheKeys = @{}
+  $itemMaxWords = @{}   # item index -> its word limit (a deep assignment has a higher one)
   $lastErr = ''
   for ($i = 0; $i -lt $n; $i++) {
     if ($briefList.Count -ge $maxHere) { break }
@@ -2224,6 +2253,48 @@ foreach ($code in $codes) {
       $it.itemId = $earlierId
       $leadIdsReused++
     }
+    # LENGTH FOR THIS ASSIGNMENT (15 Dec 2026, owner asked for deeper stories). On 15 Dec
+    # the stories ran 72-178 words (median 127) while the packets of the lead two
+    # assignments held a median of 387 words: the context was in the packet and the 3-paragraph rule left it out. A
+    # country's first two assignments, when the packet holds -DeepEvidenceWords words or
+    # more, may now run 4 or 5 paragraphs, up to about 60% of the packet and
+    # -DeepStoryWords at most. A thin packet keeps the short form: depth is never
+    # padding, and every figure is still checked against the packet.
+    $MaxStoryWords = $baseMaxStoryWords
+    $MaxOutputTokens = $baseMaxOutputTokens
+    $itemParagraphMax = 3
+    $deepNote = ''
+    if ($i -lt 2 -and $deepAssigned -lt $DeepMax) {
+      $evidenceWords = Get-PacketWordCount $it
+      if ($evidenceWords -ge $DeepEvidenceWords) {
+        $MaxStoryWords = [int][Math]::Min($DeepStoryWords, [Math]::Max($baseMaxStoryWords + 60, [Math]::Floor($evidenceWords * 0.6)))
+        $itemParagraphMax = if ($MaxStoryWords -ge 320) { 5 } else { 4 }
+        $MaxOutputTokens = $baseMaxOutputTokens + 800
+        $deepAssigned++
+        $deepAim = [int]($MaxStoryWords - 40)
+        $deepCount = if ($itemParagraphMax -ge 5) { '4 or 5 paragraphs ("paragraphs" has 4 or 5 strings)' } else { '4 paragraphs ("paragraphs" has 4 strings)' }
+        $deepFifth = if ($itemParagraphMax -ge 5) { ' Paragraph 5, only if the packet has more: further facts.' } else { '' }
+        $deepNote = @"
+
+LENGTH FOR THIS ASSIGNMENT
+This packet is long enough for a fuller story, so for this assignment only the length
+rule is different: write $deepCount, up to $MaxStoryWords words
+in total; aim for about $deepAim. Everything else in the house style still applies.
+- Paragraph 1: what happened. Paragraph 2: the detail that makes it real, with
+  attribution.
+- Paragraph 3: the context the packet gives: what led to this, the earlier decision,
+  figure or dispute it follows, how it compares with before. A reader in another country
+  should understand why this happened.
+- Paragraph 4: reactions, who is affected and how, and what happens next, with the dates
+  the packet gives.$deepFifth
+- Every sentence still carries a fact from the packet. No sentence explains what the
+  news "signals" or "underscores"; no fact is stated twice. When the packet runs out,
+  stop, even at 3 paragraphs: a shorter true story beats a padded one.
+"@
+      }
+    }
+    $itemMaxWords[$i] = $MaxStoryWords
+
     $itemKey = Get-TextHash (([string]$it.itemId) + "`n" + ([string]$it.url) + "`n" + (Get-ItemEvidenceText $it))
     $storyCacheKey = Get-TextHash (($PromptVersion, $Model, (Get-TextHash $STYLE), $code, $i, `
                                     $MinStoryWords, $MaxStoryWords, $itemKey) -join "`n")
@@ -2276,13 +2347,14 @@ number, date, cause or context from any other event. Return ONLY a JSON object i
 - Fill every <...> slot from this story alone; none of them has a default.
 - "topic" must be exactly one of: $($VALID_TOPICS -join ', ').
 - "stake" comes before the headline, by the STAKE FIRST rule: at most 25 words.
-- "wordCount" counts only the three paragraph strings and must be $MinStoryWords-$MaxStoryWords.
+- "wordCount" counts only the paragraph strings and must be $MinStoryWords-$MaxStoryWords.
 - "reach" is 1-5 by the REACH rules: how much the event matters, not how it is written.
 - Include all three lens objects. Write each lens "why" first: one specific sentence
   grounded only in this packet. Then the score, a whole number from 0 to 100 that the
   why supports. A why that needs may, might, could or if scores 0-20.
 - Do not include a URL. The source is attached automatically.
 "@
+    if ($deepNote) { $prompt += $deepNote }
 
     $repairNote = ''
     $styleBest = $null
@@ -2573,6 +2645,9 @@ weekday, write that instead of a month. Do not add facts while repairing.
   }
 
   # --- everything below treats model output as untrusted ---------------------
+  # Back to the house limits for anything after the writing loop; each story is checked
+  # against its own assignment's limit below.
+  $MaxStoryWords = $baseMaxStoryWords; $MaxOutputTokens = $baseMaxOutputTokens; $itemParagraphMax = 3
   $clean = New-Object System.Collections.Generic.List[object]
   $usedItems = @{}
   $srcByArticle = @{}
@@ -2684,10 +2759,13 @@ weekday, write that instead of a month. Do not add facts while repairing.
     }
     $body = $paragraphs.ToArray() -join "`n`n"
     $wordCount = Get-WordCount $body
-    if ($wordCount -lt $MinStoryWords -or $wordCount -gt $MaxStoryWords) {
-      $rejectReasons.Add("story has $wordCount words, need $MinStoryWords-$MaxStoryWords")
+    # The limit this assignment was written to: higher for a deep one.
+    $limitWords = if ($itemMaxWords.ContainsKey($idx)) { [int]$itemMaxWords[$idx] } else { $baseMaxStoryWords }
+    if ($wordCount -lt $MinStoryWords -or $wordCount -gt $limitWords) {
+      $rejectReasons.Add("story has $wordCount words, need $MinStoryWords-$limitWords")
       continue
     }
+    if ($limitWords -gt $baseMaxStoryWords -and $wordCount -gt $baseMaxStoryWords) { $deepWritten++ }
 
     $evidence = Get-ItemEvidenceText $src
     $lensWhyText = @($lensData.Values | ForEach-Object { [string]$_.why }) -join "`n"
@@ -2898,6 +2976,9 @@ $metrics = [ordered]@{
   deskLanguageRemoved = $deskLanguageRemoved
   houseFiguresFixed = $houseFiguresFixed
   weakAssignmentsSkipped = $weakAssignmentsSkipped
+  # Long-packet assignments offered the deeper form, and how many stories used it.
+  deepAssigned = $deepAssigned
+  deepWritten = $deepWritten
   deksRepaired = $deksRepaired
   rewriteModel = $RewriteModel
   rewriteCalls = $script:rewriteCalls
@@ -2988,6 +3069,7 @@ Write-Host ("[write] usage: {0} input + {1} output = {2} tokens; {3} API calls; 
            $usagePrompt, $usageCompletion, $usageTotal, $apiCalls, $cacheHits, ([Math]::Round($usageCost, 4))) -ForegroundColor DarkGray
 Write-Host ("[write] style: {0} rewrite(s), {1} fixed, {2} kept with notes; {3} off-country story(ies) dropped; {4} speculative lens score(s) capped; {5} headline(s) recased" -f `
            $styleRepairs, $styleFixed, $styleAccepted, $offCountryDropped, $lensCapped, $caseRepaired) -ForegroundColor DarkGray
+Write-Host "[write] depth: $deepAssigned long-packet assignment(s) offered 4-5 paragraphs; $deepWritten published over $baseMaxStoryWords words" -ForegroundColor DarkGray
 if ($skipped.Count) {
   Write-Host "[write] $($skipped.Count) country(ies) skipped: $(($skipped | Select-Object -First 6) -join ', ')" -ForegroundColor DarkYellow
 }

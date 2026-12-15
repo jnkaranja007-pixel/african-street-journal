@@ -126,6 +126,13 @@ $responder = {
         'A state bank financed the 120 million dollar project, and shipping lines will begin using the berth next month, according to the authority.',
         'Truck drivers waiting at the port gate said queues had already become shorter since the berth opened. The authority did not say whether further expansion is planned at the site.')
       $why = 'Shipping lines and truck drivers at Port Nova gain berth space and shorter queues at the gate.'
+      # Offered the deeper form (write-briefs -DeepEvidenceWords), the draft takes a fourth
+      # paragraph: the third splits in two.
+      if ($PromptText -match 'LENGTH FOR THIS ASSIGNMENT') {
+        $paragraphs = @($paragraphs[0], $paragraphs[1],
+          'Truck drivers waiting at the port gate said queues had already become shorter since the berth opened.',
+          'The authority did not say whether further expansion is planned at the site.')
+      }
     }
     'Ministry signs fertiliser deal' {
       $headline = 'Ministry buys 50,000 tonnes of fertiliser at lower price'
@@ -250,6 +257,7 @@ $server = [PowerShell]::Create()
         dek = ($prompt -match "WRITE THE SUMMARY LINE")
         reasoningOff = ([bool]$req.PSObject.Properties['reasoning'] -and $req.reasoning.enabled -eq $false)
         maxTokens = [int]$req.max_tokens
+        deep = ($prompt -match 'LENGTH FOR THIS ASSIGNMENT')
       })
       # As OpenRouter answers a model that cannot take the call (404, not transient).
       if ([string]$req.model -eq 'stand-in/refuser') {
@@ -293,6 +301,9 @@ $editorLogPath = Join-Path $tmp 'writer-editor.log'
 $dupOutPath = Join-Path $tmp 'out-dup.json'
 $dupMetricsPath = Join-Path $tmp 'metrics-dup.json'
 $dupLogPath = Join-Path $tmp 'writer-dup.log'
+$deepOutPath = Join-Path $tmp 'out-deep.json'
+$deepMetricsPath = Join-Path $tmp 'metrics-deep.json'
+$deepLogPath = Join-Path $tmp 'writer-deep.log'
 $saved = @{}
 foreach ($k in 'ASJ_OPENROUTER_URL','OPENROUTER_API_KEY','GEMINI_API_KEY','ASJ_PROVIDER','ASJ_MODEL','ASJ_FALLBACK_MODELS','ASJ_REWRITE_MODEL','ASJ_EDITOR_MODEL','ASJ_EDITOR_REVISE','ASJ_HARNESS_DUP') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
 try {
@@ -346,6 +357,14 @@ try {
     -MetricsFile $dupMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $dupLogPath
   $dupExit = $LASTEXITCODE
   $env:ASJ_HARNESS_DUP = $null
+  # And with every packet long enough for the deeper form (15 Dec 2026): the fixture
+  # packets are short, so the threshold comes down to reach them.
+  $beforeDeep = $log.requests.Count
+  & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $deepOutPath `
+    -MetricsFile $deepMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 -DeepEvidenceWords 20 *> $deepLogPath
+  $deepExit = $LASTEXITCODE
+  $deepRequests = @($log.requests)[$beforeDeep..($log.requests.Count - 1)]
+  $deepPrompts = @($log.prompts)[$beforeDeep..($log.prompts.Count - 1)]
 } finally {
   foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
   $listener.Stop()
@@ -482,6 +501,22 @@ try {
   for ($k = 1; $k -lt $dupScores.Count; $k++) { if ($dupScores[$k] -ge $dupScores[$k - 1]) { $dupDown = $false } }
   Assert-Harness 'the column''s scores still fall in its order' ($dupDown -and [int]$dupStories[2].countryRank -eq 3) ($dupScores -join ',')
   Assert-Harness 'the plain run dropped nothing as a repeat' ([int]$metrics.sameEventDropped -eq 0)
+
+  # 15 Dec 2026: a lead assignment with a long packet may run 4 or 5 paragraphs.
+  Write-Host '[harness] deeper stories from long packets' -ForegroundColor Cyan
+  $script:logPath = $deepLogPath
+  if ($deepExit -ne 0) { Get-Content $deepLogPath | Select-Object -Last 30 | ForEach-Object { Write-Host "    $_" } }
+  Assert-Harness 'writer exits cleanly' ($deepExit -eq 0) "exit $deepExit"
+  $deepStories = @(([IO.File]::ReadAllText($deepOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx)
+  $deepMetrics = [IO.File]::ReadAllText($deepMetricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $deepFirst = @($deepRequests | Where-Object { $_.deep -and -not $_.repair })
+  Assert-Harness 'only the first two assignments are offered the deeper form' ($deepFirst.Count -eq 2 -and [int]$deepMetrics.deepAssigned -eq 2) ("first drafts {0}, metric {1}" -f $deepFirst.Count, $deepMetrics.deepAssigned)
+  Assert-Harness 'a deep first draft gets 800 more output tokens' (@($deepFirst | Where-Object { $_.maxTokens -ne 2200 }).Count -eq 0) (($deepFirst | ForEach-Object { $_.maxTokens }) -join ',')
+  $deepPort = @($deepPrompts | Where-Object { $_ -match 'LENGTH FOR THIS ASSIGNMENT' -and $_ -match 'ASSIGNED - Port opens new berth' }).Count
+  $portDeep = @($deepStories | Where-Object { [string]$_.articleId -eq 'port' }) | Select-Object -First 1
+  Assert-Harness 'a four-paragraph story written to the deeper form is published' ($deepPort -ge 1 -and $portDeep -and @($portDeep.paragraphs).Count -eq 4) ("port prompts {0}, paragraphs {1}" -f $deepPort, @($portDeep.paragraphs).Count)
+  Assert-Harness 'the deep run still publishes six stories' ($deepStories.Count -eq 6) "got $($deepStories.Count)"
+  Assert-Harness 'the plain run offers no deeper form to short packets' (@($mainRequests | Where-Object { $_.deep }).Count -eq 0 -and [int]$metrics.deepAssigned -eq 0)
   Write-Host "[harness] OK - $passed checks"
 } finally {
   Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue

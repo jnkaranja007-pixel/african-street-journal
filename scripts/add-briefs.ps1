@@ -73,7 +73,9 @@ $markets = Select-FreshMarkets $markets
 # here means the gate stays strict about what reaches the site while a single bad
 # story costs one story rather than the day.
 $MinStoryWords = 70
-$MaxStoryWords = 220
+# 400 since 15 Dec 2026, with validate-briefs: a lead story with a long packet runs up
+# to 380 words (write-briefs -DeepStoryWords); 400 here leaves headroom.
+$MaxStoryWords = 400
 # One definition, shared with validate-briefs. These checks used to be duplicated here
 # and drifted by a single character: this copy treated the curly apostrophe as a
 # word-joiner and the gate did not, so a South Sudan story measured 218 words on the
