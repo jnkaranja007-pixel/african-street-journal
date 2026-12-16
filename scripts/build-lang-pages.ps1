@@ -48,6 +48,34 @@ function Write-Page([string]$Path, [string]$Html) {
   New-Item -ItemType Directory -Force -Path (Split-Path $Path -Parent) | Out-Null
   [IO.File]::WriteAllText($Path, $Html, $utf8)
 }
+# The English story's address now, following its moved-story redirects (a story told
+# again moves each time its headline is rewritten). A retired language page pointed at
+# the English address it was translated from; when that address had moved, readers took
+# two hops, and the old English address is swept on its own date, which could fall a day
+# before the language page's: 19 retired pages did either on 16 Dec 2026. Only the head
+# of each English page is read: a moved page is a few hundred bytes, a story page 20 KB.
+function Get-EnglishHome([string]$Key) {
+  $cur = $Key
+  for ($hop = 0; $hop -lt 6; $hop++) {
+    $kp = $cur -split '/'
+    $f = Join-Path (Join-Path (Join-Path $root $kp[0]) $kp[1]) 'index.html'
+    if (-not (Test-Path -LiteralPath $f)) { return $(if ($hop) { $cur } else { $Key }) }
+    $fs = [IO.File]::OpenRead($f)
+    try { $buf = New-Object byte[] 2048; $n = $fs.Read($buf, 0, 2048) } finally { $fs.Dispose() }
+    $head = [Text.Encoding]::UTF8.GetString($buf, 0, $n)
+    $mv = [regex]::Match($head, '<meta http-equiv="refresh" content="0; url=https?://[^/"]+/([a-z]{2})/([^/"]+)/"')
+    if (-not $mv.Success) { return $cur }
+    $next = "$($mv.Groups[1].Value)/$($mv.Groups[2].Value)"
+    if ($next -eq $cur) { return $cur }
+    $nf = Join-Path (Join-Path (Join-Path $root $mv.Groups[1].Value) $mv.Groups[2].Value) 'index.html'
+    if (-not (Test-Path -LiteralPath $nf)) { return $cur }
+    $cur = $next
+  }
+  return $cur
+}
+function Get-RetiredPage([string]$Target, [string]$Keep) {
+  return "<!doctype html>`n<html lang=""en"">`n<head>`n<meta charset=""utf-8"">`n<title>The African Street Journal</title>`n<link rel=""canonical"" href=""$Target"">`n<meta http-equiv=""refresh"" content=""0; url=$Target"">`n$Keep`n<meta name=""viewport"" content=""width=device-width,initial-scale=1"">`n</head>`n<body><p><a href=""$Target"">$Target</a></p></body>`n</html>`n"
+}
 
 $i18n = Read-Json (Join-Path $root "data\i18n\$Lang.json")
 if ([string]$i18n.status -eq 'review') {
@@ -182,6 +210,7 @@ $redirected = 0
 $movedTo = @{}   # "cc/slug" of a page that redirects -> "cc/slug" of the story's page now
 $retired = @{}   # "cc/slug" of a page retired to the English story (see -RetireDays)
 $swept = 0
+$repointed = 0   # retired pages pointed again at an English story that had moved
 $sweepCut = (Get-Date).ToUniversalTime().AddDays(-$StoryDays)
 foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^[a-z]{2}$' })) {
   foreach ($sd in @(Get-ChildItem -Path $cd.FullName -Directory)) {
@@ -197,7 +226,21 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
       $stubWhen = $null
       if ($stubPub.Success) { try { $stubWhen = [DateTimeOffset]::Parse([string](Get-IsoInstant $stubPub.Groups[1].Value), $inv).UtcDateTime } catch {} }
       if ($stubWhen -and $stubWhen -lt $sweepCut) { Remove-Item -Recurse -Force -LiteralPath $sd.FullName; if ($listed) { $pages.Remove($k) }; $swept++; continue }
-      if ($text.IndexOf('content="0; url=' + "$BaseUrl/$k/" + '"') -ge 0) { $retired[$k] = 1; if ($listed) { $pages.Remove($k) }; continue }
+      # A retired page points at an English story address (two segments; a language page's
+      # own moved address has three). If that English address has since moved, point the
+      # retired page at where the story is now.
+      $ret = [regex]::Match($text, '<meta http-equiv="refresh" content="0; url=' + [regex]::Escape("$BaseUrl/") + '([a-z]{2})/([^/"]+)/"')
+      if ($ret.Success) {
+        $retired[$k] = 1; if ($listed) { $pages.Remove($k) }
+        $was = "$($ret.Groups[1].Value)/$($ret.Groups[2].Value)"
+        $now = Get-EnglishHome $was
+        if ($now -ne $was) {
+          $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
+          Write-Page $file (Get-RetiredPage "$BaseUrl/$now/" $keep)
+          $repointed++
+        }
+        continue
+      }
     }
     $enFile = Join-Path (Join-Path (Join-Path $root $cd.Name) $sd.Name) 'index.html'
     if (-not (Test-Path $enFile)) { continue }
@@ -251,6 +294,7 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
 if ($adopted) { Write-Host "[$Lang] $adopted older pages on disk put back on the page list" }
 if ($redirected) { Write-Host "[$Lang] $redirected pages now redirect to the story's new address" }
 if ($swept) { Write-Host "[$Lang] $swept redirect pages past $StoryDays days removed" }
+if ($repointed) { Write-Host "[$Lang] $repointed retired pages now point straight at the English story's current address" }
 
 # Which stories get a page of their own (see -TopStories): the readers' own countries,
 # the front page and the edition's best stories. A regional edition already translates
@@ -332,11 +376,11 @@ if ($RetireDays -lt $StoryDays) {
     $kp = $k -split '/'
     $dir = Join-Path (Join-Path $langRoot $kp[0]) $kp[1]
     $file = Join-Path $dir 'index.html'
-    $target = "$BaseUrl/$k/"
+    $target = "$BaseUrl/$(Get-EnglishHome $k)/"
     if (Test-Path $file) {
       $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
       $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
-      Write-Page $file "<!doctype html>`n<html lang=""en"">`n<head>`n<meta charset=""utf-8"">`n<title>The African Street Journal</title>`n<link rel=""canonical"" href=""$target"">`n<meta http-equiv=""refresh"" content=""0; url=$target"">`n$keep`n<meta name=""viewport"" content=""width=device-width,initial-scale=1"">`n</head>`n<body><p><a href=""$target"">$target</a></p></body>`n</html>`n"
+      Write-Page $file (Get-RetiredPage $target $keep)
       $share = Join-Path $dir 'share.jpg'
       if (Test-Path $share) { Remove-Item -LiteralPath $share -Force }
     }
