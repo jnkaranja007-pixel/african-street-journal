@@ -24,24 +24,6 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Jobs (the top open one goes next; tick it with the date and commit when done)
 
-- [ ] Deeper lead stories (from 16 Dec; d1fb5a12ea): read the desk-run-metrics artifact of the
-      16 Dec 01:40 UTC run for deepAssigned and deepWritten (about 37 assignments expected),
-      and the "[write] depth:" line in desk-write.log. Pick 8 published stories over 220
-      words and check each against its packet in the desk-evidence artifact: every fact,
-      name and figure is in the packet, the context paragraph is real background and not
-      padding or commentary, nothing is said twice. Also note the run's reported cost
-      against the $0.41 of 15 Dec, and whether the language run translated the longer
-      stories. Report only; the owner decides whether to keep it (-DeepMax 0 turns it off).
-- [ ] Date stamps in the packet (from 16 Dec; 7a852bc05f): in desk-write.log or the
-      desk-evidence artifact, confirm packets now read like "published: 2026-12-16 01:50 UTC
-      (Wednesday)", not "12/16/2026 01:50:03". Report only.
-- [ ] Site size after language retirement (from 16 Dec): after the first language run with
-      build-lang-pages.ps1 -RetireDays 14, measure the published size (git ls-tree -r -l
-      origin/main, minus .github, scripts and docs) and the new pages a day per edition.
-      Expected: about 130 MB freed at once, then about 136 fr, 51 pt, 58 sw and 77 ar pages
-      a day, each kept 14 days. Check that English story pages no longer name retired twins
-      with hreflang, that retired pages redirect to the English story, and that the language
-      sitemaps list no retired page. Report only.
 - [ ] Dead source links (blocked 15 Dec: the cloud network blocks outlet sites): check the outlet links on the last 7 days of stories (at most 300
       URLs, 10-second timeout). List the outlets whose links fail most. Report only; do not
       drop outlets.
@@ -52,6 +34,15 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Done
 
+- [x] Deeper lead stories (16 Dec 2026, report only, no change): cost $0.42 vs $0.41; 40
+      offered, 19 over 220 words by the desk's count; 8 read, no repetition or padding.
+      Packet fact-check NOT done (artifact downloads blocked). See reports/2026-12-16.md.
+- [x] Date stamps in the packet (16 Dec 2026, report only): Format-PacketStamp tested on
+      pwsh 7.4.16 with a real [datetime]: "2026-12-16 01:50 UTC (Wednesday)". Live packet
+      not seen (artifact blocked).
+- [x] Site size after language retirement (16 Dec 2026, checked at 4f02b3b0e, no change):
+      744.0 MB -> 598.2 MB (146 MB freed), 614.4 MB a day later; new pages fr 128, pt 55,
+      sw 57, ar 80; 0 hreflang or sitemap entries to retired pages; 19 two-hop redirects.
 - [x] Language page lists (15 Dec 2026, checked at 90f91c9f4, no change): fr +1,395, pt +1,442,
       sw +1,341, ar +1,260; 0 duplicate ids, all redirects resolve, no empty Latest list.
       Live site not checked (blocked from the cloud).
@@ -77,10 +68,11 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Needs the owner (the night shift never does these)
 
-- Allow africanstreetjournal.com and ask.africanstreetjournal.com in the cloud environment's
-  network settings (live sweep, Ask test and link checks are blocked without it).
-- Top up OpenRouter credit ($4.05 on 15 Dec 2026; $4.38 on 14 Dec, roughly $0.35 a day, so empty
-  around 26 Dec).
+- Allow africanstreetjournal.com, ask.africanstreetjournal.com and
+  productionresultssa0.blob.core.windows.net (run artifacts) in the cloud environment's
+  network settings (live sweep, Ask test, link checks and artifact reads are blocked).
+- Top up OpenRouter credit ($3.63 on 16 Dec 2026, alarm issue #15 open; $0.42 a day, so empty
+  around 24 Dec).
 - Send /start to @ASJDeskBot so desk alarms reach the phone.
 - Website link in the X, Instagram, YouTube, WhatsApp and Telegram bios; Google Publisher Center.
 - Say what "combine the English" meant.
