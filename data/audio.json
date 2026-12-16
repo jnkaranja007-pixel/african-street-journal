@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-15T23:51:35Z",
+ "updated": "2026-12-16T02:51:38Z",
  "items": {
   "ao/angola-s-ruling-party-names-manuel-homem-as-2027-da653f": {
    "s": 80,
@@ -23,14 +23,6 @@
   "cd/dr-congo-regulator-orders-kamoa-copper-to-cut-ties-with-213-d65e6b": {
    "s": 62,
    "on": "2026-12-12"
-  },
-  "cd/tshisekedi-reshapes-dr-congo-s-military-command-with-new-c15d59": {
-   "s": 88,
-   "on": "2026-12-07"
-  },
-  "cd/union-sacree-launches-kinshasa-petition-for-constitution-a036b1": {
-   "s": 88,
-   "on": "2026-12-07"
   },
   "cd/who-chief-asks-un-security-council-for-six-month-ebola-e75cbb": {
    "s": 82,
@@ -80,6 +72,10 @@
    "s": 92,
    "on": "2026-12-12"
   },
+  "et/ethiopia-wins-98-46-approval-for-1-billion-bond-8250fb": {
+   "s": 132,
+   "on": "2026-12-16"
+  },
   "ga/eramet-comilog-reserves-3-hectares-in-nkok-for-manganese-5eb79a": {
    "s": 80,
    "on": "2026-12-15"
@@ -104,10 +100,6 @@
    "s": 87,
    "on": "2026-12-14"
   },
-  "gh/ghana-employers-told-to-update-payroll-for-new-tax-bands-b7fef0": {
-   "s": 95,
-   "on": "2026-12-07"
-  },
   "gh/ghana-parliament-passes-bill-on-human-sexual-rights-again-a88464": {
    "s": 71,
    "on": "2026-12-15"
@@ -124,6 +116,10 @@
    "s": 66,
    "on": "2026-12-13"
   },
+  "gh/mahama-threatens-to-sack-public-officials-who-miss-targets-cd6aff": {
+   "s": 89,
+   "on": "2026-12-16"
+  },
   "gm/barrow-wins-third-five-year-term-as-gambia-awaits-new-551bed": {
    "s": 93,
    "on": "2026-12-09"
@@ -131,10 +127,6 @@
   "gm/eu-mission-says-barrow-used-state-resources-in-gambia-3fde28": {
    "s": 83,
    "on": "2026-12-09"
-  },
-  "gm/gambia-s-electoral-commission-declares-barrow-winner-of-d80d0e": {
-   "s": 79,
-   "on": "2026-12-07"
   },
   "gn/guinea-approves-nimba-mining-convention-as-minister-da7caf": {
    "s": 77,
@@ -156,13 +148,13 @@
    "s": 77,
    "on": "2026-12-13"
   },
-  "lr/boakai-dismisses-about-a-dozen-officials-after-liberia-da2ea6": {
-   "s": 80,
-   "on": "2026-12-07"
-  },
   "lr/liberia-s-house-sends-bea-mountain-s-us-5-7-billion-deal-to-0122d8": {
    "s": 88,
    "on": "2026-12-11"
+  },
+  "lr/ngafuan-warns-bea-mountain-deal-could-redirect-us-146-f3bca2": {
+   "s": 158,
+   "on": "2026-12-16"
   },
   "ly/eight-us-lawmakers-ask-rubio-to-press-libya-and-turkey-on-9fbedb": {
    "s": 81,
@@ -188,13 +180,13 @@
    "s": 79,
    "on": "2026-12-15"
   },
+  "ml/mali-and-world-bank-launch-2026-2031-partnership-on-power-3285fa": {
+   "s": 103,
+   "on": "2026-12-16"
+  },
   "mr/mauritania-s-interior-minister-backs-stronger-local-councils-c3058a": {
    "s": 69,
    "on": "2026-12-14"
-  },
-  "mw/malawi-plans-60-dialysis-machines-for-four-central-hospitals-6ca90c": {
-   "s": 64,
-   "on": "2026-12-07"
   },
   "mw/malawi-s-government-revives-fuel-deal-with-zimbabwe-b307c5": {
    "s": 59,
@@ -224,10 +216,6 @@
    "s": 83,
    "on": "2026-12-08"
   },
-  "na/namibia-s-growth-forecast-rises-as-inflation-reaches-5-6-aee1ca": {
-   "s": 88,
-   "on": "2026-12-07"
-  },
   "na/namibia-s-inflation-reaches-6-5-as-transport-prices-lead-82260a": {
    "s": 83,
    "on": "2026-12-10"
@@ -244,13 +232,25 @@
    "s": 53,
    "on": "2026-12-13"
   },
+  "ne/niger-s-reform-council-backs-mohamid-departure-by-31-cf2300": {
+   "s": 80,
+   "on": "2026-12-16"
+  },
   "ne/niger-turkiye-venture-starts-industrial-gold-production-at-269525": {
    "s": 80,
    "on": "2026-12-11"
   },
+  "ng/iran-war-disruption-keeps-pressure-on-nigerian-fuel-and-8339d2": {
+   "s": 99,
+   "on": "2026-12-16"
+  },
   "ng/nigeria-fx-turnover-rises-to-3-69-billion-as-spot-deals-1350a7": {
    "s": 92,
    "on": "2026-12-15"
+  },
+  "ng/nigeria-s-inflation-falls-to-13-92-in-november-1c94bd": {
+   "s": 57,
+   "on": "2026-12-16"
   },
   "ng/nigeria-s-ruling-party-campaign-council-demands-prosecution-d4f6ad": {
    "s": 91,
@@ -275,6 +275,10 @@
   "rw/imf-releases-35-7-million-to-rwanda-after-programme-review-d798dd": {
    "s": 80,
    "on": "2026-12-15"
+  },
+  "rw/imf-releases-rwf52-1-billion-to-rwanda-after-review-8cd8a3": {
+   "s": 82,
+   "on": "2026-12-16"
   },
   "sd/cir-documents-siege-tactics-and-94-infrastructure-attacks-0c4a29": {
    "s": 103,
@@ -304,9 +308,9 @@
    "s": 65,
    "on": "2026-12-15"
   },
-  "sn/senegal-raises-cfa80-billion-in-regional-debt-sale-6bf258": {
-   "s": 85,
-   "on": "2026-12-07"
+  "sn/senegal-s-president-enacts-2027-budget-by-decree-amid-imf-da445a": {
+   "s": 77,
+   "on": "2026-12-16"
   },
   "so/fighting-in-baidoa-leaves-nearly-80-somali-soldiers-dead-931bfc": {
    "s": 83,
@@ -332,17 +336,17 @@
    "s": 67,
    "on": "2026-12-12"
   },
-  "ss/south-sudan-opposition-leader-returns-to-juba-after-c5d9a3": {
-   "s": 80,
-   "on": "2026-12-07"
+  "ss/south-sudan-targets-8-inflation-as-banks-face-capital-f3fc2a": {
+   "s": 81,
+   "on": "2026-12-16"
+  },
+  "ss/uk-sanctions-four-south-sudanese-figures-and-adds-6-5-ff890d": {
+   "s": 151,
+   "on": "2026-12-16"
   },
   "tg/ghana-suspends-130-mw-peak-allocation-for-togo-and-benin-4d80a3": {
    "s": 93,
    "on": "2026-12-09"
-  },
-  "tg/paris-court-hears-bollore-case-over-alleged-togo-port-383c52": {
-   "s": 57,
-   "on": "2026-12-07"
   },
   "tg/paris-court-tries-bollore-over-alleged-togo-port-contract-0ea477": {
    "s": 72,
@@ -364,10 +368,6 @@
    "s": 97,
    "on": "2026-12-12"
   },
-  "za/transnet-declares-force-majeure-after-cyberattack-disrupts-d5c16d": {
-   "s": 70,
-   "on": "2026-12-07"
-  },
   "za/transnet-restores-durban-terminal-after-cyberattack-7a3882": {
    "s": 97,
    "on": "2026-12-08"
@@ -384,10 +384,6 @@
    "s": 96,
    "on": "2026-12-13"
   },
-  "zw/zimbabwe-cuts-vehicle-and-household-broadcast-licence-fees-ca24c2": {
-   "s": 91,
-   "on": "2026-12-07"
-  },
   "zw/zimbabwe-faces-six-more-months-of-imf-reforms-before-march-aebf4d": {
    "s": 71,
    "on": "2026-12-15"
@@ -403,6 +399,10 @@
   "zw/zimbabwe-s-treasury-confirms-largest-hidden-bank-with-no-f8068a": {
    "s": 65,
    "on": "2026-12-13"
+  },
+  "zw/zimbabwe-secures-imf-staff-agreement-on-final-review-30a3b5": {
+   "s": 88,
+   "on": "2026-12-16"
   },
   "zw/zimbabwe-to-combine-vehicle-licence-insurance-and-radio-25b876": {
    "s": 74,
