@@ -32,7 +32,20 @@ The night shift does those requests first. Plain words are fine, for example
       correctly and have no filler. At most two questions a night (they spend the Ask
       key's credit).
 
+- [ ] Retired-redirect fix check (after the 17 Dec 2026 language run): main ff3752a5c4 makes
+      build-lang-pages.ps1 point retired language pages at the English story's current
+      address. Check the language-run log has "retired pages now point straight at" lines on
+      its first run (about 19 pages in all), and that afterwards 0 retired pages point at an
+      English address that is itself a redirect. Report only.
+
 ## Done
+
+- [x] Day-session audit (16 Dec 2026): the 35 long stories were checked against their
+      packets (names, years): faithful, including the French and Spanish sources (Senegal
+      ID, Malabo Russian centre, Niger-Iran). Translation rejections heal on the next run
+      (final coverage fr 255, pt 260, sw 258, ar 254 of 261). 70 live pages across all 9
+      editions: 0 defects. Rail job's 10 Dec failure was already fixed (8edfe2b74f).
+      The 19 two-hop retired pages: fixed in ff3752a5c4 (see the job above).
 
 - [x] Deeper lead stories (16 Dec 2026, report only, no change): cost $0.42 vs $0.41; 40
       offered, 19 over 220 words by the desk's count; 8 read, no repetition or padding.
