@@ -32,14 +32,13 @@ The night shift does those requests first. Plain words are fine, for example
       correctly and have no filler. At most two questions a night (they spend the Ask
       key's credit).
 
-- [ ] Retired-redirect fix check (after the 17 Dec 2026 language run): main ff3752a5c4 makes
-      build-lang-pages.ps1 point retired language pages at the English story's current
-      address. Check the language-run log has "retired pages now point straight at" lines on
-      its first run (about 19 pages in all), and that afterwards 0 retired pages point at an
-      English address that is itself a redirect. Report only.
-
 ## Done
 
+- [x] Retired-redirect fix check (17 Dec 2026, checked at 4fdde0799, no change): log lines
+      fr 3, pt 4, sw 8, ar 8 on the first run, 1 each on the second; 0 of 11,787 language
+      redirects now point at an English redirect or a missing page.
+- [x] Double edition (17 Dec 2026, 4fdde0799): a queued second desk run read a stale
+      checkout and wrote a second paid edition; the guard now reads newest main.
 - [x] Day-session audit (16 Dec 2026): the 35 long stories were checked against their
       packets (names, years): faithful, including the French and Spanish sources (Senegal
       ID, Malabo Russian centre, Niger-Iran). Translation rejections heal on the next run
@@ -84,8 +83,8 @@ The night shift does those requests first. Plain words are fine, for example
 - Allow africanstreetjournal.com, ask.africanstreetjournal.com and
   productionresultssa0.blob.core.windows.net (run artifacts) in the cloud environment's
   network settings (live sweep, Ask test, link checks and artifact reads are blocked).
-- Top up OpenRouter credit ($3.63 on 16 Dec 2026, alarm issue #15 open; $0.42 a day, so empty
-  around 24 Dec).
+- Top up OpenRouter credit ($2.73 on 17 Dec 2026, alarm issue #15 open; about $0.45 a day, so empty
+  around 23 Dec).
 - Send /start to @ASJDeskBot so desk alarms reach the phone.
 - Website link in the X, Instagram, YouTube, WhatsApp and Telegram bios; Google Publisher Center.
 - Say what "combine the English" meant.
