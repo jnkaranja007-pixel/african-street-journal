@@ -85,8 +85,21 @@ jobs:
             "stale=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
             exit 0
           }
-          if (Test-Path data/briefs.js) {
+          # Read the edition stamp from the newest main, not from this checkout. A run
+          # that waits in the concurrency queue still checks out the commit it was
+          # dispatched at; on 17 Dec 2026 the 01:40 run pushed at 02:45, the 02:40 run
+          # started at 02:48 on the older commit, saw yesterday's stamp and paid for a
+          # second full edition. The checkout copy is only a fallback.
+          $raw = $null
+          git fetch -q --depth=1 origin main 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            $fresh = git show FETCH_HEAD:data/briefs.js 2>$null
+            if ($LASTEXITCODE -eq 0 -and $fresh) { $raw = $fresh -join "`n"; Write-Host 'edition stamp read from the newest main' }
+          }
+          if (-not $raw -and (Test-Path data/briefs.js)) {
             $raw = [IO.File]::ReadAllText((Resolve-Path data/briefs.js).Path, [Text.Encoding]::UTF8)
+          }
+          if ($raw) {
             $m = [regex]::Match($raw, "generated:\s*'([^']+)'")
             if ($m.Success) {
               $genDay = if ($m.Groups[1].Value -match '^(\d{4}-\d{2}-\d{2})') { $Matches[1] } else { '' }
