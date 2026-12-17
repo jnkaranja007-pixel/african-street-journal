@@ -24,6 +24,7 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Jobs (the top open one goes next; tick it with the date and commit when done)
 
+- [ ] Voice fix check (next 11 pm run): did "Voice front-page stories" succeed after tonight's desk run with torch pinned below 2.16 (dfb1a24d8)? If not, revert it and report.
 - [ ] Dead source links (blocked 15 Dec: the cloud network blocks outlet sites): check the outlet links on the last 7 days of stories (at most 300
       URLs, 10-second timeout). List the outlets whose links fail most. Report only; do not
       drop outlets.
@@ -81,7 +82,7 @@ The night shift does those requests first. Plain words are fine, for example
 ## Needs the owner (the night shift never does these)
 
 - Allow africanstreetjournal.com, ask.africanstreetjournal.com and
-  productionresultssa0.blob.core.windows.net (run artifacts) in the cloud environment's
+  productionresultssa0.blob.core.windows.net (run artifacts) and download.pytorch.org in the cloud environment's
   network settings (live sweep, Ask test, link checks and artifact reads are blocked).
 - Top up OpenRouter credit ($2.73 on 17 Dec 2026, alarm issue #15 open; about $0.45 a day, so empty
   around 23 Dec).
