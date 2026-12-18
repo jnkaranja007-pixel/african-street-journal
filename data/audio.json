@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-16T14:53:56Z",
+ "updated": "2026-12-18T02:57:41Z",
  "items": {
   "ao/angola-s-ruling-party-names-manuel-homem-as-2027-da653f": {
    "s": 80,
@@ -11,6 +11,10 @@
   "cd/congo-s-national-assembly-advances-96-article-public-32127f": {
    "s": 76,
    "on": "2026-12-14"
+  },
+  "cd/congo-says-us-firms-are-interested-in-kibali-and-rubaya-32ac7d": {
+   "s": 84,
+   "on": "2026-12-18"
   },
   "cd/dr-congo-asks-un-security-council-for-immediate-ceasefire-3809fa": {
    "s": 91,
@@ -24,6 +28,10 @@
    "s": 62,
    "on": "2026-12-12"
   },
+  "cd/ebuteli-poll-finds-63-of-congolese-see-country-heading-ad92ea": {
+   "s": 67,
+   "on": "2026-12-18"
+  },
   "cd/who-chief-asks-un-security-council-for-six-month-ebola-e75cbb": {
    "s": 82,
    "on": "2026-12-11"
@@ -36,21 +44,13 @@
    "s": 100,
    "on": "2026-12-12"
   },
-  "cg/congo-s-growth-estimate-rises-to-5-6-on-higher-oil-and-gas-c0a8f4": {
-   "s": 71,
-   "on": "2026-12-08"
+  "ci/abidjan-court-orders-interim-president-for-ivory-coast-5ca051": {
+   "s": 58,
+   "on": "2026-12-18"
   },
   "ci/dangote-plans-west-african-fuel-pipeline-as-ivory-coast-a0f7eb": {
    "s": 80,
    "on": "2026-12-14"
-  },
-  "ci/ivory-coast-court-sentences-two-ppa-ci-officials-to-36-925fe0": {
-   "s": 67,
-   "on": "2026-12-08"
-  },
-  "ci/ivory-coast-senators-approve-2027-state-budget-of-18-466-1-c47cf4": {
-   "s": 68,
-   "on": "2026-12-09"
   },
   "ci/ouattara-weighs-brother-for-ivory-coast-vice-presidency-ca96fa": {
    "s": 71,
@@ -108,10 +108,6 @@
    "s": 65,
    "on": "2026-12-12"
   },
-  "gh/ghana-s-ruling-party-could-push-mahama-third-term-92b04c": {
-   "s": 70,
-   "on": "2026-12-08"
-  },
   "gh/ghana-to-ask-ecowas-to-consider-ending-yellow-fever-card-721492": {
    "s": 66,
    "on": "2026-12-13"
@@ -120,17 +116,9 @@
    "s": 89,
    "on": "2026-12-16"
   },
-  "gm/barrow-wins-third-five-year-term-as-gambia-awaits-new-551bed": {
-   "s": 93,
-   "on": "2026-12-09"
-  },
-  "gm/eu-mission-says-barrow-used-state-resources-in-gambia-3fde28": {
-   "s": 83,
-   "on": "2026-12-09"
-  },
-  "gn/guinea-approves-nimba-mining-convention-as-minister-da7caf": {
-   "s": 77,
-   "on": "2026-12-08"
+  "gm/darboe-cites-351-deficient-forms-in-call-to-investigate-dd54ae": {
+   "s": 121,
+   "on": "2026-12-18"
   },
   "gn/guinea-court-summons-conde-and-bollore-in-two-economic-dae624": {
    "s": 93,
@@ -140,10 +128,6 @@
    "s": 89,
    "on": "2026-12-15"
   },
-  "ke/kenya-s-high-court-voids-2-5-billion-us-health-deal-over-695ac8": {
-   "s": 85,
-   "on": "2026-12-08"
-  },
   "ke/ruto-raises-annual-government-internships-to-100-000-4fb5b3": {
    "s": 77,
    "on": "2026-12-13"
@@ -152,9 +136,17 @@
    "s": 88,
    "on": "2026-12-11"
   },
+  "lr/liberia-senate-approves-us-5-7-billion-bea-mountain-deal-189d7c": {
+   "s": 116,
+   "on": "2026-12-18"
+  },
   "lr/ngafuan-warns-bea-mountain-deal-could-redirect-us-146-f3bca2": {
    "s": 158,
    "on": "2026-12-16"
+  },
+  "ly/aldabaiba-urges-direct-dollar-payments-to-libyan-households-3c7c4d": {
+   "s": 73,
+   "on": "2026-12-18"
   },
   "ly/eight-us-lawmakers-ask-rubio-to-press-libya-and-turkey-on-9fbedb": {
    "s": 81,
@@ -172,10 +164,6 @@
    "s": 70,
    "on": "2026-12-11"
   },
-  "mg/madagascar-s-assembly-schedules-rajoelina-impeachment-vote-0aabe7": {
-   "s": 79,
-   "on": "2026-12-09"
-  },
   "ml/goita-hands-mali-s-armed-forces-armoured-vehicles-and-735e73": {
    "s": 79,
    "on": "2026-12-15"
@@ -188,10 +176,6 @@
    "s": 69,
    "on": "2026-12-14"
   },
-  "mw/malawi-s-government-revives-fuel-deal-with-zimbabwe-b307c5": {
-   "s": 59,
-   "on": "2026-12-09"
-  },
   "mz/exxon-weighs-two-lng-plants-with-investment-near-45-billion-76dc0f": {
    "s": 55,
    "on": "2026-12-14"
@@ -200,21 +184,13 @@
    "s": 58,
    "on": "2026-12-10"
   },
-  "na/bank-of-namibia-holds-repo-rate-at-7-as-inflation-rises-bf6fc5": {
-   "s": 82,
-   "on": "2026-12-09"
-  },
   "na/namibia-holds-repo-rate-at-7-as-inflation-reaches-6-5-bf6fc5": {
    "s": 93,
    "on": "2026-12-10"
   },
-  "na/namibia-s-annual-inflation-rises-to-6-5-in-november-82260a": {
-   "s": 87,
-   "on": "2026-12-09"
-  },
-  "na/namibia-s-central-bank-sees-growth-slowing-to-2-in-2027-c35cef": {
-   "s": 83,
-   "on": "2026-12-08"
+  "na/namibia-s-economy-grows-4-3-in-real-terms-in-q3-4c26c9": {
+   "s": 138,
+   "on": "2026-12-18"
   },
   "na/namibia-s-inflation-reaches-6-5-as-transport-prices-lead-82260a": {
    "s": 83,
@@ -248,6 +224,10 @@
    "s": 92,
    "on": "2026-12-15"
   },
+  "ng/nigeria-s-grid-operator-investigates-second-collapse-in-24-3a946f": {
+   "s": 126,
+   "on": "2026-12-18"
+  },
   "ng/nigeria-s-inflation-falls-to-13-92-in-november-1c94bd": {
    "s": 57,
    "on": "2026-12-16"
@@ -259,14 +239,6 @@
   "ng/tinubu-raises-retired-police-pensions-with-payments-d39de4": {
    "s": 85,
    "on": "2026-12-10"
-  },
-  "ng/tinubu-signs-constitutional-change-allowing-states-to-2ab7c3": {
-   "s": 69,
-   "on": "2026-12-09"
-  },
-  "ng/tinubu-to-sign-state-police-bill-on-tuesday-cae327": {
-   "s": 39,
-   "on": "2026-12-08"
   },
   "ng/tinubu-urges-g20-to-cut-borrowing-costs-and-invest-in-59d080": {
    "s": 71,
@@ -312,10 +284,6 @@
    "s": 77,
    "on": "2026-12-16"
   },
-  "so/fighting-in-baidoa-leaves-nearly-80-somali-soldiers-dead-931bfc": {
-   "s": 83,
-   "on": "2026-12-08"
-  },
   "so/somalia-s-president-accepts-mediation-and-offers-national-795e86": {
    "s": 71,
    "on": "2026-12-13"
@@ -327,6 +295,10 @@
   "ss/canada-suspends-south-sudan-embassy-over-civil-war-fears-acd3ae": {
    "s": 57,
    "on": "2026-12-10"
+  },
+  "ss/kiir-files-nomination-for-south-sudan-s-february-2027-66b371": {
+   "s": 61,
+   "on": "2026-12-18"
   },
   "ss/south-sudan-begins-visas-for-february-2027-election-6a229f": {
    "s": 73,
@@ -344,17 +316,13 @@
    "s": 151,
    "on": "2026-12-16"
   },
-  "tg/ghana-suspends-130-mw-peak-allocation-for-togo-and-benin-4d80a3": {
-   "s": 93,
-   "on": "2026-12-09"
-  },
-  "tg/paris-court-tries-bollore-over-alleged-togo-port-contract-0ea477": {
-   "s": 72,
-   "on": "2026-12-08"
-  },
   "za/anc-restates-ambassador-mandates-after-meyer-s-unauthorised-52abb7": {
    "s": 81,
    "on": "2026-12-14"
+  },
+  "za/nersa-approves-8-83-eskom-tariff-increase-from-april-2027-b4d732": {
+   "s": 152,
+   "on": "2026-12-18"
   },
   "za/ramaphosa-and-openai-s-altman-set-team-to-explore-ai-6c2f26": {
    "s": 69,
@@ -368,14 +336,6 @@
    "s": 97,
    "on": "2026-12-12"
   },
-  "za/transnet-restores-durban-terminal-after-cyberattack-7a3882": {
-   "s": 97,
-   "on": "2026-12-08"
-  },
-  "za/transnet-restores-south-africa-s-five-container-terminals-f00240": {
-   "s": 91,
-   "on": "2026-12-09"
-  },
   "za/trump-says-he-has-no-regrets-over-excluding-south-africa-151138": {
    "s": 65,
    "on": "2026-12-15"
@@ -383,6 +343,10 @@
   "zw/mutapa-energy-declares-first-us-28-5-million-dividend-6144a2": {
    "s": 96,
    "on": "2026-12-13"
+  },
+  "zw/zimbabwe-cuts-new-vehicle-registration-fee-to-us-50-6b2958": {
+   "s": 86,
+   "on": "2026-12-18"
   },
   "zw/zimbabwe-faces-six-more-months-of-imf-reforms-before-march-aebf4d": {
    "s": 71,
@@ -392,10 +356,6 @@
    "s": 72,
    "on": "2026-12-15"
   },
-  "zw/zimbabwe-s-energy-regulator-trims-diesel-and-petrol-blend-8d385d": {
-   "s": 83,
-   "on": "2026-12-08"
-  },
   "zw/zimbabwe-s-treasury-confirms-largest-hidden-bank-with-no-f8068a": {
    "s": 65,
    "on": "2026-12-13"
@@ -403,6 +363,10 @@
   "zw/zimbabwe-secures-imf-staff-agreement-on-final-review-30a3b5": {
    "s": 88,
    "on": "2026-12-16"
+  },
+  "zw/zimbabwe-sets-up-privately-run-gold-and-commodities-exchange-20ea73": {
+   "s": 56,
+   "on": "2026-12-18"
   },
   "zw/zimbabwe-to-combine-vehicle-licence-insurance-and-radio-25b876": {
    "s": 74,
