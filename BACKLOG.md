@@ -79,8 +79,10 @@ The night shift does those requests first. Plain words are fine, for example
 - Allow africanstreetjournal.com, ask.africanstreetjournal.com and
   productionresultssa0.blob.core.windows.net (run artifacts) and download.pytorch.org in the cloud environment's
   network settings (live sweep, Ask test, link checks and artifact reads are blocked).
-- Top up OpenRouter credit ($2.45 before the 18 Dec edition, which cost $0.41; alarm issue #15 open;
-  empty around 23 Dec).
+- Top up OpenRouter credit ($1.93 before the 19 Dec edition, which cost $0.42, so about $1.51;
+  alarm issue #15 open; empty around 22 Dec).
+- Market listings stuck since 11 Dec: afx.kwayisi.org times out from GitHub's runners (like
+  September). Check it in a browser; if it loads there, the source needs replacing (day job).
 - Blocked jobs, waiting on the network item above (they also need the outlet sites allowed):
   - Dead source links: check outlet links on the last 7 days of stories (at most 300 URLs,
     10-second timeout), list the worst outlets, report only.
