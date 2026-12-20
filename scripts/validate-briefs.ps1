@@ -183,5 +183,5 @@ if ($problems.Count) {
   exit 1
 }
 
-Write-Host "[validate] OK - $totalBriefs entries ($storyPackages full stories) across $($countries.Count) countries; $freshCountries fresh desks, generated $($obj.generated)" -ForegroundColor Green
+Write-Host "[validate] OK - $totalBriefs entries ($storyPackages full stories) across $($countries.Count) countries; $freshCountries fresh desks, generated $(Get-IsoInstant $obj.generated)" -ForegroundColor Green
 exit 0
