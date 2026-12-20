@@ -78,7 +78,7 @@
         "home": "https://www.jornaldeangola.ao/",
         "feed": "https://www.jornaldeangola.ao/feed/",
         "tier": 2,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Novo Jornal",
@@ -1056,7 +1056,7 @@
         "home": "https://alwatwan.net/",
         "feed": "https://alwatwan.net/feed/",
         "tier": 1,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Comores Infos",
@@ -1336,7 +1336,7 @@
         "home": "https://www.fratmat.info/",
         "feed": "https://www.fratmat.info/feed",
         "tier": 1,
-        "state": "missing"
+        "state": "blocked"
       },
       {
         "name": "Koaci",
@@ -1470,7 +1470,7 @@
         "home": "https://www.rtd.dj/",
         "feed": "https://rtd.dj/feed/",
         "tier": 2,
-        "state": "ok"
+        "state": "missing"
       },
       {
         "name": "La Nation Djibouti",
@@ -2655,7 +2655,7 @@
         "home": "https://eastleighvoice.co.ke/",
         "feed": "https://eastleighvoice.co.ke/feed/",
         "tier": 1,
-        "state": "blocked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -2868,7 +2868,7 @@
         "home": "https://mwnation.com/",
         "feed": "https://mwnation.com/feed/",
         "tier": 1,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Malawi24",
@@ -2898,7 +2898,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ]
   },
@@ -3018,7 +3018,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -3072,7 +3072,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ]
   },
@@ -3128,7 +3128,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ]
   },
@@ -3219,7 +3219,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       },
       {
         "name": "TelQuel",
@@ -3252,7 +3252,7 @@
         "home": "https://cartamz.com/",
         "feed": "https://cartamz.com/feed/",
         "tier": 2,
-        "state": "blocked"
+        "state": "missing"
       },
       {
         "name": "Zitamar News",
@@ -3283,7 +3283,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ]
   },
@@ -3332,7 +3332,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       },
       {
         "name": "Namibia Economist",
@@ -3459,7 +3459,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -3559,7 +3559,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       },
       {
         "name": "AgroNigeria",
@@ -3584,7 +3584,7 @@
         "home": "https://www.newtimes.co.rw/",
         "feed": "https://www.newtimes.co.rw/feed",
         "tier": 1,
-        "state": "missing"
+        "state": "blocked"
       },
       {
         "name": "KT Press",
@@ -3628,7 +3628,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ]
   },
@@ -3757,7 +3757,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -3874,7 +3874,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -3999,7 +3999,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -4023,7 +4023,7 @@
         "home": "https://www.thesierraleonetelegraph.com/",
         "feed": "https://www.thesierraleonetelegraph.com/feed/",
         "tier": 2,
-        "state": "ok"
+        "state": "error"
       },
       {
         "name": "Politico SL",
@@ -4053,7 +4053,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       },
       {
         "name": "Sierraloaded",
@@ -4116,7 +4116,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ]
   },
@@ -4218,7 +4218,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       },
       {
         "name": "The Citizen SA",
@@ -4353,7 +4353,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -4507,7 +4507,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -4526,14 +4526,14 @@
         "home": "https://www.thecitizen.co.tz/",
         "feed": "https://www.thecitizen.co.tz/tanzania/rss.xml",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Daily News Tanzania",
         "home": "https://dailynews.co.tz/",
         "feed": "https://dailynews.co.tz/feed/",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "IPP Media",
@@ -4602,7 +4602,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -4742,7 +4742,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -4759,7 +4759,7 @@
         "home": "https://www.tap.info.tn/en",
         "feed": "https://www.tap.info.tn/en/rss",
         "tier": 1,
-        "state": "missing"
+        "state": "error"
       },
       {
         "name": "Tunisie Numerique",
@@ -4796,21 +4796,21 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       },
       {
         "name": "La Presse de Tunisie",
         "home": "https://lapresse.tn/",
         "feed": "https://lapresse.tn/feed/",
         "tier": 1,
-        "state": "blocked"
+        "state": "ok"
       },
       {
         "name": "Leaders",
         "home": "https://www.leaders.com.tn/",
         "feed": "https://www.leaders.com.tn/rss",
         "tier": 2,
-        "state": "ok"
+        "state": "error"
       }
     ]
   },
@@ -4880,7 +4880,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       },
       {
         "name": "Softpower News",
@@ -4913,7 +4913,7 @@
         "home": "https://www.daily-mail.co.zm/",
         "feed": "https://www.daily-mail.co.zm/feed/",
         "tier": 2,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Mwebantu",
@@ -5000,7 +5000,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ],
     "match": [
@@ -5096,7 +5096,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "hijacked"
+        "state": "ok"
       }
     ]
   },
