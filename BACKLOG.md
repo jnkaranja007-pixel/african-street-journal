@@ -79,10 +79,11 @@ The night shift does those requests first. Plain words are fine, for example
 - Allow africanstreetjournal.com, ask.africanstreetjournal.com and
   productionresultssa0.blob.core.windows.net (run artifacts) and download.pytorch.org in the cloud environment's
   network settings (live sweep, Ask test, link checks and artifact reads are blocked).
-- Top up OpenRouter credit ($1.93 before the 19 Dec edition, which cost $0.42, so about $1.51;
-  alarm issue #15 open; empty around 22 Dec).
-- Market listings stuck since 11 Dec: afx.kwayisi.org times out from GitHub's runners (like
-  September). Check it in a browser; if it loads there, the source needs replacing (day job).
+- Top up OpenRouter credit ($1.42 before the 20 Dec edition, which cost $0.37, so about $1.05;
+  alarm issue #15 open; empty around 22 to 23 Dec).
+- Market listings stuck since 11 Dec (issue #16): AFX blocks GitHub and Cloudflare, so only the
+  PC task "ASJ markets refresh" (scripts/refresh-markets-desktop.ps1, 18:30) updates them.
+  It has not run since 11 Dec: turn the PC on or check the task.
 - Blocked jobs, waiting on the network item above (they also need the outlet sites allowed):
   - Dead source links: check outlet links on the last 7 days of stories (at most 300 URLs,
     10-second timeout), list the worst outlets, report only.

@@ -24,6 +24,9 @@ Day sessions keep this file current. Read it at the start of every run.
   answers 200 but stops changing. The owner tops it up. An alarm fires at $4.
   - The API key also has its own monthly cap.
   - Credit is logged in the desk run as "OpenRouter credit remaining".
+- Exchange listings (data/markets.json) come only from a scheduled task on the owner's PC
+  (`scripts/refresh-markets-desktop.ps1`). AFX blocks GitHub and Cloudflare, so the GitHub
+  "Refresh market data" job goes red once the file is 7 days old. Index levels do update.
 - The Ask box is a Cloudflare Worker at ask.africanstreetjournal.com/ask. Every question
   costs a little credit.
 
