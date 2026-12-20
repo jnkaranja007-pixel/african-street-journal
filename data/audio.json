@@ -2,8 +2,12 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-19T09:41:04Z",
+ "updated": "2026-12-20T02:43:35Z",
  "items": {
+  "cd/congo-faces-42-revenue-revision-as-external-debt-interest-a8f05c": {
+   "s": 79,
+   "on": "2026-12-20"
+  },
   "cd/congo-s-government-reports-progress-on-us-strategic-d1e14f": {
    "s": 54,
    "on": "2026-12-19"
@@ -16,10 +20,6 @@
    "s": 84,
    "on": "2026-12-18"
   },
-  "cd/dr-congo-demands-effective-cease-fire-and-frn-withdrawal-3809fa": {
-   "s": 87,
-   "on": "2026-12-11"
-  },
   "cd/dr-congo-regulator-orders-kamoa-copper-to-cut-ties-with-213-d65e6b": {
    "s": 62,
    "on": "2026-12-12"
@@ -28,9 +28,9 @@
    "s": 67,
    "on": "2026-12-18"
   },
-  "cd/who-chief-asks-un-security-council-for-six-month-ebola-e75cbb": {
-   "s": 82,
-   "on": "2026-12-11"
+  "cd/un-security-council-renews-congo-peacekeeping-mandate-to-8b54e4": {
+   "s": 92,
+   "on": "2026-12-20"
   },
   "cg/congo-creates-national-mining-company-and-revokes-hinda-58519a": {
    "s": 100,
@@ -48,9 +48,9 @@
    "s": 80,
    "on": "2026-12-14"
   },
-  "ci/ouattara-weighs-brother-for-ivory-coast-vice-presidency-ca96fa": {
-   "s": 71,
-   "on": "2026-12-11"
+  "ci/ouattara-s-election-bill-replaces-independent-commission-317ea0": {
+   "s": 89,
+   "on": "2026-12-20"
   },
   "cm/cameroon-s-constitutional-court-bars-kamto-s-opposition-01d8d4": {
    "s": 99,
@@ -63,10 +63,6 @@
   "eh/newmed-keeps-37-5-stake-in-western-sahara-exploration-f6c1c3": {
    "s": 83,
    "on": "2026-12-14"
-  },
-  "er/uk-suspends-visitor-visas-for-eritreans-over-migrant-returns-d3ee94": {
-   "s": 82,
-   "on": "2026-12-11"
   },
   "et/afreximbank-unveils-10-billion-fuel-facility-with-local-f4f30a": {
    "s": 107,
@@ -92,10 +88,6 @@
    "s": 86,
    "on": "2026-12-13"
   },
-  "gh/bank-of-ghana-revises-rules-for-setting-monetary-policy-5a22d2": {
-   "s": 76,
-   "on": "2026-12-11"
-  },
   "gh/ghana-accepts-gh-5-37-billion-in-treasury-bills-as-auction-b70eb6": {
    "s": 87,
    "on": "2026-12-14"
@@ -120,9 +112,21 @@
    "s": 121,
    "on": "2026-12-18"
   },
+  "gm/imf-releases-27-6-million-to-the-gambia-after-program-613843": {
+   "s": 90,
+   "on": "2026-12-20"
+  },
+  "gn/doumbouya-ratifies-nimba-mining-company-bauxite-deal-at-75dabc": {
+   "s": 51,
+   "on": "2026-12-20"
+  },
   "gn/guinea-court-summons-conde-and-bollore-in-two-economic-dae624": {
    "s": 93,
    "on": "2026-12-12"
+  },
+  "gq/equatorial-guinea-inflation-reaches-3-8-above-cemac-c3a5d9": {
+   "s": 85,
+   "on": "2026-12-20"
   },
   "ke/kenya-cuts-kerosene-by-ksh24-63-petrol-and-diesel-by-ksh3-36711b": {
    "s": 89,
@@ -131,10 +135,6 @@
   "ke/ruto-raises-annual-government-internships-to-100-000-4fb5b3": {
    "s": 77,
    "on": "2026-12-13"
-  },
-  "lr/liberia-s-house-sends-bea-mountain-s-us-5-7-billion-deal-to-0122d8": {
-   "s": 88,
-   "on": "2026-12-11"
   },
   "lr/liberia-senate-approves-us-5-7-billion-bea-mountain-deal-189d7c": {
    "s": 116,
@@ -152,10 +152,6 @@
    "s": 73,
    "on": "2026-12-18"
   },
-  "ly/eight-us-lawmakers-ask-rubio-to-press-libya-and-turkey-on-9fbedb": {
-   "s": 81,
-   "on": "2026-12-11"
-  },
   "ly/libya-keeps-un-refugee-agency-activities-suspended-f97ad4": {
    "s": 72,
    "on": "2026-12-15"
@@ -163,10 +159,6 @@
   "ma/mohammed-vi-urges-new-phase-in-morocco-israel-ties-after-35ecef": {
    "s": 75,
    "on": "2026-12-13"
-  },
-  "mg/madagascar-mps-face-109-vote-test-on-rajoelina-s-court-3c3ed2": {
-   "s": 70,
-   "on": "2026-12-11"
   },
   "ml/goita-hands-mali-s-armed-forces-armoured-vehicles-and-735e73": {
    "s": 79,
@@ -192,6 +184,10 @@
    "s": 138,
    "on": "2026-12-18"
   },
+  "na/namibia-s-government-debt-reaches-n-193-1-billion-above-6f81e6": {
+   "s": 120,
+   "on": "2026-12-20"
+  },
   "ne/niger-deepens-border-security-ties-with-eastern-libyan-fd7695": {
    "s": 86,
    "on": "2026-12-13"
@@ -207,10 +203,6 @@
   "ne/niger-s-reform-council-backs-mohamid-departure-by-31-cf2300": {
    "s": 80,
    "on": "2026-12-16"
-  },
-  "ne/niger-turkiye-venture-starts-industrial-gold-production-at-269525": {
-   "s": 80,
-   "on": "2026-12-11"
   },
   "ng/iran-war-disruption-keeps-pressure-on-nigerian-fuel-and-8339d2": {
    "s": 99,
@@ -247,10 +239,6 @@
   "rw/imf-releases-rwf52-1-billion-to-rwanda-after-review-8cd8a3": {
    "s": 82,
    "on": "2026-12-16"
-  },
-  "sd/cir-documents-siege-tactics-and-94-infrastructure-attacks-0c4a29": {
-   "s": 103,
-   "on": "2026-12-11"
   },
   "sd/saudi-emirati-talks-discuss-sudan-s-leadership-and-03b761": {
    "s": 76,
@@ -292,6 +280,10 @@
    "s": 61,
    "on": "2026-12-18"
   },
+  "ss/machar-challenges-legality-of-ugandan-troops-in-south-sudan-d49db5": {
+   "s": 108,
+   "on": "2026-12-20"
+  },
   "ss/south-sudan-begins-visas-for-february-2027-election-6a229f": {
    "s": 73,
    "on": "2026-12-12"
@@ -307,6 +299,10 @@
   "ss/uk-sanctions-four-south-sudanese-figures-and-adds-6-5-ff890d": {
    "s": 151,
    "on": "2026-12-16"
+  },
+  "tg/world-bank-approves-119-8-million-dollars-for-togo-jobs-ff218f": {
+   "s": 86,
+   "on": "2026-12-20"
   },
   "tz/tanzania-court-sets-december-21-deadline-to-correct-lissu-s-ff82a4": {
    "s": 71,
@@ -335,6 +331,10 @@
   "zw/implats-agrees-to-buy-sibanye-stillwater-s-50-mimosa-stake-09a9ac": {
    "s": 54,
    "on": "2026-12-19"
+  },
+  "zw/implats-agrees-to-pay-us-220-million-for-full-mimosa-09a9ac": {
+   "s": 64,
+   "on": "2026-12-20"
   },
   "zw/mutapa-energy-declares-first-us-28-5-million-dividend-6144a2": {
    "s": 96,
