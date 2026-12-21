@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-20T09:47:08Z",
+ "updated": "2026-12-21T02:44:29Z",
  "items": {
   "cd/congo-faces-42-revenue-revision-as-external-debt-interest-a8f05c": {
    "s": 79,
@@ -20,9 +20,9 @@
    "s": 84,
    "on": "2026-12-18"
   },
-  "cd/dr-congo-regulator-orders-kamoa-copper-to-cut-ties-with-213-d65e6b": {
-   "s": 62,
-   "on": "2026-12-12"
+  "cd/dr-congo-s-finance-ministry-details-use-of-771-million-imf-b85b3a": {
+   "s": 104,
+   "on": "2026-12-21"
   },
   "cd/ebuteli-poll-finds-63-of-congolese-see-country-heading-ad92ea": {
    "s": 67,
@@ -31,10 +31,6 @@
   "cd/un-security-council-renews-congo-peacekeeping-mandate-to-8b54e4": {
    "s": 92,
    "on": "2026-12-20"
-  },
-  "cg/congo-creates-national-mining-company-and-revokes-hinda-58519a": {
-   "s": 100,
-   "on": "2026-12-12"
   },
   "ci/abidjan-court-annuls-resolutions-re-electing-pdci-rda-c60932": {
    "s": 61,
@@ -60,6 +56,10 @@
    "s": 75,
    "on": "2026-12-19"
   },
+  "eg/madbouly-says-115-private-sector-partnerships-will-return-95a066": {
+   "s": 84,
+   "on": "2026-12-21"
+  },
   "eh/newmed-keeps-37-5-stake-in-western-sahara-exploration-f6c1c3": {
    "s": 83,
    "on": "2026-12-14"
@@ -68,10 +68,6 @@
    "s": 107,
    "on": "2026-12-19"
   },
-  "et/ethiopia-needs-75-bondholder-approval-for-880-million-debt-0cfcd1": {
-   "s": 92,
-   "on": "2026-12-12"
-  },
   "et/ethiopia-wins-98-46-approval-for-1-billion-bond-8250fb": {
    "s": 132,
    "on": "2026-12-16"
@@ -79,10 +75,6 @@
   "ga/eramet-comilog-reserves-3-hectares-in-nkok-for-manganese-5eb79a": {
    "s": 80,
    "on": "2026-12-15"
-  },
-  "ga/gabon-declares-measles-outbreak-in-greater-libreville-4f3819": {
-   "s": 81,
-   "on": "2026-12-12"
   },
   "gh/atlantic-lithium-delays-us-210-million-takeover-vote-to-2027-679e86": {
    "s": 86,
@@ -95,10 +87,6 @@
   "gh/ghana-parliament-passes-bill-on-human-sexual-rights-again-a88464": {
    "s": 71,
    "on": "2026-12-15"
-  },
-  "gh/ghana-s-parliament-passes-42-excise-duty-on-imported-wine-c59d09": {
-   "s": 65,
-   "on": "2026-12-12"
   },
   "gh/ghana-to-ask-ecowas-to-consider-ending-yellow-fever-card-721492": {
    "s": 66,
@@ -119,10 +107,6 @@
   "gn/doumbouya-ratifies-nimba-mining-company-bauxite-deal-at-75dabc": {
    "s": 51,
    "on": "2026-12-20"
-  },
-  "gn/guinea-court-summons-conde-and-bollore-in-two-economic-dae624": {
-   "s": 93,
-   "on": "2026-12-12"
   },
   "gq/equatorial-guinea-inflation-reaches-3-8-above-cemac-c3a5d9": {
    "s": 85,
@@ -152,6 +136,10 @@
    "s": 73,
    "on": "2026-12-18"
   },
+  "ly/edison-covers-over-80-of-disrupted-2026-gas-shipments-6bfa26": {
+   "s": 54,
+   "on": "2026-12-21"
+  },
   "ly/libya-keeps-un-refugee-agency-activities-suspended-f97ad4": {
    "s": 72,
    "on": "2026-12-15"
@@ -171,6 +159,10 @@
   "mr/mauritania-s-interior-minister-backs-stronger-local-councils-c3058a": {
    "s": 69,
    "on": "2026-12-14"
+  },
+  "mw/wfp-warns-35-8-million-gap-threatens-malawi-food-aid-6e1ffb": {
+   "s": 107,
+   "on": "2026-12-21"
   },
   "mz/exxon-weighs-two-lng-plants-with-investment-near-45-billion-76dc0f": {
    "s": 55,
@@ -192,10 +184,6 @@
    "s": 86,
    "on": "2026-12-13"
   },
-  "ne/niger-penalises-three-chinese-oil-companies-and-withdraws-0b18bc": {
-   "s": 65,
-   "on": "2026-12-12"
-  },
   "ne/niger-s-junta-creates-new-state-intelligence-service-fb4cbd": {
    "s": 53,
    "on": "2026-12-13"
@@ -208,9 +196,17 @@
    "s": 99,
    "on": "2026-12-16"
   },
+  "ng/nigeria-cancels-licences-of-nicon-insurance-and-nigeria-7eb316": {
+   "s": 88,
+   "on": "2026-12-21"
+  },
   "ng/nigeria-fx-turnover-rises-to-3-69-billion-as-spot-deals-1350a7": {
    "s": 92,
    "on": "2026-12-15"
+  },
+  "ng/nigeria-regulator-targets-30-billion-for-gas-networks-by-78a18f": {
+   "s": 88,
+   "on": "2026-12-21"
   },
   "ng/nigeria-s-grid-operator-investigates-second-collapse-in-24-3a946f": {
    "s": 126,
@@ -240,6 +236,14 @@
    "s": 82,
    "on": "2026-12-16"
   },
+  "rw/rwanda-files-us-386-million-counterclaim-against-south-d3e0a6": {
+   "s": 68,
+   "on": "2026-12-21"
+  },
+  "sd/hamdok-urges-aid-corridors-and-international-action-as-06bbc6": {
+   "s": 69,
+   "on": "2026-12-21"
+  },
   "sd/saudi-emirati-talks-discuss-sudan-s-leadership-and-03b761": {
    "s": 76,
    "on": "2026-12-13"
@@ -248,17 +252,13 @@
    "s": 71,
    "on": "2026-12-14"
   },
-  "sd/un-security-council-extends-sudan-sanctions-to-february-12-a1047b": {
-   "s": 80,
-   "on": "2026-12-12"
-  },
   "sl/imf-releases-us-76-9-million-to-sierra-leone-after-two-74fa61": {
    "s": 93,
    "on": "2026-12-19"
   },
-  "sn/imf-conditions-senegal-s-2-2-billion-loan-on-a-2027-budget-1c252d": {
-   "s": 53,
-   "on": "2026-12-12"
+  "sl/sierra-leone-finance-minister-faces-calls-for-dismissal-c955ed": {
+   "s": 74,
+   "on": "2026-12-21"
   },
   "sn/senegal-detains-mp-bara-ndiaye-for-alleged-false-news-and-c61e83": {
    "s": 73,
@@ -272,6 +272,10 @@
    "s": 77,
    "on": "2026-12-16"
   },
+  "so/laftagaren-s-forces-seize-wajid-cutting-government-access-fc7485": {
+   "s": 66,
+   "on": "2026-12-21"
+  },
   "so/somalia-s-president-accepts-mediation-and-offers-national-795e86": {
    "s": 71,
    "on": "2026-12-13"
@@ -284,14 +288,6 @@
    "s": 108,
    "on": "2026-12-20"
   },
-  "ss/south-sudan-begins-visas-for-february-2027-election-6a229f": {
-   "s": 73,
-   "on": "2026-12-12"
-  },
-  "ss/south-sudan-election-petition-set-for-first-court-hearing-f73268": {
-   "s": 67,
-   "on": "2026-12-12"
-  },
   "ss/south-sudan-targets-8-inflation-as-banks-face-capital-f3fc2a": {
    "s": 81,
    "on": "2026-12-16"
@@ -300,6 +296,10 @@
    "s": 151,
    "on": "2026-12-16"
   },
+  "sz/eswatini-finance-minister-warns-debt-repayments-squeeze-e2ea71": {
+   "s": 88,
+   "on": "2026-12-21"
+  },
   "tg/world-bank-approves-119-8-million-dollars-for-togo-jobs-ff218f": {
    "s": 86,
    "on": "2026-12-20"
@@ -307,6 +307,10 @@
   "tz/tanzania-court-sets-december-21-deadline-to-correct-lissu-s-ff82a4": {
    "s": 71,
    "on": "2026-12-19"
+  },
+  "ug/uganda-s-parliament-removes-presidential-age-limit-e45ee4": {
+   "s": 54,
+   "on": "2026-12-21"
   },
   "za/anc-restates-ambassador-mandates-after-meyer-s-unauthorised-52abb7": {
    "s": 81,
@@ -319,10 +323,6 @@
   "za/ramaphosa-and-openai-s-altman-set-team-to-explore-ai-6c2f26": {
    "s": 69,
    "on": "2026-12-14"
-  },
-  "za/south-africa-s-january-fuel-outlook-shows-net-cuts-after-f2e76b": {
-   "s": 97,
-   "on": "2026-12-12"
   },
   "za/trump-says-he-has-no-regrets-over-excluding-south-africa-151138": {
    "s": 65,
