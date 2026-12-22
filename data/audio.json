@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-21T11:14:39Z",
+ "updated": "2026-12-22T02:50:48Z",
  "items": {
   "cd/congo-faces-42-revenue-revision-as-external-debt-interest-a8f05c": {
    "s": 79,
@@ -27,6 +27,10 @@
   "cd/ebuteli-poll-finds-63-of-congolese-see-country-heading-ad92ea": {
    "s": 67,
    "on": "2026-12-18"
+  },
+  "cd/un-opens-path-for-monusco-its-peacekeeping-mission-to-10d6ce": {
+   "s": 62,
+   "on": "2026-12-22"
   },
   "cd/un-security-council-renews-congo-peacekeeping-mandate-to-8b54e4": {
    "s": 92,
@@ -68,6 +72,10 @@
    "s": 107,
    "on": "2026-12-19"
   },
+  "et/ethiopia-awaits-imf-vote-on-combined-804-million-financing-d35f01": {
+   "s": 131,
+   "on": "2026-12-22"
+  },
   "et/ethiopia-wins-98-46-approval-for-1-billion-bond-8250fb": {
    "s": 132,
    "on": "2026-12-16"
@@ -76,9 +84,9 @@
    "s": 80,
    "on": "2026-12-15"
   },
-  "gh/atlantic-lithium-delays-us-210-million-takeover-vote-to-2027-679e86": {
-   "s": 86,
-   "on": "2026-12-13"
+  "ga/gabon-notifies-18-missions-of-plan-to-remove-foreign-7c4e56": {
+   "s": 74,
+   "on": "2026-12-22"
   },
   "gh/ghana-accepts-gh-5-37-billion-in-treasury-bills-as-auction-b70eb6": {
    "s": 87,
@@ -87,10 +95,6 @@
   "gh/ghana-parliament-passes-bill-on-human-sexual-rights-again-a88464": {
    "s": 71,
    "on": "2026-12-15"
-  },
-  "gh/ghana-to-ask-ecowas-to-consider-ending-yellow-fever-card-721492": {
-   "s": 66,
-   "on": "2026-12-13"
   },
   "gh/mahama-threatens-to-sack-public-officials-who-miss-targets-cd6aff": {
    "s": 89,
@@ -116,9 +120,9 @@
    "s": 89,
    "on": "2026-12-15"
   },
-  "ke/ruto-raises-annual-government-internships-to-100-000-4fb5b3": {
-   "s": 77,
-   "on": "2026-12-13"
+  "ke/ruto-warns-opposition-against-january-demonstrations-53eaf6": {
+   "s": 79,
+   "on": "2026-12-22"
   },
   "lr/liberia-senate-approves-us-5-7-billion-bea-mountain-deal-189d7c": {
    "s": 116,
@@ -140,13 +144,13 @@
    "s": 54,
    "on": "2026-12-21"
   },
+  "ly/house-speaker-appoints-saddam-haftar-as-libya-army-commander-88280e": {
+   "s": 62,
+   "on": "2026-12-22"
+  },
   "ly/libya-keeps-un-refugee-agency-activities-suspended-f97ad4": {
    "s": 72,
    "on": "2026-12-15"
-  },
-  "ma/mohammed-vi-urges-new-phase-in-morocco-israel-ties-after-35ecef": {
-   "s": 75,
-   "on": "2026-12-13"
   },
   "ml/goita-hands-mali-s-armed-forces-armoured-vehicles-and-735e73": {
    "s": 79,
@@ -172,6 +176,10 @@
    "s": 86,
    "on": "2026-12-19"
   },
+  "na/moody-s-shifts-namibia-outlook-to-stable-as-diamond-revenue-52fde6": {
+   "s": 86,
+   "on": "2026-12-22"
+  },
   "na/namibia-s-economy-grows-4-3-in-real-terms-in-q3-4c26c9": {
    "s": 138,
    "on": "2026-12-18"
@@ -179,14 +187,6 @@
   "na/namibia-s-government-debt-reaches-n-193-1-billion-above-6f81e6": {
    "s": 120,
    "on": "2026-12-20"
-  },
-  "ne/niger-deepens-border-security-ties-with-eastern-libyan-fd7695": {
-   "s": 86,
-   "on": "2026-12-13"
-  },
-  "ne/niger-s-junta-creates-new-state-intelligence-service-fb4cbd": {
-   "s": 53,
-   "on": "2026-12-13"
   },
   "ne/niger-s-reform-council-backs-mohamid-departure-by-31-cf2300": {
    "s": 80,
@@ -216,13 +216,13 @@
    "s": 57,
    "on": "2026-12-16"
   },
-  "ng/nigeria-s-ruling-party-campaign-council-demands-prosecution-d4f6ad": {
-   "s": 91,
-   "on": "2026-12-13"
-  },
   "ng/nigeria-trims-2026-budget-to-just-under-48-billion-c6e888": {
    "s": 70,
    "on": "2026-12-19"
+  },
+  "ng/tinubu-closes-selected-niger-border-corridors-after-20-000-ad1c70": {
+   "s": 125,
+   "on": "2026-12-22"
   },
   "ng/tinubu-urges-g20-to-cut-borrowing-costs-and-invest-in-59d080": {
    "s": 71,
@@ -240,13 +240,13 @@
    "s": 68,
    "on": "2026-12-21"
   },
+  "sd/drone-strike-kills-at-least-43-at-nyala-market-and-football-eb2bc5": {
+   "s": 113,
+   "on": "2026-12-22"
+  },
   "sd/hamdok-urges-aid-corridors-and-international-action-as-06bbc6": {
    "s": 69,
    "on": "2026-12-21"
-  },
-  "sd/saudi-emirati-talks-discuss-sudan-s-leadership-and-03b761": {
-   "s": 76,
-   "on": "2026-12-13"
   },
   "sd/sudan-s-warring-forces-advance-as-drone-use-worsens-48208b": {
    "s": 71,
@@ -260,9 +260,17 @@
    "s": 74,
    "on": "2026-12-21"
   },
+  "sn/official-creditors-back-senegal-s-2-2-billion-imf-programme-e0ce20": {
+   "s": 74,
+   "on": "2026-12-22"
+  },
   "sn/senegal-detains-mp-bara-ndiaye-for-alleged-false-news-and-c61e83": {
    "s": 73,
    "on": "2026-12-14"
+  },
+  "sn/senegal-expects-cfa227-3-billion-from-imf-by-year-end-c401bf": {
+   "s": 75,
+   "on": "2026-12-22"
   },
   "sn/senegal-prosecutor-suspends-case-against-mp-bara-ndiaye-bdeaf4": {
    "s": 65,
@@ -276,9 +284,9 @@
    "s": 66,
    "on": "2026-12-21"
   },
-  "so/somalia-s-president-accepts-mediation-and-offers-national-795e86": {
-   "s": 71,
-   "on": "2026-12-13"
+  "so/u-s-senate-confirms-devin-kennington-as-ambassador-to-300eb4": {
+   "s": 106,
+   "on": "2026-12-22"
   },
   "ss/kiir-files-nomination-for-south-sudan-s-february-2027-66b371": {
    "s": 61,
@@ -295,6 +303,10 @@
   "ss/uk-sanctions-four-south-sudanese-figures-and-adds-6-5-ff890d": {
    "s": 151,
    "on": "2026-12-16"
+  },
+  "ss/un-agencies-warn-of-famine-in-three-jonglei-counties-by-02f837": {
+   "s": 149,
+   "on": "2026-12-22"
   },
   "sz/eswatini-finance-minister-warns-debt-repayments-squeeze-e2ea71": {
    "s": 88,
@@ -336,10 +348,6 @@
    "s": 64,
    "on": "2026-12-20"
   },
-  "zw/mutapa-energy-declares-first-us-28-5-million-dividend-6144a2": {
-   "s": 96,
-   "on": "2026-12-13"
-  },
   "zw/zimbabwe-cuts-new-vehicle-registration-fee-to-us-50-6b2958": {
    "s": 86,
    "on": "2026-12-18"
@@ -351,10 +359,6 @@
   "zw/zimbabwe-pays-foreign-farm-investors-us-20-million-more-199510": {
    "s": 72,
    "on": "2026-12-15"
-  },
-  "zw/zimbabwe-s-treasury-confirms-largest-hidden-bank-with-no-f8068a": {
-   "s": 65,
-   "on": "2026-12-13"
   },
   "zw/zimbabwe-secures-imf-staff-agreement-on-final-review-30a3b5": {
    "s": 88,
