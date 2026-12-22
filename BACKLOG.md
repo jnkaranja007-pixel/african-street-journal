@@ -24,10 +24,14 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Jobs (the top open one goes next; tick it with the date and commit when done)
 
-- (no open jobs; the two blocked ones moved to "Needs the owner" on 18 Dec)
+- [ ] Check the two-hop fix (f9b60a22b): after the next language run, count language
+      redirects whose target is another redirect (was 915, expect under 10) and confirm no
+      redirect target is missing.
 
 ## Done
 
+- [x] Two-hop language redirects (22 Dec 2026, f9b60a22b): old language addresses of a
+      moved story now skip the retired page; 915 -> 4.
 - [x] Voice fix check (18 Dec 2026, checked dfb1a24d8, no change): both voice runs after
       tonight's desk succeeded (commits 2fd6e1fb5, 8fa7c7598). Pin stays.
 - [x] Retired-redirect fix check (17 Dec 2026, checked at 4fdde0799, no change): log lines
