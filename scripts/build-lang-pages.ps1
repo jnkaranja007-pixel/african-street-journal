@@ -211,6 +211,7 @@ $movedTo = @{}   # "cc/slug" of a page that redirects -> "cc/slug" of the story'
 $retired = @{}   # "cc/slug" of a page retired to the English story (see -RetireDays)
 $swept = 0
 $repointed = 0   # retired pages pointed again at an English story that had moved
+$chained = 0     # old addresses pointed straight at the story's live page
 $sweepCut = (Get-Date).ToUniversalTime().AddDays(-$StoryDays)
 foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^[a-z]{2}$' })) {
   foreach ($sd in @(Get-ChildItem -Path $cd.FullName -Directory)) {
@@ -245,7 +246,41 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
     $enFile = Join-Path (Join-Path (Join-Path $root $cd.Name) $sd.Name) 'index.html'
     if (-not (Test-Path $enFile)) { continue }
     $self = [regex]::Match($text, '<meta http-equiv="refresh" content="0; url=' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2})/([^/"]+)/"')
-    if ($self.Success) { $movedTo[$k] = "$($self.Groups[1].Value)/$($self.Groups[2].Value)"; if ($listed) { $pages.Remove($k) }; continue }
+    if ($self.Success) {
+      $movedTo[$k] = "$($self.Groups[1].Value)/$($self.Groups[2].Value)"; if ($listed) { $pages.Remove($k) }
+      # The story's new language page may since have been retired to the English story:
+      # point this old address straight there, so readers take one hop, not two (915
+      # French, Portuguese, Swahili and Arabic old addresses took two on 22 Dec 2026).
+      # An old address can point at another old address of the same story: follow the chain,
+      # and point it at the story's live page when that is more than one hop away (39 did).
+      $selfNext = $self
+      $selfRet = $null
+      $selfLive = ''
+      for ($hop = 0; $hop -lt 6; $hop++) {
+        $selfFile = Join-Path (Join-Path (Join-Path $langRoot $selfNext.Groups[1].Value) $selfNext.Groups[2].Value) 'index.html'
+        if (-not (Test-Path -LiteralPath $selfFile)) { break }
+        $selfText = [IO.File]::ReadAllText($selfFile, [Text.Encoding]::UTF8)
+        $selfRet = [regex]::Match($selfText, '<meta http-equiv="refresh" content="0; url=' + [regex]::Escape("$BaseUrl/") + '([a-z]{2})/([^/"]+)/"')
+        if ($selfRet.Success) { break }
+        $selfHop = [regex]::Match($selfText, '<meta http-equiv="refresh" content="0; url=' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2})/([^/"]+)/"')
+        if (-not $selfHop.Success) {
+          if ($hop -gt 0 -and $selfText.IndexOf('http-equiv="refresh"') -lt 0) { $selfLive = "$($selfNext.Groups[1].Value)/$($selfNext.Groups[2].Value)" }
+          break
+        }
+        $selfNext = $selfHop
+      }
+      $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
+      if ($selfRet -and $selfRet.Success) {
+        Write-Page $file (Get-RetiredPage "$BaseUrl/$(Get-EnglishHome "$($selfRet.Groups[1].Value)/$($selfRet.Groups[2].Value)")/" $keep)
+        $repointed++
+      } elseif ($selfLive -and $selfLive -ne $k) {
+        $target = "$BaseUrl/$seg/$selfLive/"
+        $movedTo[$k] = $selfLive
+        Write-Page $file "<!doctype html>`n<html lang=""$Lang"" dir=""$($i18n.dir)"">`n<head>`n<meta charset=""utf-8"">`n<title>The African Street Journal</title>`n<link rel=""canonical"" href=""$target"">`n<meta http-equiv=""refresh"" content=""0; url=$target"">`n$keep`n<meta name=""viewport"" content=""width=device-width, initial-scale=1"">`n</head>`n<body>`n<p><a href=""$target"">$target</a></p>`n</body>`n</html>`n"
+        $chained++
+      }
+      continue
+    }
     if ($text.IndexOf('http-equiv="refresh"') -ge 0) { continue }
     # Follow the English story to its page now (a story told again moves each time its
     # headline is rewritten: one Sierra Leone story had 19 old English addresses by 14 Dec).
@@ -295,6 +330,7 @@ if ($adopted) { Write-Host "[$Lang] $adopted older pages on disk put back on the
 if ($redirected) { Write-Host "[$Lang] $redirected pages now redirect to the story's new address" }
 if ($swept) { Write-Host "[$Lang] $swept redirect pages past $StoryDays days removed" }
 if ($repointed) { Write-Host "[$Lang] $repointed retired pages now point straight at the English story's current address" }
+if ($chained) { Write-Host "[$Lang] $chained old addresses now point straight at the story's page" }
 
 # Which stories get a page of their own (see -TopStories): the readers' own countries,
 # the front page and the edition's best stories. A regional edition already translates
