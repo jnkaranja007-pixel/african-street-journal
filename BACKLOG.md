@@ -24,12 +24,14 @@ The night shift does those requests first. Plain words are fine, for example
 
 ## Jobs (the top open one goes next; tick it with the date and commit when done)
 
-- [ ] Check the two-hop fix (f9b60a22b): after the next language run, count language
-      redirects whose target is another redirect (was 915, expect under 10) and confirm no
-      redirect target is missing.
+- (none open)
 
 ## Done
 
+- [x] Two-hop fix check (22 Dec 2026, checked at 0925b64ad, no change): 15,398 language
+      redirects, 0 two-hop, 0 missing.
+- [x] English links on language pages (22 Dec 2026, da34c3303): 98 live language pages named
+      an English redirect in hreflang and the sitemap after their story moved; now 0.
 - [x] Two-hop language redirects (22 Dec 2026, f9b60a22b): old language addresses of a
       moved story now skip the retired page; 915 -> 4.
 - [x] Voice fix check (18 Dec 2026, checked dfb1a24d8, no change): both voice runs after
@@ -83,8 +85,8 @@ The night shift does those requests first. Plain words are fine, for example
 - Allow africanstreetjournal.com, ask.africanstreetjournal.com and
   productionresultssa0.blob.core.windows.net (run artifacts) and download.pytorch.org in the cloud environment's
   network settings (live sweep, Ask test, link checks and artifact reads are blocked).
-- Top up OpenRouter credit ($0.58 before the 22 Dec edition, which cost $0.41, so about $0.17;
-  alarm issue #15 open; the 23 Dec edition will probably fail).
+- Top up OpenRouter credit: it ran out (HTTP 402) during the 23 Dec edition; the desk fell
+  back to Gemini's free tier. Issues #15 and #17 are both this.
 - Market listings stuck since 11 Dec (issue #16): AFX blocks GitHub and Cloudflare, so only the
   PC task "ASJ markets refresh" (scripts/refresh-markets-desktop.ps1, 18:30) updates them.
   It has not run since 11 Dec: turn the PC on or check the task.
