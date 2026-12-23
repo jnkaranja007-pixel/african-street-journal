@@ -208,6 +208,8 @@ if ($i18n.topics) { foreach ($tp in $i18n.topics.PSObject.Properties) { $topicBa
 $adopted = 0
 $redirected = 0
 $movedTo = @{}   # "cc/slug" of a page that redirects -> "cc/slug" of the story's page now
+$enMoved = @{}   # "cc/slug" of a live page whose English story moved -> its English address now
+$enRelinked = 0  # live pages whose English links were pointed at the story's new address
 $retired = @{}   # "cc/slug" of a page retired to the English story (see -RetireDays)
 $swept = 0
 $repointed = 0   # retired pages pointed again at an English story that had moved
@@ -307,6 +309,15 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
       $redirected++
       continue
     }
+    # The English story moved but this edition has no page at its new address (the story
+    # was not translated again): the page stays, and its English links (hreflang, x-default,
+    # the read-in-English link, translationOfWork) follow the story to its page now, as
+    # does its sitemap entry. On 23 Dec 2026, 98 live pages named an English redirect.
+    if ($dest -and $dest -ne $k) {
+      $enMoved[$k] = $dest
+      $fixedText = $text.Replace("$BaseUrl/$k/", "$BaseUrl/$dest/")
+      if ($fixedText -ne $text) { [IO.File]::WriteAllText($file, $fixedText, $utf8); $text = $fixedText; $enRelinked++ }
+    }
     if ($listed) { continue }
     $mId =[regex]::Match($text, '<meta name="asj-story" content="([^"]+)"')
     $mPub = [regex]::Match($text, '<meta name="asj-published" content="([^"]+)"')
@@ -331,6 +342,7 @@ if ($redirected) { Write-Host "[$Lang] $redirected pages now redirect to the sto
 if ($swept) { Write-Host "[$Lang] $swept redirect pages past $StoryDays days removed" }
 if ($repointed) { Write-Host "[$Lang] $repointed retired pages now point straight at the English story's current address" }
 if ($chained) { Write-Host "[$Lang] $chained old addresses now point straight at the story's page" }
+if ($enRelinked) { Write-Host "[$Lang] $enRelinked pages now name the English story's new address" }
 
 # Which stories get a page of their own (see -TopStories): the readers' own countries,
 # the front page and the edition's best stories. A regional edition already translates
@@ -778,7 +790,11 @@ function Add-Url([string]$loc, [string]$en, [string]$mod) {
 }
 Add-Url "$BaseUrl/$seg/" "$BaseUrl/" ''
 foreach ($code in $codes) { Add-Url "$BaseUrl/$seg/$code/" "$BaseUrl/$code/" '' }
-foreach ($r in $all) { Add-Url "$BaseUrl/$seg/$($r.code)/$($r.slug)/" "$BaseUrl/$($r.code)/$($r.slug)/" ($r.published.Substring(0, 10)) }
+foreach ($r in $all) {
+  $enKey = "$($r.code)/$($r.slug)"
+  if ($enMoved.ContainsKey($enKey)) { $enKey = [string]$enMoved[$enKey] }
+  Add-Url "$BaseUrl/$seg/$($r.code)/$($r.slug)/" "$BaseUrl/$enKey/" ($r.published.Substring(0, 10))
+}
 [void]$sb.AppendLine('</urlset>')
 Write-Page (Join-Path $langRoot 'sitemap.xml') $sb.ToString()
 
