@@ -90,7 +90,9 @@ jobs:
           ./scripts/test-food-basket.ps1;      if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-story-case.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-fx-history.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-story-photos.ps1;     if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-lang-script.ps1;      if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-translate.ps1;        if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-publication-gate.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # Built pages belong to the desk and are checked as it builds them.
           ./scripts/test-static-pages.ps1 -UnitOnly
@@ -156,9 +158,9 @@ jobs:
           [ "$ok" = 1 ] || { echo 'Playwright could not be installed in 3 tries'; exit 1; }
       - name: Site check
         run: NODE_PATH=/tmp/pw/node_modules node tools/stress/site-check.mjs
-      # Signals sections on phones, tapped on iPhones (WebKit) and on Android: each heading
-      # opens or closes its section in place without moving the page, and an At a glance
-      # figure opens its section and leaves it on screen.
+      # Signals sections on phones, tapped on iPhones (WebKit) and on Android: each tab
+      # shows its own section under the row, and an At a glance figure opens the tab it
+      # belongs to.
       - name: Signals sections on phones
         if: always()
         run: NODE_PATH=/tmp/pw/node_modules node tools/stress/signals-fold.mjs

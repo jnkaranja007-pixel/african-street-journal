@@ -1,6 +1,6 @@
 name: Language editions
 
-# After each desk edition, translate the new stories with the free Gemini tier
+# After each desk edition, translate the new stories with Google's free models, one after another
 # (scripts/translate-briefs.ps1) and rebuild each language's pages
 # (scripts/build-lang-pages.ps1): French /fr/, Portuguese /pt/, Swahili /sw/ and
 # Arabic /ar/, plus Amharic /am/, Hausa /ha/, Somali /soomaali/ and isiZulu /zu/ for
@@ -47,6 +47,8 @@ jobs:
         shell: pwsh
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          # Only for models whose name ends in ":free"; translate-briefs.ps1 takes no other.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           ASJ_TRANSLATE_MODEL: ${{ vars.ASJ_TRANSLATE_MODEL }}
           LANGS: ${{ github.event.inputs.languages || 'fr pt sw ar am ha so zu' }}
           MINUTES: ${{ github.event.inputs.minutes || '22' }}
