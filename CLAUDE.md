@@ -1,6 +1,6 @@
 # Working on The African Street Journal
 
-## Locked by the owner: where the continent and the sliding stories sit
+## Locked by the owner: the front page
 
 The front page is a big continent with the six top stories sliding in one card under it,
 on every screen. The owner chose this on 24 December 2026.
@@ -10,6 +10,9 @@ on every screen. The owner chose this on 24 December 2026.
   beside the continent, and never turn them into a list.
 - **No accidents.** An edit about something else must not touch them. If yours would, find
   another way.
+- **No empty band on phones.** The front page ends exactly at the browser's bar, in Safari,
+  Chrome and every other phone browser (`floatingBarGap` in `app.js`, the strip's styles).
+  The owner checked it on their own phone and locked it too.
 - **Improvements are welcome.** A new feature or a fix may be built into them as long as
   everything stays where it is. Show the owner one picture and wait for a yes before it
   goes live.

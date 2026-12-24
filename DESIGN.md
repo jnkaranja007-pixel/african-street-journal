@@ -166,6 +166,18 @@ no data until then and nothing is uploaded; 190px stay clear at the top and bott
 WhatsApp lays its name bar and reply box. Browsers that cannot hand a picture to another
 app never see the button.
 
+## Phones: one section, one story at a time (24 Dec 2026)
+
+- **Nothing folds.** The owner dislikes rows that open and close. Signals shows one section
+  at a time, picked from a row of tabs (`renderSignalsTabs`); Overview is the glance cards.
+- **A country's list** is read top to bottom: skimming headlines is faster than swiping past
+  them. A tap opens the story itself.
+- **In an open story, swipe** left for the next and right for the one before, in the order of
+  the list the reader came from (`readerSwipe`); mirrored in Arabic. The header says "2/7".
+  Computers get arrows there, and the arrow keys.
+- **The converter** (`converter.js`, on country pages and `/markets/`) turns any currency
+  into any other: African countries first, commas while typing, millions also in words.
+
 ## File photos
 
 Some story pages carry a file photo of what the story is about (Dec 2026). Two lists feed

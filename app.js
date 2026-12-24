@@ -3289,154 +3289,87 @@ function updateAudienceMeta() {
   audienceTabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.audience === mode)));
   if (meta) meta.textContent = audienceLabel(mode);
   restoreInfoGridPosition(mode);
-  renderSignalsJump(mode);
+  renderSignalsTabs(mode);
   if (mode === 'investors') refitHeatTickers();
 }
 
-/* Signals sections fold on phones. There they stack into some 3,000px (three and a half
-   screens for a farmer). A row of section links used to sit at the top and scroll the page
-   to the section, but on a real iPhone the links kept landing short, past or nowhere
-   (10 Nov 2026, all three lenses): Safari's own scrolling won over the jump however it
-   was held. Now each section heading is a button that opens or closes the section in
-   place, so nothing scrolls the page: the headings of a lens fit on one screen, and the
-   reader opens the one they came for. Every section starts closed (owner, 10 Nov 2026).
-   On wider screens the sections sit side by side and every section is always shown. */
-const signalsOpenByMode = {};
+/* Signals on phones: one section at a time, picked from a row of tabs (24 Dec 2026). The
+   sections stack into some 3,000px there. Links that scrolled to a section kept landing
+   short or past it on real iPhones; headings that folded open (10 Nov) hid every section
+   behind an arrow, and the owner disliked them. A tab swaps the section in place, so
+   nothing has to scroll, and each section ends with a button to the next one. Overview is
+   the "At a glance" cards. On wider screens every section is shown and the row is hidden. */
+const signalsTabByMode = {};
+const SIGNALS_TAB_NAME = { 'Largest cities': 'Cities', 'Ports & airports': 'Transport', 'Season Calendar': 'Seasons', 'Exchange & Listings': 'Stock market', 'Currency converter': 'Converter', 'Remittances & connection': 'Remittances' };
 
-function renderSignalsJump(mode = audienceSelect?.value || 'farmers') {
+function signalsSections(mode) {
   const grid = document.querySelector('.audience-mode.cv-info-grid[data-mode="' + mode + '"]');
-  if (!grid) return;
-  if (!signalsOpenByMode[mode]) signalsOpenByMode[mode] = new Set();
-  const open = signalsOpenByMode[mode];
-  // A new lens, panel or country: drop any room a closed section left at the bottom.
-  const body = grid.closest('.cv-panel-body');
-  if (body) body.style.paddingBottom = '';
-  Array.from(grid.children).filter(el => el.querySelector(':scope > .cv-section-head h4')).forEach((section, index) => {
-    if (!section.id) section.id = 'cv-sec-' + mode + '-' + index;
-    section.dataset.foldIndex = String(index);
-    section.classList.add('cv-fold');
-    const head = section.querySelector(':scope > .cv-section-head');
-    const h4 = head.querySelector('h4');
-    let button = h4.querySelector(':scope > .cv-fold-btn');
-    if (!button) {
-      button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'cv-fold-btn';
-      while (h4.firstChild) button.appendChild(h4.firstChild);
-      h4.appendChild(button);
-      // The section's content gets an id the button can point at.
-      const content = Array.from(section.children).filter(el => el !== head);
-      if (content[0]) {
-        if (!content[0].id) content[0].id = section.id + '-body';
-        button.setAttribute('aria-controls', content[0].id);
-      }
-      // The whole heading is the target (the meta beside the title too), not only the words.
-      head.addEventListener('click', () => {
-        if (!mobileDossierMedia.matches) return;
-        setSignalsSectionOpen(section, !section.classList.contains('is-open'));
-      });
-      // The headline figure beside a closed heading, kept current as the section's
-      // content arrives (country data, then prices and rates a moment later).
-      const sum = document.createElement('span');
-      sum.className = 'cv-fold-sum';
-      sum.setAttribute('aria-hidden', 'true');
-      head.appendChild(sum);
-      if (typeof MutationObserver !== 'undefined') {
-        let queued = false;
-        new MutationObserver(() => {
-          if (queued) return;
-          queued = true;
-          requestAnimationFrame(() => { queued = false; updateSignalsFoldSummary(section); });
-        }).observe(section, { childList: true, subtree: true, characterData: true });
-      }
-    }
-    updateSignalsFoldSummary(section);
-    const isOpen = open.has(index);
-    section.classList.toggle('is-open', isOpen);
-    button.setAttribute('aria-expanded', String(isOpen));
+  return grid ? Array.from(grid.children).filter(el => el.querySelector(':scope > .cv-section-head h4')) : [];
+}
+
+function renderSignalsTabs(mode = audienceSelect?.value || 'farmers') {
+  const body = document.querySelector('#cv-panel-signals .cv-panel-body');
+  const sections = signalsSections(mode);
+  if (!body || !sections.length) return;
+  let bar = document.getElementById('cv-sig-tabs'), next = document.getElementById('cv-sig-next');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'cv-sig-tabs';
+    bar.className = 'cv-sig-tabs';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Sections');
+    body.prepend(bar);
+    next = document.createElement('button');
+    next.type = 'button';
+    next.id = 'cv-sig-next';
+    next.className = 'cv-sig-next';
+    body.append(next);
+    const pick = event => {
+      const button = event.target.closest('[data-sig-tab]');
+      if (!button) return;
+      showSignalsTab(bar.dataset.mode, Number(button.dataset.sigTab));
+      showPanelStart();
+    };
+    bar.addEventListener('click', pick);
+    next.addEventListener('click', pick);
+  }
+  bar.dataset.mode = mode;
+  const names = ['Overview'].concat(sections.map(section => {
+    const title = section.querySelector(':scope > .cv-section-head h4');
+    // The English title: in another language the text on the page is already translated.
+    title.dataset.title = title.dataset.title || title.textContent.replace(/\s+/g, ' ').trim();
+    return SIGNALS_TAB_NAME[title.dataset.title] || title.dataset.title;
+  }));
+  bar.innerHTML = names.map((name, i) => '<button type="button" class="cv-sig-tab" data-sig-tab="' + (i - 1) + '">' + escapeHtml(mapLabel(name)) + '</button>').join('');
+  showSignalsTab(mode, signalsTabByMode[mode] ?? -1);
+}
+
+// index -1 is the overview.
+function showSignalsTab(mode, index) {
+  const bar = document.getElementById('cv-sig-tabs'), next = document.getElementById('cv-sig-next');
+  const sections = signalsSections(mode);
+  if (!bar || bar.dataset.mode !== mode) return;
+  if (!(index >= -1 && index < sections.length)) index = -1;
+  signalsTabByMode[mode] = index;
+  document.getElementById('cv-panel-signals').classList.toggle('is-overview', index < 0);
+  sections.forEach((section, i) => section.classList.toggle('is-shown', i === index));
+  let shown = null, following = null;
+  bar.querySelectorAll('.cv-sig-tab').forEach(tab => {
+    const on = Number(tab.dataset.sigTab) === index;
+    tab.setAttribute('aria-pressed', String(on));
+    if (on) shown = tab;
+    if (Number(tab.dataset.sigTab) === index + 1) following = tab;
   });
-}
-
-function updateSignalsFoldSummary(section) {
-  const sum = section.querySelector(':scope > .cv-section-head > .cv-fold-sum');
-  if (!sum) return;
-  const text = signalsFoldSummary(section);
-  if (sum.textContent !== text) sum.textContent = text;
-}
-
-// One line a closed section can show without being opened: its first figure, in the
-// words of the section itself. Empty when the section has nothing yet.
-function signalsFoldSummary(section) {
-  const clean = node => String(node?.textContent || '').replace(/\s+/g, ' ').trim();
-  const q = selector => section.querySelector(selector);
-  let el;
-  if ((el = q('.cv-dia-rate-val'))) return '$1 = ' + clean(el);
-  if ((el = q('.cv-index-line'))) return [clean(el.querySelector('.cv-index-name')), clean(el.querySelector('.cv-index-chg'))].filter(Boolean).join(' ');
-  if ((el = q('.cv-food-list li'))) {
-    const label = el.querySelector('span');
-    const name = clean(label?.firstChild);
-    const unit = clean(label?.querySelector('small')).replace(/^per\s+/i, '').toLowerCase();
-    const price = clean(el.querySelector('b'));
-    return price ? (name + ' ' + price + (unit ? '/' + unit : '')).trim() : '';
+  // Keep the chosen tab in view by moving the row itself, never the page.
+  if (shown) bar.scrollLeft = shown.offsetLeft - (bar.clientWidth - shown.offsetWidth) / 2;
+  bar.style.top = ((document.querySelector('.cv-header')?.offsetHeight || 0) + (document.getElementById('cv-dots')?.offsetHeight || 0) - 1) + 'px';
+  next.hidden = !following;
+  if (following) {
+    next.dataset.sigTab = String(index + 1);
+    next.innerHTML = '<span>' + escapeHtml(mapLabel('Next')) + '</span> <b>' + escapeHtml(following.textContent) + '</b> <span aria-hidden="true">' + (document.documentElement.dir === 'rtl' ? '\u2190' : '\u2192') + '</span>';
   }
-  if ((el = q('.cv-mkt-row:not(.head)'))) return [clean(el.querySelector('.cv-mkt-name')), clean(el.querySelector('.cv-mkt-pop'))].filter(Boolean).join(' ');
-  const routes = Array.from(section.querySelectorAll('.cv-route-title')).map(title => {
-    const count = clean(title.querySelector('b'));
-    const word = (clean(title).replace(count, '').trim().split(' ')[0] || '').toLowerCase();
-    return count && count !== '0' && word ? count + ' ' + word : '';
-  }).filter(Boolean);
-  if (routes.length) return routes.slice(0, 2).join(' · ');
-  const rows = section.querySelectorAll('.cv-cal-row');
-  if (rows.length) {
-    const month = new Date().getMonth();
-    const now = kind => Array.from(rows).filter(row => row.querySelectorAll('.cv-cal-cell')[month]?.classList.contains(kind))
-      .map(row => clean(row.querySelector('i b') || row.querySelector('i')));
-    const list = names => names.slice(0, 2).join(', ') + (names.length > 2 ? ' +' + (names.length - 2) : '');
-    const harvest = now('h');
-    if (harvest.length) return 'Harvest now: ' + list(harvest);
-    const sowing = now('s');
-    if (sowing.length) return 'Sowing now: ' + list(sowing);
-    // Nothing this month: the next harvest, so the line still answers "when".
-    for (let ahead = 1; ahead < 12; ahead++) {
-      const m = (month + ahead) % 12;
-      const crops = Array.from(rows).filter(row => row.querySelectorAll('.cv-cal-cell')[m]?.classList.contains('h')).map(row => clean(row.querySelector('i b') || row.querySelector('i')));
-      if (crops.length) return 'Next harvest: ' + list(crops) + ', ' + new Date(2000, m, 1).toLocaleString('en-GB', { month: 'short' });
-    }
-    return '';
-  }
-  if ((el = q('.cv-econ-cell'))) return [clean(el.querySelector('.cv-econ-val')), clean(el.querySelector('.cv-econ-key'))].filter(Boolean).join(' ');
-  if ((el = q('.cv-fact'))) {
-    const val = clean(el.querySelector('.cv-fact-val'));
-    // A figure, not "No recent figure" or a dash.
-    if (!/[0-9]/.test(val)) return '';
-    const sub = clean(el.querySelector('.cv-fact-sub')).split('·')[0].trim();
-    return val + ' ' + (/^(share of |of |per )/i.test(sub) ? sub.replace(/^share /i, '') : clean(el.querySelector('.cv-fact-key')));
-  }
-  return '';
-}
-
-function setSignalsSectionOpen(section, isOpen) {
-  const grid = section?.closest('.audience-mode.cv-info-grid');
-  if (!grid) return;
-  const mode = grid.dataset.mode;
-  const index = Number(section.dataset.foldIndex);
-  const open = signalsOpenByMode[mode] || (signalsOpenByMode[mode] = new Set());
-  // Closing a section near the end of the page would leave the page shorter than where it
-  // is scrolled to, and the browser would pull it up under the reader's finger. Add that
-  // room at the bottom first, so the heading stays put (no scrolling, here or anywhere).
-  const body = section.closest('.cv-panel-body');
-  if (!isOpen && body && section.classList.contains('is-open') && mobileDossierMedia.matches) {
-    // The whole section, not only its content: the source line beside the title goes too,
-    // and a closed heading may be a line shorter. Too much room only costs blank space.
-    const removed = section.getBoundingClientRect().height;
-    const room = countryView.scrollHeight - countryView.clientHeight - countryView.scrollTop;
-    if (removed > room) body.style.paddingBottom = Math.ceil((parseFloat(getComputedStyle(body).paddingBottom) || 0) + removed - room) + 'px';
-  }
-  if (isOpen) open.add(index); else open.delete(index);
-  section.classList.toggle('is-open', isOpen);
-  section.querySelector('.cv-fold-btn')?.setAttribute('aria-expanded', String(isOpen));
-  // Content drawn while folded had no width; tickers refit themselves once shown.
-  if (isOpen && mode === 'investors') refitHeatTickers();
+  // Content drawn while hidden had no width; tickers refit themselves once shown.
+  if (index >= 0 && mode === 'investors') refitHeatTickers();
 }
 
 // The scroll position that puts the top of the panels just under the sticky header and
@@ -3851,6 +3784,10 @@ function readerQueueFromSource(sourceElement, currentRecord) {
     keys = Array.from(document.querySelectorAll('#cv-cards [data-story-key]'))
       .map(button => button.dataset.storyKey)
       .filter(Boolean);
+  } else if (sourceElement?.closest?.('[data-home-story]')) {
+    // The front page: its own stories in the order shown, then everything else.
+    keys = Array.from(document.querySelectorAll('[data-home-story]')).map(el => el.dataset.homeStory)
+      .concat(globalReaderQueue().map(storyRecordKey));
   }
   const seen = new Set();
   const queue = keys
@@ -4153,6 +4090,12 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
 
   const nextRecord = { story, context: { ...context, country, topic, published }, clientId };
   if (!options.continueQueue) activeReaderQueue = readerQueueFromSource(sourceElement, nextRecord);
+  else if (!activeReaderQueue.some(record => storyRecordKey(record) === clientId)) {
+    // A story from "More from Kenya" that was not in the list: it goes after this one, so
+    // swiping back still leads here.
+    const at = activeReaderQueue.findIndex(record => storyRecordKey(record) === storyRecordKey(activeReaderRecord));
+    activeReaderQueue.splice(at + 1, 0, nextRecord);
+  }
   activeReaderRecord = nextRecord;
   markStoryReadKey(clientId);
   document.querySelectorAll('[data-story-key]').forEach(control => {
@@ -4222,6 +4165,7 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
     : '';
   sourcesEl.hidden = !uniqueSources.length;
   updateReaderContinuation();
+  updateReaderPosition();
   const nativeShare = document.getElementById('story-reader-share');
   nativeShare.textContent = 'Share';
   nativeShare.hidden = !navigator.share;
@@ -4249,6 +4193,7 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   updateOverlayAccessibility();
   const scroll = storyReader.querySelector('.story-reader-scroll');
   if (scroll) scroll.scrollTop = 0;
+  readerSwipe?.settle();
   document.getElementById('story-reader-back').focus();
   renderYourDesk();
 }
@@ -4340,6 +4285,120 @@ document.getElementById('story-reader-next')?.addEventListener('click', () => {
   if (!record) return;
   openStoryReader(record.story, record.context, storyReaderLastFocus, { continueQueue:true });
 });
+/* Swipe between open stories (24 Dec 2026): left for the next one, right for the one
+   before, in the order of the list the reader came from; mirrored in Arabic. The next
+   story's headline follows the finger in from the side, so it reads as turning a page. On a
+   computer the arrows in the header and the arrow keys do the same. */
+function readerNeighbour(step) {
+  const key = storyRecordKey(activeReaderRecord);
+  const at = key ? activeReaderQueue.findIndex(record => storyRecordKey(record) === key) : -1;
+  return at < 0 ? null : activeReaderQueue[at + step] || null;
+}
+function goToReaderNeighbour(step) {
+  const record = readerNeighbour(step);
+  if (!record) return false;
+  // Back leads to the story last read, not the one first opened, when the list shows it.
+  const list = storyReaderLastFocus?.closest?.('#cv-cards,#wire-results');
+  const control = list && Array.from(list.querySelectorAll('[data-story-key]')).find(el => el.dataset.storyKey === storyRecordKey(record));
+  if (control) storyReaderLastFocus = control.closest('.cv-news-row')?.querySelector('.cv-news-summary') || control;
+  openStoryReader(record.story, record.context, storyReaderLastFocus, { continueQueue:true });
+  return true;
+}
+function updateReaderPosition() {
+  const at = activeReaderQueue.findIndex(record => storyRecordKey(record) === storyRecordKey(activeReaderRecord));
+  const pos = document.getElementById('story-reader-pos');
+  if (!pos) return;
+  pos.textContent = at < 0 || activeReaderQueue.length < 2 ? '' : (at + 1) + '/' + activeReaderQueue.length;
+  document.getElementById('story-reader-prev').disabled = !readerNeighbour(-1);
+  document.getElementById('story-reader-fwd').disabled = !readerNeighbour(1);
+}
+document.getElementById('story-reader-prev')?.addEventListener('click', () => goToReaderNeighbour(-1));
+document.getElementById('story-reader-fwd')?.addEventListener('click', () => goToReaderNeighbour(1));
+document.addEventListener('keydown', event => {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  if (!storyReader?.classList.contains('open') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest?.('input,select,textarea,audio,[role="slider"]')) return;
+  if (goToReaderNeighbour((event.key === 'ArrowRight') === (LANG?.dir !== 'rtl') ? 1 : -1)) event.preventDefault();
+});
+const readerSwipe = (() => {
+  const page = storyReader?.querySelector('.story-reader-scroll');
+  if (!page) return null;
+  const peek = document.createElement('div');
+  peek.className = 'story-reader-peek';
+  peek.setAttribute('aria-hidden', 'true');
+  storyReader.appendChild(peek);
+  const EDGE = 24;                       // the phone's own back swipe starts here
+  let start = null, dx = 0, leaving = false, shown = 0;
+  const calm = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const stepFor = x => (x < 0) === (LANG?.dir !== 'rtl') ? 1 : -1;
+  const place = (x, ms) => {
+    [page, peek].forEach(el => { el.style.transition = ms && !calm() ? 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)' : 'none'; });
+    page.style.transform = x ? 'translate3d(' + x + 'px,0,0)' : '';
+    peek.style.transform = 'translate3d(' + (x + (shown < 0 ? 1 : -1) * page.clientWidth) + 'px,0,0)';
+  };
+  const show = x => {
+    const side = x < 0 ? -1 : 1;
+    if (side === shown) return;
+    shown = side;
+    const next = readerNeighbour(stepFor(x));
+    peek.hidden = !next;
+    if (!next) return;
+    const country = next.context.country || COUNTRY_INFO[next.context.countryCode]?.name || '';
+    peek.style.top = page.offsetTop + 'px';
+    peek.innerHTML = '<div class="story-reader-inner" dir="' + (LANG?.dir === 'rtl' && next.story.lang ? 'rtl' : 'ltr') + '"><div class="story-reader-kicker">' +
+      escapeHtml([country, shownTopic(next.story.topic || next.context.topic || 'News')].filter(Boolean).join(' \u00b7 ')) + '</div><h2>' + escapeHtml(next.story.headline) + '</h2>' +
+      (next.story.dek ? '<p class="story-reader-dek">' + escapeHtml(next.story.dek) + '</p>' : '') + '</div>';
+  };
+  const settle = () => { start = null; dx = 0; leaving = false; shown = 0; peek.hidden = true; page.style.transition = 'none'; page.style.transform = ''; };
+  const back = () => { start = null; if (dx) { place(0, 200); setTimeout(() => { if (!start && !leaving) settle(); }, 220); } dx = 0; };
+  // A chart or a table that scrolls sideways by itself keeps its own swipe.
+  const scrollsSideways = el => {
+    for (; el && el !== page; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+    }
+    return false;
+  };
+  page.addEventListener('touchstart', event => {
+    if (leaving) return;
+    const t = event.touches[0];
+    if (event.touches.length !== 1) { back(); return; }
+    if (t.clientX < EDGE || t.clientX > window.innerWidth - EDGE || (window.visualViewport?.scale || 1) > 1.05) return;
+    if (event.target.closest('input,select,textarea,audio,[role="slider"]') || scrollsSideways(event.target)) return;
+    if (String(window.getSelection?.() || '')) return;
+    start = { x: t.clientX, y: t.clientY, at: Date.now(), sideways: false };
+    dx = 0;
+  }, { passive:true });
+  page.addEventListener('touchmove', event => {
+    if (!start || leaving) return;
+    if (event.touches.length !== 1) { back(); return; }
+    const x = event.touches[0].clientX - start.x, y = event.touches[0].clientY - start.y;
+    if (!start.sideways) {
+      if (Math.max(Math.abs(x), Math.abs(y)) < 10) return;
+      if (Math.abs(x) < Math.abs(y) * 1.4) { start = null; return; }
+      start.sideways = true;
+    }
+    show(x);
+    // Nothing on that side: the page gives a little and springs back.
+    dx = peek.hidden ? x / 5 : x;
+    place(dx, 0);
+  }, { passive:true });
+  page.addEventListener('touchend', () => {
+    if (!start || leaving) return;
+    const fast = Math.abs(dx) > 36 && Math.abs(dx) / Math.max(1, Date.now() - start.at) > 0.4;
+    if (!start.sideways || peek.hidden || !(fast || Math.abs(dx) > page.clientWidth * 0.3)) { back(); return; }
+    leaving = true;
+    start = null;
+    const step = stepFor(dx);
+    place(dx < 0 ? -page.clientWidth : page.clientWidth, 200);
+    // openStoryReader settles the page once the story is in, also when its text still had
+    // to load; until then the headline that slid in stays.
+    setTimeout(() => { if (!goToReaderNeighbour(step)) settle(); }, calm() ? 0 : 210);
+  }, { passive:true });
+  page.addEventListener('touchcancel', back, { passive:true });
+  peek.hidden = true;
+  return { settle };
+})();
+
 function readerShareUrl(record) {
   const story = record.story;
   const shareUrl = new URL(window.location.href);
@@ -4594,6 +4653,15 @@ function wireBriefAccordion(cards) {
     summary.setAttribute('aria-expanded', String(open));
   };
 
+  // On phones a tap opens the story itself, and a swipe leads to the next one. Rows that
+  // unfolded in the list (to 24 Dec 2026) needed a second tap for the whole story, and the
+  // owner disliked the folding. On a wider screen a row still opens in place.
+  const phone = window.matchMedia('(max-width:720px)');
+  if (phone.matches) cards.querySelectorAll('.cv-news-summary').forEach(summary => {
+    summary.removeAttribute('aria-expanded');
+    summary.removeAttribute('aria-controls');
+  });
+
   cards.onclick = event => {
     const readerButton = event.target.closest('[data-story-key]');
     if (readerButton) {
@@ -4604,6 +4672,8 @@ function wireBriefAccordion(cards) {
     if (!summary) return;
     const row = summary.closest('.cv-news-row');
     if (!row) return;
+    const storyKey = row.querySelector('[data-story-key]')?.dataset.storyKey;
+    if (phone.matches && storyKey) { openRegisteredStory(storyKey, summary); return; }
     const opening = !row.classList.contains('is-open');
     if (opening) {
       cards.querySelectorAll('.cv-news-row.is-open').forEach(openRow => {
@@ -4611,12 +4681,6 @@ function wireBriefAccordion(cards) {
       });
     }
     setRowOpen(row, opening);
-    if (opening && window.matchMedia('(max-width:720px)').matches) {
-      requestAnimationFrame(() => requestAnimationFrame(() => summary.scrollIntoView({
-        block: 'start',
-        behavior: window.matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'
-      })));
-    }
   };
 
   cards.onkeydown = event => {
@@ -4783,17 +4847,12 @@ function renderGlance(countryId) {
         audienceSelect.value = button.dataset.glanceMode;
         audienceSelect.dispatchEvent(new Event('change'));
       }
-      // Open that section alone, so it sits right under the headings above it, and bring
-      // it up once if it starts low on the screen. One plain scroll from a page at rest,
-      // not the held jumps the section links needed.
+      // Its tab, from the top of the panel.
       const target = document.getElementById(button.dataset.glanceTarget);
-      const section = target?.closest('.cv-info-grid > .cv-fold');
-      if (!section) return;
-      section.parentElement.querySelectorAll(':scope > .cv-fold.is-open').forEach(other => {
-        if (other !== section) setSignalsSectionOpen(other, false);
-      });
-      setSignalsSectionOpen(section, true);
-      if (section.getBoundingClientRect().top > window.innerHeight * 0.6) section.scrollIntoView({ block: 'start' });
+      const index = signalsSections(button.dataset.glanceMode).findIndex(section => section.contains(target));
+      if (index < 0) return;
+      showSignalsTab(button.dataset.glanceMode, index);
+      showPanelStart();
     });
   }
   // item.when: the date the figure is from, in ms (0 for things with no date, like a
@@ -6955,11 +7014,24 @@ const CCY_NAME = {
   XOF:'West African CFA franc',ZAR:'Rand',ZMW:'Kwacha',ZWG:'Zimbabwe Gold'
 };
 
+// Any currency into any other, both ways (converter.js, loaded after this file).
+let countryConverter = null;
+function mountConverter(countryId) {
+  const kit = window.ASJ_CONVERTER;
+  if (!kit) { window.addEventListener('load', () => { if (window.ASJ_CONVERTER && activeCountryMap) mountConverter(activeCountryMap.countryId); }, { once: true }); return; }
+  const names = {};
+  for (const [code, info] of Object.entries(COUNTRY_INFO)) names[code] = (LANG && LANG.countries && LANG.countries[code]) || info.name;
+  countryConverter = kit.mount(document.getElementById('cv-dia-convert'), {
+    local: countryId, rates: () => window.__FX, names, word: mapLabel, lang: (LANG && LANG.code) || 'en'
+  });
+}
+
 function renderDiasporaPanel(countryId, info) {
   const inv = investorForCountry(countryId, info);
   const ccy = inv.currency;
   const fxEl = document.getElementById('cv-dia-fx');
   const fxMeta = document.getElementById('cv-dia-fx-meta');
+  if (fxEl && countryConverter?.local === countryId && fxEl.contains(document.activeElement)) { countryConverter.update(); return; }
   const secEl = document.getElementById('cv-dia-sectors');
   if (!fxEl) return;
   const rates = window.__FX || {};
@@ -6971,28 +7043,10 @@ function renderDiasporaPanel(countryId, info) {
       '<div class="cv-dia-rate-val">' + rateStr + ' <span>' + escapeHtml(ccy || '') + '</span></div>' +
       '<div class="cv-dia-rate-sub">' + escapeHtml(CCY_NAME[ccy] || 'local currency') + (Number.isFinite(rate) ? ' · reference rate, updated daily' : ' · rate unavailable') + '</div>' +
     '</div>' +
+    '<div id="cv-dia-convert"></div>' +
     '<div class="fx-trend" id="cv-dia-trend" hidden></div>' +
-    (Number.isFinite(rate)
-      ? '<div class="cv-dia-calc"><label for="cv-dia-amount">Sending</label><span>$</span><input id="cv-dia-amount" type="number" min="0" step="10" inputmode="decimal" aria-label="Amount in US dollars"><span aria-hidden="true">=</span><b id="cv-dia-converted">—</b></div>'
-      : '') +
     '<div class="cv-dia-note">This is a reference rate, not a quote from a transfer provider. Compare licensed services before you send money. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates by Exchange Rate API</a>.</div>';
-  const amountEl = document.getElementById('cv-dia-amount');
-  if (amountEl) {
-    const savedAmount = parseFloat(localStorage.getItem('asj:send-amount'));
-    amountEl.value = Number.isFinite(savedAmount) && savedAmount >= 0 ? savedAmount : 200;
-    const convertedEl = document.getElementById('cv-dia-converted');
-    const updateConversion = () => {
-      const amount = parseFloat(amountEl.value);
-      if (Number.isFinite(amount) && amount >= 0) {
-        convertedEl.textContent = new Intl.NumberFormat('en-US', { maximumFractionDigits: rate >= 20 ? 0 : 2 }).format(amount * rate) + ' ' + (ccy || '');
-        try { localStorage.setItem('asj:send-amount', String(amount)); } catch {}
-      } else {
-        convertedEl.textContent = '—';
-      }
-    };
-    amountEl.addEventListener('input', updateConversion);
-    updateConversion();
-  }
+  if (Number.isFinite(rate)) mountConverter(countryId);
   // Remittances and connection, from the World Bank, where "Where Capital Goes" listed
   // four sector words.
   if (secEl) secEl.innerHTML = factGridHtml(countryId, 'diaspora');
