@@ -30,14 +30,20 @@ if(c.cloudflare){s=document.createElement('script');s.defer=true;s.src='https://
 s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.head.appendChild(s);}}
 </script>
 <script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
-<link rel="stylesheet" href="/static-pages.css?v=181">
-<link rel="stylesheet" href="/markets/markets.css?v=181">
+<link rel="stylesheet" href="/static-pages.css?v=182">
+<link rel="stylesheet" href="/markets/markets.css?v=182">
 </head>
 <body>
 <div class="wrap page markets-page">
 <div class="masthead"><a class="brand-lockup" href="/"><em>The</em> African Street <b>Journal</b></a><nav class="asj-bar" aria-label="Sections"><a href="/markets/" aria-current="page">Markets</a><a href="/week-ahead/">Week ahead</a><a href="/countries/">Countries</a></nav><details class="asj-info asj-info--right"><summary><span class="asj-w-m">Menu</span><span class="asj-w-d">About</span></summary><div class="asj-info-menu"><p class="asj-menu-h">Read</p><a class="asj-menu-in-bar" href="/markets/">Markets</a><a class="asj-menu-in-bar" href="/week-ahead/">Week ahead</a><a href="/topics/">Topics</a><a href="/countries/">All countries (text only)</a><p class="asj-menu-h">The paper</p><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a></div></details></div>
 <h1>Markets</h1>
 <p class="mk-intro">Africa&rsquo;s stock markets and currencies, in one place. Tap any column heading to sort.</p>
+
+<section class="mk-section" id="convert" aria-labelledby="mk-cv-title" hidden>
+  <h2 id="mk-cv-title">Currency converter</h2>
+  <p class="mk-note">Any currency into any other. Type in either box.</p>
+  <div id="mk-convert"></div>
+</section>
 
 <section class="mk-section" aria-labelledby="mk-idx-title">
   <h2 id="mk-idx-title">Stock markets</h2>
@@ -71,10 +77,11 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 
 <noscript><p>This page needs JavaScript to show the latest figures. Each <a href="/countries/">country page</a> lists its own market and exchange rate.</p></noscript>
 <p class="mk-foot">Reference figures only, not quotes for trading or money transfers. Before you send money, compare licensed transfer services. <a href="/methods/">How we check our figures</a>.</p>
-<footer>The African Street Journal &middot; from the streets, for the streets<script src="/info-panel.js?v=181" defer></script></footer>
+<footer>The African Street Journal &middot; from the streets, for the streets<script src="/info-panel.js?v=182" defer></script></footer>
 </div>
-<script src="/fx-trend.js?v=181"></script>
-<script src="/data/indices.js?v=181" onerror="window.ASJ_INDICES=null"></script>
-<script src="/markets/markets.js?v=181"></script>
+<script src="/fx-trend.js?v=182"></script>
+<script src="/converter.js?v=182"></script>
+<script src="/data/indices.js?v=182" onerror="window.ASJ_INDICES=null"></script>
+<script src="/markets/markets.js?v=182"></script>
 </body>
 </html>
