@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-23T02:33:12+00:00",
+  "generated": "2026-12-24T10:06:34+00:00",
   "dates": {
     "dz": "2026-12-23T02:33:12+00:00",
     "ao": "2026-12-23T02:33:12+00:00",
@@ -11,19 +11,19 @@
     "cf": "2026-12-23T02:33:12+00:00",
     "km": "2026-12-23T02:33:12+00:00",
     "cg": "2026-12-23T02:33:12+00:00",
-    "ci": "2026-12-23T02:33:12+00:00",
+    "ci": "2026-12-24T10:06:34+00:00",
     "eg": "2026-12-23T02:33:12+00:00",
     "gq": "2026-12-23T02:33:12+00:00",
     "er": "2026-12-22T02:32:12+00:00",
-    "ke": "2026-12-23T02:33:12+00:00",
-    "za": "2026-12-23T02:33:12+00:00",
-    "ng": "2026-12-23T02:33:12+00:00",
-    "et": "2026-12-23T02:33:12+00:00",
+    "ke": "2026-12-24T10:06:34+00:00",
+    "za": "2026-12-24T10:06:34+00:00",
+    "ng": "2026-12-24T10:06:34+00:00",
+    "et": "2026-12-24T10:06:34+00:00",
     "gh": "2026-12-23T02:33:12+00:00",
-    "cd": "2026-12-23T02:33:12+00:00",
-    "tz": "2026-12-23T02:33:12+00:00",
+    "cd": "2026-12-24T10:06:34+00:00",
+    "tz": "2026-12-24T10:06:34+00:00",
     "ma": "2026-12-23T02:33:12+00:00",
-    "ug": "2026-12-23T02:33:12+00:00",
+    "ug": "2026-12-24T10:06:34+00:00",
     "zw": "2026-12-23T02:33:12+00:00",
     "cv": "2026-12-23T02:33:12+00:00",
     "td": "2026-12-23T02:33:12+00:00",
@@ -39,17 +39,17 @@
     "mw": "2026-12-23T02:33:12+00:00",
     "ml": "2026-12-23T02:33:12+00:00",
     "mr": "2026-12-23T02:33:12+00:00",
-    "mu": "2026-12-23T02:33:12+00:00",
+    "mu": "2026-12-24T10:06:34+00:00",
     "mz": "2026-12-23T02:33:12+00:00",
     "na": "2026-12-23T02:33:12+00:00",
     "ne": "2026-12-23T02:33:12+00:00",
     "rw": "2026-12-23T02:33:12+00:00",
     "st": "2026-12-23T02:33:12+00:00",
-    "sn": "2026-12-23T02:33:12+00:00",
+    "sn": "2026-12-24T10:06:34+00:00",
     "sc": "2026-12-18T02:34:45+00:00",
     "sl": "2026-12-23T02:33:12+00:00",
-    "so": "2026-12-23T02:33:12+00:00",
-    "ss": "2026-12-23T02:33:12+00:00",
+    "so": "2026-12-24T10:06:34+00:00",
+    "ss": "2026-12-24T10:06:34+00:00",
     "sd": "2026-12-23T02:33:12+00:00",
     "tg": "2026-12-23T02:33:12+00:00",
     "tn": "2026-12-23T02:33:12+00:00",
@@ -2449,6 +2449,60 @@
     ],
     "ci": [
       {
+        "articleId": "830ee08586b283f8743c",
+        "headline": "Ouattara backs Senegal's $2.0 billion IMF loan as good for the CFA franc zone",
+        "dek": "Ivory Coast's president told his Senegalese counterpart in Abidjan that the programme would support confidence in the region's institutions.",
+        "paragraphs": [
+          "President Alassane Ouattara of Ivory Coast has welcomed the IMF's new loan to Senegal, calling it good news for the currency union the two countries share. He was speaking in Abidjan on 23 December beside Senegal's president, Bassirou Diomaye Faye, who had come to thank him for his help during the talks.",
+          "The IMF board approved the 36-month programme, worth about $2.0 billion, on 21 December. Only $365.6 million, roughly 18%, is available at once, and the rest depends on later reviews. Senegal lost access to international markets after hidden public debt came to light in 2024, and has asked creditors for debt relief under a G20 scheme.",
+          "Eight West African countries use the CFA franc together. Ouattara, who once ran their central bank, put the union's foreign reserves at nearly eight months of cover."
+        ],
+        "body": "President Alassane Ouattara of Ivory Coast has welcomed the IMF's new loan to Senegal, calling it good news for the currency union the two countries share. He was speaking in Abidjan on 23 December beside Senegal's president, Bassirou Diomaye Faye, who had come to thank him for his help during the talks.\n\nThe IMF board approved the 36-month programme, worth about $2.0 billion, on 21 December. Only $365.6 million, roughly 18%, is available at once, and the rest depends on later reviews. Senegal lost access to international markets after hidden public debt came to light in 2024, and has asked creditors for debt relief under a G20 scheme.\n\nEight West African countries use the CFA franc together. Ouattara, who once ran their central bank, put the union's foreign reserves at nearly eight months of cover.",
+        "why": "Savers and companies in all eight countries share one currency and one pool of reserves, so Senegal's debt trouble is also Ivory Coast's concern.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "Savers and companies in all eight countries share one currency and one pool of reserves, so Senegal's debt trouble is also Ivory Coast's concern."
+          },
+          "investors": {
+            "score": 85,
+            "why": "Senegal and Ivory Coast share the CFA franc and its reserves, which Ouattara put at nearly eight months."
+          },
+          "diaspora": {
+            "score": 10,
+            "why": "Savers and companies in all eight countries share one currency and one pool of reserves, so Senegal's debt trouble is also Ivory Coast's concern."
+          }
+        },
+        "topic": "Business",
+        "published": "2026-12-24T04:40:00Z",
+        "sourceTitle": "Ivorian President Backs Senegal's IMF Deal",
+        "editorialScore": 17.0,
+        "selectionScore": 19.5,
+        "reach": 4,
+        "confidence": "medium",
+        "corroboration": 2,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 137,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "The Rio Times",
+            "url": "https://www.riotimesonline.com/ouattara-backs-senegal-imf-deal-faye-abidjan-sonko-probe/",
+            "published": "2026-12-24T04:40:00Z"
+          },
+          {
+            "name": "Afreeque",
+            "url": "https://afreeque.com/en/news/ouattara-receives-ecowas-president-diomaye-faye",
+            "published": "2026-12-23T00:00:00Z"
+          }
+        ]
+      },
+      {
         "articleId": "d931e9855a34a2e16fea",
         "headline": "Ivory Coast court orders interim leader for PDCI after annulling Thiam election",
         "dek": "The Democratic Party of Côte d'Ivoire says it will appeal the 17 December ruling, which cited nationality and a 10-year seniority requirement.",
@@ -2795,69 +2849,6 @@
           }
         ],
         "countryRank": 5
-      },
-      {
-        "articleId": "d2e9121e1cbba25aba6d",
-        "headline": "Centre Moyé awards 26 market gardeners professional diplomas",
-        "dek": "The graduates completed four months of classroom and field training, including demonstrations, a field day and a defended assessment at the centre in Toumbokro.",
-        "paragraphs": [
-          "26 trainees received professional market-gardener diplomas at the Centre Moyé in Toumbokro, in the Yamoussoukro sub-prefecture, after completing the third training and incubation cohort of the Ivorian-Dutch Centre of Excellence in Horticulture.",
-          "The four-month course combined theory and practice, with demonstrations, a field day, an evaluation and a defence of each trainee's work before the diplomas were handed over.",
-          "The graduates are the third cohort to finish the centre's programme, which trains and incubates aspiring market gardeners."
-        ],
-        "body": "26 trainees received professional market-gardener diplomas at the Centre Moyé in Toumbokro, in the Yamoussoukro sub-prefecture, after completing the third training and incubation cohort of the Ivorian-Dutch Centre of Excellence in Horticulture.\n\nThe four-month course combined theory and practice, with demonstrations, a field day, an evaluation and a defence of each trainee's work before the diplomas were handed over.\n\nThe graduates are the third cohort to finish the centre's programme, which trains and incubates aspiring market gardeners.",
-        "why": "Graduates who passed the evaluation and defence now hold professional market-gardener diplomas, which the centre's incubation programme is designed to convert into working growers.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 61,
-            "why": "The 26 graduates completed four months of horticulture training and received professional market-gardener diplomas."
-          },
-          "investors": {
-            "score": 10,
-            "why": "Graduates who passed the evaluation and defence now hold professional market-gardener diplomas, which the centre's incubation programme is designed to convert into working growers."
-          },
-          "diaspora": {
-            "score": 10,
-            "why": "Graduates who passed the evaluation and defence now hold professional market-gardener diplomas, which the centre's incubation programme is designed to convert into working growers."
-          }
-        },
-        "topic": "Agriculture",
-        "published": "2026-12-22T00:39:00Z",
-        "sourceTitle": "Entrepreneuriat agricole : 26 nouveaux maraîchers diplômés du Centre Moyé, honorés",
-        "editorialScore": 11.95,
-        "selectionScore": 8.45,
-        "reach": 2,
-        "confidence": "medium",
-        "corroboration": 1,
-        "scoreBreakdown": {
-          "relevance": 2.5,
-          "corroboration": 0.0,
-          "sourceQuality": 1.75,
-          "freshness": 2.5,
-          "publicImpact": 3.2,
-          "evidence": 2.0,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "country in opening",
-          "published within 36h",
-          "farming beat",
-          "economic consequence",
-          "specific figure"
-        ],
-        "countryMatch": "lede",
-        "wordCount": 77,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Linfodrome",
-            "published": "2026-12-22T00:39:00Z",
-            "url": "https://www.linfodrome.com/societe/129087-entrepreneuriat-agricole-26-nouveaux-maraichers-diplomes-du-centre-moye-honores"
-          }
-        ],
-        "countryRank": 6
       }
     ],
     "eg": [
@@ -3740,6 +3731,168 @@
     ],
     "ke": [
       {
+        "articleId": "bf26c8691164ace3df11",
+        "headline": "Kenya declares Ebola outbreak over and asks countries to lift travel bans",
+        "dek": "Health Secretary Aden Duale made the appeal after 42 days without a new case. Saudi Arabia barred Kenyan travellers on 30 October.",
+        "paragraphs": [
+          "Kenya declared its first Ebola outbreak over on Wednesday, 23 December, once 42 days had passed with no new infection. Nine people caught the disease and two of them died. Every case traced back to one traveller who came from the Democratic Republic of Congo through Uganda in October.",
+          "Health Secretary Aden Duale pressed governments to remove the entry restrictions still in place on people arriving from Kenya. A Saudi ban announced on 30 October has affected hundreds of workers.",
+          "Kenya will keep watching its borders for another 90 days. The wider epidemic continues in the Democratic Republic of Congo, with at least 6,800 deaths among 13,566 recorded cases since May. No vaccine is approved for the Bundibugyo virus that causes it."
+        ],
+        "body": "Kenya declared its first Ebola outbreak over on Wednesday, 23 December, once 42 days had passed with no new infection. Nine people caught the disease and two of them died. Every case traced back to one traveller who came from the Democratic Republic of Congo through Uganda in October.\n\nHealth Secretary Aden Duale pressed governments to remove the entry restrictions still in place on people arriving from Kenya. A Saudi ban announced on 30 October has affected hundreds of workers.\n\nKenya will keep watching its borders for another 90 days. The wider epidemic continues in the Democratic Republic of Congo, with at least 6,800 deaths among 13,566 recorded cases since May. No vaccine is approved for the Bundibugyo virus that causes it.",
+        "why": "Hundreds of Kenyan workers were caught by the Saudi ban, and travellers will meet extra health surveillance at Kenya's borders for 90 more days.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "Hundreds of Kenyan workers were caught by the Saudi ban, and travellers will meet extra health surveillance at Kenya's borders for 90 more days."
+          },
+          "investors": {
+            "score": 5,
+            "why": "Hundreds of Kenyan workers were caught by the Saudi ban, and travellers will meet extra health surveillance at Kenya's borders for 90 more days."
+          },
+          "diaspora": {
+            "score": 85,
+            "why": "Hundreds of Kenyan workers were affected by the travel ban Saudi Arabia imposed on 30 October."
+          }
+        },
+        "topic": "Health",
+        "published": "2026-12-23T14:42:00Z",
+        "sourceTitle": "Kenya declared Ebola-free after 42 days with no new infections",
+        "editorialScore": 21.0,
+        "selectionScore": 26.0,
+        "reach": 5,
+        "confidence": "high",
+        "corroboration": 3,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 124,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "PBS NewsHour / AP",
+            "url": "https://www.pbs.org/newshour/world/kenya-declared-ebola-free-after-42-days-with-no-new-infections",
+            "published": "2026-12-23T14:42:00Z"
+          },
+          {
+            "name": "France 24",
+            "url": "https://www.france24.com/en/africa/20261223-kenya-declares-end-of-ebola-outbreak-after-42-days-without-new-case",
+            "published": "2026-12-23T00:00:00Z"
+          },
+          {
+            "name": "Streamline Feed",
+            "url": "https://streamlinefeed.co.ke/news/kenya-ends-its-first-ebola-outbreak-after-42-day-countdown",
+            "published": "2026-12-23T00:00:00Z"
+          }
+        ]
+      },
+      {
+        "articleId": "4e53c247b25b31c723d6",
+        "headline": "Kenya's Treasury proposes 30 June deadline for county funding bills",
+        "dek": "A draft policy would also put state and donor grants in separate bills, so that a delay to one no longer holds up the other.",
+        "paragraphs": [
+          "Kenya's National Treasury has published a draft policy that would change how money reaches the 47 counties. Parliament would have to pass every revenue-sharing bill by 30 June, a deadline meant to stop counties being paid late when a financial year opens.",
+          "Extra grants would be split into two bills, one for state-funded projects and one for donor-funded ones. A digital system would follow each transfer from the Exchequer into county accounts, with a public dashboard. Counties would also be compensated for the property rates they cannot charge on property the national government owns.",
+          "Another clause would allow emergency transfers under Article 223 of the constitution. The Controller of Budget has repeatedly warned that the national government abuses that article for spending nobody approved. The notice went out on Tuesday, 22 December."
+        ],
+        "body": "Kenya's National Treasury has published a draft policy that would change how money reaches the 47 counties. Parliament would have to pass every revenue-sharing bill by 30 June, a deadline meant to stop counties being paid late when a financial year opens.\n\nExtra grants would be split into two bills, one for state-funded projects and one for donor-funded ones. A digital system would follow each transfer from the Exchequer into county accounts, with a public dashboard. Counties would also be compensated for the property rates they cannot charge on property the national government owns.\n\nAnother clause would allow emergency transfers under Article 223 of the constitution. The Controller of Budget has repeatedly warned that the national government abuses that article for spending nobody approved. The notice went out on Tuesday, 22 December.",
+        "why": "The 47 county governments, and residents who depend on their budgets, have until 5 January 2027 to send in comments.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "The 47 county governments, and residents who depend on their budgets, have until 5 January 2027 to send in comments."
+          },
+          "investors": {
+            "score": 50,
+            "why": "The draft sets a fixed 30 June date for the bills that release public money to 47 counties."
+          },
+          "diaspora": {
+            "score": 21,
+            "why": "This politics report may interest diaspora readers following national public affairs from abroad."
+          }
+        },
+        "topic": "Politics",
+        "published": "2026-12-23T00:00:00Z",
+        "sourceTitle": "Treasury proposes sweeping overhaul of county funding rules amid tight holiday deadline",
+        "editorialScore": 18.5,
+        "selectionScore": 21.0,
+        "reach": 4,
+        "confidence": "high",
+        "corroboration": 2,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 132,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "HapaKenya",
+            "url": "https://hapakenya.com/2026/12/23/treasury-proposes-sweeping-overhaul-of-county-funding-rules-amid-tight-holiday-deadline/",
+            "published": "2026-12-23T00:00:00Z"
+          },
+          {
+            "name": "Kenyans.co.ke",
+            "url": "https://www.kenyans.co.ke/news/130476-treasury-proposes-new-rules-distribution-funds-counties",
+            "published": "2026-12-22T09:07:00Z"
+          }
+        ]
+      },
+      {
+        "articleId": "f58cbd62ec003ff39cff",
+        "headline": "KCB completes purchase of 22.23% of Kenyan payments firm Pesapal",
+        "dek": "The banking group closed the deal on 22 December, more than a year after signing it, and has not said how much it paid.",
+        "paragraphs": [
+          "KCB Group, a Kenyan bank, has taken a 22.23% stake in the digital payments company Pesapal. The transaction closed on 22 December after more than a year of regulatory approvals in East Africa. The price is undisclosed.",
+          "Pesapal, founded in 2009, holds licences in Kenya, Uganda, Tanzania, Rwanda and Zambia. Thousands of small and medium-sized businesses use its card terminals and online payment tools.",
+          "KCB plans to combine its own capital and customers with Pesapal's network of merchants, and to offer cross-border products under the African Continental Free Trade Area. The bank had earlier invested in another firm, Riverbank Solutions."
+        ],
+        "body": "KCB Group, a Kenyan bank, has taken a 22.23% stake in the digital payments company Pesapal. The transaction closed on 22 December after more than a year of regulatory approvals in East Africa. The price is undisclosed.\n\nPesapal, founded in 2009, holds licences in Kenya, Uganda, Tanzania, Rwanda and Zambia. Thousands of small and medium-sized businesses use its card terminals and online payment tools.\n\nKCB plans to combine its own capital and customers with Pesapal's network of merchants, and to offer cross-border products under the African Continental Free Trade Area. The bank had earlier invested in another firm, Riverbank Solutions.",
+        "why": "Small businesses that take payments through Pesapal, from Kenya to Zambia, gain a large bank as part-owner and a promise of cross-border products.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "Small businesses that take payments through Pesapal, from Kenya to Zambia, gain a large bank as part-owner and a promise of cross-border products."
+          },
+          "investors": {
+            "score": 88,
+            "why": "KCB now owns 22.23% of a payments company licensed in Kenya, Uganda, Tanzania, Rwanda and Zambia."
+          },
+          "diaspora": {
+            "score": 10,
+            "why": "Small businesses that take payments through Pesapal, from Kenya to Zambia, gain a large bank as part-owner and a promise of cross-border products."
+          }
+        },
+        "topic": "Business",
+        "published": "2026-12-23T00:00:00Z",
+        "sourceTitle": "KCB Group completes 22.23% stake acquisition in Pesapal",
+        "editorialScore": 15.5,
+        "selectionScore": 14.5,
+        "reach": 3,
+        "confidence": "medium",
+        "corroboration": 1,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 101,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "BusinessTech Africa",
+            "url": "https://www.businesstechafrica.co.za/article/breaking-news-today-wednesday-23-december-2026",
+            "published": "2026-12-23T00:00:00Z"
+          }
+        ]
+      },
+      {
         "articleId": "29b5d9083f6b447d5019",
         "headline": "Kenya opens tender for Nairobi-Mombasa highway dualling",
         "dek": "The National Infrastructure Fund is seeking firms to build and finance the four-lane road, estimated at KSh154 billion and expected to take two years.",
@@ -3950,215 +4103,58 @@
           }
         ],
         "countryRank": 3
-      },
-      {
-        "articleId": "432c93d37f69fc01281a",
-        "headline": "Court bars Waititu from dealing with 16 properties and five vehicles",
-        "dek": "The Court of Appeal reinstated restrictions in the EACC's KSh1.9 billion unexplained-wealth case while it considers the commission's appeal.",
-        "paragraphs": [
-          "Across 16 properties and five vehicles, former Kiambu Governor Ferdinand Waititu may not sell, transfer or otherwise deal in them, Kenya's Court of Appeal has ordered, in a KSh1.9 billion asset-recovery case brought by the Ethics and Anti-Corruption Commission (EACC). His agents and other parties are likewise barred from leasing, charging or transacting in the assets until the appeal is decided.",
-          "Among the listed holdings are a building on Biashara Street in Nairobi's central business district, the Bienvenue Delta Hotel, and houses in Runda and Migaa Estate. EACC warned that without the restrictions the assets could be sold or charged to third parties, leaving its appeal meaningless. It alleges the properties were bought with corruptly obtained money and that some were registered under companies to hide who owns them. Waititu and his linked companies opposed the application, arguing the High Court had weighed the evidence properly.",
-          "The appeal targets a High Court ruling that lifted restrictions on several properties after finding Waititu had explained how they were acquired. That court ordered him and his wife to forfeit assets worth about KSh131 million, and a company linked to Waititu to surrender Land House, valued at KSh52 million. Waititu remains in prison while he appeals his corruption conviction."
-        ],
-        "body": "Across 16 properties and five vehicles, former Kiambu Governor Ferdinand Waititu may not sell, transfer or otherwise deal in them, Kenya's Court of Appeal has ordered, in a KSh1.9 billion asset-recovery case brought by the Ethics and Anti-Corruption Commission (EACC). His agents and other parties are likewise barred from leasing, charging or transacting in the assets until the appeal is decided.\n\nAmong the listed holdings are a building on Biashara Street in Nairobi's central business district, the Bienvenue Delta Hotel, and houses in Runda and Migaa Estate. EACC warned that without the restrictions the assets could be sold or charged to third parties, leaving its appeal meaningless. It alleges the properties were bought with corruptly obtained money and that some were registered under companies to hide who owns them. Waititu and his linked companies opposed the application, arguing the High Court had weighed the evidence properly.\n\nThe appeal targets a High Court ruling that lifted restrictions on several properties after finding Waititu had explained how they were acquired. That court ordered him and his wife to forfeit assets worth about KSh131 million, and a company linked to Waititu to surrender Land House, valued at KSh52 million. Waititu remains in prison while he appeals his corruption conviction.",
-        "why": "Waititu, his agents and anyone seeking to transact in the listed assets must comply with the restrictions until the Court of Appeal determines EACC's appeal.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "Waititu, his agents and anyone seeking to transact in the listed assets must comply with the restrictions until the Court of Appeal determines EACC's appeal."
-          },
-          "investors": {
-            "score": 41,
-            "why": "The restrictions bar any sale, lease or charge over a hotel, a commercial building and other properties while the appeal is pending."
-          },
-          "diaspora": {
-            "score": 21,
-            "why": "This politics report may interest diaspora readers following national public affairs from abroad."
-          }
-        },
-        "topic": "Politics",
-        "published": "2026-12-22T11:06:02Z",
-        "sourceTitle": "Court freezes Ferdinand Waititu's assets in Sh1.9 billion EACC wealth recovery case",
-        "editorialScore": 16.7,
-        "selectionScore": 13.45,
-        "reach": 3,
-        "confidence": "high",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 2.5,
-          "corroboration": 5.0,
-          "sourceQuality": 3.0,
-          "freshness": 3.5,
-          "publicImpact": 2.2,
-          "evidence": 1.25,
-          "materiality": 0.0,
-          "penalties": -0.75
-        },
-        "rankReasons": [
-          "country in opening",
-          "2-source corroboration",
-          "tier-1 source",
-          "published within 18h",
-          "public-policy consequence",
-          "specific figure",
-          "limited source evidence"
-        ],
-        "countryMatch": "lede",
-        "wordCount": 207,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "The Eastleigh Voice",
-            "published": "2026-12-22T11:06:02Z",
-            "url": "https://eastleighvoice.co.ke/national/437444/court-freezes-ferdinand-waititus-assets-in-sh19-billion-eacc-wealth-recovery-case"
-          },
-          {
-            "name": "Kenyans.co.ke",
-            "published": "2026-12-22T13:20:38Z",
-            "url": "https://www.kenyans.co.ke/news/130483-court-bars-waititu-wife-selling-assets-ksh19-billion-case"
-          }
-        ],
-        "countryRank": 5
-      },
-      {
-        "articleId": "bf4ad6a644165e1f19f0",
-        "headline": "Kenya Railways adds Nanyuki Safari Train trips for holiday travellers",
-        "dek": "The corporation says daily trips from December 22 to 25 will give holidaymakers an affordable rail option to the Mt Kenya foothills.",
-        "paragraphs": [
-          "Kenya Railways has increased the frequency of its Nanyuki Safari Train during the festive season to meet rising demand from travellers heading to the Mt Kenya region. In a festive-season travel notice, the corporation said the train was scheduled to run daily from December 22 to December 25.",
-          "The service then switches to twice-weekly trips from December 29 to January 10, 2027. Economy-class tickets cost KSh400 and first-class tickets KSh1,000. The corporation urged passengers to book early, as seats are expected to fill during the busy holiday period.",
-          "The train connects Nairobi to Nanyuki, and the corporation promotes it as an affordable alternative to road travel over the Christmas and New Year holidays."
-        ],
-        "body": "Kenya Railways has increased the frequency of its Nanyuki Safari Train during the festive season to meet rising demand from travellers heading to the Mt Kenya region. In a festive-season travel notice, the corporation said the train was scheduled to run daily from December 22 to December 25.\n\nThe service then switches to twice-weekly trips from December 29 to January 10, 2027. Economy-class tickets cost KSh400 and first-class tickets KSh1,000. The corporation urged passengers to book early, as seats are expected to fill during the busy holiday period.\n\nThe train connects Nairobi to Nanyuki, and the corporation promotes it as an affordable alternative to road travel over the Christmas and New Year holidays.",
-        "why": "Holidaymakers heading to Nanyuki pay KSh400 for economy or KSh1,000 for first class on the extra trips, and must book early for seats.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "Holidaymakers heading to Nanyuki pay KSh400 for economy or KSh1,000 for first class on the extra trips, and must book early for seats."
-          },
-          "investors": {
-            "score": 20,
-            "why": "Holidaymakers heading to Nanyuki pay KSh400 for economy or KSh1,000 for first class on the extra trips, and must book early for seats."
-          },
-          "diaspora": {
-            "score": 25,
-            "why": "The festive schedule of daily and then twice-weekly trips between Nairobi and Nanyuki runs through January 10, 2027, for travellers visiting family in the region."
-          }
-        },
-        "topic": "Business",
-        "published": "2026-12-22T12:00:00Z",
-        "sourceTitle": "Kenya Railways increases Nanyuki Safari Train trips to meet festive demand",
-        "editorialScore": 18.95,
-        "selectionScore": 11.85,
-        "reach": 2,
-        "confidence": "high",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 4.0,
-          "corroboration": 5.0,
-          "sourceQuality": 1.75,
-          "freshness": 3.5,
-          "publicImpact": 2.2,
-          "evidence": 2.5,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "country in headline",
-          "2-source corroboration",
-          "published within 18h",
-          "public-policy consequence",
-          "specific figure"
-        ],
-        "countryMatch": "title",
-        "wordCount": 114,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Capital FM",
-            "published": "2026-12-22T12:00:00Z",
-            "url": "https://capitalfm.africa/kenya-railways-increases-nanyuki-safari-train-trips-to-meet-festive-demand/?utm_source=rss&utm_medium=feed&utm_campaign=feed-news"
-          },
-          {
-            "name": "Kenyans.co.ke",
-            "published": "2026-12-22T06:55:36Z",
-            "url": "https://www.kenyans.co.ke/news/130472-kenya-railways-announces-daily-nanyuki-train-trips-christmas-reveals-fares"
-          }
-        ],
-        "countryRank": 6
-      },
-      {
-        "articleId": "d143f3897e40d9967895",
-        "headline": "Kenya’s DCI seeks public help to find two missing Nakuru sisters",
-        "dek": "Angel Chepchumba, 15, and Mitchelle Cheptoo, 12, were last seen at their father’s shop in Nessuit Centre on December 20.",
-        "paragraphs": [
-          "Kenya’s Directorate of Criminal Investigations (DCI) has asked the public to help locate sisters Angel Chepchumba, 15, and Mitchelle Cheptoo, 12, who went missing in Nessuit Centre, Njoro Sub-County, Nakuru County. The girls were last seen at their father’s shop at about 2pm on December 20, the DCI said.",
-          "Angel, a Grade 9 pupil at Silver Lillies Academy, was reportedly wearing a white tracksuit. Mitchelle, a Grade 7 pupil at Roots Academy, was last seen in black track trousers and a brown sweater. Relatives and friends had not found them, and the disappearance was reported at Nessuit Police Station.",
-          "The DCI asked anyone with information to report it anonymously by calling 0800 722 203 or using WhatsApp at 0709 570 000; information can also be given to a police station or through emergency hotlines 999, 911 or 112."
-        ],
-        "body": "Kenya’s Directorate of Criminal Investigations (DCI) has asked the public to help locate sisters Angel Chepchumba, 15, and Mitchelle Cheptoo, 12, who went missing in Nessuit Centre, Njoro Sub-County, Nakuru County. The girls were last seen at their father’s shop at about 2pm on December 20, the DCI said.\n\nAngel, a Grade 9 pupil at Silver Lillies Academy, was reportedly wearing a white tracksuit. Mitchelle, a Grade 7 pupil at Roots Academy, was last seen in black track trousers and a brown sweater. Relatives and friends had not found them, and the disappearance was reported at Nessuit Police Station.\n\nThe DCI asked anyone with information to report it anonymously by calling 0800 722 203 or using WhatsApp at 0709 570 000; information can also be given to a police station or through emergency hotlines 999, 911 or 112.",
-        "why": "The girls’ family and investigators are asking the public to provide information through the DCI’s toll-free line, WhatsApp or police channels.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "The girls’ family and investigators are asking the public to provide information through the DCI’s toll-free line, WhatsApp or police channels."
-          },
-          "investors": {
-            "score": 0,
-            "why": "The girls’ family and investigators are asking the public to provide information through the DCI’s toll-free line, WhatsApp or police channels."
-          },
-          "diaspora": {
-            "score": 28,
-            "why": "This security report may interest diaspora readers with family and property in the country."
-          }
-        },
-        "topic": "Security",
-        "published": "2026-12-22T07:09:46Z",
-        "sourceTitle": "DCI Appeals for Help Tracing Two Missing Sisters in Nakuru",
-        "editorialScore": 16.85,
-        "selectionScore": 9.6,
-        "reach": 2,
-        "confidence": "high",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 2.5,
-          "corroboration": 5.0,
-          "sourceQuality": 1.75,
-          "freshness": 2.5,
-          "publicImpact": 2.6,
-          "evidence": 2.5,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "country in opening",
-          "2-source corroboration",
-          "published within 36h",
-          "urgent public consequence",
-          "specific figure"
-        ],
-        "countryMatch": "lede",
-        "wordCount": 138,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Capital FM",
-            "published": "2026-12-22T07:09:46Z",
-            "url": "https://capitalfm.africa/dci-appeals-for-help-tracing-two-missing-sisters-in-nakuru/?utm_source=rss&utm_medium=feed&utm_campaign=feed-news"
-          },
-          {
-            "name": "The Eastleigh Voice",
-            "published": "2026-12-22T04:43:03Z",
-            "url": "https://eastleighvoice.co.ke/national/437312/dci-appeals-for-help-to-find-two-nakuru-sisters-15-and-12-missing-since-saturday"
-          }
-        ],
-        "countryRank": 7
       }
     ],
     "za": [
+      {
+        "articleId": "d89498c901d40ede6109",
+        "headline": "Transnet's half-year loss widens to R3.24 billion on power and diesel costs",
+        "dek": "South Africa's state freight company moved more cargo by rail, but its revenue barely grew and iron ore volumes fell.",
+        "paragraphs": [
+          "Transnet, the state company that runs South Africa's freight railways and ports, lost R3.24 billion in the six months to 30 September. Its loss in the same period of 2025 was R1.78 billion. The company blamed dearer electricity from Eskom, the state power utility, and diesel prices pushed up by conflict in the Middle East.",
+          "Trains carried 84.2 million tonnes, up 3.4%. Coal did best, rising 7.9% to 28.8 million tonnes, while iron ore dropped 3% to 26 million tonnes.",
+          "Revenue edged up to R45.5 billion from R45.2 billion. In September, Transnet had announced its first full-year profit in four years."
+        ],
+        "body": "Transnet, the state company that runs South Africa's freight railways and ports, lost R3.24 billion in the six months to 30 September. Its loss in the same period of 2025 was R1.78 billion. The company blamed dearer electricity from Eskom, the state power utility, and diesel prices pushed up by conflict in the Middle East.\n\nTrains carried 84.2 million tonnes, up 3.4%. Coal did best, rising 7.9% to 28.8 million tonnes, while iron ore dropped 3% to 26 million tonnes.\n\nRevenue edged up to R45.5 billion from R45.2 billion. In September, Transnet had announced its first full-year profit in four years.",
+        "why": "Coal shippers are getting more onto the rails, but iron ore miners moved 3% less and Transnet must absorb higher power and fuel bills.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "Coal shippers are getting more onto the rails, but iron ore miners moved 3% less and Transnet must absorb higher power and fuel bills."
+          },
+          "investors": {
+            "score": 85,
+            "why": "The state freight company's deeper loss comes with growing coal volumes and shrinking iron ore volumes."
+          },
+          "diaspora": {
+            "score": 10,
+            "why": "Coal shippers are getting more onto the rails, but iron ore miners moved 3% less and Transnet must absorb higher power and fuel bills."
+          }
+        },
+        "topic": "Business",
+        "published": "2026-12-23T00:00:00Z",
+        "sourceTitle": "Transnet's half-year loss widens to R3.24 billion",
+        "editorialScore": 20.0,
+        "selectionScore": 21.5,
+        "reach": 4,
+        "confidence": "medium",
+        "corroboration": 1,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 109,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "BusinessTech Africa",
+            "url": "https://www.businesstechafrica.co.za/article/breaking-news-today-wednesday-23-december-2026",
+            "published": "2026-12-23T00:00:00Z"
+          }
+        ]
+      },
       {
         "articleId": "142beac70db7265d2818",
         "headline": "South African Weather Service issues severe storm and heatwave warnings",
@@ -4572,78 +4568,117 @@
           }
         ],
         "countryRank": 6
-      },
-      {
-        "articleId": "0213ab36ded41a148347",
-        "headline": "Gagasi FM fires Felix Hlophe over social media post",
-        "dek": "The KwaZulu-Natal commercial radio station dropped the presenter and comedian with immediate effect on Monday, 21 December 2026.",
-        "paragraphs": [
-          "South African radio presenter and comedian Felix Hlophe lost his job when Gagasi FM ended his contract on Monday, 21 December 2026. Management at the KwaZulu-Natal-based commercial broadcaster acted immediately after reviewing a controversial online statement regarding domestic violence. Company officials stated that the published remarks violated core corporate values and principles.",
-          "Online backlash intensified after a deleted Facebook message showed Hlophe arguing that female partners push men toward fatal abuse. The remarks drew sharp criticism given the national crisis surrounding gender-based violence and femicide across South Africa. Hlophe later accepted the termination while expressing comfort in prioritizing family reconciliation and his diligence on the job.",
-          "Prior disciplinary action involved the Durban-based radio station after an earlier dispute. Police responded to a December 2025 domestic altercation at a neighbour property involving Hlophe and his wife Tracy, though physical assault allegations were denied. Following a temporary suspension from programming, he had returned to host the breakfast show in January 2026."
-        ],
-        "body": "South African radio presenter and comedian Felix Hlophe lost his job when Gagasi FM ended his contract on Monday, 21 December 2026. Management at the KwaZulu-Natal-based commercial broadcaster acted immediately after reviewing a controversial online statement regarding domestic violence. Company officials stated that the published remarks violated core corporate values and principles.\n\nOnline backlash intensified after a deleted Facebook message showed Hlophe arguing that female partners push men toward fatal abuse. The remarks drew sharp criticism given the national crisis surrounding gender-based violence and femicide across South Africa. Hlophe later accepted the termination while expressing comfort in prioritizing family reconciliation and his diligence on the job.\n\nPrior disciplinary action involved the Durban-based radio station after an earlier dispute. Police responded to a December 2025 domestic altercation at a neighbour property involving Hlophe and his wife Tracy, though physical assault allegations were denied. Following a temporary suspension from programming, he had returned to host the breakfast show in January 2026.",
-        "why": "Gagasi FM listeners in KwaZulu-Natal and across South Africa must tune in to find a new presenter following the immediate dismissal of Felix Hlophe on Monday, 21 December 2026.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "Gagasi FM listeners in KwaZulu-Natal and across South Africa must tune in to find a new presenter following the immediate dismissal of Felix Hlophe on Monday, 21 December 2026."
-          },
-          "investors": {
-            "score": 0,
-            "why": "Gagasi FM listeners in KwaZulu-Natal and across South Africa must tune in to find a new presenter following the immediate dismissal of Felix Hlophe on Monday, 21 December 2026."
-          },
-          "diaspora": {
-            "score": 35,
-            "why": "This culture report may interest diaspora readers maintaining ties to national life from abroad."
-          }
-        },
-        "topic": "Culture",
-        "published": "2026-12-21T18:00:00Z",
-        "sourceTitle": "In case you missed it: More charges loom for Mogotsi | Five dead in KZN storm | Felix Hlophe axed from Gagasi",
-        "editorialScore": 20.95,
-        "selectionScore": 6.5,
-        "reach": 3,
-        "confidence": "high",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 0.5,
-          "corroboration": 5.0,
-          "sourceQuality": 3.0,
-          "freshness": 2.5,
-          "publicImpact": 6.2,
-          "evidence": 2.5,
-          "materiality": 1.25,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "2-source corroboration",
-          "tier-1 source",
-          "published within 36h",
-          "urgent public consequence",
-          "specific figure",
-          "material action in headline"
-        ],
-        "countryMatch": "domestic",
-        "wordCount": 159,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "The Citizen SA",
-            "published": "2026-12-21T18:00:00Z",
-            "url": "https://www.citizen.co.za/news/in-case-you-missed-it-21-december-2026/"
-          },
-          {
-            "name": "The South African",
-            "published": "2026-12-21T09:58:23Z",
-            "url": "https://www.thesouthafrican.com/culture/entertainment/felix-hlophe-axed-by-gagasi-fm-after-controversial-social-media-post/"
-          }
-        ],
-        "countryRank": 7
       }
     ],
     "ng": [
+      {
+        "articleId": "3a6ba8d39293099851ac",
+        "headline": "Tinubu to present Nigeria's 2027 budget on 29 December",
+        "dek": "The president will cut into his Christmas stay in Lagos to do it, as his finance minister rejects election promises of petrol at N200 a litre.",
+        "paragraphs": [
+          "President Bola Tinubu will present Nigeria's 2027 budget on 29 December, travelling back to Abuja from Lagos, where he is spending Christmas, according to The Fellow Press, a Nigerian news site.",
+          "Fuel prices are already part of the argument ahead of the 2027 elections. Finance Minister Taiwo Oyedele rejected claims by some politicians that they would bring petrol down to N200 a litre. Free crude would still not get it there, he argued, because refining, transport and retailing all cost money.",
+          "The federal government has separately reported paying N658.9 billion in cash transfers to 10.46 million households, The Nation newspaper said in its edition of Wednesday, 23 December."
+        ],
+        "body": "President Bola Tinubu will present Nigeria's 2027 budget on 29 December, travelling back to Abuja from Lagos, where he is spending Christmas, according to The Fellow Press, a Nigerian news site.\n\nFuel prices are already part of the argument ahead of the 2027 elections. Finance Minister Taiwo Oyedele rejected claims by some politicians that they would bring petrol down to N200 a litre. Free crude would still not get it there, he argued, because refining, transport and retailing all cost money.\n\nThe federal government has separately reported paying N658.9 billion in cash transfers to 10.46 million households, The Nation newspaper said in its edition of Wednesday, 23 December.",
+        "why": "Nigerians who buy petrol are being told by the finance minister not to expect N200 a litre, whoever wins in 2027.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "Nigerians who buy petrol are being told by the finance minister not to expect N200 a litre, whoever wins in 2027."
+          },
+          "investors": {
+            "score": 60,
+            "why": "The 2027 federal budget, due on 29 December, sets the government's spending for the coming year."
+          },
+          "diaspora": {
+            "score": 10,
+            "why": "Nigerians who buy petrol are being told by the finance minister not to expect N200 a litre, whoever wins in 2027."
+          }
+        },
+        "topic": "Politics",
+        "published": "2026-12-24T00:00:00Z",
+        "sourceTitle": "Nigerian Newspapers Headlines Today, Thursday 24 December 2026",
+        "editorialScore": 18.0,
+        "selectionScore": 20.5,
+        "reach": 4,
+        "confidence": "medium",
+        "corroboration": 2,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 110,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "The Fellow Press",
+            "url": "https://www.fellowpress.com/nigerian-newspapers-headlines-today-thursday-24-december-2026/",
+            "published": "2026-12-24T00:00:00Z"
+          },
+          {
+            "name": "Naija News",
+            "url": "https://www.naijanews.com/2026/12/24/nigerian-newspaper-headlines-24th-december-2026/",
+            "published": "2026-12-24T00:00:00Z"
+          }
+        ]
+      },
+      {
+        "articleId": "6fda5f47c3d68e2f16fb",
+        "headline": "Nigerian business activity quickens but hiring slows in December",
+        "dek": "The central bank's monthly survey showed a seventh straight month of growth, led by industry, while farming lost some pace.",
+        "paragraphs": [
+          "Nigeria's private sector grew for a seventh month running in December, the Central Bank of Nigeria's survey of purchasing managers showed. The composite index stood at 54.6, against 54.3 in November; any reading above 50 means activity is expanding.",
+          "Industry was strongest at 55.3, and services improved to 53.1. Agriculture slipped to 54.9 from 55.1. Of the 32 sub-sectors the bank tracks, 28 expanded and four contracted.",
+          "Jobs were the soft spot. The employment index dropped to 51.4 from 52.8, which means firms were still adding workers, only at a slower rate. The central bank published the report on Tuesday."
+        ],
+        "body": "Nigeria's private sector grew for a seventh month running in December, the Central Bank of Nigeria's survey of purchasing managers showed. The composite index stood at 54.6, against 54.3 in November; any reading above 50 means activity is expanding.\n\nIndustry was strongest at 55.3, and services improved to 53.1. Agriculture slipped to 54.9 from 55.1. Of the 32 sub-sectors the bank tracks, 28 expanded and four contracted.\n\nJobs were the soft spot. The employment index dropped to 51.4 from 52.8, which means firms were still adding workers, only at a slower rate. The central bank published the report on Tuesday.",
+        "why": "People looking for work face slower hiring than in November, and four of the 32 sub-sectors surveyed are shrinking.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 62,
+            "why": "Agriculture kept growing in December, but its reading eased to 54.9 from 55.1 the month before."
+          },
+          "investors": {
+            "score": 75,
+            "why": "The central bank's index shows industry and services both expanding faster in December than in November."
+          },
+          "diaspora": {
+            "score": 10,
+            "why": "People looking for work face slower hiring than in November, and four of the 32 sub-sectors surveyed are shrinking."
+          }
+        },
+        "topic": "Business",
+        "published": "2026-12-23T00:00:00Z",
+        "sourceTitle": "Nigeria's business activity expands for a seventh month",
+        "editorialScore": 17.5,
+        "selectionScore": 20.0,
+        "reach": 4,
+        "confidence": "medium",
+        "corroboration": 2,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 108,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "BusinessTech Africa",
+            "url": "https://www.businesstechafrica.co.za/article/breaking-news-today-wednesday-23-december-2026",
+            "published": "2026-12-23T00:00:00Z"
+          },
+          {
+            "name": "Proshare",
+            "url": "https://proshare.co/articles/nigeria-in-1min-economic-business-and-financial-market-headlines-241226",
+            "published": "2026-12-24T00:00:00Z"
+          }
+        ]
+      },
       {
         "articleId": "67ebc34462bb6521ea59",
         "headline": "UTM FLNG and NNPC commit $2.5 billion to Nigeria's first floating LNG project",
@@ -4842,28 +4877,29 @@
           }
         ],
         "countryRank": 4
-      },
+      }
+    ],
+    "et": [
       {
-        "articleId": "0db9e47b417ac1d51a2c",
-        "headline": "Shettima tells Gombe voters to judge Tinubu by infrastructure record",
-        "dek": "Vice President Kashim Shettima appealed for re-election support at a campaign rally on Tuesday.",
+        "articleId": "8797af574702311161b2",
+        "headline": "Ethiopia demands $22.5 billion from Egypt over blocked Nile projects",
+        "dek": "The water minister says Cairo pressed lenders to hold back finance from more than 23 water projects. Egypt had yet to respond.",
         "paragraphs": [
-          "Vice President Kashim Shettima urged voters in Gombe State to renew President Bola Tinubu’s mandate in the 2027 general election based on the administration's development record rather than promises. Speaking on Tuesday at the All Progressives Congress presidential campaign rally at the Gombe Township Stadium, Senator Shettima also asked the electorate to back Dr Jamil Isyaku Gwamna to succeed Governor Muhammadu Inuwa Yahaya.",
-          "The federal government has released N60 billion out of N60 billion approved for the Gombe Agro-Livestock Industrial Zone, according to the vice president. He stated that the agricultural interventions address production and marketing challenges, citing the completion of the Dadin Kowa Irrigation Scheme and the opening of the Kwadon Perishables Market in partnership with the state government.",
-          "The administration has also supplied fertilizer, seeds, tractors, pumps, and mills, besides upgrading veterinary clinics and establishing a livestock breeding centre. Transport infrastructure improvements include the reconstruction and dualisation of the Gombe-Biu Road, repairs to the Bauchi-Gombe Road and Gombe Bypass, and a directive to procure the dualisation of the Bauchi-Gombe Road, alongside doubled electricity transmission capacity at the Gombe substation and a new substation in Billiri.",
-          "Education Minister Maruf Olatunji Alausa separately urged students and education stakeholders to mobilise support for President Tinubu's re-election to sustain education reforms. Senator Shettima stated that federal infrastructure investments integrate road networks, electricity, and agriculture to expand economic opportunities and improve livelihoods across the country."
+          "Ethiopia wants Egypt to pay more than $22.5 billion for water projects it says Cairo helped to stall. Water and Energy Minister Habtamu Itefa put the figure forward on 22 December at a forum in Bishoftu, a town in Oromia.",
+          "Egypt leaned on international lenders and development partners to withhold money from more than 23 projects, he alleged, naming Fincha, Tekeze and Tana Beles among them. Some of the schemes were halted. Ethiopia paid for its largest, the nearly $5 billion Grand Ethiopian Renaissance Dam, without outside finance.",
+          "Habtamu also challenged a 1959 agreement between Egypt and Sudan that left Ethiopia out, although it supplies over 86% of the river's flow. Egypt regards the Nile as vital to its survival and had not yet replied to the demand. Ethiopia's officials now plan to strengthen the evidence; the minister said the claims were \"only as strong as our proof\"."
         ],
-        "body": "Vice President Kashim Shettima urged voters in Gombe State to renew President Bola Tinubu’s mandate in the 2027 general election based on the administration's development record rather than promises. Speaking on Tuesday at the All Progressives Congress presidential campaign rally at the Gombe Township Stadium, Senator Shettima also asked the electorate to back Dr Jamil Isyaku Gwamna to succeed Governor Muhammadu Inuwa Yahaya.\n\nThe federal government has released N60 billion out of N60 billion approved for the Gombe Agro-Livestock Industrial Zone, according to the vice president. He stated that the agricultural interventions address production and marketing challenges, citing the completion of the Dadin Kowa Irrigation Scheme and the opening of the Kwadon Perishables Market in partnership with the state government.\n\nThe administration has also supplied fertilizer, seeds, tractors, pumps, and mills, besides upgrading veterinary clinics and establishing a livestock breeding centre. Transport infrastructure improvements include the reconstruction and dualisation of the Gombe-Biu Road, repairs to the Bauchi-Gombe Road and Gombe Bypass, and a directive to procure the dualisation of the Bauchi-Gombe Road, alongside doubled electricity transmission capacity at the Gombe substation and a new substation in Billiri.\n\nEducation Minister Maruf Olatunji Alausa separately urged students and education stakeholders to mobilise support for President Tinubu's re-election to sustain education reforms. Senator Shettima stated that federal infrastructure investments integrate road networks, electricity, and agriculture to expand economic opportunities and improve livelihoods across the country.",
-        "why": "Voters in Gombe State evaluate the release of N60 billion for the agro-industrial zone and local road and power upgrades ahead of the 2027 election.",
+        "body": "Ethiopia wants Egypt to pay more than $22.5 billion for water projects it says Cairo helped to stall. Water and Energy Minister Habtamu Itefa put the figure forward on 22 December at a forum in Bishoftu, a town in Oromia.\n\nEgypt leaned on international lenders and development partners to withhold money from more than 23 projects, he alleged, naming Fincha, Tekeze and Tana Beles among them. Some of the schemes were halted. Ethiopia paid for its largest, the nearly $5 billion Grand Ethiopian Renaissance Dam, without outside finance.\n\nHabtamu also challenged a 1959 agreement between Egypt and Sudan that left Ethiopia out, although it supplies over 86% of the river's flow. Egypt regards the Nile as vital to its survival and had not yet replied to the demand. Ethiopia's officials now plan to strengthen the evidence; the minister said the claims were \"only as strong as our proof\".",
+        "why": "Egypt and Ethiopia now have a price tag in their Nile dispute, and officials in Addis Ababa must build the legal case for it.",
         "lensVersion": 1,
         "lenses": {
           "farmers": {
-            "score": 85,
-            "why": "Farmers in Gombe State receive upgraded veterinary clinics, a livestock breeding centre, fertilizer, seeds, tractors, and access to the Kwadon Perishables Market."
+            "score": 20,
+            "why": "Egypt and Ethiopia now have a price tag in their Nile dispute, and officials in Addis Ababa must build the legal case for it."
           },
           "investors": {
-            "score": 75,
-            "why": "The federal government is integrating investments in road infrastructure, electricity, and agriculture to expand economic opportunities and industrial productivity."
+            "score": 70,
+            "why": "Ethiopia accuses Egypt of pressing international lenders to withhold finance from more than 23 water projects."
           },
           "diaspora": {
             "score": 21,
@@ -4871,118 +4907,43 @@
           }
         },
         "topic": "Politics",
-        "published": "2026-12-22T20:10:24Z",
-        "sourceTitle": "2027: Judge Tinubu by his track record, Shettima tells Nigerians",
-        "editorialScore": 19.15,
-        "selectionScore": 12.0,
-        "reach": 4,
+        "published": "2026-12-22T00:00:00Z",
+        "sourceTitle": "Ethiopia Demands 22.5 Billion USD from Egypt over Losses from Nile Projects",
+        "editorialScore": 21.0,
+        "selectionScore": 26.0,
+        "reach": 5,
         "confidence": "high",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 0.5,
-          "corroboration": 5.0,
-          "sourceQuality": 1.75,
-          "freshness": 3.5,
-          "publicImpact": 5.9,
-          "evidence": 2.5,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
+        "corroboration": 4,
+        "scoreBreakdown": {},
         "rankReasons": [
-          "2-source corroboration",
-          "published within 18h",
-          "farming beat",
-          "public-policy consequence",
-          "specific figure"
+          "assigned by hand on 24 December 2026"
         ],
-        "countryMatch": "domestic",
-        "wordCount": 232,
-        "readMinutes": 2,
-        "sources": [
-          {
-            "name": "Vanguard",
-            "published": "2026-12-22T20:10:24Z",
-            "url": "https://www.vanguardngr.com/2026/12/2027-judge-tinubu-by-his-track-record-shettima-tells-nigerians-2/"
-          },
-          {
-            "name": "BusinessDay",
-            "published": "2026-12-22T23:34:32Z",
-            "url": "https://businessday.ng/education/article/tinubus-re-election-critical-to-sustaining-education-reforms-alausa-tells-students/"
-          }
-        ],
-        "countryRank": 5
-      },
-      {
-        "articleId": "52c9109d622b85fa5aef",
-        "headline": "Coscharis Motors wins multiple-brand auto dealer award in Lagos",
-        "dek": "The company secured two recognitions at the Nigerian Auto Journalists Association event, including an SUV prize.",
-        "paragraphs": [
-          "Coscharis Motors Plc has won the Multiple Brands Auto Company of the Year award at the Nigerian Auto Journalists Association ceremony held in Lagos, according to reports from BusinessDay and The Punch.",
-          "The automotive company also secured the Luxury SUV of the Year prize for the Range Rover Autobiography model at the annual industry event.",
-          "The Nigerian Auto Journalists Association event gathers industry operators and media representatives to recognise performance across the country's automotive sector."
-        ],
-        "body": "Coscharis Motors Plc has won the Multiple Brands Auto Company of the Year award at the Nigerian Auto Journalists Association ceremony held in Lagos, according to reports from BusinessDay and The Punch.\n\nThe automotive company also secured the Luxury SUV of the Year prize for the Range Rover Autobiography model at the annual industry event.\n\nThe Nigerian Auto Journalists Association event gathers industry operators and media representatives to recognise performance across the country's automotive sector.",
-        "why": "Coscharis Motors holds the recognition and competes directly with other auto importers operating in the Nigerian market.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "Coscharis Motors holds the recognition and competes directly with other auto importers operating in the Nigerian market."
-          },
-          "investors": {
-            "score": 65,
-            "why": "Coscharis Motors Plc secured two industry awards for its multi-brand operations and luxury SUV sales in the local market."
-          },
-          "diaspora": {
-            "score": 0,
-            "why": "Coscharis Motors holds the recognition and competes directly with other auto importers operating in the Nigerian market."
-          }
-        },
-        "topic": "Business",
-        "published": "2026-12-22T23:22:43Z",
-        "sourceTitle": "Coscharis wins NAJA’s multiple-brand auto dealer award",
-        "editorialScore": 14.5,
-        "selectionScore": 9.35,
-        "reach": 2,
-        "confidence": "medium",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 2.5,
-          "corroboration": 5.0,
-          "sourceQuality": 3.0,
-          "freshness": 3.5,
-          "publicImpact": 0.0,
-          "evidence": 0.0,
-          "materiality": 1.25,
-          "penalties": -0.75
-        },
-        "rankReasons": [
-          "country in opening",
-          "2-source corroboration",
-          "tier-1 source",
-          "published within 18h",
-          "limited source evidence",
-          "material action in headline"
-        ],
-        "countryMatch": "lede",
-        "wordCount": 75,
+        "countryMatch": "title",
+        "wordCount": 149,
         "readMinutes": 1,
         "sources": [
           {
-            "name": "BusinessDay",
-            "published": "2026-12-22T23:22:43Z",
-            "url": "https://businessday.ng/transport/article/coscharis-wins-najas-multiple-brand-auto-dealer-award/"
+            "name": "Ethiopian News Agency",
+            "url": "https://www.ena.et/web/eng/w/eng_10131070",
+            "published": "2026-12-22T00:00:00Z"
           },
           {
-            "name": "The Punch",
-            "published": "2026-12-23T00:59:04Z",
-            "url": "https://punchng.com/coscharis-motors-gets-recognitions/?utm_source=rss.punchng.com&utm_medium=web"
+            "name": "Bloomberg",
+            "url": "https://www.bloomberg.com/news/articles/2026-12-23/ethiopia-slaps-egypt-with-22-5-billion-claim-over-obstruction",
+            "published": "2026-12-23T13:54:00Z"
+          },
+          {
+            "name": "allAfrica",
+            "url": "https://allafrica.com/stories/202612230026.html",
+            "published": "2026-12-22T00:00:00Z"
+          },
+          {
+            "name": "tafs.uz",
+            "url": "https://tafs.uz/en/2026/12/24/ethiopia-demands-22-5-billion-from-egypt-over-stalled-nile-projects",
+            "published": "2026-12-23T20:07:00Z"
           }
-        ],
-        "countryRank": 6
-      }
-    ],
-    "et": [
+        ]
+      },
       {
         "articleId": "e789102c8cbc5819a3e8",
         "headline": "Ethiopian banks raise dollar bids 2.5% in central bank auction",
@@ -5109,68 +5070,6 @@
         "countryRank": 2,
         "frontRank": 6,
         "frontRankOn": "2026-12-23"
-      },
-      {
-        "articleId": "6500d7fd95a2b149b977",
-        "headline": "Ethiopia seeks $33.9 billion from downstream Nile countries",
-        "dek": "A government study includes more than $22.5 billion in claimed losses from over 23 delayed or difficult water projects.",
-        "paragraphs": [
-          "Ethiopia is seeking $33.9 billion in cost-sharing and compensation from downstream Nile Basin countries, according to a new study by its Ministry of Water and Energy. The demand combines claimed costs for protecting the river basin with estimated losses from delayed development projects.",
-          "The study says Ethiopia invested more than $11.42 billion in soil and water conservation across about 9.1 million hectares in the Nile Basin. It identifies more than 23 water projects delayed or carried out under difficult conditions, with estimated economic losses above $22.5 billion. Minister of Water and Energy Habtamu Ittefa said Egypt's opposition had obstructed projects using Nile waters.",
-          "The government has established a National Damage and Compensation Committee of legal experts to consult government institutions and assess the claims using international experience and legal frameworks. Ittefa said further details would be released after the work is complete."
-        ],
-        "body": "Ethiopia is seeking $33.9 billion in cost-sharing and compensation from downstream Nile Basin countries, according to a new study by its Ministry of Water and Energy. The demand combines claimed costs for protecting the river basin with estimated losses from delayed development projects.\n\nThe study says Ethiopia invested more than $11.42 billion in soil and water conservation across about 9.1 million hectares in the Nile Basin. It identifies more than 23 water projects delayed or carried out under difficult conditions, with estimated economic losses above $22.5 billion. Minister of Water and Energy Habtamu Ittefa said Egypt's opposition had obstructed projects using Nile waters.\n\nThe government has established a National Damage and Compensation Committee of legal experts to consult government institutions and assess the claims using international experience and legal frameworks. Ittefa said further details would be released after the work is complete.",
-        "why": "Ethiopia's water and energy ministry and legal experts must finish consultations on the $33.9 billion demand before further details are published.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 42,
-            "why": "The study says Ethiopia's conservation work covered about 9.1 million hectares in the Nile Basin."
-          },
-          "investors": {
-            "score": 12,
-            "why": "Ethiopia's water and energy ministry and legal experts must finish consultations on the $33.9 billion demand before further details are published."
-          },
-          "diaspora": {
-            "score": 21,
-            "why": "This politics report may interest diaspora readers following national public affairs from abroad."
-          }
-        },
-        "topic": "Politics",
-        "published": "2026-12-22T10:53:45Z",
-        "sourceTitle": "Ethiopia seeks $22.5 billion for delayed water projects from Nile down stream countries",
-        "editorialScore": 16.95,
-        "selectionScore": 11.75,
-        "reach": 3,
-        "confidence": "high",
-        "corroboration": 1,
-        "scoreBreakdown": {
-          "relevance": 4.0,
-          "corroboration": 0.0,
-          "sourceQuality": 1.75,
-          "freshness": 3.5,
-          "publicImpact": 5.2,
-          "evidence": 2.5,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "country in headline",
-          "published within 18h",
-          "urgent public consequence",
-          "specific figure"
-        ],
-        "countryMatch": "title",
-        "wordCount": 146,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Capital Ethiopia",
-            "published": "2026-12-22T10:53:45Z",
-            "url": "https://capitalethiopia.com/2026/12/22/ethiopia-seeks-22-5-billion-for-delayed-water-projects-from-nile-down-stream-countries/"
-          }
-        ],
-        "countryRank": 3
       },
       {
         "articleId": "88b7cfb56e1b46b67b83",
@@ -5770,6 +5669,55 @@
     ],
     "cd": [
       {
+        "articleId": "25d2eab4537f683da7fb",
+        "headline": "DR Congo clears eight copper producers to resume exports",
+        "dek": "Customs had blocked 45 mining companies on 10 December in a dispute over how they account for the fuel they use.",
+        "paragraphs": [
+          "Customs officials in the Democratic Republic of Congo have allowed at least eight mining companies to ship copper again, the trade publication Mining.com reported on 22 December, citing Bloomberg.",
+          "A notice dated 17 December from the customs office in Haut-Katanga, a mining province in the south-east, said seven of them had properly accounted for their petroleum products. Units of three Chinese groups are on the list: Zijin Mining, China Nonferrous Mining and Zhejiang Huayou Cobalt. An eighth company, KaiPeng Mining, said it too was free to export.",
+          "Customs had blocked 45 companies on 10 December. The eight account for almost 10% of the 2.7 million tonnes of copper the country exported in the first nine months of 2026."
+        ],
+        "body": "Customs officials in the Democratic Republic of Congo have allowed at least eight mining companies to ship copper again, the trade publication Mining.com reported on 22 December, citing Bloomberg.\n\nA notice dated 17 December from the customs office in Haut-Katanga, a mining province in the south-east, said seven of them had properly accounted for their petroleum products. Units of three Chinese groups are on the list: Zijin Mining, China Nonferrous Mining and Zhejiang Huayou Cobalt. An eighth company, KaiPeng Mining, said it too was free to export.\n\nCustoms had blocked 45 companies on 10 December. The eight account for almost 10% of the 2.7 million tonnes of copper the country exported in the first nine months of 2026.",
+        "why": "Producers still blocked must satisfy customs on their petroleum accounts, as the seven named in the 17 December notice did, to ship copper again.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "Producers still blocked must satisfy customs on their petroleum accounts, as the seven named in the 17 December notice did, to ship copper again."
+          },
+          "investors": {
+            "score": 92,
+            "why": "At least eight copper producers, including units of Zijin Mining, regained the right to export after a customs freeze."
+          },
+          "diaspora": {
+            "score": 10,
+            "why": "Producers still blocked must satisfy customs on their petroleum accounts, as the seven named in the 17 December notice did, to ship copper again."
+          }
+        },
+        "topic": "Business",
+        "published": "2026-12-23T00:00:00Z",
+        "sourceTitle": "Congo Allows Eight Copper Producers Resume Exports",
+        "editorialScore": 20.5,
+        "selectionScore": 23.0,
+        "reach": 4,
+        "confidence": "medium",
+        "corroboration": 1,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 120,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "BusinessTech Africa",
+            "url": "https://www.businesstechafrica.co.za/article/breaking-news-today-wednesday-23-december-2026",
+            "published": "2026-12-23T00:00:00Z"
+          }
+        ]
+      },
+      {
         "articleId": "9477948f0a71c38c247c",
         "headline": "FARDC describes fighting on several fronts in North and South Kivu",
         "dek": "Spokesman Sylvain Ekenge said the army was facing an “air-land” war and vowed to restore the country’s territorial integrity.",
@@ -6151,71 +6099,68 @@
           }
         ],
         "countryRank": 6
-      },
-      {
-        "articleId": "ced973e64dcc27457229",
-        "headline": "Congo's victims' reparation fund launches GENECOST research scholarships in Kananga",
-        "dek": "The National Fund for the Reparation of Victims (FONAREV) is targeting researchers and scientists in Kasaï-Central who document mass crimes and preserve victims' memory.",
-        "paragraphs": [
-          "The National Fund for the Reparation of Victims (FONAREV) launched a scholarship programme on Monday, 21 December, at the University of Kananga in DR Congo's Kasaï-Central province. It is aimed at researchers and scientists studying GENECOST, the Congolese Genocide for Economic Gain.",
-          "Gisèle Tshilenge, FONAREV's coordinator for Grand Kasaï, said the aim is to get students, teachers and researchers in the province to take ownership of the GENECOST question. The programme also seeks scientific work that documents the crimes and preserves collective memory.",
-          "The launch was part of a tour mobilising students and researchers around GENECOST. Jérémy Kabongo, a second-year master's student at the University of Kananga, welcomed the initiative."
-        ],
-        "body": "The National Fund for the Reparation of Victims (FONAREV) launched a scholarship programme on Monday, 21 December, at the University of Kananga in DR Congo's Kasaï-Central province. It is aimed at researchers and scientists studying GENECOST, the Congolese Genocide for Economic Gain.\n\nGisèle Tshilenge, FONAREV's coordinator for Grand Kasaï, said the aim is to get students, teachers and researchers in the province to take ownership of the GENECOST question. The programme also seeks scientific work that documents the crimes and preserves collective memory.\n\nThe launch was part of a tour mobilising students and researchers around GENECOST. Jérémy Kabongo, a second-year master's student at the University of Kananga, welcomed the initiative.",
-        "why": "Students and researchers in Kasaï-Central can now apply for backing to produce scholarly work on mass crimes committed in DR Congo.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "Students and researchers in Kasaï-Central can now apply for backing to produce scholarly work on mass crimes committed in DR Congo."
-          },
-          "investors": {
-            "score": 0,
-            "why": "Students and researchers in Kasaï-Central can now apply for backing to produce scholarly work on mass crimes committed in DR Congo."
-          },
-          "diaspora": {
-            "score": 30,
-            "why": "This education report may interest diaspora readers following institutions and opportunities from abroad."
-          }
-        },
-        "topic": "Education",
-        "published": "2026-12-22T13:51:52Z",
-        "sourceTitle": "Le FONAREV lance des bourses de recherche sur le GENECOST à Kananga",
-        "editorialScore": 10.35,
-        "selectionScore": 0.6,
-        "reach": 2,
-        "confidence": "medium",
-        "corroboration": 1,
-        "scoreBreakdown": {
-          "relevance": 0.5,
-          "corroboration": 0.0,
-          "sourceQuality": 3.0,
-          "freshness": 3.5,
-          "publicImpact": 1.35,
-          "evidence": 2.0,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "tier-1 source",
-          "published within 18h",
-          "public-policy consequence",
-          "specific figure"
-        ],
-        "countryMatch": "domestic",
-        "wordCount": 110,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Radio Okapi",
-            "published": "2026-12-22T13:51:52Z",
-            "url": "https://www.radiookapi.net/2026/12/22/actualite/education/le-fonarev-lance-des-bourses-de-recherche-sur-le-genecost-kananga"
-          }
-        ],
-        "countryRank": 7
       }
     ],
     "tz": [
+      {
+        "articleId": "dd1a8981e05a98cb66e3",
+        "headline": "Tanzania orders central bank to let citizens buy gold coins and bars",
+        "dek": "Savers would keep the gold in banks and sell it back when they need cash, Finance Minister Khamis Mussa Omar said.",
+        "paragraphs": [
+          "Tanzania's finance minister, Khamis Mussa Omar, has told the Bank of Tanzania to set up a system that lets ordinary people buy gold coins and small bars. Buyers would store the metal with financial institutions and could resell it through them.",
+          "Omar gave the instruction while visiting the Geita Gold Refinery. Tanzania should do more with its gold than export it in bulk, he said, pointing to the retail trade in the United Arab Emirates. Lameck Kakulu, a manager at the central bank, said work had begun.",
+          "The bank has bought about 42.5 tonnes since October 2024, worth $4.947 billion, according to Kakulu. No start date, price, storage fee or list of participating banks has been published. Ghana's central bank launched a similar coin in September 2024."
+        ],
+        "body": "Tanzania's finance minister, Khamis Mussa Omar, has told the Bank of Tanzania to set up a system that lets ordinary people buy gold coins and small bars. Buyers would store the metal with financial institutions and could resell it through them.\n\nOmar gave the instruction while visiting the Geita Gold Refinery. Tanzania should do more with its gold than export it in bulk, he said, pointing to the retail trade in the United Arab Emirates. Lameck Kakulu, a manager at the central bank, said work had begun.\n\nThe bank has bought about 42.5 tonnes since October 2024, worth $4.947 billion, according to Kakulu. No start date, price, storage fee or list of participating banks has been published. Ghana's central bank launched a similar coin in September 2024.",
+        "why": "Tanzanian savers get a new way to store wealth, but only once the central bank publishes a price, storage fees and a start date.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "Tanzanian savers get a new way to store wealth, but only once the central bank publishes a price, storage fees and a start date."
+          },
+          "investors": {
+            "score": 85,
+            "why": "The central bank, which holds about 42.5 tonnes of purchased gold, must design a retail product for savers."
+          },
+          "diaspora": {
+            "score": 10,
+            "why": "Tanzanian savers get a new way to store wealth, but only once the central bank publishes a price, storage fees and a start date."
+          }
+        },
+        "topic": "Business",
+        "published": "2026-12-23T00:00:00Z",
+        "sourceTitle": "Tanzania moves to introduce gold coins into banking system",
+        "editorialScore": 18.5,
+        "selectionScore": 21.0,
+        "reach": 4,
+        "confidence": "high",
+        "corroboration": 3,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 129,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "The Citizen",
+            "url": "https://www.thecitizen.co.tz/tanzania/news/national/tanzania-moves-to-introduce-gold-coins-into-banking-system-11259548",
+            "published": "2026-12-23T00:00:00Z"
+          },
+          {
+            "name": "Daily News",
+            "url": "https://dailynews.co.tz/tanzanians-set-to-own-gold/",
+            "published": "2026-12-24T00:00:00Z"
+          },
+          {
+            "name": "The Rio Times",
+            "url": "https://www.riotimesonline.com/bank-of-tanzania-gold-coins-bars-savers-order/",
+            "published": "2026-12-24T04:50:00Z"
+          }
+        ]
+      },
       {
         "articleId": "13e2ee6f37a237fd3e33",
         "headline": "Tanzania public debt reaches 122.81tri/- in October",
@@ -6526,66 +6471,6 @@
           }
         ],
         "countryRank": 5
-      },
-      {
-        "articleId": "b06d9d84e376004a0600",
-        "headline": "Tanzania plans cultural villages for visitors during football tournament",
-        "dek": "The Ministry of Information, Culture, Arts and Sports announces plans to set up cultural hubs in Dar es Salaam and Arusha for the continental championship.",
-        "paragraphs": [
-          "Tanzania plans to establish two main cultural villages in the regions of Dar es Salaam and Arusha to showcase local heritage during the Africa Cup of Nations tournament. Boniface Kadili, the director of cultural development in the Ministry of Information, Culture, Arts and Sports, announced the strategy during a stakeholder meeting in Dar es Salaam.",
-          "The designated hubs will feature art, traditions, customs, local foods, clothing, and manufactured goods. Additional entertainment zones and smaller cultural villages will also be set up to ensure visitors experience Tanzanian culture throughout the competition.",
-          "The tournament is co-hosted by three East African nations including Tanzania, Kenya, and Uganda, with hosts currently working to complete football stadiums. Stakeholders were urged to start early preparations to meet visitor expectations and generate economic opportunities for citizens."
-        ],
-        "body": "Tanzania plans to establish two main cultural villages in the regions of Dar es Salaam and Arusha to showcase local heritage during the Africa Cup of Nations tournament. Boniface Kadili, the director of cultural development in the Ministry of Information, Culture, Arts and Sports, announced the strategy during a stakeholder meeting in Dar es Salaam.\n\nThe designated hubs will feature art, traditions, customs, local foods, clothing, and manufactured goods. Additional entertainment zones and smaller cultural villages will also be set up to ensure visitors experience Tanzanian culture throughout the competition.\n\nThe tournament is co-hosted by three East African nations including Tanzania, Kenya, and Uganda, with hosts currently working to complete football stadiums. Stakeholders were urged to start early preparations to meet visitor expectations and generate economic opportunities for citizens.",
-        "why": "Local traders and cultural producers in Dar es Salaam and Arusha must prepare goods and exhibitions to supply visitors during the tournament.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "Local traders and cultural producers in Dar es Salaam and Arusha must prepare goods and exhibitions to supply visitors during the tournament."
-          },
-          "investors": {
-            "score": 20,
-            "why": "Local traders and cultural producers in Dar es Salaam and Arusha must prepare goods and exhibitions to supply visitors during the tournament."
-          },
-          "diaspora": {
-            "score": 40,
-            "why": "This national sports report may interest diaspora readers following teams and players from abroad."
-          }
-        },
-        "topic": "Sport",
-        "published": "2026-12-22T17:47:10Z",
-        "sourceTitle": "AFCON 2027: Tanzania yaandaa vijiji viwili kutangaza utamaduni wa Mtanzania",
-        "editorialScore": 10.5,
-        "selectionScore": 10.5,
-        "reach": 3,
-        "confidence": "medium",
-        "corroboration": 1,
-        "scoreBreakdown": {
-          "relevance": 4.0,
-          "corroboration": 0.0,
-          "sourceQuality": 1.75,
-          "freshness": 3.5,
-          "publicImpact": 0.0,
-          "evidence": 1.25,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "country in headline",
-          "published within 18h"
-        ],
-        "countryMatch": "title",
-        "wordCount": 129,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Habari Leo",
-            "published": "2026-12-22T17:47:10Z",
-            "url": "https://habarileo.co.tz/afcon-2027-tanzania-yaandaa-vijiji-viwili-kutangaza-utamaduni-wa-mtanzania/?utm_source=rss&utm_medium=rss&utm_campaign=afcon-2027-tanzania-yaandaa-vijiji-viwili-kutangaza-utamaduni-wa-mtanzania"
-          }
-        ],
-        "countryRank": 6
       }
     ],
     "ma": [
@@ -6980,6 +6865,70 @@
     ],
     "ug": [
       {
+        "articleId": "efebc0b934aeba1695ef",
+        "headline": "Ugandan ruling party leaders back Museveni's son for 2031, allies say",
+        "dek": "Muhoozi Kainerugaba, who heads the army, won the support of the party's top committee at a closed meeting; the party has yet to confirm it.",
+        "paragraphs": [
+          "Leaders of Uganda's ruling National Resistance Movement have endorsed President Yoweri Museveni's son as their candidate for the 2031 election, his allies and two people with knowledge of the decision told Reuters. General Muhoozi Kainerugaba is the chief of defence forces.",
+          "The party's central executive committee met behind closed doors on Tuesday, 22 December, in Entebbe. Its information director, Emmanuel Dombo, said a day later that Museveni would soon issue a statement; the party had confirmed nothing by then. Museveni would stay on as party chairman, the news site ChimpReports said, citing its own sources.",
+          "Museveni has ruled for more than four decades. A handover from father to son has critics among prominent political figures, and the party itself has been divided over when he should go and whether his son should keep the army post."
+        ],
+        "body": "Leaders of Uganda's ruling National Resistance Movement have endorsed President Yoweri Museveni's son as their candidate for the 2031 election, his allies and two people with knowledge of the decision told Reuters. General Muhoozi Kainerugaba is the chief of defence forces.\n\nThe party's central executive committee met behind closed doors on Tuesday, 22 December, in Entebbe. Its information director, Emmanuel Dombo, said a day later that Museveni would soon issue a statement; the party had confirmed nothing by then. Museveni would stay on as party chairman, the news site ChimpReports said, citing its own sources.\n\nMuseveni has ruled for more than four decades. A handover from father to son has critics among prominent political figures, and the party itself has been divided over when he should go and whether his son should keep the army post.",
+        "why": "The choice, once the party confirms it, sets up a father-to-son handover in 2031 after more than four decades of Museveni's rule.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "The choice, once the party confirms it, sets up a father-to-son handover in 2031 after more than four decades of Museveni's rule."
+          },
+          "investors": {
+            "score": 5,
+            "why": "The choice, once the party confirms it, sets up a father-to-son handover in 2031 after more than four decades of Museveni's rule."
+          },
+          "diaspora": {
+            "score": 21,
+            "why": "This politics report may interest diaspora readers following national public affairs from abroad."
+          }
+        },
+        "topic": "Politics",
+        "published": "2026-12-23T12:31:00Z",
+        "sourceTitle": "Ugandan ruling party endorses Museveni's son Muhoozi Kainerugaba to succeed him in 2031",
+        "editorialScore": 22.5,
+        "selectionScore": 27.5,
+        "reach": 5,
+        "confidence": "high",
+        "corroboration": 4,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 136,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "TimesLIVE / Reuters",
+            "url": "https://www.timeslive.co.za/news/africa/2026-12-23-ugandan-ruling-party-endorses-musevenis-son-muhoozi-kainerugaba-to-succeed-him-in-2031/",
+            "published": "2026-12-23T12:31:00Z"
+          },
+          {
+            "name": "Daily News Egypt Africa",
+            "url": "https://africa.dailynewsegypt.com/muhoozi-2031-nrm-endorsement/",
+            "published": "2026-12-23T00:00:00Z"
+          },
+          {
+            "name": "Pulse Uganda",
+            "url": "https://www.pulse.ug/story/nrm-cec-endorses-muhoozi-2031-presidency-2026122304550187102",
+            "published": "2026-12-23T04:55:00Z"
+          },
+          {
+            "name": "ChimpReports",
+            "url": "https://chimpreports.com/nrm-cec-endorses-muhoozi-for-2031-presidency-sources-say/",
+            "published": "2026-12-23T00:00:00Z"
+          }
+        ]
+      },
+      {
         "articleId": "5801936b65df117267b4",
         "headline": "Uganda breaks ground on vaccine plant to yield 45 million doses",
         "dek": "The Nakyesasa facility aims to cut import reliance and support compulsory twice-yearly livestock vaccination.",
@@ -7323,73 +7272,6 @@
           }
         ],
         "countryRank": 5
-      },
-      {
-        "articleId": "58e6174433d2366f1948",
-        "headline": "Kampala hosts Old School RnB & Friends festive edition",
-        "dek": "Music lovers gathered at Mestil Hotel Gardens for an afternoon of classic tunes and food.",
-        "paragraphs": [
-          "Revellers ushered in Christmas week with an afternoon of timeless RnB, Ugandan classics and food at the Old School RnB & Friends festive edition, held at Mestil Hotel Gardens. The gathering brought together music lovers eager to unwind and reconnect with friends through songs from different generations.",
-          "Crysto the DJ played tracks from Blu 3, Bobi Wine and Goodlyfe, while also celebrating the musical heritage of the late Jose Chameleone with songs such as Ndivyo Sivyo, Shida za Dunia and Badilisha. Tusker Cider complemented the outdoor dining experience alongside Baileys offerings for guests.",
-          "Simon Lapyem, Brand Manager for Tusker Cider, stated that the company was pleased to support occasions encouraging people to slow down and enjoy shared experiences during the festive season."
-        ],
-        "body": "Revellers ushered in Christmas week with an afternoon of timeless RnB, Ugandan classics and food at the Old School RnB & Friends festive edition, held at Mestil Hotel Gardens. The gathering brought together music lovers eager to unwind and reconnect with friends through songs from different generations.\n\nCrysto the DJ played tracks from Blu 3, Bobi Wine and Goodlyfe, while also celebrating the musical heritage of the late Jose Chameleone with songs such as Ndivyo Sivyo, Shida za Dunia and Badilisha. Tusker Cider complemented the outdoor dining experience alongside Baileys offerings for guests.\n\nSimon Lapyem, Brand Manager for Tusker Cider, stated that the company was pleased to support occasions encouraging people to slow down and enjoy shared experiences during the festive season.",
-        "why": "Festive event attendees and brand sponsors participated in the holiday gathering at Mestil Hotel Gardens.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "Festive event attendees and brand sponsors participated in the holiday gathering at Mestil Hotel Gardens."
-          },
-          "investors": {
-            "score": 45,
-            "why": "Tusker Cider and Baileys promoted their products and sponsored the festive event."
-          },
-          "diaspora": {
-            "score": 25,
-            "why": "This culture report may interest diaspora readers maintaining ties to national life from abroad."
-          }
-        },
-        "topic": "Culture",
-        "published": "2026-12-21T16:20:26Z",
-        "sourceTitle": "Old School RnB & Friends Brings Nostalgia to Christmas Week",
-        "editorialScore": 15.3,
-        "selectionScore": 8.05,
-        "reach": 1,
-        "confidence": "high",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 2.5,
-          "corroboration": 5.0,
-          "sourceQuality": 0.5,
-          "freshness": 2.5,
-          "publicImpact": 3.5500000000000003,
-          "evidence": 1.25,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "country in opening",
-          "2-source corroboration",
-          "published within 36h",
-          "public-policy consequence"
-        ],
-        "countryMatch": "lede",
-        "wordCount": 121,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Softpower News",
-            "published": "2026-12-21T16:20:26Z",
-            "url": "https://softpower.ug/old-school-rnb-friends-brings-nostalgia-to-christmas-week/"
-          },
-          {
-            "name": "Nile Post",
-            "published": "2026-12-21T14:10:36Z",
-            "url": "https://nilepost.co.ug/entertainment/396172/old-school-rnb-brings-generations-together-at-christmas-week-party"
-          }
-        ],
-        "countryRank": 6
       }
     ],
     "zw": [
@@ -11893,6 +11775,55 @@
     ],
     "mu": [
       {
+        "articleId": "19d5d650439bb3ed637c",
+        "headline": "Mauritius economy grows 2.9% as hotels and restaurants recover",
+        "dek": "Accommodation and food services expanded 6.2% in the third quarter of 2026 after shrinking in the second.",
+        "paragraphs": [
+          "The economy of Mauritius was 2.9% larger in the third quarter of 2026 than a year earlier, BusinessTech Africa reported. Growth for the second quarter was revised down to 2.8%.",
+          "Hotels, guest houses and restaurants turned around: their output climbed 6.2%, having fallen 1.3% in the second quarter. The services sector as a whole was one of the two main sources of growth.",
+          "Farming was the other, on the back of stronger agricultural output."
+        ],
+        "body": "The economy of Mauritius was 2.9% larger in the third quarter of 2026 than a year earlier, BusinessTech Africa reported. Growth for the second quarter was revised down to 2.8%.\n\nHotels, guest houses and restaurants turned around: their output climbed 6.2%, having fallen 1.3% in the second quarter. The services sector as a whole was one of the two main sources of growth.\n\nFarming was the other, on the back of stronger agricultural output.",
+        "why": "Hotel and restaurant owners are back in growth at 6.2% after a second quarter in which their business shrank.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 65,
+            "why": "Stronger agricultural output was one of two main contributors to growth in the third quarter of 2026."
+          },
+          "investors": {
+            "score": 78,
+            "why": "Hotels and restaurants returned to growth of 6.2% in the third quarter after shrinking in the second."
+          },
+          "diaspora": {
+            "score": 10,
+            "why": "Hotel and restaurant owners are back in growth at 6.2% after a second quarter in which their business shrank."
+          }
+        },
+        "topic": "Business",
+        "published": "2026-12-23T00:00:00Z",
+        "sourceTitle": "The economy of Mauritius grew by 2.9%",
+        "editorialScore": 16.5,
+        "selectionScore": 18.0,
+        "reach": 4,
+        "confidence": "medium",
+        "corroboration": 1,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 78,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "BusinessTech Africa",
+            "url": "https://www.businesstechafrica.co.za/article/breaking-news-today-wednesday-23-december-2026",
+            "published": "2026-12-23T00:00:00Z"
+          }
+        ]
+      },
+      {
         "articleId": "5de644c5272ae1928055",
         "headline": "Mauritius deploys 23 water tankers as drought drains reservoir",
         "dek": "Prime Minister Navin Ramgoolam addressed the nation on Tuesday evening, saying 13 boreholes and 13 storage tanks have been brought into use across the country.",
@@ -12162,73 +12093,6 @@
           }
         ],
         "countryRank": 4
-      },
-      {
-        "articleId": "b6e83a220a786bb68a97",
-        "headline": "Port-Louis bishop calls for dialogue and social justice in Mauritius",
-        "dek": "Jean Michael Durhône cites drought, living costs, education problems and drugs in his Christmas message, and says 2027 decisions should put dignity and the common good first.",
-        "paragraphs": [
-          "Jean Michael Durhône, the bishop of Port-Louis, urged Mauritians to build bridges and make social justice a reality rather than an aspiration in his Christmas message, published on 22 December. He said political and economic decisions should place the common good and human dignity at their centre as the government reaches mid-term in 2027.",
-          "Durhône named drought, the cost of living, difficulties in the education system and the drug problem as the main concerns of Mauritian society. He said sincere, realistic and lucid dialogue between citizens and decision-makers was needed after the tensions felt in the country in October, and that social peace is never permanently assured, while violence in any form cannot be a solution.",
-          "He pointed to signs of hope, including religious communities mobilising for peace and against drugs, national unity sparked by the achievements of Kim Le Court, and growing awareness of domestic violence, illustrated by the adoption of the Domestic Abuse Bill. He invited every Mauritian to help build a fairer, more supportive society in which nobody is left behind."
-        ],
-        "body": "Jean Michael Durhône, the bishop of Port-Louis, urged Mauritians to build bridges and make social justice a reality rather than an aspiration in his Christmas message, published on 22 December. He said political and economic decisions should place the common good and human dignity at their centre as the government reaches mid-term in 2027.\n\nDurhône named drought, the cost of living, difficulties in the education system and the drug problem as the main concerns of Mauritian society. He said sincere, realistic and lucid dialogue between citizens and decision-makers was needed after the tensions felt in the country in October, and that social peace is never permanently assured, while violence in any form cannot be a solution.\n\nHe pointed to signs of hope, including religious communities mobilising for peace and against drugs, national unity sparked by the achievements of Kim Le Court, and growing awareness of domestic violence, illustrated by the adoption of the Domestic Abuse Bill. He invited every Mauritian to help build a fairer, more supportive society in which nobody is left behind.",
-        "why": "Chagossians, Agaléens and Rodriguans are among those he addressed, and his call ties the 2027 mid-term to the dialogue he wants between citizens and decision-makers.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 15,
-            "why": "Chagossians, Agaléens and Rodriguans are among those he addressed, and his call ties the 2027 mid-term to the dialogue he wants between citizens and decision-makers."
-          },
-          "investors": {
-            "score": 18,
-            "why": "Chagossians, Agaléens and Rodriguans are among those he addressed, and his call ties the 2027 mid-term to the dialogue he wants between citizens and decision-makers."
-          },
-          "diaspora": {
-            "score": 30,
-            "why": "This politics report may interest diaspora readers following national public affairs from abroad."
-          }
-        },
-        "topic": "Politics",
-        "published": "2026-12-22T09:52:36Z",
-        "sourceTitle": "Message de Noël : Mgr Jean Michael Durhône appelle au dialogue et à la justice sociale",
-        "editorialScore": 15.7,
-        "selectionScore": 7.1,
-        "reach": 2,
-        "confidence": "high",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 2.5,
-          "corroboration": 5.0,
-          "sourceQuality": 1.75,
-          "freshness": 3.5,
-          "publicImpact": 2.2,
-          "evidence": 0.75,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "country in opening",
-          "2-source corroboration",
-          "published within 18h",
-          "public-policy consequence"
-        ],
-        "countryMatch": "lede",
-        "wordCount": 174,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Defi Media",
-            "published": "2026-12-22T09:52:36Z",
-            "url": "https://defimedia.info/message-de-noel-mgr-jean-michael-durhone-appelle-au-dialogue-et-la-justice-sociale"
-          },
-          {
-            "name": "Ion News",
-            "published": "2026-12-22T15:28:04Z",
-            "url": "https://ionnews.mu/message-de-noel-mgr-jean-michael-durhone-la-paix-sociale-se-construit-par-le-dialogue/"
-          }
-        ],
-        "countryRank": 5
       }
     ],
     "mz": [
@@ -13772,6 +13636,55 @@
     ],
     "sn": [
       {
+        "articleId": "e79a184ed6e1fb866bb9",
+        "headline": "Senegal's anti-corruption office opens inquiry into Sonko's bribe claim",
+        "dek": "The assembly speaker said a visitor offered him CFA200 million a month, when he was prime minister, to get a law passed.",
+        "paragraphs": [
+          "Senegal's national anti-corruption office opened an inquiry on 23 December into a claim by Ousmane Sonko, the speaker of parliament, that he was offered bribes while he was prime minister. The office, led by Moustapha Ka, acted on its own initiative and has named no suspect.",
+          "Sonko told reporters in Dakar a day earlier that someone had twice come to his office wanting a law passed, and had offered CFA200 million a month, about US$326,000. He said he turned down every improper offer. He called the inquiry \"stillborn\". On the day he made the claim he also attacked the country's new IMF loan.",
+          "Two former lawmakers have asked investigators to establish who made the offer and which bill was involved. A second inquiry will examine discrepancies in a 2025 report on oil and mining revenue. President Bassirou Diomaye Faye removed Sonko as prime minister in May."
+        ],
+        "body": "Senegal's national anti-corruption office opened an inquiry on 23 December into a claim by Ousmane Sonko, the speaker of parliament, that he was offered bribes while he was prime minister. The office, led by Moustapha Ka, acted on its own initiative and has named no suspect.\n\nSonko told reporters in Dakar a day earlier that someone had twice come to his office wanting a law passed, and had offered CFA200 million a month, about US$326,000. He said he turned down every improper offer. He called the inquiry \"stillborn\". On the day he made the claim he also attacked the country's new IMF loan.\n\nTwo former lawmakers have asked investigators to establish who made the offer and which bill was involved. A second inquiry will examine discrepancies in a 2025 report on oil and mining revenue. President Bassirou Diomaye Faye removed Sonko as prime minister in May.",
+        "why": "Investigators must now find out who offered the money and which bill it was meant to buy, with no timetable set for an answer.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "Investigators must now find out who offered the money and which bill it was meant to buy, with no timetable set for an answer."
+          },
+          "investors": {
+            "score": 60,
+            "why": "A second inquiry covers discrepancies in Senegal's 2025 transparency report on oil and mining revenue."
+          },
+          "diaspora": {
+            "score": 21,
+            "why": "This politics report may interest diaspora readers following national public affairs from abroad."
+          }
+        },
+        "topic": "Politics",
+        "published": "2026-12-24T04:40:00Z",
+        "sourceTitle": "Ivorian President Backs Senegal's IMF Deal",
+        "editorialScore": 20.0,
+        "selectionScore": 22.5,
+        "reach": 4,
+        "confidence": "medium",
+        "corroboration": 1,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 148,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "The Rio Times",
+            "url": "https://www.riotimesonline.com/ouattara-backs-senegal-imf-deal-faye-abidjan-sonko-probe/",
+            "published": "2026-12-24T04:40:00Z"
+          }
+        ]
+      },
+      {
         "articleId": "4ef9d63b2a6ceb4309ee",
         "headline": "Senegal assembly president rejects IMF credit deal",
         "dek": "Ousmane Sonko says parliament will block conditions tied to the two billion dollar International Monetary Fund loan.",
@@ -14051,75 +13964,6 @@
           }
         ],
         "countryRank": 4
-      },
-      {
-        "articleId": "f8c0525a9afeaf6d164f",
-        "headline": "Diourbel trade leaders unite to boost local exhibitors at trade fair",
-        "dek": "Moustapha Cissé Lo and Mamadou Sylla Sow pledge larger budgets and bigger display spaces for artisans.",
-        "paragraphs": [
-          "The heads of Diourbel's chambers of commerce and trades pledged on Tuesday, December 22, 2026, to combine resources to improve the visibility of local artisans and traders at the Dakar International Fair. Moustapha Cissé Lo, president of the Chamber of Commerce, and Mamadou Sylla Sow, president of the Chamber of Trades, announced the joint partnership during a visit to the thirty-fourth edition of the trade event.",
-          "Cissé Lo stated that his institution will increase its budget contribution for the following year to better support exhibitors from the region. Sylla Sow added that both consular bodies will coordinate to secure a larger exhibition space for local merchants, shifting financing responsibilities away from state governance toward direct chamber backing.",
-          "Mbaye Sow, an artisan and exhibitor at the fair, noted that the collaboration will help secure business partnerships through the display of quality products. The event itself also featured traditional wrestling and export promotion initiatives by the Senegalese Agency for Export Promotion."
-        ],
-        "body": "The heads of Diourbel's chambers of commerce and trades pledged on Tuesday, December 22, 2026, to combine resources to improve the visibility of local artisans and traders at the Dakar International Fair. Moustapha Cissé Lo, president of the Chamber of Commerce, and Mamadou Sylla Sow, president of the Chamber of Trades, announced the joint partnership during a visit to the thirty-fourth edition of the trade event.\n\nCissé Lo stated that his institution will increase its budget contribution for the following year to better support exhibitors from the region. Sylla Sow added that both consular bodies will coordinate to secure a larger exhibition space for local merchants, shifting financing responsibilities away from state governance toward direct chamber backing.\n\nMbaye Sow, an artisan and exhibitor at the fair, noted that the collaboration will help secure business partnerships through the display of quality products. The event itself also featured traditional wrestling and export promotion initiatives by the Senegalese Agency for Export Promotion.",
-        "why": "Diourbel artisans and merchants will receive larger budgets and expanded exhibition spaces at the next trade fair under the newly formed chamber partnership.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "Diourbel artisans and merchants will receive larger budgets and expanded exhibition spaces at the next trade fair under the newly formed chamber partnership."
-          },
-          "investors": {
-            "score": 65,
-            "why": "Local artisans and merchants in Diourbel gain increased chamber funding and larger exhibition spaces to expand their business partnerships."
-          },
-          "diaspora": {
-            "score": 0,
-            "why": "Diourbel artisans and merchants will receive larger budgets and expanded exhibition spaces at the next trade fair under the newly formed chamber partnership."
-          }
-        },
-        "topic": "Business",
-        "published": "2026-12-22T23:00:51Z",
-        "sourceTitle": "34e FIDAK : culture, lutte traditionnelle et digitalisation au cœur de la Journée du Sénégal",
-        "editorialScore": 18.35,
-        "selectionScore": 12.3,
-        "reach": 2,
-        "confidence": "high",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 4.0,
-          "corroboration": 5.0,
-          "sourceQuality": 3.0,
-          "freshness": 3.5,
-          "publicImpact": 0.85,
-          "evidence": 2.0,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "country in headline",
-          "2-source corroboration",
-          "tier-1 source",
-          "published within 18h",
-          "economic consequence",
-          "specific figure"
-        ],
-        "countryMatch": "title",
-        "wordCount": 159,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Agence de Presse Senegalaise",
-            "published": "2026-12-22T23:00:51Z",
-            "url": "https://aps.sn/34e-fidak-culture-lutte-traditionnelle-et-digitalisation-au-coeur-de-la-journee-du-senegal/"
-          },
-          {
-            "name": "Le Soleil",
-            "published": "2026-12-22T17:34:29Z",
-            "url": "https://lesoleil.sn/actualites/economie/participation-de-diourbel-a-la-fidak-moustapha-cisse-lo-et-mamadou-sylla-sow-sunissent-en-faveur-des-entrepreneurs-locaux/"
-          }
-        ],
-        "countryRank": 5
       }
     ],
     "sc": [
@@ -14497,6 +14341,75 @@
     ],
     "so": [
       {
+        "articleId": "b46bbfb923af96b286d4",
+        "headline": "US judge pauses plan to expel more than 4,400 Somali refugees",
+        "dek": "The order lasts until 8 January while a Massachusetts court weighs a lawsuit. Refugees had been told to leave by 15 February.",
+        "paragraphs": [
+          "A federal judge in Massachusetts has stopped the Trump administration from expelling more than 4,400 Somali refugees while he hears a legal challenge. Judge Myong Joun issued the order on Wednesday, 23 December, and it runs through 8 January. Whether the policy is lawful is still undecided.",
+          "People affected came to the United States as refugees from 2021 onwards and do not have a green card, the permit for permanent residents. Homeland Security Secretary Markwayne Mullin gave them until 15 February to go or be deported, and offered $3,000 and a free flight to anyone leaving by choice.",
+          "Three groups, including African Communities Together, sued on Tuesday. Secretary of State Marco Rubio had relied on a rarely used part of immigration law, citing foreign policy. Stephen Miller, President Donald Trump's chief of staff, attacked the ruling and said the refugees would go back."
+        ],
+        "body": "A federal judge in Massachusetts has stopped the Trump administration from expelling more than 4,400 Somali refugees while he hears a legal challenge. Judge Myong Joun issued the order on Wednesday, 23 December, and it runs through 8 January. Whether the policy is lawful is still undecided.\n\nPeople affected came to the United States as refugees from 2021 onwards and do not have a green card, the permit for permanent residents. Homeland Security Secretary Markwayne Mullin gave them until 15 February to go or be deported, and offered $3,000 and a free flight to anyone leaving by choice.\n\nThree groups, including African Communities Together, sued on Tuesday. Secretary of State Marco Rubio had relied on a rarely used part of immigration law, citing foreign policy. Stephen Miller, President Donald Trump's chief of staff, attacked the ruling and said the refugees would go back.",
+        "why": "Somali refugees in the United States without green cards cannot be removed under the plan before 8 January, when the judge's pause runs out.",
+        "lensVersion": 1,
+        "lenses": {
+          "farmers": {
+            "score": 5,
+            "why": "Somali refugees in the United States without green cards cannot be removed under the plan before 8 January, when the judge's pause runs out."
+          },
+          "investors": {
+            "score": 5,
+            "why": "Somali refugees in the United States without green cards cannot be removed under the plan before 8 January, when the judge's pause runs out."
+          },
+          "diaspora": {
+            "score": 95,
+            "why": "More than 4,400 Somali refugees in the United States keep their protection from removal through 8 January."
+          }
+        },
+        "topic": "Politics",
+        "published": "2026-12-24T00:00:00Z",
+        "sourceTitle": "US judge pauses Trump plan to deport thousands of Somali refugees",
+        "editorialScore": 22.0,
+        "selectionScore": 27.0,
+        "reach": 5,
+        "confidence": "high",
+        "corroboration": 5,
+        "scoreBreakdown": {},
+        "rankReasons": [
+          "assigned by hand on 24 December 2026"
+        ],
+        "countryMatch": "title",
+        "wordCount": 145,
+        "readMinutes": 1,
+        "sources": [
+          {
+            "name": "Horseed Media",
+            "url": "https://horseedmedia.net/en/us-judge-pauses-trump-plan-to-deport-thousands-of-somali-refugees/429214/",
+            "published": "2026-12-24T00:00:00Z"
+          },
+          {
+            "name": "Al Jazeera",
+            "url": "https://www.aljazeera.com/news/2026/12/24/us-judge-halts-trump-administrations-bid-to-expel-somali-refugees",
+            "published": "2026-12-24T01:12:41Z"
+          },
+          {
+            "name": "Dawan Africa",
+            "url": "https://dawan.africa/news/us-judge-temporarily-blocks-deportation-of-4400-somali-refugees",
+            "published": "2026-12-24T00:00:00Z"
+          },
+          {
+            "name": "Swisher Post",
+            "url": "https://www.swisherpost.com/international/somali-refugees-told-to-leave-us-deadline/",
+            "published": "2026-12-24T08:49:00Z"
+          },
+          {
+            "name": "allAfrica",
+            "url": "https://allafrica.com/stories/202612240134.html",
+            "published": "2026-12-24T00:00:00Z"
+          }
+        ]
+      },
+      {
         "articleId": "78bd220d336481c17a93",
         "headline": "Somali president seeks Ethiopian military support after losing towns",
         "dek": "Hassan Sheikh travelled to Addis Ababa following opposition advances, offering potential trade concessions for assistance.",
@@ -14625,79 +14538,58 @@
           }
         ],
         "countryRank": 2
-      },
+      }
+    ],
+    "ss": [
       {
-        "articleId": "2faaa2d726f42b121352",
-        "headline": "Somali parliament speaker renews accusations of Kenyan support for Al-Shabaab",
-        "dek": "Abdulkadir Mohamed Nur Jama accuses Nairobi of sheltering militants and routing United Arab Emirates funds.",
+        "articleId": "33511ed49c16e28eaa8b",
+        "headline": "South Sudan's Jonglei State faces famine by March as aid money runs short",
+        "dek": "More than 700,000 people live in the worst-hit counties, and the World Food Programme says it lacks the funds to keep operations going.",
         "paragraphs": [
-          "Abdulkadir Mohamed Nur Jama, the speaker of Somalia’s constitutionally term-expired Parliament, delivered remarks in Mogadishu accusing Kenya of sheltering Al-Shabaab and providing logistics to the militant group. Jama alleged that Nairobi facilitates financial transfers from the United Arab Emirates to operatives maintaining offices inside Kenya. He offered no independently verifiable evidence for these claims, which followed his earlier statements concerning Noordin Haji, the director-general of Kenya’s National Intelligence Service.",
-          "Kenyan Health Minister Aden Barre Duale dismissed the statements as irresponsible. Analysts report that bilateral ties are fraying because Mogadishu is demanding that Kenya surrender ousted South West State president Abdiaziz Laftagareen. Forces loyal to Laftagareen control nearly all of the Bay and Bakool regions following his removal in March.",
-          "Mogadishu regards capturing the rebel leader as essential to crushing the ongoing insurgency, but Nairobi has rejected the extradition request. Kenyan authorities maintain a policy of hosting political figures who pose no domestic security threat.",
-          "The federal government in Mogadishu has not formally endorsed Jama's remarks, though observers believe leaders support his position. Demonstrators in the capital subsequently urged authorities to prohibit imports of Kenyan khat."
+          "Counties in Jonglei State, in eastern South Sudan, are heading into famine by March, with more than 700,000 people in the worst-affected areas, according to estimates reported by allAfrica on 24 December.",
+          "Across the country, 8.7 million people are expected to go hungry by July 2027. More than two million children under the age of two will need treatment for acute malnutrition.",
+          "The World Food Programme, the UN food agency, had aimed to help 3.9 million people in 2026. It warns that a shortage of money threatens that work, and is asking for urgent funds and safe access to those in need."
         ],
-        "body": "Abdulkadir Mohamed Nur Jama, the speaker of Somalia’s constitutionally term-expired Parliament, delivered remarks in Mogadishu accusing Kenya of sheltering Al-Shabaab and providing logistics to the militant group. Jama alleged that Nairobi facilitates financial transfers from the United Arab Emirates to operatives maintaining offices inside Kenya. He offered no independently verifiable evidence for these claims, which followed his earlier statements concerning Noordin Haji, the director-general of Kenya’s National Intelligence Service.\n\nKenyan Health Minister Aden Barre Duale dismissed the statements as irresponsible. Analysts report that bilateral ties are fraying because Mogadishu is demanding that Kenya surrender ousted South West State president Abdiaziz Laftagareen. Forces loyal to Laftagareen control nearly all of the Bay and Bakool regions following his removal in March.\n\nMogadishu regards capturing the rebel leader as essential to crushing the ongoing insurgency, but Nairobi has rejected the extradition request. Kenyan authorities maintain a policy of hosting political figures who pose no domestic security threat.\n\nThe federal government in Mogadishu has not formally endorsed Jama's remarks, though observers believe leaders support his position. Demonstrators in the capital subsequently urged authorities to prohibit imports of Kenyan khat.",
-        "why": "Traders exporting khat across the border face import restrictions following protests in Mogadishu urging a complete ban on goods from Kenya.",
+        "body": "Counties in Jonglei State, in eastern South Sudan, are heading into famine by March, with more than 700,000 people in the worst-affected areas, according to estimates reported by allAfrica on 24 December.\n\nAcross the country, 8.7 million people are expected to go hungry by July 2027. More than two million children under the age of two will need treatment for acute malnutrition.\n\nThe World Food Programme, the UN food agency, had aimed to help 3.9 million people in 2026. It warns that a shortage of money threatens that work, and is asking for urgent funds and safe access to those in need.",
+        "why": "Donors are being asked for money now, because a shortfall threatens the World Food Programme's aid before famine is due in March.",
         "lensVersion": 1,
         "lenses": {
           "farmers": {
             "score": 20,
-            "why": "Traders exporting khat across the border face import restrictions following protests in Mogadishu urging a complete ban on goods from Kenya."
+            "why": "Donors are being asked for money now, because a shortfall threatens the World Food Programme's aid before famine is due in March."
           },
           "investors": {
-            "score": 65,
-            "why": "Commercial operators and traders engaged in cross-border commerce between Kenya and Somalia face disruption amid rising diplomatic hostility."
+            "score": 5,
+            "why": "Donors are being asked for money now, because a shortfall threatens the World Food Programme's aid before famine is due in March."
           },
           "diaspora": {
-            "score": 40,
-            "why": "This politics report may interest diaspora readers following national public affairs from abroad."
+            "score": 10,
+            "why": "Donors are being asked for money now, because a shortfall threatens the World Food Programme's aid before famine is due in March."
           }
         },
-        "topic": "Politics",
-        "published": "2026-12-21T22:27:28Z",
-        "sourceTitle": "Somalia: Jama Launches Fresh Verbal Attack on Kenya",
-        "editorialScore": 21.4,
-        "selectionScore": 17.55,
-        "reach": 4,
-        "confidence": "high",
-        "corroboration": 2,
-        "scoreBreakdown": {
-          "relevance": 4.0,
-          "corroboration": 5.0,
-          "sourceQuality": 3.0,
-          "freshness": 2.5,
-          "publicImpact": 4.4,
-          "evidence": 1.25,
-          "materiality": 1.25,
-          "penalties": 0.0
-        },
+        "topic": "Health",
+        "published": "2026-12-24T00:00:00Z",
+        "sourceTitle": "Africa: All of Africa Today - December 24, 2026",
+        "editorialScore": 20.0,
+        "selectionScore": 24.0,
+        "reach": 5,
+        "confidence": "medium",
+        "corroboration": 1,
+        "scoreBreakdown": {},
         "rankReasons": [
-          "country in headline",
-          "2-source corroboration",
-          "tier-1 source",
-          "published within 36h",
-          "public-policy consequence",
-          "material action in headline"
+          "assigned by hand on 24 December 2026"
         ],
         "countryMatch": "title",
-        "wordCount": 185,
+        "wordCount": 105,
         "readMinutes": 1,
         "sources": [
           {
-            "name": "Garowe Online",
-            "published": "2026-12-21T22:27:28Z",
-            "url": "https://www.garoweonline.com/en/news/somalia/politics/somalia-jama-launches-fresh-verbal-attack-on-kenya"
-          },
-          {
-            "name": "Somali Guardian",
-            "published": "2026-12-22T10:36:44Z",
-            "url": "https://www.somaliguardian.com/news/somalia-news/somalia-kenya-tensions-speaker-renews-al-shabaab-allegations/"
+            "name": "allAfrica",
+            "url": "https://allafrica.com/stories/202612240134.html",
+            "published": "2026-12-24T00:00:00Z"
           }
-        ],
-        "countryRank": 3
-      }
-    ],
-    "ss": [
+        ]
+      },
       {
         "articleId": "d71a90d487bbd0660401",
         "headline": "South Sudan Supreme Court clears election timetable challenge to proceed",
@@ -14969,66 +14861,6 @@
           }
         ],
         "countryRank": 4
-      },
-      {
-        "articleId": "db7c5abca784772fb4b6",
-        "headline": "Northern Bahr el Ghazal starts four lecture halls at Aweil University",
-        "dek": "Aweil University will reopen on 22 February 2027 following the launch of new lecture halls to expand campus infrastructure.",
-        "paragraphs": [
-          "Northern Bahr el Ghazal state authorities launched the construction of four lecture halls at Aweil University, unveiling a foundation stone during a ceremony led by State Caretaker Governor Charles Madut Akol. Governor Akol ordered every county commissioner to supply 120,000 bricks, and ministers took responsibility for furnishing timber, iron sheets and labor. Officials are asking citizens and the diaspora for material support instead of cash donations.",
-          "Vice Chancellor Professor Stephen Chol Ajongo stated that the new facilities would address infrastructure challenges at the institution. Professor Chol announced that classes will resume on 22 February 2027 for first, second and third-year students in the Colleges of Public and Environmental Health and Nursing. He also cited ongoing hurdles including staff office shortages, delayed salary payments and residents occupying compensated university land without relocating.",
-          "Community leader Kuol Athian Mawien donated 5,900 books to the library, bringing the total collection to 15,000 volumes. President Salva Kiir Mayardit renamed the campus Aweil University on 17 July 2026, after former Sudanese President Omar Hassan al-Bashir made a pledge during the 2,010 general elections. All public universities operate under President Kiir as chancellor."
-        ],
-        "body": "Northern Bahr el Ghazal state authorities launched the construction of four lecture halls at Aweil University, unveiling a foundation stone during a ceremony led by State Caretaker Governor Charles Madut Akol. Governor Akol ordered every county commissioner to supply 120,000 bricks, and ministers took responsibility for furnishing timber, iron sheets and labor. Officials are asking citizens and the diaspora for material support instead of cash donations.\n\nVice Chancellor Professor Stephen Chol Ajongo stated that the new facilities would address infrastructure challenges at the institution. Professor Chol announced that classes will resume on 22 February 2027 for first, second and third-year students in the Colleges of Public and Environmental Health and Nursing. He also cited ongoing hurdles including staff office shortages, delayed salary payments and residents occupying compensated university land without relocating.\n\nCommunity leader Kuol Athian Mawien donated 5,900 books to the library, bringing the total collection to 15,000 volumes. President Salva Kiir Mayardit renamed the campus Aweil University on 17 July 2026, after former Sudanese President Omar Hassan al-Bashir made a pledge during the 2,010 general elections. All public universities operate under President Kiir as chancellor.",
-        "why": "County commissioners must deliver 120,000 bricks each and ministers must provide timber and iron sheets to build the lecture halls.",
-        "lensVersion": 1,
-        "lenses": {
-          "farmers": {
-            "score": 0,
-            "why": "County commissioners must deliver 120,000 bricks each and ministers must provide timber and iron sheets to build the lecture halls."
-          },
-          "investors": {
-            "score": 0,
-            "why": "County commissioners must deliver 120,000 bricks each and ministers must provide timber and iron sheets to build the lecture halls."
-          },
-          "diaspora": {
-            "score": 45,
-            "why": "Aweil natives living abroad are called on to voluntarily support the university facility construction project with materials."
-          }
-        },
-        "topic": "Education",
-        "published": "2026-12-22T14:10:38Z",
-        "sourceTitle": "NBGs authorities launch construction of four university lecture halls",
-        "editorialScore": 12.3,
-        "selectionScore": 8.55,
-        "reach": 2,
-        "confidence": "medium",
-        "corroboration": 1,
-        "scoreBreakdown": {
-          "relevance": 0.5,
-          "corroboration": 0.0,
-          "sourceQuality": 1.75,
-          "freshness": 3.5,
-          "publicImpact": 5.3,
-          "evidence": 1.25,
-          "materiality": 0.0,
-          "penalties": 0.0
-        },
-        "rankReasons": [
-          "published within 18h",
-          "urgent public consequence"
-        ],
-        "countryMatch": "domestic",
-        "wordCount": 190,
-        "readMinutes": 1,
-        "sources": [
-          {
-            "name": "Eye Radio",
-            "published": "2026-12-22T14:10:38Z",
-            "url": "https://eyeradio.org/nbgs-authorities-launch-construction-of-four-university-lecture-halls/?utm_source=rss&utm_medium=rss&utm_campaign=nbgs-authorities-launch-construction-of-four-university-lecture-halls"
-          }
-        ],
-        "countryRank": 5
       }
     ],
     "sd": [
