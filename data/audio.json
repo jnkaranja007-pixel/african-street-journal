@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-23T10:57:53Z",
+ "updated": "2026-12-24T11:28:46Z",
  "items": {
   "bw/stanbic-bank-botswana-lists-after-ipo-draws-2-7-times-demand-1a984a": {
    "s": 104,
@@ -68,6 +68,14 @@
    "s": 131,
    "on": "2026-12-22"
   },
+  "et/ethiopia-completes-1-billion-eurobond-exchange-64ae71": {
+   "s": 87,
+   "on": "2026-12-24"
+  },
+  "et/ethiopia-sells-140-million-at-auction-as-currency-gap-cfd5f1": {
+   "s": 115,
+   "on": "2026-12-24"
+  },
   "et/ethiopia-wins-98-46-approval-for-1-billion-bond-8250fb": {
    "s": 132,
    "on": "2026-12-16"
@@ -80,17 +88,13 @@
    "s": 76,
    "on": "2026-12-23"
   },
-  "ga/eramet-comilog-reserves-3-hectares-in-nkok-for-manganese-5eb79a": {
-   "s": 80,
-   "on": "2026-12-15"
-  },
   "ga/gabon-notifies-18-missions-of-plan-to-remove-foreign-7c4e56": {
    "s": 74,
    "on": "2026-12-22"
   },
-  "gh/ghana-parliament-passes-bill-on-human-sexual-rights-again-a88464": {
-   "s": 71,
-   "on": "2026-12-15"
+  "gh/ghana-s-narcotics-agency-seeks-court-order-to-destroy-7-2-a1eaff": {
+   "s": 69,
+   "on": "2026-12-24"
   },
   "gh/mahama-threatens-to-sack-public-officials-who-miss-targets-cd6aff": {
    "s": 89,
@@ -100,9 +104,17 @@
    "s": 121,
    "on": "2026-12-18"
   },
+  "gm/imf-releases-27-6-million-to-gambia-after-six-reviews-d27667": {
+   "s": 92,
+   "on": "2026-12-24"
+  },
   "gm/imf-releases-27-6-million-to-the-gambia-after-program-613843": {
    "s": 90,
    "on": "2026-12-20"
+  },
+  "gm/imf-urges-gambia-to-tighten-bank-oversight-and-speed-reforms-199ead": {
+   "s": 89,
+   "on": "2026-12-24"
   },
   "gn/doumbouya-ratifies-nimba-mining-company-bauxite-deal-at-75dabc": {
    "s": 51,
@@ -112,13 +124,13 @@
    "s": 85,
    "on": "2026-12-20"
   },
-  "ke/kenya-cuts-kerosene-by-ksh24-63-petrol-and-diesel-by-ksh3-36711b": {
-   "s": 89,
-   "on": "2026-12-15"
-  },
   "ke/kenya-opens-tender-for-nairobi-mombasa-highway-dualling-29b5d9": {
    "s": 80,
    "on": "2026-12-23"
+  },
+  "ke/kenya-s-appeals-court-keeps-us-health-agreements-nullified-9ce4a4": {
+   "s": 128,
+   "on": "2026-12-24"
   },
   "ke/ruto-warns-opposition-against-january-demonstrations-53eaf6": {
    "s": 79,
@@ -148,21 +160,17 @@
    "s": 62,
    "on": "2026-12-22"
   },
-  "ly/libya-keeps-un-refugee-agency-activities-suspended-f97ad4": {
-   "s": 72,
-   "on": "2026-12-15"
-  },
   "ly/libyan-lawmakers-appoint-saddam-haftar-as-army-commander-3d086c": {
    "s": 48,
    "on": "2026-12-23"
   },
-  "ml/goita-hands-mali-s-armed-forces-armoured-vehicles-and-735e73": {
-   "s": 79,
-   "on": "2026-12-15"
-  },
   "ml/mali-and-world-bank-launch-2026-2031-partnership-on-power-3285fa": {
    "s": 103,
    "on": "2026-12-16"
+  },
+  "mr/mauritania-approves-somelec-capital-increase-and-3-000-000-4fb8e3": {
+   "s": 76,
+   "on": "2026-12-24"
   },
   "mw/wfp-warns-35-8-million-gap-threatens-malawi-food-aid-6e1ffb": {
    "s": 107,
@@ -196,10 +204,6 @@
    "s": 88,
    "on": "2026-12-21"
   },
-  "ng/nigeria-fx-turnover-rises-to-3-69-billion-as-spot-deals-1350a7": {
-   "s": 92,
-   "on": "2026-12-15"
-  },
   "ng/nigeria-regulator-targets-30-billion-for-gas-networks-by-78a18f": {
    "s": 88,
    "on": "2026-12-21"
@@ -220,17 +224,9 @@
    "s": 125,
    "on": "2026-12-22"
   },
-  "ng/tinubu-urges-g20-to-cut-borrowing-costs-and-invest-in-59d080": {
-   "s": 71,
-   "on": "2026-12-15"
-  },
   "ng/utm-flng-and-nnpc-commit-2-5-billion-to-nigeria-s-first-67ebc3": {
    "s": 122,
    "on": "2026-12-23"
-  },
-  "rw/imf-releases-35-7-million-to-rwanda-after-programme-review-d798dd": {
-   "s": 80,
-   "on": "2026-12-15"
   },
   "rw/imf-releases-rwf52-1-billion-to-rwanda-after-review-8cd8a3": {
    "s": 82,
@@ -268,13 +264,13 @@
    "s": 75,
    "on": "2026-12-22"
   },
-  "sn/senegal-prosecutor-suspends-case-against-mp-bara-ndiaye-bdeaf4": {
-   "s": 65,
-   "on": "2026-12-15"
-  },
   "sn/senegal-s-president-enacts-2027-budget-by-decree-amid-imf-da445a": {
    "s": 77,
    "on": "2026-12-16"
+  },
+  "sn/sonko-criticises-faye-over-senegal-s-2-billion-imf-agreement-0626ad": {
+   "s": 77,
+   "on": "2026-12-24"
   },
   "sn/world-bank-approves-400-million-dollars-for-senegal-budget-4877bb": {
    "s": 121,
@@ -332,17 +328,21 @@
    "s": 54,
    "on": "2026-12-21"
   },
+  "za/acsa-wins-approval-to-acquire-or-tambo-jet-fuel-69802d": {
+   "s": 77,
+   "on": "2026-12-24"
+  },
   "za/nersa-approves-8-83-eskom-tariff-increase-from-april-2027-b4d732": {
    "s": 152,
    "on": "2026-12-18"
   },
-  "za/trump-says-he-has-no-regrets-over-excluding-south-africa-151138": {
-   "s": 65,
-   "on": "2026-12-15"
-  },
   "zm/zambian-parliament-urges-government-to-amend-presidential-b8ce56": {
    "s": 55,
    "on": "2026-12-23"
+  },
+  "zm/zipar-says-zambia-enters-2027-with-inflation-at-6-4-b9afbf": {
+   "s": 69,
+   "on": "2026-12-24"
   },
   "zw/implats-agrees-to-buy-sibanye-stillwater-s-50-mimosa-stake-09a9ac": {
    "s": 54,
@@ -356,13 +356,13 @@
    "s": 86,
    "on": "2026-12-18"
   },
-  "zw/zimbabwe-faces-six-more-months-of-imf-reforms-before-march-aebf4d": {
-   "s": 71,
-   "on": "2026-12-15"
+  "zw/zimbabwe-orders-freeze-on-iran-north-korea-linked-assets-0675ec": {
+   "s": 81,
+   "on": "2026-12-24"
   },
-  "zw/zimbabwe-pays-foreign-farm-investors-us-20-million-more-199510": {
-   "s": 72,
-   "on": "2026-12-15"
+  "zw/zimbabwe-s-state-pension-fund-blocks-varun-beverages-efc5cc": {
+   "s": 108,
+   "on": "2026-12-24"
   },
   "zw/zimbabwe-secures-imf-staff-agreement-on-final-review-30a3b5": {
    "s": 88,
