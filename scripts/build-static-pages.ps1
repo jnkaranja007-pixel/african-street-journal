@@ -133,10 +133,6 @@ p{margin:0 0 12px;color:var(--c-c9c5c0)}
 .src a{margin-right:14px;text-decoration:none;border-bottom:1px solid var(--c-2f5c33)}
 .read{display:inline-block;margin-top:8px;font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--c-4caf50);padding-bottom:5px}
 footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--c-66615b)}
-.morenav{margin-top:34px;padding-top:20px;border-top:1px solid var(--c-232323)}
-.morenav h2{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--c-8a847b);margin:0 0 12px}
-.morenav a{display:inline-block;margin:0 14px 7px 0;font:400 13px/1.5 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;color:var(--c-9a958e);text-decoration:none;border-bottom:1px solid transparent}
-.morenav a:hover{color:var(--c-66bb6a);border-bottom-color:var(--c-2f5c33)}
 .asj-info{position:relative;display:inline-block;font:inherit;letter-spacing:inherit;text-transform:uppercase}.asj-info>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--c-8f8a83);padding:4px 0;white-space:nowrap;-webkit-user-select:none;user-select:none}.asj-info>summary::-webkit-details-marker{display:none}.asj-info>summary::marker{content:''}.asj-info>summary::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s}.asj-info[open]>summary::after{transform:translateY(1px) rotate(225deg)}.asj-info>summary:hover,.asj-info>summary:focus-visible,.asj-info[open]>summary{color:var(--c-66bb6a);outline:none}.asj-info>summary:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:3px}.asj-info-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:2000;min-width:180px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:var(--c-161616);border:1px solid var(--c-2c2c2c);border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.55);padding:6px 0;text-align:left}.asj-info-menu a,.asj-info-menu a:visited{display:block;padding:10px 16px;color:var(--c-cfcbc6);text-decoration:none;border:0;font:700 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}.asj-info-menu a:hover,.asj-info-menu a:focus-visible{background:var(--c-1f241f);color:var(--c-66bb6a);outline:none}.asj-info--right{margin-left:auto;padding-left:10px}.asj-info--right .asj-info-menu{left:auto;right:0}
 
 .masthead>a{overflow:hidden;text-overflow:ellipsis;min-width:0}.masthead>a:last-of-type{flex-shrink:1}.masthead>a:first-child{flex-shrink:2}
@@ -160,7 +156,7 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .share .share-wa{background:var(--c-1d3a24);border-color:var(--c-2f6b3b);color:var(--c-dff3e1)}
 .share-status{font:12px ui-monospace,monospace;color:var(--c-66bb6a)}
 .section-label{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--c-948e85);margin:30px 0 12px}
-.related{margin-top:34px}
+.related{margin-top:22px}
 .related ul{list-style:none;margin:0;padding:0}
 .related li a{display:block;padding:10px 0;border-bottom:1px solid var(--c-1f1f1f);color:var(--c-ebe8e4);text-decoration:none;font:700 17px/1.3 'Playfair Display','Playfair',Georgia,serif}
 .related li a:hover{color:var(--c-66bb6a)}
@@ -192,9 +188,26 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .page .wa li{padding:12px 0;border-bottom:1px solid var(--c-1f1f1f);max-width:none}
 .wa-tag{display:block;font:500 13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-948e85);margin-bottom:2px}
 .wa-kind{color:var(--c-66bb6a);font-weight:600;margin-left:6px}
-.wa a{color:var(--c-ebe8e4);text-decoration:none;font:600 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wa a{display:block;color:var(--c-ebe8e4);text-decoration:none;font:600 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
 .wa a:hover{color:var(--c-66bb6a)}
-.wa-line{display:block;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-b4aea6);margin-top:4px}
+.page .wa li[hidden],.wa-day[hidden]{display:none}
+.wa-bar{position:sticky;top:0;z-index:5;margin:18px -20px 0;background:var(--c-131313);border-bottom:1px solid var(--c-2a2a2a)}
+.wa-days{position:relative;display:flex;gap:6px;overflow-x:auto;padding:10px 20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.wa-days::-webkit-scrollbar{display:none}
+.wa-days a{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:46px;min-height:52px;padding:0 6px;border:1px solid var(--c-2a2a2a);border-radius:10px;color:var(--c-cfcac3);text-decoration:none;font:500 13px/1.25 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wa-days a b{font-size:17px;font-weight:650;color:var(--c-f2f0ed)}
+.wa-days a:hover{border-color:var(--c-66bb6a)}
+.wa-days a.is-none{opacity:.45}
+.wa-days a[aria-current]{background:#1f7a46;border-color:#1f7a46;color:#fff;opacity:1}
+.wa-days a[aria-current] b{color:#fff}
+.page .wa-where{display:flex;align-items:center;gap:12px;margin:14px 0 0;max-width:none;font-size:15px;color:var(--c-a8a39d)}
+.page .wa-where[hidden]{display:none}
+.wa-where select{flex:1;min-width:0;max-width:320px;min-height:44px;padding:0 10px;border:1px solid var(--c-3a3733);border-radius:8px;background:var(--c-181818);color:var(--c-e8e6e3);font:500 16px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wa-where select:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:2px}
+.wa-day .section-label{scroll-margin-top:84px;margin:22px 0 4px}
+.wa-more{display:block;width:100%;min-height:48px;margin-top:14px;border:1px solid var(--c-3a3733);border-radius:8px;background:none;color:var(--c-66bb6a);font:600 16px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.wa-more[hidden]{display:none}
+.wa-line{display:block;font:400 15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-b4aea6);margin-top:4px}
 .page .wa-note{font-size:14px;color:var(--c-948e85);margin-top:28px}
 
 .page h2{margin-top:30px}
@@ -219,7 +232,7 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
    app's country page and Wire. Labels, sources and links are 14px sans with no caps
    tracking; v2 reached the story pages but country pages still set them in 10-11px
    monospace capitals. */
-.meta,.open,.src,.read,footer,.morenav h2{font-family:system-ui,-apple-system,'Segoe UI',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.meta,.open,.src,.read,footer{font-family:system-ui,-apple-system,'Segoe UI',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
 .meta{font-size:14px!important;font-weight:400!important;color:var(--c-a8a39d)}
 .meta a{color:inherit;text-decoration:none;border-bottom:1px solid var(--c-3a3733)}
 .meta a:hover{color:var(--c-f3efe8);border-bottom-color:var(--c-f3efe8)}
@@ -227,8 +240,6 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .src{font-size:14px!important;font-weight:500!important;line-height:1.8!important}
 .read{font-size:15px!important;font-weight:600!important}
 footer{font-size:13px!important;font-weight:400!important;line-height:1.8!important;color:var(--c-8a847b)}
-.morenav h2{font-size:15px!important;font-weight:650!important;color:var(--c-cfcac3)}
-.morenav a{font:400 15px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif!important}
 article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI',sans-serif!important}
 .story-head h1{font:700 clamp(30px,5.6vw,46px)/1.12 'Playfair Display','Playfair',Georgia,'Times New Roman',serif!important;letter-spacing:0!important}
 .related li a{font:650 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif!important}
@@ -242,7 +253,13 @@ article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI
 .hub-note{margin-top:28px;color:var(--c-a8a39d)!important}
 .page code{font:14px/1.4 ui-monospace,Consolas,monospace;color:var(--c-e8e6e3);word-break:break-all}
 /* 12 Nov 2026: share row after the story, so the opening sentence is on a phone's first screen */
-.share-after{margin:30px 0 4px;padding-top:22px;border-top:1px solid var(--c-232323)}
+.share-after{margin:20px 0 4px;padding-top:18px;border-top:1px solid var(--c-232323)}
+.story .src{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.story .src a{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--c-2e2e2e);border-radius:8px;color:var(--c-cfcac3);font:500 15px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none}
+.story .src a:hover{border-color:var(--c-66bb6a);color:var(--c-66bb6a)}
+.story .why{margin:22px 0 4px;padding:16px 0;border-top:2px solid var(--c-66bb6a);border-bottom:1px solid var(--c-232323);max-width:none;color:var(--c-e8e6e3);font-size:17px;line-height:1.55}
+.story .why b{display:block;margin:0 0 6px;color:var(--c-66bb6a);font-size:15px;font-weight:600}
+@media (max-width:560px){.share{gap:8px}.share a,.share button{padding:0 12px}}
 .story .share-label,.story .asj-kit-share-label{font:600 15px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:var(--c-cfcac3);margin:0 0 10px}
 .story-head{padding-bottom:18px;margin-bottom:22px}
 /* 18 Nov 2026: the name in the masthead is set as the app sets its wordmark, and a
@@ -253,29 +270,67 @@ article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI
 .brand-lockup em{font-style:italic;font-weight:400}
 .brand-lockup b{font-weight:700;color:var(--c-4caf50)}
 .masthead>a.brand-lockup:hover b,.masthead>a.brand-lockup:focus-visible b{text-decoration:underline;text-underline-offset:3px}
-.country-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:18px 0 6px}
-.country-actions .open{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin:0!important;border:0;border-radius:8px;background:var(--c-2f6b3b);color:var(--c-f3efe8);text-decoration:none}
-.country-actions .open:hover,.country-actions .open:focus-visible{background:var(--c-2f5c33)}
-.country-actions .rss{font:500 14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d);text-decoration:none;border-bottom:1px solid var(--c-3a3733)}
 article .dek{margin:0 0 12px}
-@media (max-width:520px){.country-actions .open{flex:1 1 100%;justify-content:center}}
+/* 24 Dec 2026: a country's page and the same country in the app are one design: name and
+   facts, the three tabs (News here; Signals and Atlas open in the app), then rows of
+   topic and source, headline, standfirst. Sizes are the app's (styles.css .cv-dot,
+   .cv-brief-title); change the two together. */
+/* Country pages built before 24 Dec 2026, until the desk's next run rebuilds them. */
+.country-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin:14px 0 6px}
+.country-actions .rss{font:500 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
+.morenav{margin-top:34px;padding-top:20px;border-top:1px solid var(--c-232323)}
+.morenav h2{font:650 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-cfcac3);margin:0 0 12px}
+.morenav a{display:inline-block;margin:0 14px 7px 0;font:400 15px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-9a958e);text-decoration:none}
+.cc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:14px 0 14px}
+.cc-head h1{margin:2px 0 4px;font-size:clamp(34px,6vw,48px);line-height:1.05}
+.cc-head .meta{margin:0}
+.cc-head img{flex:0 0 auto;width:64px;height:auto;border-radius:3px}
+.story h2.section-label{font:700 15px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif!important}
+.cc-tabs{display:flex;gap:28px;border-bottom:1px solid var(--c-232323)}
+.cc-tabs a{display:inline-flex;align-items:center;min-height:48px;padding:0 2px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--c-a8a39d);font:600 16px/1 system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none}
+.cc-tabs a:hover{color:var(--c-66bb6a)}
+.cc-tabs a[aria-current]{color:var(--c-f2f0ed);border-bottom-color:var(--c-66bb6a)}
+.cc-when{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:44px;margin:4px 0 0;font:400 14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
+.cc-when a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+article.cc-row{padding:16px 0 18px}
+article.cc-row .kicker{margin:0 0 5px;font:500 14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
+article.cc-row .kicker b{font-weight:500;color:var(--c-66bb6a)}
+article.cc-row h2{margin:0;font-size:20px!important;line-height:1.35!important}
+article.cc-row h2 a{display:block}
+article.cc-row .dek{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--c-b4aea6)}
+@media (max-width:720px){.cc-tabs{gap:0}.cc-tabs a{flex:1 1 0;justify-content:center}}
+@media (max-width:520px){article.cc-row h2{font-size:18px!important}.cc-head img{width:52px}}
 /* 30 Nov 2026: smaller story headline and standfirst on phones, so a long headline leaves room for the opening sentence on the first screen. */
 @media (max-width:520px){.story-head h1{font-size:26px!important;line-height:1.16!important;margin:10px 0!important}.story-head .dek{font-size:17px!important;line-height:1.45!important}.story-head .byline{font-size:15px!important;line-height:1.5!important}}
 /* Dec 2026: the footer (site-foot), set as a paper sets one, and tap targets of 44px or
    more for the topic and country links that were 14-24px tall. */
-footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2f5c33);font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
+footer.site-foot{margin-top:44px;padding-top:24px;border-top:2px solid var(--c-2f5c33);font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
 .site-foot .foot-mark{display:block;font:700 clamp(30px,8.5vw,56px)/1.02 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--c-f2f0ed);text-decoration:none}
-.site-foot .foot-promise{margin:12px 0 22px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
-.site-foot h2{margin:0 0 8px;font:650 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--c-8a847b)}
-.site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 30px}
+.site-foot .foot-promise{margin:10px 0 18px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
+.site-foot h2{margin:0 0 8px;font:650 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-8a847b)}
+.site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px}
 .site-foot .foot-follow span{flex:1 1 100%;font-size:14px;color:var(--c-8a847b)}
 .site-foot .foot-follow a{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--c-3a3733);border-radius:8px;color:var(--c-e8e6e3);text-decoration:none;font-weight:600}
 .site-foot .foot-follow a.foot-wa{background:#1f7a46;border-color:#1f7a46;color:#fff}
-.site-foot .foot-regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 20px;padding:24px 0;border-top:1px solid var(--c-2a2a2a)}
-.site-foot .foot-regions a,.site-foot .foot-langs a{display:block;padding:5px 0;color:var(--c-c9c5c0);text-decoration:none;font-size:15px}
+/* 24 Dec 2026: the countries fold up by region. Listed open they made the footer 1,960px
+   tall on a phone, two and a half screens. A tap opens a region; it needs no script. */
+.site-foot .foot-regions{padding:0 0 4px;border-top:1px solid var(--c-2a2a2a)}
+.site-foot .foot-regions h2{margin:18px 0 6px}
+.site-foot .foot-regions details{border-bottom:1px solid var(--c-2a2a2a)}
+.site-foot .foot-regions details:last-child{border-bottom:0}
+.site-foot .foot-regions summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;list-style:none;color:var(--c-e8e6e3);font-weight:600;font-size:16px}
+.site-foot .foot-regions summary::-webkit-details-marker{display:none}
+.site-foot .foot-regions summary small{color:var(--c-8a847b);font-size:14px;font-weight:400}
+.site-foot .foot-regions summary::after{content:'';width:7px;height:7px;margin:0 4px 4px auto;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.site-foot .foot-regions details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
+.site-foot .foot-regions summary:hover{color:var(--c-66bb6a)}
+.site-foot .foot-regions summary:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:2px}
+.foot-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 16px;padding:0 0 10px}
+.site-foot .foot-list a{display:flex;align-items:center;min-height:44px;color:var(--c-c9c5c0);text-decoration:none;font-size:15px;line-height:1.25}
+.site-foot .foot-langs a{display:block;padding:5px 0;color:var(--c-c9c5c0);text-decoration:none;font-size:15px}
 .site-foot .foot-langs{padding:20px 0;border-top:1px solid var(--c-2a2a2a)}
 .site-foot .foot-langs a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px}
-.site-foot .foot-links{display:flex;flex-wrap:wrap;gap:0 18px;padding:16px 0 0;border-top:1px solid var(--c-2a2a2a)}
+.site-foot .foot-links{display:flex;flex-wrap:wrap;gap:0 18px;padding:8px 0 0;border-top:1px solid var(--c-2a2a2a)}
 .site-foot .foot-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-a8a39d);text-decoration:none;font-size:14px}
 .site-foot a:hover,.site-foot a:focus-visible{color:var(--c-66bb6a)}
 .site-foot .foot-follow a:hover,.site-foot .foot-follow a:focus-visible{border-color:var(--c-66bb6a)}
@@ -283,32 +338,43 @@ footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2
 .masthead>a:not(:first-child){display:inline-flex;align-items:center;min-height:44px}
 /* 4 Dec 2026: on a phone the masthead row (name, "/ Ethiopia", About) was wider than the screen, and the name was the part cut, to "The African Street Jou...". The name never shrinks now; the crumb gives way on phones (the story end links to the country twice). */
 @media (max-width:520px){.masthead>a:first-child{flex-shrink:0!important;overflow:visible!important}.masthead>span[aria-hidden],.masthead>a:not(:first-child){display:none!important}}
-/* 7 Dec 2026: one place to change language, the globe button before About (scripts/lang-menu.ps1), as on the front page. On a phone it shows the code ("EN") and the name is set at 17px so the row fits a 360px screen. */
-.asj-lang{position:relative;display:inline-block;margin-left:auto;padding-left:10px}
-.asj-lang~.asj-info--right{margin-left:0!important}
-.asj-lang>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;color:var(--c-8f8a83);white-space:nowrap;-webkit-user-select:none;user-select:none}
+/* 24 Dec 2026: the top bar. Computers list the sections (Markets, Week ahead, Countries), then About; phones have one Menu button with all of them. Beside it, the one place to change language, by its own name ("English"), with no globe (scripts/lang-menu.ps1). Every item is centred on one line and 44px tall. On a phone both panels open across the page. */
+.masthead{position:relative;align-items:center;gap:0 14px;padding-bottom:12px}
+.masthead>a.brand-lockup{flex-shrink:0;overflow:visible}
+.asj-bar{display:none;margin-left:auto;align-items:center;gap:0 16px}
+.masthead .asj-bar a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-8f8a83);font:500 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none}
+.masthead .asj-bar a:hover,.masthead .asj-bar a:focus-visible,.masthead .asj-bar a[aria-current]{color:var(--c-66bb6a)}
+.masthead .asj-info--right{margin-left:auto;padding-left:0}
+.asj-bar~.asj-lang{margin-left:0}
+.asj-lang{position:relative;display:inline-block;margin-left:0}
+.masthead .asj-info>summary,.masthead .asj-lang>summary{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:0;padding:0;font:500 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;color:var(--c-8f8a83);cursor:pointer;white-space:nowrap;list-style:none;-webkit-user-select:none;user-select:none}
 .asj-lang>summary::-webkit-details-marker{display:none}.asj-lang>summary::marker{content:''}
-.asj-lang>summary svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.asj-lang>summary svg,.asj-lang-code{display:none}
 .asj-lang>summary::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
 .asj-lang[open]>summary::after{transform:translateY(1px) rotate(225deg)}
-.asj-lang>summary:hover,.asj-lang>summary:focus-visible,.asj-lang[open]>summary{color:var(--c-66bb6a);outline:none}
+.masthead .asj-lang>summary:hover,.masthead .asj-lang>summary:focus-visible,.masthead .asj-lang[open]>summary,.masthead .asj-info>summary:hover,.masthead .asj-info[open]>summary{color:var(--c-66bb6a);outline:none}
 .asj-lang>summary:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:3px}
-.asj-lang-code{display:none}
-.masthead .asj-lang-menu{position:absolute;top:100%;right:0;z-index:2000;min-width:220px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:var(--c-161616);border:1px solid var(--c-2c2c2c);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.3);padding:6px 0;white-space:normal;text-align:left}
+.asj-w-d{display:none}
+.asj-info-menu .asj-menu-h,.asj-lang-menu .asj-lang-h{margin:0;padding:8px 16px 4px;color:var(--c-8f8a83);font:600 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none}
+.asj-lang-menu .asj-lang-h:not(:first-child){margin-top:6px;padding-top:12px;border-top:1px solid var(--c-2c2c2c)}
+.masthead .asj-lang-menu{position:absolute;top:100%;right:0;z-index:2000;min-width:240px;max-width:calc(100vw - 24px);max-height:calc(100vh - 96px);overflow:auto;display:flex;flex-direction:column;background:var(--c-161616);border:1px solid var(--c-2c2c2c);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.3);padding:6px 0;white-space:normal;text-align:left}
 .masthead .asj-lang-menu a,.masthead .asj-lang-menu a:visited{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:6px 16px;color:var(--c-cfcbc6)!important;text-decoration:none;font-size:16px!important;font-weight:500!important;line-height:1.25}
-.masthead .asj-lang-menu small{color:var(--c-8f8a83);font-size:12.5px;font-weight:400;line-height:1.3}
+.masthead .asj-lang-menu small{color:var(--c-8f8a83);font-size:13px;font-weight:400;line-height:1.3}
 .masthead .asj-lang-menu a:hover,.masthead .asj-lang-menu a:focus-visible{background:var(--c-1f241f);color:var(--c-66bb6a)!important;outline:none}
 .masthead .asj-lang-menu a[aria-current]{color:var(--c-66bb6a)!important;font-weight:700!important;box-shadow:inset 3px 0 0 var(--c-66bb6a)}
-html[dir=rtl] .asj-lang{margin-left:0;margin-right:auto;padding-left:0;padding-right:10px}html[dir=rtl] .masthead .asj-lang-menu{right:auto;left:0;text-align:right}html[dir=rtl] .masthead .asj-lang-menu a[aria-current]{box-shadow:inset -3px 0 0 var(--c-66bb6a)}
-@media (max-width:520px){.asj-lang-name,.asj-lang>summary::after{display:none}.asj-lang-code{display:inline}.asj-lang,html[dir=rtl] .asj-lang{padding-left:0;padding-right:0}.asj-lang>summary{gap:4px}.asj-lang~.asj-info--right{padding-left:0!important}}
-@media (max-width:400px){.masthead>a.brand-lockup:first-child{font-size:17px!important}}
+html[dir=rtl] .masthead .asj-info--right{margin-left:0;margin-right:auto;padding-right:0}html[dir=rtl] .masthead .asj-lang-menu{right:auto;left:0;text-align:right}html[dir=rtl] .masthead .asj-lang-menu a[aria-current]{box-shadow:inset -3px 0 0 var(--c-66bb6a)}
+@media (min-width:800px){.asj-bar{display:flex}.asj-bar~.asj-info--right{margin-left:2px!important}.asj-w-m,.asj-info-menu .asj-menu-in-bar{display:none!important}.asj-w-d{display:inline}}
+@media (max-width:640px){.wrap{padding-top:14px}.masthead{gap:0 12px}.masthead .asj-info,.masthead .asj-lang{position:static}.masthead .asj-info .asj-info-menu,.masthead .asj-lang-menu,html[dir=rtl] .masthead .asj-info .asj-info-menu,html[dir=rtl] .masthead .asj-lang-menu{top:calc(100% - 6px);left:0;right:0;width:auto!important;min-width:0;max-width:none}}
+/* The name shrinks with the screen, so Menu and the longest language name (Portugues,
+   Kiswahili) stay beside it down to 320px. */
+@media (max-width:420px){.masthead{gap:0 8px}.masthead>a.brand-lockup:first-child{font-size:clamp(13px,4.05vw,17px)!important}}
+@media (max-width:374px){.masthead .asj-info>summary::after,.masthead .asj-lang>summary::after{display:none}}
 /* 7 Dec 2026: on a phone the masthead's crumb ("/ Gambia") is hidden, so a reader arriving from WhatsApp could not see which country a story is from. The kicker names it there: "Gambia . Politics". */
 .story-head .meta .meta-cc{display:none}
 @media (max-width:520px){.story-head .meta a.meta-cc{display:inline-flex}.story-head .meta span.meta-cc{display:inline;white-space:pre}}
-@media (max-width:340px){.masthead>a.brand-lockup:first-child{font-size:15.5px!important}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=179" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=180" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -339,8 +405,6 @@ if ($socialYoutube) { $followParts += "<a href=""$socialYoutube"" rel=""me noope
 if ($socialBluesky) { $followParts += "<a href=""$socialBluesky"" rel=""me noopener"">Bluesky</a>" }
 $followHtml = $followParts -join ' &middot; '
 if ($followParts.Count) { $siteLinks = "<span class=""follow""> &middot; Follow on $followHtml</span>" + $siteLinks }
-# X share links credit the paper's account ("via @handle") once it is set.
-$xVia = if ($socialXHandle) { "&amp;via=$socialXHandle" } else { '' }
 $contactFollow = if ($followParts.Count) { "<h2>Follow us</h2>`r`n<p class=""contact-follow"">$followHtml</p>" } else { '' }
 $sameAs = @(@($socialWhatsapp, $socialX, $socialInstagram, $socialYoutube, $socialTelegram, $socialBluesky) | Where-Object { $_ } | ForEach-Object { '"' + $_ + '"' }) -join ','
 $sameAsLd = if ($sameAs) { ',"sameAs":[' + $sameAs + ']' } else { '' }
@@ -350,7 +414,8 @@ $sameAsLd = if ($sameAs) { ',"sameAs":[' + $sameAs + ']' } else { '' }
 # buttons a thumb can hit (48px; the old text links were 17px tall), the 55 countries by
 # region and the pages about the paper. Every generated page carries the same one. The
 # language editions moved out of it (7 Dec 2026): a page has one place to change language,
-# the globe button in its masthead (lang-menu.ps1).
+# the language button in its masthead (lang-menu.ps1). Since 24 Dec 2026 the countries fold
+# up by region: listed open they were three quarters of a footer 1,960px tall on a phone.
 $footButtons = @()
 if ($socialWhatsapp) { $footButtons += "<a class=""foot-wa"" href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp channel</a>" }
 if ($socialTelegram) { $footButtons += "<a href=""$socialTelegram"" rel=""me noopener"">Telegram</a>" }
@@ -361,18 +426,23 @@ if ($socialBluesky) { $footButtons += "<a href=""$socialBluesky"" rel=""me noope
 $footRegions = foreach ($rg in @('North Africa', 'West Africa', 'Central Africa', 'East Africa', 'Southern Africa')) {
   $rgCodes = @($info.Keys | Where-Object { $info[$_].region -eq $rg } | Sort-Object { $info[$_].name })
   if (-not $rgCodes.Count) { continue }
-  "<div><h2>$rg</h2>" + (($rgCodes | ForEach-Object { "<a href=""$BaseUrl/$_/"">$(Esc $info[$_].name)</a>" }) -join '') + '</div>'
+  "<details><summary>$rg <small>$($rgCodes.Count)</small></summary><div class=""foot-list"">" + (($rgCodes | ForEach-Object { "<a href=""$BaseUrl/$_/"">$(Esc $info[$_].name)</a>" }) -join '') + '</div></details>'
 }
 $footerHtml = '<footer class="site-foot">' +
   "<a class=""foot-mark brand-lockup"" href=""$BaseUrl/""><em>The</em> African Street <b>Journal</b></a>" +
   '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
   $(if ($footButtons.Count) { '<div class="foot-follow"><span>Follow the paper</span>' + ($footButtons -join '') + '</div>' } else { '' }) +
-  '<nav class="foot-regions" aria-label="Countries by region">' + ($footRegions -join '') + '</nav>' +
-  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/countries/"">Text-only edition</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
+  '<nav class="foot-regions" aria-label="Countries by region"><h2>All 55 countries</h2>' + ($footRegions -join '') + '</nav>' +
+  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
   $siteScript + '</footer>'
 
-$infoMenu = '<details class="asj-info asj-info--right"><summary>About</summary><div class="asj-info-menu"><a href="'+$BaseUrl+'/countries/">Text-only edition</a><a href="'+$BaseUrl+'/topics/">Topics</a><a href="'+$BaseUrl+'/week-ahead/">Week ahead</a><a href="'+$BaseUrl+'/markets/">Markets</a><a href="'+$BaseUrl+'/about/">About</a><a href="'+$BaseUrl+'/contact/">Contact</a><a href="'+$BaseUrl+'/corrections/">Corrections</a><a href="'+$BaseUrl+'/privacy/">Privacy</a></div></details>'
-# The one language button, before About in every masthead: this page in each language
+# The top bar (24 Dec 2026): the sections by name on computers, one Menu button on phones
+# (the CSS above picks), and About. info-panel.js gives pages built before then the same.
+$infoMenu = '<nav class="asj-bar" aria-label="Sections"><a href="'+$BaseUrl+'/markets/">Markets</a><a href="'+$BaseUrl+'/week-ahead/">Week ahead</a><a href="'+$BaseUrl+'/countries/">Countries</a></nav>' +
+  '<details class="asj-info asj-info--right"><summary><span class="asj-w-m">Menu</span><span class="asj-w-d">About</span></summary><div class="asj-info-menu">' +
+  '<p class="asj-menu-h">Read</p><a class="asj-menu-in-bar" href="'+$BaseUrl+'/markets/">Markets</a><a class="asj-menu-in-bar" href="'+$BaseUrl+'/week-ahead/">Week ahead</a><a href="'+$BaseUrl+'/topics/">Topics</a><a href="'+$BaseUrl+'/countries/">All countries (text only)</a>' +
+  '<p class="asj-menu-h">The paper</p><a href="'+$BaseUrl+'/about/">About</a><a href="'+$BaseUrl+'/contact/">Contact</a><a href="'+$BaseUrl+'/corrections/">Corrections</a><a href="'+$BaseUrl+'/privacy/">Privacy</a></div></details>'
+# The one language button, after the menu in every masthead: this page in each language
 # that has it (lang-menu.ps1).
 function LangMenu([string]$Path, [string]$Url) {
   return Get-LangMenu -Editions $langEditions -Current 'en' -Path $Path -SelfUrl $Url -EnglishUrl $Url -BaseUrl $BaseUrl -CountryName { param($c) if ($info[$c]) { $info[$c].name } else { $c.ToUpper() } }
@@ -414,11 +484,6 @@ foreach ($prop in $byCountry.PSObject.Properties) {
   if (-not $info[$prop.Name]) { continue }
   $pageCodes.Add($prop.Name)
 }
-$navLinks = New-Object System.Text.StringBuilder
-foreach ($c in ($pageCodes | Sort-Object { $info[$_].name })) {
-  [void]$navLinks.Append("<a href=""$BaseUrl/$c/"">$(Esc $info[$c].name)</a>")
-}
-
 # --- story pages already on disk ----------------------------------------------
 # A story page is kept for -StoryDays after the date the page itself carries
 # (datePublished in its JSON-LD). The sweep used to go by the file's timestamp, and every
@@ -642,6 +707,14 @@ foreach ($prop in $byCountry.PSObject.Properties) {
   $desc = "$name news: $lead. Daily coverage of $name from The African Street Journal, every source named and linked."
   if ($desc.Length -gt 300) { $desc = $desc.Substring(0,297) + '...' }
 
+  # The flag the app shows beside the name, from the same address (under 1 KB). It is
+  # decoration here, so it has no alt text and takes itself away if it cannot load.
+  $srcCount = @($stories | ForEach-Object { $_.sources } | Where-Object { $_ -and $_.url -and $_.url -match '^https?://' } | ForEach-Object { ([string]$_.name).Trim().ToLowerInvariant() } | Where-Object { $_ } | Select-Object -Unique).Count
+  $flagHtml = "<img src=""https://flagcdn.com/w160/$code.png"" alt="""" width=""64"" height=""43"" decoding=""async"" onerror=""this.remove()"">"
+  $whenShown = $when
+  $wd = [datetime]::MinValue
+  if ([datetime]::TryParseExact($when, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, 'None', [ref]$wd)) { $whenShown = $wd.ToString('d MMM', [Globalization.CultureInfo]::InvariantCulture) }
+
   $body = New-Object System.Text.StringBuilder
   $storyIndex = 0
   foreach ($b in $stories) {
@@ -652,26 +725,16 @@ foreach ($prop in $byCountry.PSObject.Properties) {
     $storySlug = Get-StorySlug $b.headline $b.articleId
     $storyUrl = "$BaseUrl/$code/$storySlug/"
     [void]$storyPages.Add([pscustomobject]@{ code = $code; slug = $storySlug; brief = $b; when = $when; country = $name; key = $storyKey })
-    # Opened here and closed after "Read the story". The opening tag was missing, so every
-    # country page closed 4-5 articles it never opened, and the spacing and dividers the
-    # stylesheet gives each story never applied.
-    [void]$body.Append("<article>`n")
-    [void]$body.Append("<div class=""kicker"">$((@((Esc (Get-ShownTopic $b.topic)), $when) | Where-Object { $_ }) -join ' &middot; ')</div>`n")
+    # A row as the app's News tab draws one (24 Dec 2026): topic and every source by name,
+    # headline, standfirst. Why it matters and the source links are on the story's page.
+    $srcNames = @($b.sources | Where-Object { $_ -and $_.url -and $_.url -match '^https?://' -and $_.name } | ForEach-Object { [string]$_.name } | Select-Object -Unique)
+    $topicHtml = Esc (Get-ShownTopic $b.topic)
+    if ($topicHtml) { $topicHtml = "<b>$topicHtml</b>" }
+    [void]$body.Append("<article class=""cc-row"">`n")
+    [void]$body.Append("<div class=""kicker"">$((@($topicHtml, (Esc ($srcNames -join ', '))) | Where-Object { $_ }) -join ' &middot; ')</div>`n")
     [void]$body.Append("<h2><a href=""$storyUrl"">$(Esc $b.headline)</a></h2>`n")
-    # Headline, dek and why line; the story itself is one tap away on its own page. Until
-    # 18 Nov 2026 every story ran here in full, so the Kenya page was 8,300px of prose on
-    # a phone and the same text sat at two addresses. The page Google sends most readers
-    # to is now an index of the country's news they can take in on one or two screens.
     if ($b.dek) { [void]$body.Append("<p class=""dek"">$(Esc $b.dek)</p>`n") }
     elseif ($b.paragraphs) { [void]$body.Append("<p class=""dek"">$(Esc (@($b.paragraphs)[0]))</p>`n") }
-    if (Test-ShowWhy $b) { [void]$body.Append("<p class=""why""><b>Why it matters</b>$(Esc $b.why)</p>`n") }
-    $srcs = @($b.sources | Where-Object { $_ -and $_.url -and $_.url -match '^https?://' })
-    if ($srcs.Count) {
-      [void]$body.Append('<div class="src">')
-      foreach ($s in $srcs) { [void]$body.Append("<a href=""$(Esc $s.url)"" rel=""nofollow noopener"" target=""_blank"">$(Esc $s.name)</a>") }
-      [void]$body.Append("</div>`n")
-    }
-    [void]$body.Append("<a class=""read"" href=""$storyUrl"">Read the story &rarr;</a>`n")
     [void]$body.Append("</article>`n")
     $storyIndex++
   }
@@ -752,22 +815,18 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=179">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=180">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu $code $canonical)$infoMenu</div>
-<div class="meta">$(Esc $meta.region)$(if($meta.capital){" &middot; Capital $(Esc $meta.capital)"})</div>
-<h1>$(Esc $name)</h1>
-<div class="meta">$($stories.Count) stories$(if($when){" &middot; updated $when"})</div>
-<div class="country-actions"><a class="open" href="$BaseUrl/#/$code">Open the $(Esc $name) file &rarr;</a><a class="rss" href="$BaseUrl/$code/feed.xml" title="Add this address to a news reader app such as Feedly">Follow $(Esc $name) by RSS</a></div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu $code $canonical)</div>
+<header class="cc-head"><div><h1>$(Esc $name)</h1>
+<div class="meta">$(Esc $meta.region)$(if($meta.capital){" &middot; Capital $(Esc $meta.capital)"})</div></div>$flagHtml</header>
+<nav class="cc-tabs" aria-label="$(Esc $name) sections"><a href="$canonical" aria-current="page">News</a><a href="$BaseUrl/#/$code/signals">Signals</a><a href="$BaseUrl/#/$code/atlas">Atlas</a></nav>
+<p class="cc-when"><span>$($stories.Count) $(if($stories.Count -eq 1){'story'}else{'stories'})$(if($srcCount){" from $srcCount $(if($srcCount -eq 1){'source'}else{'sources'})"})$(if($whenShown){" &middot; updated $whenShown"})</span><a href="$BaseUrl/$code/feed.xml" title="Add this address to a news reader app such as Feedly">RSS</a></p>
 $($body.ToString())
 $earlierHtml
-<nav class="morenav">
-<h2>Other countries</h2>
-$($navLinks.ToString())
-</nav>
 $footerHtml
 </div>
 </body>
@@ -1343,9 +1402,7 @@ foreach ($sp in $pagesToWrite) {
 
   $words = (($paragraphs -join ' ') -split '\s+' | Where-Object { $_ }).Count
   $readMin = [Math]::Max(1, [int][Math]::Ceiling($words / 200))
-  $encUrl = [Uri]::EscapeDataString($storyCanonical)
   $waText = [Uri]::EscapeDataString(([string]$b.headline) + ' ' + $storyCanonical)
-  $xText = [Uri]::EscapeDataString([string]$b.headline)
   $moreSrc = if ($sp.archived) { @($sp.more) } else { @($storyPages | Where-Object { $_.code -eq $sp.code -and $_.slug -ne $sp.slug } | Select-Object -First 4) }
   $latestSrc = if ($sp.archived) { @($sp.latest) } else { @($leadPages | Where-Object { $_.code -ne $sp.code } | Select-Object -First 4) }
   # Related coverage: the stories on this subject in the order they happened, this one
@@ -1379,6 +1436,9 @@ foreach ($sp in $pagesToWrite) {
     # Save-Data and 2G/3G readers skip it: a lazy image that is not displayed is not fetched.
     $photoHead = "<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))document.documentElement.className+=' asj-lite'})()</script>"
   }
+  # Three more from the country, and the rest of Africa only where the country has fewer.
+  $moreSrc = @($moreSrc | Select-Object -First 3)
+  if ($moreSrc.Count -ge 3) { $latestSrc = @() } else { $latestSrc = @($latestSrc | Select-Object -First 3) }
   $moreHtml = (@($moreSrc | ForEach-Object {
     "<li><a href=""$BaseUrl/$($_.code)/$($_.slug)/"">$(if (Get-ShownTopic $_.brief.topic) { '<span class="rel-topic">' + (Esc $_.brief.topic) + '</span>' })$(Esc $_.brief.headline)</a></li>" }) -join '')
   $latestHtml = (@($latestSrc | ForEach-Object {
@@ -1392,6 +1452,9 @@ foreach ($sp in $pagesToWrite) {
     "{""@type"":""ListItem"",""position"":1,""name"":""The African Street Journal"",""item"":""$BaseUrl/""}," +
     "{""@type"":""ListItem"",""position"":2,""name"":""$(JsonEsc $sp.country)"",""item"":""$BaseUrl/$($sp.code)/""}," +
     "{""@type"":""ListItem"",""position"":3,""name"":""$(JsonEsc $b.headline)"",""item"":""$storyCanonical""}]}"
+  # After the text (24 Dec 2026): why it matters, the sources, one row to share, then more
+  # news, and last the Follow box story-kit.js adds. Sharing and sign-up boxes used to
+  # stand between the reader and the next story.
   $storyHtml = @"
 <!doctype html>
 <html lang="en">
@@ -1432,13 +1495,13 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=179">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=180">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to story</a>
 <div class="wrap">
-  <header class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="$BaseUrl/$($sp.code)/">$(Esc $sp.country)</a>$(LangMenu "$($sp.code)/$($sp.slug)" $storyCanonical)$infoMenu</header>
+  <header class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="$BaseUrl/$($sp.code)/">$(Esc $sp.country)</a>$infoMenu$(LangMenu "$($sp.code)/$($sp.slug)" $storyCanonical)</header>
   <main id="main">
   <article class="story">
   <header class="story-head">
@@ -1449,22 +1512,19 @@ $analytics
 $newerHtml
   </header>
 $(Add-PhotoAfterLead $bodyHtml.ToString() $photoHtml)
-$threadHtml
+  $(if($srcs.Count){"<h2 class=""section-label"">Sources</h2>"})
+$($srcHtml.ToString())
   <div class="share-after">
-  <p class="share-label">Share this story</p>
-  <div class="share" data-url="$storyCanonical" data-title="$(Esc $b.headline)">
+  <div class="share" data-url="$storyCanonical" data-title="$(Esc $b.headline)" role="group" aria-label="Share this story">
     <a class="share-wa" href="https://wa.me/?text=$waText" target="_blank" rel="noopener">WhatsApp</a>
-    <a href="https://x.com/intent/post?text=$xText&amp;url=$encUrl$xVia" target="_blank" rel="noopener">X</a>
-    <a href="https://t.me/share/url?url=$encUrl&amp;text=$([Uri]::EscapeDataString([string]$b.headline))" target="_blank" rel="noopener">Telegram</a>
     <button type="button" class="share-copy">Copy link</button>
     <button type="button" class="share-native" hidden>Share&hellip;</button>
     <span class="share-status" role="status" aria-live="polite"></span>
   </div>
   </div>
-  $(if($srcs.Count){"<h2 class=""section-label"">Sources</h2>"})
-$($srcHtml.ToString())
   </article>
   <nav class="related" aria-label="More stories">
+$threadHtml
     $(if($moreHtml){"<h2 class=""section-label"">More from $(Esc $sp.country)</h2><ul>$moreHtml</ul>"})
     $(if($latestHtml){"<h2 class=""section-label"">Latest across Africa</h2><ul>$latestHtml</ul>"})
     <p><a class="open" href="$BaseUrl/$($sp.code)/">All $(Esc $sp.country) stories &rarr;</a> &nbsp; <a class="open" href="$appUrl">Open today's edition &rarr;</a></p>
@@ -1668,12 +1728,12 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=179">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=180">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu '' $tpUrl)$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu '' $tpUrl)</div>
 <h1>$($tp.title)</h1>
 $($tp.body)
 $footerHtml
@@ -1744,12 +1804,12 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=179">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=180">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="$BaseUrl/topics/">Topics</a>$(LangMenu '' $tUrl)$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="$BaseUrl/topics/">Topics</a>$infoMenu$(LangMenu '' $tUrl)</div>
 <h1>$(Esc $tName)</h1>
 <p class="meta">The latest $($tList.Count) stories on $(Esc $tName) from across Africa.</p>
 <nav class="related" aria-label="$(Esc $tName) stories"><ul>$tItems</ul></nav>
@@ -1779,12 +1839,12 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=179">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=180">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu '' $tiUrl)$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu '' $tiUrl)</div>
 <h1>Topics</h1>
 <p class="meta">Every story we have published in the last $StoryDays days, by subject.</p>
 <nav class="related" aria-label="Topics"><ul>$($topicIndex.ToString())</ul></nav>
@@ -1801,7 +1861,8 @@ Write-Host "[static] $($topicOrder.Count) topic pages" -ForegroundColor DarkGray
 # /week-ahead/ lists the dated, forward-looking lines in the last 30 days of stories
 # (a rate decision, a ruling, a vote, a deadline) by day for the next 14 days. Every
 # entry links the story it came from, which names its sources; nothing here is dated
-# by us. Rebuilt on every run, so yesterday drops off by itself.
+# by us. Rebuilt on every run, so yesterday drops off by itself. Since 24 Dec 2026 the
+# reader picks a day or a country: all 14 days in one list ran to 27 phone screens.
 $waSeen = @{}
 $waPages = New-Object System.Collections.Generic.List[object]
 foreach ($x in $pagesToWrite) {
@@ -1817,20 +1878,58 @@ $waKindOrder = @{}
 $waKi = 0
 foreach ($kd in $script:WeekKinds) { $waKindOrder[$kd.label] = $waKi; $waKi++ }
 $waBody = New-Object System.Text.StringBuilder
+$waChips = New-Object System.Text.StringBuilder
 foreach ($g in @($waEntries | Group-Object -Property day | Sort-Object Name)) {
   $gd = [datetime]::ParseExact($g.Name, 'yyyy-MM-dd', $waInv)
   $label = $gd.ToString('dddd d MMMM', $waInv)
   if ($gd -eq $waToday) { $label = "Today, $label" } elseif ($gd -eq $waToday.AddDays(1)) { $label = "Tomorrow, $label" }
-  [void]$waBody.Append("<section class=""wa-day"" aria-labelledby=""d$($g.Name)""><h2 class=""section-label"" id=""d$($g.Name)"">$label</h2><ul class=""wa"">")
+  # The day buttons are links to each day's heading, so they work with no script; the
+  # script below shows one day at a time instead.
+  [void]$waChips.Append("<a href=""#d$($g.Name)"" data-day=""$($g.Name)"" aria-label=""$label""><span>$($gd.ToString('ddd', $waInv))</span><b>$($gd.Day)</b></a>")
+  [void]$waBody.Append("<section class=""wa-day"" data-day=""$($g.Name)"" aria-labelledby=""d$($g.Name)""><h2 class=""section-label"" id=""d$($g.Name)"">$label</h2><ul class=""wa"">")
   $ordered = @($g.Group | Sort-Object -Property @{ Expression = { if ($_.kind) { $waKindOrder[$_.kind] } else { 99 } } }, @{ Expression = { [string]$_.country } }, @{ Expression = { $_.headline } })
   foreach ($e in $ordered) {
     $tag = Esc ([string]$e.country)
     if ($e.kind) { $tag = "$tag <span class=""wa-kind"">$(Esc $e.kind)</span>" }
-    $line = if ($e.line) { "<span class=""wa-line"">$(Esc $e.line)</span>" } else { '' }
-    [void]$waBody.Append("<li><span class=""wa-tag"">$tag</span><a href=""$($e.url)"">$(Esc $e.headline)</a>$line</li>")
+    # What is coming leads. The headline of the story it came from is often about something
+    # that has already happened, so it goes underneath, as the source of the line.
+    $main = if ($e.line) { $e.line } else { $e.headline }
+    $from = if ($e.line) { "<span class=""wa-line"">From: $(Esc $e.headline)</span>" } else { '' }
+    [void]$waBody.Append("<li data-cc=""$($e.code)"" data-country=""$(Esc ([string]$e.country))""><span class=""wa-tag"">$tag</span><a href=""$($e.url)"">$(Esc $main)$from</a></li>")
   }
   [void]$waBody.Append('</ul></section>')
 }
+$waPick = if ($waEntries.Count) { "<div class=""wa-bar""><nav class=""wa-days"" aria-label=""Days""><a href=""#wa-list"" data-day="""" class=""wa-all""><b>All</b></a>$($waChips.ToString())</nav></div><p class=""wa-where"" hidden><label for=""wa-cc"">Country</label><select id=""wa-cc""><option value="""">All countries</option></select></p>" } else { '' }
+# One day at a time, starting with the first; a country shows all its days. A long day
+# (31 December, 1 January) opens with its first ten.
+$waScript = if ($waEntries.Count) { @'
+<script>(function(){
+var days=[].slice.call(document.querySelectorAll('.wa-day')),chips=[].slice.call(document.querySelectorAll('.wa-days a')),sel=document.getElementById('wa-cc');
+if(!days.length||!sel||!document.documentElement.dataset)return;
+var CAP=10,cc='',day=days[0].getAttribute('data-day'),open={},names={};
+[].forEach.call(document.querySelectorAll('.wa li'),function(li){var c=li.getAttribute('data-cc');if(!names[c])names[c]={n:li.getAttribute('data-country'),k:0};names[c].k++});
+Object.keys(names).sort(function(a,b){return names[a].n.localeCompare(names[b].n)}).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=names[c].n+' ('+names[c].k+')';sel.appendChild(o)});
+document.querySelector('.wa-where').hidden=false;
+function show(){
+days.forEach(function(s){
+var d=s.getAttribute('data-day'),n=0,on=!day||day===d,more=s.querySelector('.wa-more');
+[].forEach.call(s.querySelectorAll('.wa li'),function(li){var hit=!cc||li.getAttribute('data-cc')===cc;if(hit)n++;li.hidden=!hit||(!open[d]&&!cc&&n>CAP)});
+s.hidden=!on||!n;
+var over=!open[d]&&!cc?n-CAP:0;
+if(over>0){if(!more){more=document.createElement('button');more.type='button';more.className='wa-more';more.addEventListener('click',function(){open[d]=1;show();var li=s.querySelectorAll('.wa li')[CAP];if(li)li.querySelector('a').focus({preventScroll:true})});s.appendChild(more)}more.textContent='Show '+over+' more';more.hidden=false}else if(more)more.hidden=true;
+chips.forEach(function(c){if(c.getAttribute('data-day')===d)c.classList.toggle('is-none',!n)});
+});
+chips.forEach(function(c){if(c.getAttribute('data-day')===day)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')});
+}
+function reveal(){var c=document.querySelector('.wa-days a[aria-current]'),b=c&&c.parentNode;if(b)b.scrollLeft=c.offsetLeft-b.clientWidth/2+c.offsetWidth/2}
+chips.forEach(function(c){c.addEventListener('click',function(e){e.preventDefault();day=c.getAttribute('data-day');if(cc&&c.classList.contains('is-none')){cc='';sel.value=''}show();reveal();
+try{history.replaceState(null,'',day?'#d'+day:location.pathname+location.search)}catch(x){}
+var bar=document.querySelector('.wa-bar');if(bar.getBoundingClientRect().top<=0)window.scrollTo(0,document.getElementById('wa-list').getBoundingClientRect().top+window.pageYOffset-bar.offsetHeight-60)})});
+sel.addEventListener('change',function(){cc=sel.value;day=cc?'':days[0].getAttribute('data-day');show();reveal()});
+var h=/^#d(\d{4}-\d\d-\d\d)$/.exec(location.hash);if(h&&document.getElementById('d'+h[1]))day=h[1];
+show();reveal();
+})()</script>
+'@ } else { '' }
 if (-not $waEntries.Count) { [void]$waBody.Append('<p class="meta">No dated events in the last 30 days of our reporting fall in the next two weeks.</p>') }
 $waUrl = "$BaseUrl/week-ahead/"
 $waRoot = Join-Path $root 'week-ahead'
@@ -1852,15 +1951,17 @@ $waHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=179">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=180">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu '' $waUrl)$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu '' $waUrl)</div>
 <h1>The week ahead</h1>
-<p class="meta">What our reporting says is set for the next 14 days, across Africa. Each line comes from one of our stories, which names its sources. Plans move, so the story has the detail.</p>
-$($waBody.ToString())
+<p class="meta">What our stories say is set for the next 14 days. Plans move, so open the story for the detail.</p>
+$waPick
+<div id="wa-list">$($waBody.ToString())</div>
+$waScript
 <p class="wa-note">Dates are read from stories published in the last 30 days. A story that a later report says was postponed or called off is left out.</p>
 $footerHtml
 </div>
@@ -1939,7 +2040,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=179">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=180">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -2008,13 +2109,13 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=179">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=180">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$(LangMenu '' "$BaseUrl/countries/")$infoMenu</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu '' "$BaseUrl/countries/")</div>
 <main id="main">
 <h1>Text-only edition</h1>
 <p class="hub-intro">The lead story from each of Africa&rsquo;s 55 countries, in plain text with no maps or images. Built for slow connections and small data bundles. Tap a headline to read the story, or a country to see all of its coverage.</p>

@@ -1,9 +1,13 @@
 # One language button on every generated page (Dec 2026).
 #
+# 24 Dec 2026: the button is the language's own name ("English", "Kiswahili") with no
+# globe and no code, on phones too, and the menu is in two groups: the languages that
+# carry all of Africa, and those that carry one region's stories.
+#
 # Readers had two or three places to change language: a "Languages" row that
 # info-panel.js added inside the About menu, the "Read in" row in the footer of every
 # English page, and on the front page its own language button as well. The owner asked
-# for one place. Every page now carries one button in its masthead, the same globe the
+# for one place. Every page now carries one button in its masthead, the same one the
 # front page shows (app.js langPicker), written into the page's HTML so it works with no
 # script at all (Opera Mini, data saver). Each language links to this page's
 # translation when there is one, otherwise to that edition's page for the country,
@@ -58,6 +62,8 @@ function Get-LangMenu {
     [string]$EnglishUrl = '',
     [string]$BaseUrl = '',
     [string]$Label = 'Language',
+    [string]$AllLabel = 'All of Africa',
+    [string]$RegionalLabel = 'Regional news',
     [scriptblock]$CountryName = { param($c) $c.ToUpper() }
   )
   if (-not $Editions -or -not $Editions.Count) { return '' }
@@ -65,15 +71,20 @@ function Get-LangMenu {
   $cc = if ($Path -match '^([a-z]{2})(/|$)') { $Matches[1] } else { '' }
   $isStory = $Path -match '^[a-z]{2}/[a-z0-9-]+$'
   if (-not $Label) { $Label = 'Language' }
+  if (-not $AllLabel) { $AllLabel = 'All of Africa' }
+  if (-not $RegionalLabel) { $RegionalLabel = 'Regional news' }
 
   $items = New-Object System.Collections.Generic.List[string]
   $curName = 'English'
   $mark = if ($Current -eq 'en') { ' aria-current="true"' } else { '' }
   $enHref = if ($Current -eq 'en' -and $SelfUrl) { $SelfUrl } elseif ($EnglishUrl) { $EnglishUrl } else { "$BaseUrl/" }
+  $items.Add("<p class=""asj-lang-h"">$(& $enc $AllLabel)</p>")
   $items.Add("<a href=""$enHref"" lang=""en"" hreflang=""en"" data-lang=""en""$mark><span>English</span></a>")
-  foreach ($e in $Editions) {
+  $grouped = $false
+  foreach ($e in @(@($Editions | Where-Object { -not @($_.scope).Count }) + @($Editions | Where-Object { @($_.scope).Count }))) {
     if (-not $e.name) { continue }
     $regional = @($e.scope).Count -gt 0
+    if ($regional -and -not $grouped) { $grouped = $true; $items.Add("<p class=""asj-lang-h"">$(& $enc $RegionalLabel)</p>") }
     if ($e.code -eq $Current) {
       $curName = $e.name
       $href = if ($SelfUrl) { $SelfUrl } else { "$BaseUrl/$($e.seg)/" }
@@ -88,6 +99,5 @@ function Get-LangMenu {
     if ($regional) { $note = '<small>' + (& $enc ((@($e.scope | ForEach-Object { & $CountryName $_ })) -join ', ')) + '</small>' }
     $items.Add("<a href=""$href"" lang=""$($e.code)"" hreflang=""$($e.code)"" data-lang=""$($e.code)""$mark><span dir=""$($e.dir)"">$(& $enc $e.name)</span>$note</a>")
   }
-  $globe = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>'
-  return "<details class=""asj-lang""><summary aria-label=""$(& $enc $Label): $(& $enc $curName)"">$globe<span class=""asj-lang-name"">$(& $enc $curName)</span><span class=""asj-lang-code"" aria-hidden=""true"">$($Current.ToUpper())</span></summary><div class=""asj-lang-menu"">$($items -join '')</div></details>"
+  return "<details class=""asj-lang""><summary aria-label=""$(& $enc $Label): $(& $enc $curName)""><span class=""asj-lang-name"" lang=""$Current"">$(& $enc $curName)</span></summary><div class=""asj-lang-menu"">$($items -join '')</div></details>"
 }

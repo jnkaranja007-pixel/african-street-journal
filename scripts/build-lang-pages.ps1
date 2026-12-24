@@ -26,6 +26,10 @@
       and leaves the page list, the sitemap and the English page's hreflang links.
   A regional edition (with a "scope": Amharic, Hausa, Somali, Zulu) keeps every page for
   -StoryDays, as before, unless -RetireDays is given.
+
+  A page with letters from another alphabet inside a word (scripts/lang-script.ps1) is
+  held: it becomes the same small redirect to the English story, marked asj-held, and is
+  written again as soon as there is a clean translation of the story.
 #>
 param(
   [string]$Lang = 'fr',
@@ -39,6 +43,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'story-shape.ps1')   # Get-StorySlug, Get-IsoInstant
 . (Join-Path $PSScriptRoot 'lang-menu.ps1')     # Get-LangEditionList, Get-LangMenu
+. (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord
 $inv = [Globalization.CultureInfo]::InvariantCulture
 $utf8 = New-Object Text.UTF8Encoding($false)
 function Read-Json([string]$Path) { return ([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json) }
@@ -72,6 +77,24 @@ function Get-EnglishHome([string]$Key) {
     $cur = $next
   }
   return $cur
+}
+# The words of a story page that came from the translator: headline, summary, paragraphs
+# and the why line. Not the byline, the picture credit or the links to other stories.
+function Get-StoryPageText([string]$Html) {
+  $at = $Html.IndexOf('<article'); $end = $Html.IndexOf('</article>')
+  if ($at -lt 0 -or $end -lt $at) { return '' }
+  $parts = [regex]::Matches($Html.Substring($at, $end - $at), '<h1[^>]*>(.*?)</h1>|<p(?: class="(?:dek|why)")?>(.*?)</p>', 'Singleline') | ForEach-Object { $_.Groups[1].Value + $_.Groups[2].Value }
+  return [Net.WebUtility]::HtmlDecode((($parts -join "`n") -replace '<[^>]+>', ' '))
+}
+# Is a page's translation broken by stray letters? The English page is read only when the
+# text looks wrong without it.
+function Test-PageHasStray([string]$Html, [string]$Key) {
+  $words = Get-StoryPageText $Html
+  if (-not (Get-StrayWord $words $Lang)) { return $false }
+  $kp = (Get-EnglishHome $Key) -split '/'
+  $f = Join-Path (Join-Path (Join-Path $root $kp[0]) $kp[1]) 'index.html'
+  $en = if (Test-Path -LiteralPath $f) { Get-StoryPageText ([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)) } else { '' }
+  return [bool](Get-StrayWord $words $Lang $en)
 }
 function Get-RetiredPage([string]$Target, [string]$Keep) {
   return "<!doctype html>`n<html lang=""en"">`n<head>`n<meta charset=""utf-8"">`n<title>The African Street Journal</title>`n<link rel=""canonical"" href=""$Target"">`n<meta http-equiv=""refresh"" content=""0; url=$Target"">`n$Keep`n<meta name=""viewport"" content=""width=device-width,initial-scale=1"">`n</head>`n<body><p><a href=""$Target"">$Target</a></p></body>`n</html>`n"
@@ -113,7 +136,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=179" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=180" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -165,23 +188,25 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=179">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=180">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 "@
 
-# The masthead: the name, the crumb, the one language button (lang-menu.ps1: English
-# and every other edition, each to this page's twin where there is one) and the menu.
+# The masthead: the name, the crumb, the menu and the one language button (lang-menu.ps1:
+# English and every other edition, each to this page's twin where there is one).
 # The menu's own "English" link went into the language button (7 Dec 2026), so a page
 # has one place to change language.
 $langEditions = Get-LangEditionList $root
 function Get-Masthead([string]$crumbHtml, [string]$englishUrl, [string]$selfUrl) {
   $selfPath = ''
   if ($selfUrl.StartsWith("$BaseUrl/$seg/")) { $selfPath = $selfUrl.Substring("$BaseUrl/$seg/".Length).Trim('/') }
-  $langBtn = Get-LangMenu -Editions $langEditions -Current $Lang -Path $selfPath -SelfUrl $selfUrl -EnglishUrl $englishUrl -BaseUrl $BaseUrl -Label ([string]$i18n.app.Language) -CountryName { param($c) Get-CountryName $c }
-  $menu = "<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a><a href=""$BaseUrl/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a>"
-  return "<header class=""masthead""><a class=""brand-lockup"" href=""$BaseUrl/$seg/""><em>The</em> African Street <b>Journal</b></a>$crumbHtml$langBtn<details class=""asj-info asj-info--right""><summary>$(Esc $T.menu)</summary><div class=""asj-info-menu"">$menu</div></details></header>"
+  $langBtn = Get-LangMenu -Editions $langEditions -Current $Lang -Path $selfPath -SelfUrl $selfUrl -EnglishUrl $englishUrl -BaseUrl $BaseUrl -Label ([string]$i18n.app.Language) -AllLabel ([string]$T.langAll) -RegionalLabel ([string]$T.langRegional) -CountryName { param($c) Get-CountryName $c }
+  $read = if ($T.menuRead) { "<p class=""asj-menu-h"">$(Esc $T.menuRead)</p>" } else { '' }
+  $paper = if ($T.menuPaper) { "<p class=""asj-menu-h"">$(Esc $T.menuPaper)</p>" } else { '' }
+  $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$paper<a href=""$BaseUrl/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a>"
+  return "<header class=""masthead""><a class=""brand-lockup"" href=""$BaseUrl/$seg/""><em>The</em> African Street <b>Journal</b></a>$crumbHtml<details class=""asj-info asj-info--right""><summary>$(Esc $T.menu)</summary><div class=""asj-info-menu"">$menu</div></details>$langBtn</header>"
 }
 
 # --- the edition's stories: translations joined to their English originals ----------
@@ -211,6 +236,7 @@ $movedTo = @{}   # "cc/slug" of a page that redirects -> "cc/slug" of the story'
 $enMoved = @{}   # "cc/slug" of a live page whose English story moved -> its English address now
 $enRelinked = 0  # live pages whose English links were pointed at the story's new address
 $retired = @{}   # "cc/slug" of a page retired to the English story (see -RetireDays)
+$held = @{}      # "cc/slug" of a page held back for stray letters: 'was' already, or 'now'
 $swept = 0
 $repointed = 0   # retired pages pointed again at an English story that had moved
 $chained = 0     # old addresses pointed straight at the story's live page
@@ -235,10 +261,11 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
       $ret = [regex]::Match($text, '<meta http-equiv="refresh" content="0; url=' + [regex]::Escape("$BaseUrl/") + '([a-z]{2})/([^/"]+)/"')
       if ($ret.Success) {
         $retired[$k] = 1; if ($listed) { $pages.Remove($k) }
+        if ($text.IndexOf('<meta name="asj-held"') -ge 0) { $held[$k] = 'was' }
         $was = "$($ret.Groups[1].Value)/$($ret.Groups[2].Value)"
         $now = Get-EnglishHome $was
         if ($now -ne $was) {
-          $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
+          $keep = ([regex]::Matches($text, '<meta name="asj-(story|published|held)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
           Write-Page $file (Get-RetiredPage "$BaseUrl/$now/" $keep)
           $repointed++
         }
@@ -318,6 +345,7 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
       $fixedText = $text.Replace("$BaseUrl/$k/", "$BaseUrl/$dest/")
       if ($fixedText -ne $text) { [IO.File]::WriteAllText($file, $fixedText, $utf8); $text = $fixedText; $enRelinked++ }
     }
+    if (Test-PageHasStray $text $k) { $held[$k] = 'now' }
     if ($listed) { continue }
     $mId =[regex]::Match($text, '<meta name="asj-story" content="([^"]+)"')
     $mPub = [regex]::Match($text, '<meta name="asj-published" content="([^"]+)"')
@@ -378,20 +406,25 @@ foreach ($k in @($pages.Keys)) {
 }
 
 $fresh = New-Object System.Collections.Generic.List[object]
+$restored = 0
 foreach ($p in $store.stories.PSObject.Properties) {
   $en = $english[$p.Name]
   if (-not $en) { continue }
   $b = $en.b; $fr = $p.Value; $code = $en.code
   if (@(@($fr.headline, $fr.dek, $fr.why) + @($fr.paragraphs)) | Where-Object { [string]$_ -match $markup }) { continue }
+  if (Get-StoryStrayWord $fr $Lang $b) { continue }
   if (-not (Test-StoryIsRenderable $b)) { continue }
   $slug = Get-StorySlug ([string]$b.headline) ([string]$b.articleId)
   # Only stories whose English page exists: the French page names it as its original.
   if (-not (Test-Path (Join-Path (Join-Path (Join-Path $root $code) $slug) 'index.html'))) { continue }
   $pub = Get-IsoInstant $b.published
   if (-not $pub) { continue }
+  # A held page comes back with a clean translation; a retired one stays retired.
+  $back = $held.ContainsKey("$code/$slug")
+  if ($back) { $held.Remove("$code/$slug"); $retired.Remove("$code/$slug"); $restored++ }
   if ($retired.ContainsKey("$code/$slug")) { continue }
   # A story outside the pick keeps the page it already has, and gets none if it has none.
-  if (-not $scope.Count -and -not $pagePick.ContainsKey($p.Name) -and -not $pages.Contains("$code/$slug")) { $notPicked++; continue }
+  if (-not $scope.Count -and -not $pagePick.ContainsKey($p.Name) -and -not $pages.Contains("$code/$slug") -and -not $back) { $notPicked++; continue }
   $rec = [pscustomobject]@{ code = $code; slug = $slug; id = $p.Name; headline = [string]$fr.headline; dek = [string]$fr.dek; topic = [string]$b.topic
                             published = [string]$pub; frontRank = $b.frontRank; frontRankOn = [string](Get-IsoDay $b.frontRankOn); score = $b.selectionScore }
   $fresh.Add([pscustomobject]@{ rec = $rec; b = $b; fr = $fr })
@@ -414,13 +447,17 @@ foreach ($k in @($pages.Keys)) {
 # links keep working, and search engines move to the English page), leaves the page list,
 # and the English page stops naming it with hreflang. A link to it from a newer page stays:
 # the redirect carries the reader to the English story.
+# A page held for stray letters goes the same way whatever its age.
 $retiredNow = 0
-if ($RetireDays -lt $StoryDays) {
-  $retireCut = (Get-Date).ToUniversalTime().AddDays(-$RetireDays)
+$heldNow = 0
+$holding = @($pages.Keys | Where-Object { $held[$_] -eq 'now' }).Count
+if ($RetireDays -lt $StoryDays -or $holding) {
+  $retireCut = if ($RetireDays -lt $StoryDays) { (Get-Date).ToUniversalTime().AddDays(-$RetireDays) } else { [datetime]::MinValue }
   $twinLine = [regex]('<link rel="alternate" hreflang="' + [regex]::Escape($Lang) + '" href="' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2}/[^/"]+)/">\r?\n?')
   foreach ($k in @($pages.Keys)) {
     $when = $null; try { $when = [DateTimeOffset]::Parse([string]$pages[$k].published, $inv).UtcDateTime } catch {}
-    if (-not $when -or $when -ge $retireCut) { continue }
+    $hold = $held[$k] -eq 'now'
+    if (-not $hold -and (-not $when -or $when -ge $retireCut)) { continue }
     $kp = $k -split '/'
     $dir = Join-Path (Join-Path $langRoot $kp[0]) $kp[1]
     $file = Join-Path $dir 'index.html'
@@ -428,6 +465,7 @@ if ($RetireDays -lt $StoryDays) {
     if (Test-Path $file) {
       $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
       $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
+      if ($hold) { $keep += "`n<meta name=""asj-held"" content=""stray letters"">" }
       Write-Page $file (Get-RetiredPage $target $keep)
       $share = Join-Path $dir 'share.jpg'
       if (Test-Path $share) { Remove-Item -LiteralPath $share -Force }
@@ -444,10 +482,12 @@ if ($RetireDays -lt $StoryDays) {
     }
     $pages.Remove($k)
     $retired[$k] = 1
-    $retiredNow++
+    if ($hold) { $heldNow++ } else { $retiredNow++ }
   }
 }
 if ($retiredNow) { Write-Host "[$Lang] $retiredNow pages past $RetireDays days now redirect to the English story" }
+if ($heldNow) { Write-Host "[$Lang] $heldNow pages with letters from another alphabet now redirect to the English story" }
+if ($restored) { Write-Host "[$Lang] $restored such pages replaced with a clean translation" }
 if ($notPicked) { Write-Host "[$Lang] $notPicked translated stories outside the readers' countries and the top $TopStories stay on the front page's language menu, with no page of their own" }
 $all = @($pages.Values | Sort-Object -Property @{ Expression = { $_.published }; Descending = $true })
 $byCountry = @{}
@@ -532,7 +572,8 @@ foreach ($f in $fresh) {
   $photoHtml = Get-LangPhoto $r
   $image =if (Test-Path (Join-Path $root "og\$($r.code).jpg")) { "$BaseUrl/og/$($r.code).jpg" } else { "$BaseUrl/og-image.png" }
   $more = @($byCountry[$r.code] | Where-Object { $_.slug -ne $r.slug } | Select-Object -First 3)
-  $latest = @($all | Where-Object { $_.code -ne $r.code } | Select-Object -First 4)
+  # The rest of Africa only where the country itself has fewer than three more stories.
+  $latest = if ($more.Count -ge 3) { @() } else { @($all | Where-Object { $_.code -ne $r.code } | Select-Object -First 3) }
   $ld = [ordered]@{
     '@context' = 'https://schema.org'; '@type' = 'NewsArticle'; headline = $r.headline; description = $r.dek; inLanguage = $Lang
     datePublished = $r.published; url = $url; mainEntityOfPage = $url; image = @($image)
@@ -587,19 +628,16 @@ $headCommon
 $(Add-PhotoAfterLead $paras $photoHtml)
 <p class="why"><b>$(Esc $T.why)</b>$(Esc ([string]$fr.why))</p>
 <p class="meta"><a href="$enUrl" hreflang="en" lang="en">$(Esc $T.readEnglish) $arrow</a> $(Esc $T.note)</p>
-$(Get-FeedbackBox $url $enUrl ([string]$b.headline))
+  $(if ($srcLinks.Count) { "<h2 class=""section-label"">$(Esc $T.sourcesTitle)</h2>`n<div class=""src"">$($srcLinks -join '')</div>" })
   <div class="share-after">
-  <p class="share-label">$(Esc $T.share)</p>
-  <div class="share" data-url="$url" data-title="$(Esc $r.headline)">
+  <div class="share" data-url="$url" data-title="$(Esc $r.headline)" role="group" aria-label="$(Esc $T.share)">
     <a class="share-wa" href="https://wa.me/?text=$waText" target="_blank" rel="noopener">WhatsApp</a>
-    <a href="https://x.com/intent/post?text=$(U $r.headline)&amp;url=$(U $url)&amp;via=thestreetafrica" target="_blank" rel="noopener">X</a>
-    <a href="https://t.me/share/url?url=$(U $url)&amp;text=$(U $r.headline)" target="_blank" rel="noopener">Telegram</a>
     <button type="button" class="share-copy">$(Esc $T.copy)</button>
     <button type="button" class="share-native" hidden>$(Esc $T.shareNative)</button>
     <span class="share-status" role="status" aria-live="polite"></span>
   </div>
   </div>
-  $(if ($srcLinks.Count) { "<h2 class=""section-label"">$(Esc $T.sourcesTitle)</h2>`n<div class=""src"">$($srcLinks -join '')</div>" })
+$(Get-FeedbackBox $url $enUrl ([string]$b.headline))
   </article>
   <nav class="related" aria-label="$(Esc (Fill $T.moreFrom $country))">
     $(if ($more.Count) { "<h2 class=""section-label"">$(Esc (Fill $T.moreFrom $country))</h2>$(Get-RelatedList $more)" })
@@ -625,6 +663,7 @@ $(Get-FeedbackBox $url $enUrl ([string]$b.headline))
 $relRe = [regex]('<li><a href="' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2})/([^/"]+)/">.*?</a></li>')
 $dropGone = [Text.RegularExpressions.MatchEvaluator]{ param($m)
   $key = "$($m.Groups[1].Value)/$($m.Groups[2].Value)"
+  if ($held.ContainsKey($key)) { return '' }   # its headline may be the broken part
   if ($pages.Contains($key) -or $retired.ContainsKey($key)) { return $m.Value }
   $to = [string]$movedTo[$key]
   if ($to -and $pages.Contains($to) -and $text.IndexOf("href=""$BaseUrl/$seg/$to/""") -lt 0 -and -not $seenTo.ContainsKey($to)) { $seenTo[$to] = 1; return $m.Value.Replace("$BaseUrl/$seg/$key/", "$BaseUrl/$seg/$to/") }
@@ -637,6 +676,8 @@ foreach ($r in $all) {
   $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
   $seenTo = @{}
   $new = $relRe.Replace($text, $dropGone)
+  # A list left with nothing in it goes, and its heading with it.
+  $new = [regex]::Replace($new, '<h2 class="section-label">[^<]*</h2><ul></ul>\s*', '')
   if ($new -ne $text) { [IO.File]::WriteAllText($file, $new, $utf8); $relFixed++ }
 }
 if ($relFixed) { Write-Host "[lang] $Lang : fixed links to taken-down or moved stories on $relFixed pages" }

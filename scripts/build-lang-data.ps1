@@ -27,6 +27,7 @@ param([string]$Lang = 'fr')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $utf8 = New-Object System.Text.UTF8Encoding($false)
+. (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StoryStrayWord
 $i18nPath = Join-Path $root "data\i18n\$Lang.json"
 $storePath = Join-Path $root "data\briefs-$Lang.json"
 if (-not (Test-Path $i18nPath)) { Write-Host "[$Lang] no $i18nPath; skipped"; exit 0 }
@@ -41,6 +42,14 @@ if (Test-Path $listPath) {
   try { foreach ($r in @(([IO.File]::ReadAllText($listPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).pages)) { if ($r.id) { $paged[[string]$r.id] = $true } } } catch {}
 }
 
+# The English originals, so a word the English also has is not taken for a slip.
+$english = @{}
+try {
+  $state = [IO.File]::ReadAllText((Join-Path $root 'data\briefs-state.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
+  foreach ($prop in $state.byCountry.PSObject.Properties) { foreach ($b in @($prop.Value)) { if ($b.articleId) { $english[[string]$b.articleId] = $b } } }
+} catch {}
+
+$held = 0
 $light = [ordered]@{}
 $full = [ordered]@{}
 if (Test-Path $storePath) {
@@ -48,6 +57,9 @@ if (Test-Path $storePath) {
   foreach ($p in $store.stories.PSObject.Properties) {
     $s = $p.Value
     if (-not $s.headline) { continue }
+    # Letters from another alphabet inside a word: the page shows this story in English
+    # until translate-briefs.ps1 has a clean translation.
+    if (Get-StoryStrayWord $s $Lang $english[$p.Name]) { $held++; continue }
     $light[$p.Name] = [ordered]@{ h = [string]$s.headline; d = [string]$s.dek }
     if ($paged.ContainsKey($p.Name)) { $light[$p.Name].u = 1 }
     $full[$p.Name] = [ordered]@{ w = [string]$s.why; p = @($s.paragraphs | ForEach-Object { [string]$_ }) }
@@ -81,4 +93,4 @@ function Write-Js([string]$file, [string]$global, $obj, [string]$what) {
 }
 Write-Js "lang-$Lang.js" 'ASJ_LANG' $head 'Read by app.js before the page draws: labels, names, headlines and deks.'
 Write-Js "lang-$Lang-full.js" 'ASJ_LANG_FULL' ([ordered]@{ stories = $full }) 'Loaded with the English prose: why-it-matters lines and paragraphs.'
-Write-Host "[$Lang] front-page data: $($light.Count) stories"
+Write-Host "[$Lang] front-page data: $($light.Count) stories$(if ($held) { "; $held with stray letters stay in English" })"
