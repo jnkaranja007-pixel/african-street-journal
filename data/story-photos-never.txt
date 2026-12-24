@@ -1,0 +1,7 @@
+# Photos turned down by eye, one Wikimedia file name to a line. find-story-photos.ps1 never
+# uses them again. To take a photo off the site, add its file name here.
+LiveNation (53844542931).jpg
+Langoni Hospital in Lamu Island.jpg
+Highway scene 02.jpg
+A Church beside the Suez Canal.jpg
+The World Bank Group.jpg
