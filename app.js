@@ -69,6 +69,9 @@ const AI_BRIEFS_DATES = (window.UNITED_AFRICA_BRIEFS && window.UNITED_AFRICA_BRI
 const LIVE_MARKETS = (window.UNITED_AFRICA_BRIEFS && window.UNITED_AFRICA_BRIEFS.markets) || {};
 const STORY_LENS_KEY = 'asj:story-lens:v1';
 const STORY_READ_KEY = 'asj:story-read:v1';
+// The countries the reader follows. Up here because the front page reads it on its first
+// paint, before the My Africa code below has run.
+const WATCHLIST_KEY = 'asj:watchlist';
 const STORY_LENSES = ['general','farmers','investors','diaspora'];
 const WHY_STOP = new Set('the and for with from that this these those will would could may might has have had their his her they she our not but over after into more than about who which what when are was were been its also can said says'.split(' '));
 const WHY_RESTATE_SHARE = 0.6;
@@ -5455,9 +5458,14 @@ async function copyPlainText(text) {
 
 function pulseButtonLabel(button, label) {
   if (!button) return;
-  const original = button.textContent;
+  // A second tap inside the 1.4 s used to take "Copied" for the button's own name and keep it.
+  if (button.dataset.label === undefined) button.dataset.label = button.textContent;
+  clearTimeout(button.pulseTimer);
   button.textContent = label;
-  window.setTimeout(() => { button.textContent = original; }, 1400);
+  button.pulseTimer = window.setTimeout(() => {
+    button.textContent = button.dataset.label;
+    delete button.dataset.label;
+  }, 1400);
 }
 
 function uniqueSourceCount(briefs) {
@@ -6706,17 +6714,6 @@ function relativeDateLabel(date) {
   return new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short' }).format(then);
 }
 
-function storySummary(story) {
-  if (story.summary) return story.summary;
-  const place = story.place || 'the capital';
-  const type = (story.type || 'local').toLowerCase();
-  if (type.includes('climate')) return 'Residents and local officials are tracking weather shifts, water levels, and the street-level impact around ' + place + '.';
-  if (type.includes('transport') || type.includes('movement')) return 'Commuters, drivers, and small businesses are watching how movement through ' + place + ' changes the cost of the day.';
-  if (type.includes('market') || type.includes('business')) return 'Traders in ' + place + ' are reading demand, delays, and prices as early signals for the week ahead.';
-  if (type.includes('river')) return 'Boat crews and river communities near ' + place + ' are mapping route changes as conditions shift.';
-  return 'A street-level report from ' + place + ', built around the voices, prices, and decisions shaping the day.';
-}
-
 function squarifyTreemap(items, W, H) {
   const out = [];
   const total = items.reduce((s, it) => s + it.value, 0) || 1;
@@ -7501,7 +7498,7 @@ canvas.addEventListener('click', (e) => {
     if (q) {
       text = n + ' ' + noun + ' matching \u201c' + q + '\u201d' + (activeTopic !== 'All' ? ' in ' + activeTopic : '');
     } else if (lens) {
-      text = n + ' of ' + s.stories + ' stories have a direct effect on ' + lensWho +
+      text = n + ' of ' + s.stories + ' stories affect ' + lensWho +
         (activeTopic !== 'All' ? ' in ' + activeTopic : '') + ' today';
     } else if (activeTopic !== 'All') {
       text = n + ' ' + noun + ' in ' + activeTopic;
@@ -7820,8 +7817,7 @@ canvas.addEventListener('click', (e) => {
       // for farmers today, and a reader is owed that rather than left guessing.
       const lensName = STORY_LENS_LABELS[activeStoryLens];
       const emptyCopy = (activeStoryLens !== 'general' && !query.trim())
-        ? 'Nothing in today\'s edition directly affects ' + escapeHtml(lensName.toLowerCase()) +
-          ' readers' + (activeTopic !== 'All' ? ' under ' + escapeHtml(activeTopic) : '') +
+        ? 'Nothing in today\'s edition affects ' + escapeHtml({ farmers:'farmers', investors:'investors', diaspora:'the diaspora' }[activeStoryLens] || lensName.toLowerCase()) + (activeTopic !== 'All' ? ' under ' + escapeHtml(activeTopic) : '') +
           '. Switch to All readers for the full edition.'
         : 'No headlines match your search.';
       resultsEl.innerHTML = '<div class="wire-empty">' + emptyCopy + '</div>';
@@ -8054,7 +8050,7 @@ canvas.addEventListener('click', (e) => {
    sit under the ticker on a phone. Ranking is the desk's own: same scores, same lens,
    so the landing page and the Wire never disagree about what today's lead is. */
 (function renderHomeFront(){
-  // A column beside the map on wide screens, one top-story card under it on phones and
+  // The slider of top stories: beside the map on wide screens, under it on phones and
   // tablets. CSS shows one or the other; both are filled so a rotation or resize needs
   // no repaint. (The sign-up form mounts into #home-front-mobile, which no longer
   // exists: the landing screen stays news, not a form.)
@@ -8091,6 +8087,19 @@ canvas.addEventListener('click', (e) => {
     // whichever country the ranker liked most that morning.
     const seen = new Set();
     const spread = [];
+    // The countries the reader follows come first, with today's stories only. The site has
+    // promised this since the Follow button arrived ("its latest stories lead your front
+    // page on this device") and nothing did it (24 Dec 2026). Four at most, so the day's
+    // biggest news always has a place.
+    const followed = new Set(getWatchlist());
+    if (followed.size) {
+      for (const item of fresh) {
+        if (spread.length >= Math.max(1, limit - 2)) break;
+        if (!followed.has(item.code) || seen.has(item.code)) continue;
+        seen.add(item.code);
+        spread.push({ ...item, followed: true });
+      }
+    }
     for (const item of ordered) {
       if (seen.has(item.code)) continue;
       seen.add(item.code);
@@ -8141,23 +8150,11 @@ canvas.addEventListener('click', (e) => {
     '</' + tag + '>';
   }
 
-  function fill(el, items, opts) {
-    if (!el) return false;
-    if (!items.length) { el.innerHTML = ''; el.hidden = true; return false; }
-    // No column heading. The headlines carry their own country, topic and outlet, and
-    // a label above them only repeated the masthead or made a claim about the clock.
-    el.innerHTML =
-      items.map((item, i) => storyMarkup(item, opts.lead && i === 0, opts)).join('') +
-      // One call to action per block, and it says what is behind it.
-      (opts.cta ? '<button class="home-front-all" type="button" data-home-all>' + escapeHtml(opts.cta) + ' &rarr;</button>' : '');
-    const wasHidden = el.hidden;
-    el.hidden = false;
-    return wasHidden;
-  }
-
-  // Phones: the top stories slide past one at a time in the card under the map, so the
-  // landing page stays one screen but offers more than one way in. Every slide is laid
-  // out at once, so the card is as tall as its tallest slide and never jumps (the map is
+  // The top stories slide past one at a time: in the card under the map on phones and
+  // tablets, and in the card beside it on computers, with the standfirst and two arrows
+  // (24 Dec 2026, at the owner's request; computers had a column that short windows cut
+  // off). The landing page stays one screen but offers more than one way in. Every slide
+  // is laid out at once, so the card is as tall as its tallest slide and never jumps (the map is
   // fitted once). It moves on by itself every few seconds for one round and then rests on
   // the first story (DESIGN.md: motion always stops; it used to loop for as long as the
   // page was open). A swipe, a touch, the wheel or keyboard focus stops it at once, and
@@ -8165,16 +8162,25 @@ canvas.addEventListener('click', (e) => {
   // (Dec 2026): the dots are one button that shows the next story, for phones without
   // swipe and for keyboards, and a story off the card can't be tabbed to or read out.
   const SLIDES = 6;
-  let sliderTimer = null;
-  function fillSlider(el, items) {
+  const ARROW = d => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>';
+  function fillSlider(el, items, opts = {}) {
     if (!el) return false;
-    clearInterval(sliderTimer);
-    if (!items.length) { el.innerHTML = ''; el.hidden = true; return false; }
     const n = items.length;
-    el.innerHTML = '<div class="hf-track">' +
-      items.map(item => storyMarkup(item, true, { label: n > 1 ? 'Top stories' : 'Top story', dek: false })).join('') +
+    const html = !n ? '' : '<div class="hf-track">' +
+      items.map(item => storyMarkup(item, true, { label: item.followed ? 'You follow' : n > 1 ? 'Top stories' : 'Top story', dek: !!opts.dek })).join('') +
       '</div>' +
-      (n > 1 ? '<button type="button" class="hf-dots">' + items.map((_, i) => '<i' + (i === 0 ? ' class="on"' : '') + '></i>').join('') + '</button>' : '');
+      (n > 1 ? '<button type="button" class="hf-dots">' + items.map((_, i) => '<i' + (i === 0 ? ' class="on"' : '') + '></i>').join('') + '</button>' : '') +
+      (n > 1 && opts.arrows ? '<div class="hf-arrows"><button type="button" class="hf-prev">' + ARROW('M15 5l-7 7 7 7') + '</button>' +
+        '<button type="button" class="hf-next">' + ARROW('M9 5l7 7-7 7') + '</button></div>' : '');
+    // Nothing on the card has changed (the full stories arrived behind it): leave it alone,
+    // so it never restarts in the middle of a slide.
+    if (n && el.hfHtml === html && !el.hidden) return false;
+    clearInterval(el.hfTimer);
+    clearTimeout(el.hfLand);
+    el.hfLand = 0;
+    el.hfHtml = html;
+    el.innerHTML = html;
+    if (!n) { el.hidden = true; return false; }
     const wasHidden = el.hidden;
     el.hidden = false;
     const track = el.querySelector('.hf-track');
@@ -8185,26 +8191,51 @@ canvas.addEventListener('click', (e) => {
       const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       // Right to left (the Arabic front page), scrollLeft runs from 0 down to minus.
       const sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
-      let idx = 0, stopped = false, moves = 0;
+      // Repainting the same six (a story marked read, the reader closed) keeps the reader's
+      // place, and a card they have stopped stays stopped.
+      const keys = items.map(item => item.key).join('|');
+      const was = el.hfAt && el.hfAt.keys === keys ? el.hfAt : { keys, idx: 0, stopped: false, moves: 0 };
+      el.hfAt = was;
+      let idx = was.idx, stopped = was.stopped, moves = was.moves;
       const show = i => {
         idx = i;
+        if (!el.hfLand) was.idx = i;
         dots.forEach((d, j) => d.classList.toggle('on', j === i));
         slides.forEach((s, j) => { if ('inert' in s) s.inert = j !== i; });
-        next.setAttribute('aria-label', 'Next top story (' + (i + 1) + ' of ' + n + ')');
+        const at = ' (' + (i + 1) + '/' + n + ')';
+        [next, el.querySelector('.hf-next')].forEach(b => b?.setAttribute('aria-label', mapLabel('Next top story') + at));
+        el.querySelector('.hf-prev')?.setAttribute('aria-label', mapLabel('Previous top story') + at);
       };
-      const go = i => track.scrollTo({ left: sign * i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
-      const stop = () => { stopped = true; clearInterval(sliderTimer); };
-      show(0);
+      const put = i => track.scrollTo({ left: sign * i * track.clientWidth, behavior: 'auto' });
+      // A browser short of frames can drop a smooth scroll half-way: a second later the card
+      // is put squarely on the story it was heading for.
+      const go = i => {
+        was.idx = i;
+        clearTimeout(el.hfLand);
+        el.hfLand = setTimeout(() => { el.hfLand = 0; put(i); }, 1000);
+        track.scrollTo({ left: sign * i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      // A resize or a rotated phone changes the slide's width: stay squarely on the same story.
+      if (window.ResizeObserver) new ResizeObserver(() => { if (!el.hfLand) put(idx); }).observe(track);
+      const stop = () => {
+        stopped = was.stopped = true;
+        clearInterval(el.hfTimer);
+        clearTimeout(el.hfLand);
+        el.hfLand = 0;
+      };
+      show(idx);
+      if (idx) put(idx);
       track.addEventListener('scroll', () => {
         const i = Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth));
         if (i !== idx && i >= 0 && i < n) show(i);
       }, { passive: true });
       ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(t => el.addEventListener(t, stop, { passive: true }));
-      next.addEventListener('click', () => { stop(); go((idx + 1) % n); });
-      if (!reduce) {
-        sliderTimer = setInterval(() => {
-          if (stopped || document.hidden || !track.offsetParent || track.matches(':hover')) return;
-          moves += 1;
+      [next, el.querySelector('.hf-next')].forEach(b => b?.addEventListener('click', () => { const to = (was.idx + 1) % n; stop(); go(to); }));
+      el.querySelector('.hf-prev')?.addEventListener('click', () => { const to = (was.idx + n - 1) % n; stop(); go(to); });
+      if (!reduce && !stopped) {
+        el.hfTimer = setInterval(() => {
+          if (stopped || document.hidden || !track.offsetParent || el.matches(':hover')) return;
+          moves = was.moves += 1;
           go((idx + 1) % n);
           if (moves >= n) stop();
         }, 6000);
@@ -8215,18 +8246,12 @@ canvas.addEventListener('click', (e) => {
 
   function paint() {
     const sliderItems = topStories(SLIDES);
-    const items = sliderItems.slice(0, 4);
-    if (!items.length) return;
+    if (!sliderItems.length) return;
     const fresh = newSinceLastVisit();
-    const total = Object.values(AI_BRIEFS || {}).reduce((n, list) => n + (Array.isArray(list) ? list.filter(s => s && s.headline).length : 0), 0);
-    const countries = Object.values(AI_BRIEFS || {}).filter(list => Array.isArray(list) && list.length).length;
-    const cta = fresh > 0
-      ? fresh + ' new since your last visit'
-      : 'All ' + total + ' stories from ' + countries + ' countries';
-    fill(slots.side, items, { lead: true, cta, label: 'Top story' });
+    fillSlider(slots.side, sliderItems, { dek: true, arrows: true });
     // The map lights the same countries (setMapToday), the lead first.
     try { window.dispatchEvent(new CustomEvent('asj:front-leads', { detail: sliderItems.map(it => ({ code: it.code })) })); } catch {}
-    // The phone card is one story, no dek and no button, so the landing page stays one
+    // The phone card has no standfirst and no arrows, so the landing page stays one
     // screen: the masthead's own "231 stories" entry (it turns into "N new" for a
     // returning reader, below) already leads to the rest. The map is re-fitted to the
     // space left the first time the card appears.
@@ -8249,8 +8274,6 @@ canvas.addEventListener('click', (e) => {
   }
 
   document.addEventListener('click', event => {
-    const all = event.target.closest('[data-home-all]');
-    if (all) { window.__wireOpen?.('All'); return; }
     const trigger = event.target.closest('[data-home-story]');
     if (!trigger) return;
     // Ctrl/Cmd/Shift or a middle click opens the story's page in a new tab, as any link.
@@ -8271,6 +8294,11 @@ canvas.addEventListener('click', (e) => {
   // Opening the Wire rewrites the snapshot, so the count is stale the moment the reader
   // comes back to the landing page. Repaint on the route change that brings them here.
   window.addEventListener('hashchange', paint);
+  // Following or unfollowing a country changes who leads; so does coming Back to this page
+  // from a story's own page, where the Follow button is too.
+  const followChanged = () => { paint(); renderYourDesk(); };
+  window.addEventListener('asj:watchlist-changed', followChanged);
+  window.addEventListener('pageshow', event => { if (event.persisted) followChanged(); });
 })();
 
 /* ── Lazy country data: detail outline + GIS load per country, on demand ──
@@ -8344,7 +8372,6 @@ function preloadAdjacentCountryData(countryId) {
 }
 
 /* ── Watchlist: follow countries, "Your desk" strip on the landing ────── */
-const WATCHLIST_KEY = 'asj:watchlist';
 const WATCHLIST_SEEN_KEY = 'asj:watchlist-seen:v1';
 const DESK_SIGNUP_KEY = 'asj:desk-signup:v1';
 function getWatchlist() {

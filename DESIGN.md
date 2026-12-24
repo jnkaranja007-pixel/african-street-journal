@@ -27,6 +27,11 @@ connection sees headlines before any script arrives; app.js repaints them in pla
 laptops the map and the top stories are centred as a pair, and the name scales with the
 screen's height so a 768px screen gives its height to the map.
 
+The top stories are the same six sliding stories on every screen (24 Dec 2026): one card,
+under the map below 1080px and beside it from there, where it also has the standfirst and
+two arrows. Never a column of headlines: a short window cut it off mid-line. Nothing may
+sit on the map: its key ends in the open sea west of Namibia at every size.
+
 ## Colour
 
 Two themes, light by default (since 11 Nov 2026). Colours are CSS variables on `:root` and
@@ -79,10 +84,10 @@ Two themes, light by default (since 11 Nov 2026). Colours are CSS variables on `
   Ask's steps ticking off as the desk works. A figure never counts up: until it stops it is
   a wrong number (market movers did, until 24 Dec 2026).
 - It always stops: no endless loops except the city strip, which pauses on touch. The
-  phone's top-stories card moves on by itself for one round, then rests on the first
+  top-stories card moves on by itself for one round, then rests on the first
   story; any touch or keyboard focus stops it at once.
 - A carousel follows component.gallery's checklist: an on-screen control besides
-  swiping (the dots are a "next story" button with a 30px tap area), and a slide that is
+  swiping (the dots are a "next story" button with a 30px tap area; computers add two arrows), and a slide that is
   off the card can't be tabbed to or read out (`inert`).
 - `prefers-reduced-motion`, Save-Data and slow phones get the finished state at once.
 - No video, no 3D library, no animation framework. CSS and a few lines of canvas only.
