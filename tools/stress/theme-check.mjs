@@ -119,8 +119,19 @@ for (const theme of ['light', 'dark']) {
     await pg.evaluate(() => openCountry('ke')); await wait(1500);
     for (const [i, name] of [[0, 'News'], [1, 'Signals'], [2, 'Atlas']]) {
       await pg.evaluate(i => { document.querySelector('.cv-dot[data-panel="' + i + '"]').click(); }, i); await wait(1200);
-      await pg.evaluate(() => document.querySelectorAll('#cv-panel-signals .cv-fold:not(.is-open) .cv-fold-btn').forEach(b => b.click())); await wait(400);
       await check('Kenya ' + name);
+      // On phones Signals shows one section at a time: every tab of every lens, in turn.
+      if (name !== 'Signals' || w > 720) continue;
+      let seen = 0;
+      for (const lens of ['farmers', 'investors', 'diaspora']) {
+        await pg.evaluate(l => document.querySelector('.cv-audience-tab[data-audience="' + l + '"]').click(), lens); await wait(400);
+        const tabs = await pg.evaluate(() => [...document.querySelectorAll('#cv-sig-tabs .cv-sig-tab')].map(b => b.textContent.trim()));
+        for (let t = 0; t < tabs.length; t++) {
+          await pg.evaluate(t => document.querySelectorAll('#cv-sig-tabs .cv-sig-tab')[t].click(), t); await wait(200);
+          await check('Kenya Signals ' + lens + ' ' + tabs[t]); seen++;
+        }
+      }
+      if (seen < 9) fail(tag + ': only ' + seen + ' Signals tabs to check');
     }
     await pg.evaluate(() => { const k = Object.keys(AI_BRIEFS).find(c => (AI_BRIEFS[c] || []).length); openStoryReader(AI_BRIEFS[k][0], { countryCode:k, country:k, rank:0 }, document.body); }); await wait(1200);
     await check('story reader');
