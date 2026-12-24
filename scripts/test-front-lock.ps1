@@ -1,13 +1,16 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Guards the continent and the six sliding stories: fails when an edit touched their code.
+  Guards the front page: the continent, the six sliding stories, and the phone page ending
+  at the browser's bar with no empty band. Fails when an edit touched their code.
 .DESCRIPTION
   The owner chose the front page on 24 Dec 2026: a big continent with six sliding stories
   under it. It had been changed by the way, in edits about something else, and the owner
   asked for a lock on their positions. It can still be improved: a new feature or a fix is
   recorded here on purpose (-Update), never by accident. Their positions and sizes, which
   tools/stress/site-check.mjs measures in a real browser, change only at the owner's request.
+  The band under the country strip on phones joined it the same day, once the owner had seen
+  it gone on their own phone.
 
   This compares a fingerprint of every piece that makes them (their styles, the code that
   draws the map and slides the stories, their place in index.html, the block the daily run
@@ -46,9 +49,11 @@ function Get-Between([string]$Text, [string]$From, [string]$To) {
   return $Text.Substring($a, $b - $a)
 }
 
-# Every style rule for the map, the row it stands in and the story card, with the screen
-# sizes it applies to, and the map's own colours.
-function Get-FrontStyles([string]$Css) {
+# Every style rule whose selector matches, with the screen sizes it applies to. For the map,
+# the row it stands in and the story card also the map's own colours.
+$frontCard = '\.stage\b|\.landing-|\.home-front|\.home-story|\.hf-|\.map-key|#map\b|#home-front'
+$phoneEnd = '\.ticker-wrap|\.ticker button|\.bar-floats|^main$'
+function Get-FrontStyles([string]$Css, [string]$Selectors, [switch]$Colours) {
   $css = [regex]::Replace($Css, '(?s)/\*.*?\*/', '')
   $out = New-Object System.Collections.Generic.List[string]
   $stack = New-Object System.Collections.Generic.List[string]
@@ -57,10 +62,10 @@ function Get-FrontStyles([string]$Css) {
     if ($m.Groups[2].Value -eq '{') { $stack.Add($text); continue }
     if ($stack.Count) {
       $selector = $stack[$stack.Count - 1]
-      if ([regex]::IsMatch($selector, '\.stage\b|\.landing-|\.home-front|\.home-story|\.hf-|\.map-key|#map\b|#home-front')) {
+      if ([regex]::IsMatch($selector, $Selectors)) {
         $out.Add(($stack.ToArray() -join ' { ') + ' { ' + $text + ' }')
       }
-      foreach ($c in [regex]::Matches($text, '--(?:map|front)-[a-z-]+\s*:[^;]*')) { $out.Add($selector + ' { ' + $c.Value + ' }') }
+      if ($Colours) { foreach ($c in [regex]::Matches($text, '--(?:map|front)-[a-z-]+\s*:[^;]*')) { $out.Add($selector + ' { ' + $c.Value + ' }') } }
       $stack.RemoveAt($stack.Count - 1)
     }
   }
@@ -72,11 +77,13 @@ $app = Read-Source 'app.js'
 $page = [regex]::Replace((Read-Source 'index.html'), '(?s)(<section class="home-front[^>]*>).*?(</section>)', '$1$2')
 
 $pieces = [ordered]@{
-  'styles of the continent and the story card (styles.css)' = Get-FrontStyles (Read-Source 'styles.css')
+  'styles of the continent and the story card (styles.css)' = Get-FrontStyles (Read-Source 'styles.css') $frontCard -Colours
   'how the continent is drawn and sized (app.js)'           = Get-Between $app 'const LAKES = ' 'let pendingPointerEvent'
   'how the six stories slide (app.js)'                      = Get-Between $app '  function storyMarkup(' 'const trigger = event.target.closest(''[data-home-story]'')'
   'the shapes of the 55 countries (data/app-core.js)'       = Get-Between (Read-Source 'data/app-core.js') 'window.UNITED_AFRICA_DATA.countries =' 'window.UNITED_AFRICA_DATA.countryDetail ='
   'their place on the page (index.html)'                    = Get-Between $page '<div class="landing-stage-row">' '<div class="your-desk"'
+  'phones: the page ends at the bar, no band (styles.css)'  = Get-FrontStyles (Read-Source 'styles.css') $phoneEnd
+  'phones: the page ends at the bar, no band (app.js)'      = Get-Between $app 'function floatingBarGap(' 'window.addEventListener(''resize'', fitFloatingBar)'
   'the card the daily run writes (build-home-front.ps1)'    = Get-Between (Read-Source 'scripts/build-home-front.ps1') 'function Get-HomeStory(' '$html = '
 }
 
@@ -108,10 +115,10 @@ foreach ($name in $now.Keys) {
 }
 if ($changed) {
   Write-Host ''
-  Write-Host '[front-lock] This change touches the continent or the sliding stories, which the owner guards.' -ForegroundColor Red
+  Write-Host '[front-lock] This change touches the front page as the owner locked it: the continent, the sliding stories, or the phone page ending at the browser bar.' -ForegroundColor Red
   Write-Host 'By accident? Undo that part. An improvement on purpose? Keep the positions and sizes as they'
   Write-Host 'are, show the owner a picture, then: scripts/test-front-lock.ps1 -Update -Why ''what and why''.'
   exit 1
 }
-Write-Host '[front-lock] OK - the continent and the sliding stories are untouched'
+Write-Host '[front-lock] OK - the continent, the sliding stories and the phone page''s end are untouched'
 exit 0

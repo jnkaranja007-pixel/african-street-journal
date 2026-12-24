@@ -1,5 +1,5 @@
 {
-  "why": "The owner asked for no empty band under the country strip on any phone: spare height goes above and below the continent, and the card rests on the strip",
+  "why": "The owner locked the phone page ending at the browser bar, after seeing it on their own phone; nothing else changed",
   "recorded": "2026-12-24",
   "pieces": {
     "styles of the continent and the story card (styles.css)": "84feebd2a41fb95d183fb9f73b79be57d1722280b63c29d4e9f3e052a4b19f8a",
@@ -7,6 +7,8 @@
     "how the six stories slide (app.js)": "84121594ffb15d5f6d252752a4122a5fd486d5eb32fb15f533b5d4324f53bbc9",
     "the shapes of the 55 countries (data/app-core.js)": "12e36bead96d6d4911fa912d26d1a2f64d0e482d9925723d2b9175623d391021",
     "their place on the page (index.html)": "448c6bb79f96f42cefbcb711a2a2b910d9e518c29a961d7c0d0427def2f35c1e",
+    "phones: the page ends at the bar, no band (styles.css)": "a8cc2bac71972237f3badf81da09e6af8825ff4c46ec5ef5f71c2002d6fed6ce",
+    "phones: the page ends at the bar, no band (app.js)": "1342d324fdca5b60b40c9dcdbc676617e0d2b4cb74e7b8defb554be74c0da4d3",
     "the card the daily run writes (build-home-front.ps1)": "9503716f6d18d468624883381362437a60aa3182c23a250119d59f72922ba94f"
   }
 }
