@@ -192,18 +192,27 @@ function Test-WsjDwellsOnDeaths([string[]]$Paragraphs) {
   return ($deathSentences -ge 4 -and $deathSentences * 2 -ge $sentences.Count)
 }
 
+# A headline states the news; it never asks a question. On 24 Dec 2026 DR Congo led with
+# "Kenya's neighbouring aid groups? No: Congo's South Kivu clinics emptied as fighting
+# spreads", the only question mark in 7,184 headlines. A quoted question is the speaker's.
+function Test-WsjQuestionHeadline([string]$Headline) {
+  return [bool]((Remove-WsjQuotedSpans $Headline).Contains('?'))
+}
+
 function Get-WsjStandardsIssues($Brief) {
   $parts = Get-WsjStoryParts $Brief
   $sensational = @(Get-WsjPhraseHits $parts.All $script:WSJ_SENSATIONAL)
   $graphic = @(Get-WsjPhraseHits $parts.All $script:WSJ_GRAPHIC)
   $toll = Test-WsjTollHeadline $parts.Headline $parts.All
   $dwells = Test-WsjDwellsOnDeaths $parts.Paragraphs
+  $question = Test-WsjQuestionHeadline $parts.Headline
   $issues = New-Object System.Collections.Generic.List[string]
   if ($sensational.Count) { $issues.Add('sensational words: ' + (($sensational | ForEach-Object { '"' + $_ + '"' }) -join ', ')) }
   if ($graphic.Count) { $issues.Add('graphic detail: ' + (($graphic | ForEach-Object { '"' + $_ + '"' }) -join ', ')) }
   if ($toll) { $issues.Add('headline leads with a death toll') }
   if ($dwells) { $issues.Add('dwells on casualties') }
-  return [pscustomobject]@{ Issues = $issues.ToArray(); Sensational = $sensational; Graphic = $graphic; TollHeadline = [bool]$toll; DwellsOnDeaths = [bool]$dwells }
+  if ($question) { $issues.Add('headline asks a question') }
+  return [pscustomobject]@{ Issues = $issues.ToArray(); Sensational = $sensational; Graphic = $graphic; TollHeadline = [bool]$toll; DwellsOnDeaths = [bool]$dwells; QuestionHeadline = $question }
 }
 
 # The rewrite instructions for the problems above, one line each.
@@ -217,6 +226,9 @@ function Get-WsjRepairLines($Standards) {
   }
   if ($Standards.TollHeadline) {
     $lines.Add('- The headline opens with a death toll. Lead with who acted and what changes because of the event (an inquiry, a closure, a policy, a cost), as the packet reports it. Give the toll once, in the dek or the first paragraph.')
+  }
+  if ($Standards.QuestionHeadline) {
+    $lines.Add('- The headline asks a question. State the news instead: actor, active verb, concrete result, with no question mark and no answer to yourself.')
   }
   if ($Standards.DwellsOnDeaths) {
     $lines.Add('- Most sentences count the dead. Give the toll once, attributed, and spend the rest of the story on what the packet says happens next: who responds, what it costs, what changes for the country.')

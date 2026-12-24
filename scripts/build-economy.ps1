@@ -43,10 +43,12 @@ if ($m.Success) {
   foreach ($p in $prevObj.PSObject.Properties) { $previous[$p.Name] = $p.Value }
 }
 
+# Up to this year, whichever it is: fixed at 2026, next year's figures would never be asked for.
+$thisYear = (Get-Date).ToUniversalTime().Year
 $economy = [ordered]@{}
 foreach ($iso in $ISO2) {
   Write-Host "  $iso" -ForegroundColor Yellow
-  $gdpRows = Get-Indicator $iso 'NY.GDP.MKTP.CD' '2011:2026'
+  $gdpRows = Get-Indicator $iso 'NY.GDP.MKTP.CD' "2011:$thisYear"
   $series = @($gdpRows | Where-Object { $_.value -ne $null } |
     ForEach-Object { [pscustomobject]@{ year = [int]$_.date; value = [math]::Round([double]$_.value / 1e9, 3) } } |
     Sort-Object year)
@@ -60,7 +62,7 @@ foreach ($iso in $ISO2) {
     continue
   }
   $latest = $series[-1]
-  $growthRows = Get-Indicator $iso 'NY.GDP.MKTP.KD.ZG' '2019:2026'
+  $growthRows = Get-Indicator $iso 'NY.GDP.MKTP.KD.ZG' "2019:$thisYear"
   $g = $growthRows | Where-Object { $_.value -ne $null } | Sort-Object { [int]$_.date } | Select-Object -Last 1
   $entry = [ordered]@{ gdp = $latest.value; gdpYear = $latest.year }
   if ($g) {
