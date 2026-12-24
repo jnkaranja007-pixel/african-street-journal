@@ -99,7 +99,10 @@ for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
   if ($LASTEXITCODE -ne 0) { Write-Host '[publish] Could not fetch main.'; exit 1 }
   # Drop our commit and every generated file with it. auto-briefs.json is gitignored,
   # so the run's stories survive this.
+  # The photos took the run many minutes to find, so they are carried over the reset.
+  $carry = @('data/story-photos.json', 'data/story-photos-used.json' | Where-Object { Test-Path $_ } | ForEach-Object { [pscustomobject]@{ path = $_; bytes = [IO.File]::ReadAllBytes((Resolve-Path $_).Path) } })
   git reset -q --hard origin/main
+  foreach ($f in $carry) { [IO.File]::WriteAllBytes((Join-Path (Get-Location).Path $f.path), $f.bytes) }
   if (-not (Update-OnNewMain)) { Write-Host '[publish] Could not rebuild the edition on the new main.'; exit 1 }
 
   $state = New-EditionCommit

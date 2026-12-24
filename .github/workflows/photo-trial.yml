@@ -1,0 +1,53 @@
+name: Photo trial
+
+# Runs the story photo search and its photo editor on today's stories, from scratch, and
+# publishes nothing: the choices come out as one page of pictures under "Artifacts", and the
+# log says what the editor turned down and why (24 Dec 2026). For trying out a change to
+# scripts/find-story-photos.ps1 before the daily run uses it.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Countries, two-letter codes with commas (default: all 55)'
+        required: false
+        default: ''
+      minutes:
+        description: 'Time for the search, minutes'
+        required: false
+        default: '14'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: asj-photo-trial
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Search and look
+        shell: pwsh
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ONLY: ${{ github.event.inputs.only }}
+          MINUTES: ${{ github.event.inputs.minutes || '14' }}
+        run: |
+          $try = Join-Path $env:RUNNER_TEMP 'trial'
+          New-Item -ItemType Directory -Force "$try/data" | Out-Null
+          Copy-Item data/briefs-state.json, data/story-photos-never.txt "$try/data/"
+          ./scripts/find-story-photos.ps1 -Root $try -Only "$env:ONLY" -MaxMinutes ([int]$env:MINUTES) -Review "$try/photos.html" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
+
+      - name: Keep the page of pictures
+        uses: actions/upload-artifact@v6
+        with:
+          name: photo-trial
+          path: |
+            ${{ runner.temp }}/trial/photos.html
+            ${{ runner.temp }}/trial/data/story-photos.json
+          retention-days: 7

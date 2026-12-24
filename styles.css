@@ -1908,8 +1908,8 @@ main{position:relative}
   .cv-sig-tab{flex:none;min-height:46px;padding:2px 0 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--text-muted);font:600 15px/1 var(--sans);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .cv-sig-tab[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--green-bright)}
   .cv-sig-tab:focus-visible,.cv-sig-next:focus-visible{outline:2px solid var(--green-bright);outline-offset:-2px}
-  #cv-panel-signals:not(.is-overview) .cv-glance{display:none!important}
-  #cv-panel-signals .cv-info-grid > :not(.is-shown){display:none!important}
+  #cv-panel-signals:not(.is-overview) .cv-glance:not(.is-peek){display:none!important}
+  #cv-panel-signals .cv-info-grid > :not(.is-shown):not(.is-peek){display:none!important}
   #cv-panel-signals .cv-info-grid > .is-shown{padding-top:14px!important;border-top:0!important}
   .cv-sig-next:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:18px;border:1px solid var(--rule);border-radius:12px;background:none;color:var(--text-muted);font:500 15px/1.2 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
   .cv-sig-next b{font-weight:650;color:var(--green-bright)}
@@ -2357,3 +2357,49 @@ a.ask-story{text-decoration:none}
 .skip-link:focus{top:12px}
 .skip-link--side{display:none}
 @media (min-width:1080px){.skip-link--top{display:none}.skip-link--side{display:block}}
+/* glide-v1: phones move like a good app (app.js: glide, trackSwipe, barsStepAside). The bars
+   step aside while reading down, a finger drags one page after the other, a story slides up
+   and is pulled down to close, and a photo's place is held in grey until it is there. */
+@keyframes story-sheet{from{transform:translateY(100%)}to{transform:none}}
+@keyframes story-leave{from{transform:translateY(var(--pulled,0px))}to{transform:translateY(100%)}}
+.photo--hold{aspect-ratio:16/9;border-radius:8px;border-bottom:48px solid transparent;box-sizing:content-box;background:rgba(var(--ink-rgb),.07) padding-box}
+.photo img{background:rgba(var(--ink-rgb),.07);transition:opacity 260ms ease}
+.photo img.is-coming{opacity:0}
+@media (max-width:720px){
+  #country-view{overflow-x:hidden}
+  #country-view .cv-header,#country-view .cv-dots,#cv-panel-signals .cv-sig-tabs,#story-reader .story-reader-head{transition:transform 260ms cubic-bezier(.2,.7,.2,1)}
+  #country-view.bars-away .cv-header:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
+  #country-view.bars-away .cv-dots:not(:has(:focus-visible)),#country-view.bars-away .cv-sig-tabs{transform:translate3d(0,calc(-1px * var(--bars,110)),0)}
+  #country-view.bars-away .cv-dots{pointer-events:none}
+  .cv-panel.is-peek{display:flex;position:absolute;inset-inline:0;top:0}
+  #cv-panel-signals .cv-glance.is-peek,#cv-panel-signals .cv-info-grid>.is-peek{position:absolute!important;left:0;right:0;width:auto!important}
+  #story-reader .story-reader-head{position:absolute;inset:0 0 auto;z-index:3}
+  #story-reader .story-reader-scroll,#story-reader .story-reader-peek{padding-top:59px}
+  #story-reader.bars-away .story-reader-head:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
+  #story-reader.open{animation:story-sheet 320ms cubic-bezier(.2,.8,.2,1) backwards}
+  #story-reader.is-leaving{display:flex;pointer-events:none;animation:story-leave 230ms cubic-bezier(.4,0,.8,.4) both}
+  #story-reader.is-pulled{border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
+}
+@media (prefers-reduced-motion:reduce){
+  #country-view .cv-header,#country-view .cv-dots,#cv-panel-signals .cv-sig-tabs,#story-reader .story-reader-head,.photo img{transition:none}
+  #story-reader.open{animation:none}
+}
+/* row-photos-v1: a country's stories with their own photos, as a newspaper sets them: the
+   first story's across the page, the others' beside the headline with the words running
+   round it. Clicking goes where the row goes. */
+.cv-row-photo{display:block;overflow:hidden;border-radius:10px;background:rgba(var(--ink-rgb),.07)}
+.cv-row-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 32%}
+.cv-news-row.has-photo .cv-news-summary-main{display:flow-root}
+.cv-row-photo{float:right;width:112px;height:84px;margin:3px 0 8px 14px}
+.cv-row-photo.is-portrait{width:84px;height:104px}
+.cv-news-row.is-read .cv-row-photo img{opacity:.8}
+.lang-rtl .cv-row-photo{float:left;margin:3px 14px 8px 0}
+@media (max-width:720px){
+  .cv-brief-desk>.cv-news-row.has-photo:first-of-type .cv-row-photo:not(.is-portrait){float:none;width:100%;height:auto;aspect-ratio:16/9;margin:0 0 12px;border-radius:12px}
+}
+@media (min-width:721px){
+  .cv-row-photo{width:176px;height:117px;margin:4px 0 8px 22px;border-radius:8px}
+  .cv-row-photo.is-portrait{width:104px;height:130px}
+  .lang-rtl .cv-row-photo{margin:4px 22px 8px 0}
+  .cv-news-row.has-photo .cv-news-summary{align-items:start}
+}

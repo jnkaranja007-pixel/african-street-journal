@@ -1,0 +1,127 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+  Checks how a story's photo is chosen (find-story-photos.ps1), and the list it wrote.
+.DESCRIPTION
+  No network. It loads the script's own rules and functions and gives them the cases that
+  went wrong while they were written (24 Dec 2026): tear gas beside a business survey, a
+  school race beside a stroke, a satellite image of a flood, a bank's farm visit.
+#>
+param([string]$Root = '')
+$ErrorActionPreference = 'Stop'
+if (-not $Root) { $Root = Split-Path $PSScriptRoot -Parent }
+$utf8 = New-Object Text.UTF8Encoding($false)
+$failed = 0; $checks = 0
+function Test-That([string]$What, [bool]$Ok) { $script:checks++; if (-not $Ok) { $script:failed++; Write-Host "FAIL $What" -ForegroundColor Red } }
+
+# The rules and the functions, without running the search.
+$tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'find-story-photos.ps1'), [ref]$null, [ref]$null)
+$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays'
+foreach ($st in $tree.EndBlock.Statements) {
+  if ($st -is [Management.Automation.Language.FunctionDefinitionAst]) { . ([scriptblock]::Create($st.Extent.Text)); continue }
+  if ($st -is [Management.Automation.Language.AssignmentStatementAst] -and $want -contains ([string]$st.Left.Extent.Text).TrimStart('$')) { . ([scriptblock]::Create($st.Extent.Text)) }
+}
+$usedAt = @{}; $takenLook = @{}
+foreach ($w in $want) { Test-That "the rule `$$w is still there" ($null -ne (Get-Variable $w -ValueOnly -ErrorAction SilentlyContinue)) }
+
+function Get-First([string]$Headline) {
+  $hit = $subjects | ForEach-Object { $m = [regex]::Match($Headline, $_.rx, 'IgnoreCase'); if ($m.Success) { [pscustomobject]@{ at = $m.Index; it = $_ } } } | Sort-Object at | Select-Object -First 1
+  if ($hit) { return ($hit.it.cats -split '\|')[0] }
+  return ''
+}
+Test-That 'hiring is about work, not protest' ((Get-First 'Nigerian business activity quickens but hiring slows') -eq 'Workers {0}')
+Test-That 'a policy is not the police' ((Get-First 'Party names new policy director') -notmatch 'Police')
+Test-That 'cricket is cricket' ((Get-First 'India defeats Proteas by 154 runs') -eq 'Cricket {0}')
+Test-That 'a win by runs is cricket' ((Get-First 'England weigh return after 218-run win over South Africa') -eq 'Cricket {0}')
+Test-That 'a blaze is the fire brigade' ((Get-First 'Firefighters extinguish blaze after homes burn') -eq 'Firefighting {0}')
+Test-That 'rugby is rugby' ((Get-First 'Springboks name squad') -match '^Rugby')
+Test-That 'sewerage is water' ((Get-First 'Sewerage works fail again') -eq 'Water supply {0}')
+
+foreach ($t in 'Bus crash kills 12', 'Sports presenter suffered a stroke', 'Desserts recalled after E. coli detection', 'Eleven suspected terror sponsors named') { Test-That "harm: $t" $harm.IsMatch($t) }
+foreach ($t in 'Treasury proposes 30 June deadline', 'Party names policy director', 'Growth continues for seventh month') { Test-That "not harm: $t" (-not $harm.IsMatch($t)) }
+Test-That 'a sports ground is not a calm place' (-not $calm.IsMatch('Athletics {0}|Running {0}|Sports venues {0}'))
+Test-That 'a hospital is' $calm.IsMatch('Hospitals {0}|Health {0}')
+
+function New-Photo([string]$Title, [int]$Year = 2024, [int]$W = 4000, [int]$H = 2667, [bool]$Direct = $false, [string]$About = '', [string]$From = 'Banks of Kenya') {
+  return [pscustomobject]@{ title = $Title; year = $Year; w = $W; h = $H; mark = (Get-Mark $Title); about = $About; cats = ''; prize = ''; direct = $Direct; credit = 'A'; from = $From }
+}
+$bank = 'bank', 'money'
+$none = @()
+Test-That 'a bank photo must show a bank' ((Measure-Photo (New-Photo 'Agri-Recovery visit') $none $bank $false $false $true '') -lt 0)
+Test-That 'one that says so is taken' ((Measure-Photo (New-Photo 'Equity Bank branch in Nyeri') $none $bank $false $false $true '') -gt 0)
+Test-That 'one in the subject''s own collection is taken' ((Measure-Photo (New-Photo 'IMAGES-3451' -Direct $true) $none $bank $false $false $true '') -gt 0)
+Test-That 'a loose collection goes by the title alone' ((Measure-Photo (New-Photo 'Dept of Refugee Affairs' -About 'A bank nearby' -From 'Economy of Kenya') $none $bank $false $false $true '') -lt 0)
+Test-That 'a small one is not' ((Measure-Photo (New-Photo 'Bank branch' -W 1200 -H 800) $none $bank $false $false $true '') -lt 0)
+Test-That 'an upright view is not' ((Measure-Photo (New-Photo 'Bank branch' -W 2000 -H 3000) $none $bank $false $false $true '') -lt 0)
+Test-That 'a face must be the named one' ((Measure-Photo (New-Photo 'Visit of Ursula von der Leyen') $none $none $false $true $false 'Tinubu') -lt 0)
+Test-That 'and is taken when it is' ((Measure-Photo (New-Photo 'Bola Tinubu in Abuja') $none $none $false $true $false 'Tinubu') -gt 0)
+Test-That 'no party beside a tragedy' ((Measure-Photo (New-Photo 'Street festival' -Direct $true) $none $none $true $false $true '') -lt 0)
+# What 211 photos judged by eye taught (24 Dec 2026).
+Test-That 'training people is not a railway' ((Get-First 'Ivory Coast trains nearly 80 young people') -notmatch '^Rail')
+Test-That 'a commuter train is' ((Get-First 'Commuter train returns to Durban') -match '^Rail')
+Test-That 'a railway is' ((Get-First 'Railway to the coast opens') -match '^Rail')
+Test-That 'a mineral lick is not a mine' ((Get-First 'Massingir uses mineral salt blocks to supplement livestock') -match '^Livestock')
+Test-That 'any building will not do for politics' (-not @($subjects | Where-Object { $_.cats -match '(^|\|)(Buildings|Streets|Rivers|Landscapes|People|Children|Money) \{' -and $_.cats -notmatch '^(Roads|Road transport|Water)' }).Count)
+Test-That 'no child beside a story' ((Measure-Photo (New-Photo 'Enfants a la ferme' -Direct $true) $none $bank $false $false $true '') -lt 0)
+Test-That 'a children''s hospital is a hospital' ((Measure-Photo (New-Photo 'Shoe4Africa_Public_Children''s_Hospital' -Direct $true) $none $bank $false $false $true '') -gt 0)
+Test-That 'the police football club is not the police' ((Measure-Photo (New-Photo 'NEC_FC_VS_POLICE_FC_03' -Direct $true -From 'Uganda Police FC') $none ('police', 'station') $false $false $true '') -lt 0)
+Test-That 'football is for football' ((Measure-Photo (New-Photo 'Football match in Accra' -Direct $true) $none ('football', 'stadium') $false $false $true '') -gt 0)
+Test-That 'a named face comes alone' ((Measure-Photo (New-Photo 'Vladimir_Putin_with_Patrick_Herminie') $none $none $false $true $false 'Herminie') -lt 0)
+Test-That 'also in French' ((Measure-Photo (New-Photo 'Tanguy_en_compagnie_du_Prof_Touadera') $none $none $false $true $false 'Touadera') -lt 0)
+Test-That 'the IMF is its building' ($seat.IsMatch('International_Monetary_Fund_(IMF)_Building') -and -not $seat.IsMatch('PBBM_strengthens_partnership_with_World_Food_Programme'))
+Test-That 'a town is a view of it' ($cityView.IsMatch('Skyline of Juba') -and -not $cityView.IsMatch('Rain_5'))
+# Nobody a story does not name (24 Dec 2026).
+Test-That 'no lawyer beside an abuse case' ((Measure-Photo (New-Photo 'Dr.M.Mahran' -Direct $true -From 'Lawyers from Egypt') $none $none $true $false $false '') -lt 0)
+Test-That 'no ministers on an obituary' ((Measure-Photo (New-Photo 'UK Minister meets Cabinet Secretary at the Ministry of Interior' -Direct $true) $none $none $true $false $false '') -lt 0)
+Test-That 'no officers beside a shooting' ((Measure-Photo (New-Photo 'Metro officers and car' -Direct $true -From 'Police of South Africa') $none $none $true $false $false '') -lt 0)
+Test-That 'a farmer may stand for farming' ((Measure-Photo (New-Photo 'Eteya cabbage farmer' -Direct $true -From 'Agriculture in Ethiopia') $none @('farm') $false $false $true '') -gt 0)
+Test-That 'a bank''s guests are not the bank' ((Measure-Photo (New-Photo 'Banga Khullar') $none $none $false $false $false '' @('World Bank Group')) -lt 0)
+Test-That 'a plaque in Italy is not the canal' $notNews.IsMatch('Fiera di Primiero - Targa centenario canale di Suez')
+Test-That 'its own building is' ((Measure-Photo (New-Photo 'SmartVillageEgyptPost') $none $none $false $false $false '' @('Egypt Post')) -gt 0)
+Test-That 'homes burning is harm' $harm.IsMatch('Firefighters extinguish blaze after homes burn')
+$again = New-Photo 'Equity Bank branch in Nyeri'; $usedAt[$again.mark] = $true
+Test-That 'a photo is not used twice' ((Measure-Photo $again $none $bank $false $false $true '') -lt 0)
+foreach ($t in 'Disastrous floods (Copernicus)', 'Atelier OpenStreetMap', 'Map of Kenya', 'Wiki Loves Africa meetup', 'Coat of arms') { Test-That "never: $t" $notNews.IsMatch($t) }
+foreach ($t in 'Mombasa Road at dusk', 'Cotonou traffic', 'Kenya National Assembly') { Test-That "allowed: $t" (-not $notNews.IsMatch($t)) }
+foreach ($t in 'CC BY-SA 4.0', 'CC BY 2.0', 'CC0', 'Public domain') { Test-That "free: $t" $freeLicence.IsMatch($t) }
+foreach ($t in 'CC BY-NC 2.0', 'CC BY-ND 4.0', 'Fair use', 'All rights reserved', 'GFDL') { Test-That "not free enough: $t" (-not $freeLicence.IsMatch($t)) }
+
+# The photo editor: a model that is used up gives way to the next, and an answer with words
+# around its JSON is still read.
+$script:eye = 0; $Agent = 'test'; $askedEyes = New-Object System.Collections.Generic.List[string]; $sawPictures = 0
+function Start-Sleep { }
+function Invoke-WebRequest {
+  param($Uri, $Method, $Headers, $ContentType, $Body, $TimeoutSec, $UserAgent, [switch]$UseBasicParsing)
+  if ([string]$Uri -like '*wikimedia*') { return [pscustomobject]@{ RawContentStream = $null; Content = [byte[]](1, 2, 3) } }
+  $q = $utf8.GetString($Body) | ConvertFrom-Json
+  $askedEyes.Add([string]$q.model)
+  $script:sawPictures = @($q.messages[1].content | Where-Object { $_.type -eq 'image_url' }).Count
+  if ($q.model -eq $eyes[0]) { throw 'HTTP 429: requests per day limit exceeded' }
+  return [pscustomobject]@{ RawContentStream = $null; Content = '{"choices":[{"message":{"content":"Here: {\"photos\":[{\"n\":1,\"ok\":true,\"why\":\"fits\"},{\"n\":2,\"ok\":false,\"why\":\"blurred\"}]}"}}]}' }
+}
+$two = @(1..2 | ForEach-Object { [pscustomobject]@{ headline = 'A bank opens'; dek = 'In Nyeri.'; pick = [pscustomobject]@{ url = 'https://thumb.wikimedia.org/x/960px-a.jpg'; subject = 'Banks of Kenya'; year = 2024 } } })
+$v = @(Get-Verdicts $two 'key')
+Remove-Item function:Start-Sleep, function:Invoke-WebRequest
+Test-That 'the photo editor sees both pictures' ($sawPictures -eq 2)
+Test-That 'a used-up model gives way to the next' ($askedEyes.Count -eq 2 -and $askedEyes[1] -eq $eyes[1])
+Test-That 'its no is read as a no' ($v.Count -eq 2 -and $v[0].ok -eq $true -and $v[1].ok -eq $false)
+
+# The list itself.
+$path = Join-Path $Root 'data/story-photos.json'
+if (Test-Path $path) {
+  $seen = @{}
+  $list = [IO.File]::ReadAllText($path, $utf8) | ConvertFrom-Json
+  foreach ($e in $list.PSObject.Properties) {
+    $p = $e.Value
+    Test-That "$($e.Name): from Wikimedia" ([string]$p.url -match '^https://(?:upload|thumb)\.wikimedia\.org/\S+/960px-' -and [string]$p.source -match '^https://commons\.wikimedia\.org/')
+    Test-That "$($e.Name): credited, with a free licence" ([bool]$p.credit -and $freeLicence.IsMatch([string]$p.license))
+    Test-That "$($e.Name): recent" ([int]$p.year -ge 2012 -and [int]$p.year -le (Get-Date).Year)
+    Test-That "$($e.Name): says what it shows" ([string]$p.subject -match '[A-Za-z]{3}')
+    Test-That "$($e.Name): its own photo" (-not $seen.ContainsKey([string]$p.source))
+    $seen[[string]$p.source] = $true
+  }
+  Write-Host "[test-story-photos] $($seen.Count) photos listed, no two alike."
+}
+if ($failed) { Write-Host "[test-story-photos] $failed of $checks checks failed." -ForegroundColor Red; exit 1 }
+Write-Host "[test-story-photos] $checks checks passed."
+exit 0

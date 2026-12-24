@@ -310,6 +310,20 @@ jobs:
         shell: pwsh
         run: ./scripts/update-fx-history.ps1
 
+      # Every story its own recent, free photo from Wikimedia Commons (24 Dec 2026). No model
+      # and nothing to pay. It never holds the edition up: it stops at its time limit, and a
+      # story without one keeps a picture from the paper's own album.
+      - name: Find each story's photo
+        if: steps.guard.outputs.stale == 'true'
+        continue-on-error: true
+        timeout-minutes: 28
+        shell: pwsh
+        env:
+          # A free Google model looks at each photo before it is used. One it could not get
+          # to is left out, unless the story names what it shows.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: ./scripts/find-story-photos.ps1 -MaxMinutes 14 -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
+
       - name: Rebuild crawlable pages and sitemap
         if: steps.guard.outputs.stale == 'true'
         shell: pwsh
