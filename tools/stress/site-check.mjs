@@ -58,7 +58,11 @@ const FRONT_FITS = () => {
   const hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const slides = document.querySelectorAll('#home-front-side .hf-track > .home-story').length;
   if (slides !== 6) bad.push(slides + ' sliding stories, not 6');
-  if (card.top < row.top || card.bottom > row.bottom) bad.push('the story card is cut off');
+  const name = box('.title-block h1');
+  if (!name || name.height < 20 || name.top < 0) bad.push('the name of the paper is missing');
+  if (map.height < 500 || map.height < Math.min(innerHeight * 0.7, 1000)) bad.push('the continent is only ' + Math.round(map.height) + 'px tall');
+  if (card.top < map.bottom) bad.push('the story card is not under the continent');
+  if (card.top < row.top || card.bottom > row.bottom + 1) bad.push('the story card is cut off');
   if (card.bottom > strip.top || card.top < label.bottom) bad.push('the story card overlaps the page');
   if (hits(card, map) || hits(card, key)) bad.push('the story card overlaps the map');
   if (key.left < 0 || key.bottom > strip.top) bad.push('the map key runs off the page');
@@ -69,7 +73,12 @@ const FRONT_FITS = () => {
     if (p[3] > 200 && p[1] > p[0] + 15 && p[1] > p[2] + 15) land++;
   }
   if (land) bad.push('the map key sits on the map');
-  if (document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth) bad.push('the page is bigger than the window');
+  if (document.documentElement.scrollWidth > innerWidth) bad.push('the page is wider than the window');
+  // The page scrolls, and its end shows the stories and the country strip, whole.
+  scrollTo(0, 1e6);
+  const end = box('#home-front-side'), foot = box('.ticker-wrap');
+  if (end.top < 0 || end.bottom > innerHeight || foot.bottom > innerHeight + 1) bad.push('scrolling does not reach the stories');
+  scrollTo(0, 0);
   return bad;
 };
 
@@ -85,14 +94,14 @@ for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 
   hit.bad.forEach(b => fail(tag + ' ' + b));
   const lb = await pg.evaluate(LABELS); if (lb.n < 5) fail(tag + ' island tags missing'); lb.bad.forEach(b => fail(tag + ' ' + b));
   if (lb.overflow) fail(tag + ' horizontal overflow');
-  // Today's news on the landing screen: the sliding top stories under the map below
-  // 1080px, beside it from 1080px. A phone's landing page stays one screen.
+  // Today's news on the landing screen: the sliding top stories under the map, in a wider
+  // card from 1080px. A phone's landing page stays one screen; a computer's scrolls.
   const front = await pg.evaluate(() => {
     const shown = id => { const el = document.getElementById(id); return !!el && !el.hidden && el.offsetParent !== null && !!el.querySelector('.home-story'); };
     return { top: shown('home-front-top'), side: shown('home-front-side'), tall: document.documentElement.scrollHeight - innerHeight };
   });
   if (w < 1080 && !front.top) fail(tag + ' no top story under the map');
-  if (w >= 1080 && !front.side) fail(tag + ' no top stories beside the map');
+  if (w >= 1080 && !front.side) fail(tag + ' no top stories under the map');
   if (w <= 640 && h >= 560 && front.tall > 1) fail(tag + ' landing page is ' + front.tall + 'px taller than the screen');
   if (w === 390) {
     const ids = await pg.evaluate(() => paths.map(p => p.id));
@@ -123,16 +132,71 @@ for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 
   errs.forEach(e => fail(tag + ' page error: ' + e));
   await ctx.close();
 }
-// Computers, short windows included (a laptop at 150% leaves about 1273x551): six sliding
-// stories, nothing cut off, and nothing on top of the map, the card or the page's name. On
-// 24 Dec 2026 the owner found a story sliced in half and the map key printed on South Africa.
-for (const [w, h] of [[1090, 620], [1273, 551], [1366, 650], [1440, 900], [1920, 1000]]) {
+// Computers, short windows included (a laptop at 150% leaves about 1273x551): a big
+// continent with six sliding stories under it (the owner's layout), nothing cut off, and
+// nothing on top of the map, the card or the page's name, which must be there at any
+// height. On 24 Dec 2026 the owner found a story sliced in half and the map key printed on
+// South Africa.
+for (const [w, h] of [[1200, 500], [1090, 620], [1273, 551], [1366, 650], [1440, 900], [1920, 1000]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
   const pg = await ctx.newPage();
   await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
   const bad = await pg.evaluate(FRONT_FITS);
   bad.forEach(b => fail(w + 'x' + h + ' front page: ' + b));
+  // Locked by the owner (CLAUDE.md): the exact size, so that an edit to something else
+  // cannot shrink the continent little by little.
+  const want = Math.min(1040, Math.max(520, h - 222));
+  const got = await pg.evaluate(() => document.getElementById('map').getBoundingClientRect().width);
+  if (Math.abs(got - want) > 4) fail(w + 'x' + h + ' front page: the continent is ' + Math.round(got) + 'px wide, not ' + want + ' (locked by the owner, see CLAUDE.md)');
+  await ctx.close();
+}
+// The same lock on a phone and a tablet: the continent as wide as the screen allows, the six
+// sliding stories right under it, and the page still one screen.
+for (const [w, h, least] of [[390, 844, 420], [768, 1024, 600]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: true });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  const pg = await ctx.newPage();
+  await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
+  const got = await pg.evaluate(() => {
+    const map = document.getElementById('map').getBoundingClientRect(), stage = document.querySelector('.stage').getBoundingClientRect();
+    const card = document.getElementById('home-front-top').getBoundingClientRect();
+    return { map: Math.round(map.width), slides: document.querySelectorAll('#home-front-top .hf-track > .home-story').length,
+      under: card.top >= stage.bottom - 1 && card.height > 40, tall: document.documentElement.scrollHeight - innerHeight };
+  });
+  if (got.map < least || got.slides !== 6 || !got.under || got.tall > 1) fail(w + 'x' + h + ' front page changed (locked by the owner, see CLAUDE.md): ' + JSON.stringify(got));
+  await ctx.close();
+}
+// The country strip ends right at the browser's bar on every phone (24 Dec 2026). iPhone
+// Safari's bar floats 16px below the space it gives a page, so there the page goes on to it.
+for (const [name, tail, gap] of [['Safari', 'Version/26.1 Mobile/15E148 Safari/604.1', 16], ['Chrome', 'CriOS/143.0.0.0 Mobile/15E148 Safari/604.1', 0]]) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 699 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ' + tail });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  const pg = await ctx.newPage();
+  await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
+  const got = await pg.evaluate(() => {
+    const box = q => document.querySelector(q).getBoundingClientRect();
+    const strip = box('.ticker-wrap'), name = box('.ticker .tk-name'), card = box('#home-front-top'), ask = box('.ask-fab');
+    return { below: Math.round(strip.bottom - innerHeight), under: Math.round(strip.bottom - name.bottom), above: Math.round(strip.top - card.bottom),
+      covers: ask.bottom > card.top && ask.top < card.bottom };
+  });
+  if (got.below !== gap || got.under > 11 || got.above > 8 || got.covers) fail('iPhone ' + name + ': the strip does not meet the browser bar: ' + JSON.stringify(got));
+  await ctx.close();
+}
+// A country's stories fill the page at any width. From 641 to 720px (small tablets, unfolded
+// phones) neither the phone rules nor the wide ones applied, and until 24 Dec 2026 every
+// headline there stood in a column 34px wide.
+{
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 900 } });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  const pg = await ctx.newPage();
+  await pg.goto(BASE + '#/ke/news', { waitUntil: 'load' }); await pg.waitForTimeout(3800);
+  for (const w of [360, 600, 641, 690, 720, 721, 900, 1280]) {
+    await pg.setViewportSize({ width: w, height: 900 }); await pg.waitForTimeout(250);
+    const got = await pg.evaluate(() => Math.round(document.querySelector('#cv-cards .cv-news-summary-main')?.getBoundingClientRect().width || 0));
+    if (got < Math.min(w * 0.6, 600)) fail(w + 'px wide: a country\'s headlines have only ' + got + 'px');
+  }
   await ctx.close();
 }
 // The Follow button says a country's stories will lead the reader's front page. Until

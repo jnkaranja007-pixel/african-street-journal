@@ -10,19 +10,19 @@
 <meta name="robots" content="noindex"/>
 <title>Headlines feed | The African Street Journal</title>
 <style>
-body{margin:0;background:#131313;color:#e8e6e3;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:#f5f2eb;color:#1c1b19;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 .wrap{max-width:720px;margin:0 auto;padding:28px 16px 64px}
-.top a{color:#8f8a83;text-decoration:none;font-weight:600;font-size:14px}
+.top a{color:#686259;text-decoration:none;font-weight:600;font-size:14px}
 h1{font:700 30px/1.15 Georgia,"Times New Roman",serif;margin:18px 0 10px}
-.note{color:#a8a39d;margin:0 0 8px}
-.note a{color:#66bb6a}
-code{font:14px/1.4 ui-monospace,Consolas,monospace;color:#e8e6e3;word-break:break-all}
+.note{color:#47433d;margin:0 0 8px}
+.note a{color:#276b2b}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;color:#1c1b19;word-break:break-all}
 ol{list-style:none;padding:0;margin:24px 0 0}
-li{padding:14px 0;border-bottom:1px solid #2a2a2a}
-li a{color:#e8e6e3;text-decoration:none;font-weight:650;font-size:17px;line-height:1.4}
-li a:hover,li a:focus-visible{color:#66bb6a}
-li p{margin:4px 0 0;color:#a8a39d;font-size:15px}
-li small{display:block;margin-top:4px;color:#8f8a83;font-size:13px}
+li{padding:14px 0;border-bottom:1px solid #d9d2c5}
+li a{color:#1c1b19;text-decoration:none;font-weight:650;font-size:17px;line-height:1.4}
+li a:hover,li a:focus-visible{color:#276b2b}
+li p{margin:4px 0 0;color:#47433d;font-size:15px}
+li small{display:block;margin-top:4px;color:#686259;font-size:13px}
 </style>
 </head>
 <body>

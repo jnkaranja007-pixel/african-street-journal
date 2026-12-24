@@ -9,24 +9,24 @@ on:
     paths:
       - '.github/workflows/**'
       - 'scripts/**'
-      - 'app.js'
-      - 'selftest.js'
       - '*.js'
       - '*.html'
-      - 'index.html'
-      - 'styles.css'
+      - '*.css'
+      - 'manifest.json'
+      - 'feed.xsl'
+      - 'markets/**'
       - 'data/**'
       - 'tools/stress/**'
   pull_request:
     paths:
       - '.github/workflows/**'
       - 'scripts/**'
-      - 'app.js'
-      - 'selftest.js'
       - '*.js'
       - '*.html'
-      - 'index.html'
-      - 'styles.css'
+      - '*.css'
+      - 'manifest.json'
+      - 'feed.xsl'
+      - 'markets/**'
       - 'data/**'
       - 'tools/stress/**'
   workflow_dispatch: {}
@@ -41,11 +41,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: Browser script parses
+      - name: Browser scripts parse
         shell: pwsh
         run: |
-          node --check app.js;      if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node --check selftest.js
+          # Every script a page loads, not only app.js: a slip in sw.js or info-panel.js
+          # breaks the site just the same.
+          foreach ($f in @(Get-ChildItem -File -Filter '*.js') + @(Get-ChildItem markets -File -Filter '*.js')) {
+            node --check $f.FullName; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            Write-Host "OK   $($f.Name)"
+          }
+
+      - name: The continent and the sliding stories are untouched
+        shell: pwsh
+        # Guarded for the owner since 24 Dec 2026 (CLAUDE.md): no edit about something else
+        # may touch them. An improvement made on purpose is recorded in front-lock.json.
+        run: ./scripts/test-front-lock.ps1
 
       - name: Workflow PowerShell parses
         shell: pwsh
@@ -81,6 +91,7 @@ jobs:
           ./scripts/test-story-case.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-fx-history.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-lang-script.ps1;      if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-publication-gate.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # Built pages belong to the desk and are checked as it builds them.
           ./scripts/test-static-pages.ps1 -UnitOnly
 
@@ -164,7 +175,8 @@ jobs:
     # stand-in model on 127.0.0.1 (no key, no network). Clean drafts, style rewrites,
     # off-country drops, capped speculative lens scores and the fact-checked fallback.
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The harness itself takes 9 to 10 minutes, so a limit of 10 failed sound changes.
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v5

@@ -53,7 +53,8 @@ The story cache avoids paying again when an evidence packet has not changed.
 
 ## Automation
 
-`.github/workflows/update-news.yml` runs at 05:00 UTC. It fails loudly when the
+`.github/workflows/update-news.yml` runs at 01:40 UTC, with a second
+try at 02:40 that stops at once when the first one published. It fails loudly when the
 OpenRouter secret is absent, when a requested country does not produce a complete
 desk, when full-run freshness falls below 50 countries, or when a citation is dead.
 Only a verified edition is committed and pushed.

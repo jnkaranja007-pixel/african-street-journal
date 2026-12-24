@@ -194,7 +194,7 @@ $lines.Add('# Archive audit: the Wall Street Journal bar, through an African len
 $lines.Add('')
 $lines.Add("Run $((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm')) UTC by scripts/audit-wsj-archive.ps1. Rule: Test-WsjArchiveKeep in scripts/wsj-standards.ps1.")
 $lines.Add('')
-$lines.Add("- Stories read: $($all.Count) (27 archived editions, today's edition, and story pages older than the archive)")
+$lines.Add("- Stories read: $($all.Count) ($($archiveFiles.Count) archived editions, today's edition, and story pages older than the archive)")
 $lines.Add("- Withdrawn: $($out.Count) ($([Math]::Round(100.0 * $out.Count / [Math]::Max(1, $all.Count), 1))%)$(if (-not $Apply) { ' - report only, nothing changed' })")
 $lines.Add("- Kept as conflict (war, insurgency, coup, epidemic, disaster): $(@($all | Where-Object { $_.keep -and $_.class -eq 'conflict' }).Count)")
 $lines.Add("- Kept as harm with a policy or economic consequence: $(@($all | Where-Object { $_.keep -and $_.class -eq 'consequence' }).Count)")

@@ -35,7 +35,8 @@ Every figure carries its provenance, and the app never pretends to know more tha
 | Exchange rates | open.er-api.com, with the "as of" date displayed |
 | Weather | Open-Meteo |
 | Remittances | World Bank / KNOMAD |
-| Relief shading, crop windows | Labeled *stylized* and *indicative* — they are illustrative, not survey data |
+| Relief shading | Shaded from real elevation data (Mapzen Terrain Tiles on AWS) |
+| Crop windows | Labeled *indicative* — a general guide, not survey data |
 
 A country without a complete five-story desk shows its **region's wire** rather than a dead end.
 Nothing is invented to fill a gap.
@@ -44,7 +45,7 @@ Nothing is invented to fill a gap.
 
 | Schedule | Job |
 |---|---|
-| Daily, 05:00 UTC | Desk ranks six candidates, writes five on-site stories, validates, commits, redeploys |
+| Daily, 01:40 UTC (retry 02:40) | Desk ranks six candidates, writes five on-site stories, validates, commits, redeploys |
 | Monthly, 3rd | World Bank economy layer refreshed |
 
 A **publication gate** (`scripts/validate-briefs.ps1`) runs before every commit and rejects

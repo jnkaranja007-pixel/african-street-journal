@@ -39,20 +39,23 @@ async function runSelfTest() {
 
   // --- the front page on the landing screen -------------------------------------
   {
-    add('landing: the home screen is a single screen (no below-hero stories block)',
-        !document.getElementById('home-front-mobile'), 'headlines live in the Wire and country views');
-    const titles = [...document.querySelectorAll('#home-front-mobile .home-story-title')]
-      .map(el => el.textContent.trim());
-    add('landing: no headline appears twice', new Set(titles).size === titles.length, titles.length + ' shown');
+    // The two cards hold the same six stories: #home-front-side on computers, under the
+    // map, and #home-front-top on phones and tablets. These checks used to look for blocks
+    // that left the page in December 2026, so they passed whatever it showed.
+    const slidesIn = id => [...document.querySelectorAll('#' + id + ' .home-story-title')].map(el => el.textContent.trim());
+    const titles = slidesIn('home-front-side');
+    const phoneTitles = slidesIn('home-front-top');
+    add('landing: six sliding top stories, on computers and on phones', titles.length === 6 && phoneTitles.length === 6,
+        titles.length + ' and ' + phoneTitles.length);
+    add('landing: no headline appears twice', titles.length > 0 && new Set(titles).size === titles.length, titles.length + ' shown');
     // A daily cannot lead on a story from a previous edition while a current one exists.
     // Measured from the edition, not the clock (isBeforeEdition): after midnight UTC the
     // clock test called the 28 October lead stale and the paper led on a bail hearing.
-    const leadEl = document.querySelector('.home-story--lead .home-story-title');
-    const leadTitle = leadEl ? leadEl.textContent.trim() : '';
+    const leadTitle = titles[0] || '';
     const lead = Object.values(AI_BRIEFS || {}).flat().find(s => s && s.headline === leadTitle);
     const anyFresh = Object.values(AI_BRIEFS || {}).flat().some(s => s && s.published && !isBeforeEdition(s.published));
     add('landing: the lead story is from a current edition',
-        !lead || !anyFresh || !isBeforeEdition(lead.published || ''),
+        !!lead && (!anyFresh || !isBeforeEdition(lead.published || '')),
         leadTitle + ' @ ' + (lead ? lead.published : 'unknown'));
     // The two-day clock rule, at 01:38 UTC on the 29th, failed a story from the 27th
     // while the 28th's edition was still the current one.
@@ -370,6 +373,24 @@ async function runSelfTest() {
     );
     add('mobile dossier starts compact with sections above content', mobileDossierLayoutOk,
       mobileDossierMedia.matches ? Math.round(sectionTabsRect?.bottom || 0) + '/' + Math.round(carouselRect?.top || 0) : 'desktop skipped');
+    {
+      // iPhone Safari's floating bar gets the page down to it; every other browser stays as it is.
+      const iphone = tail => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ' + tail;
+      const safari = iphone('Version/26.1 Mobile/15E148 Safari/604.1');
+      const cases = [
+        ['iPhone 13', 16, safari, false, 390, 844, 699], ['iPhone 13 mini', 16, safari, false, 375, 812, 664],
+        ['iPhone 16 Pro', 16, safari, false, 402, 874, 714], ['iPhone 16 Pro Max', 16, safari, false, 440, 956, 796],
+        ['bar at the top', 0, safari, false, 390, 844, 640], ['no home indicator', 0, safari, false, 375, 667, 553],
+        ['on its side', 0, safari, false, 844, 390, 240], ['installed app', 0, safari, true, 390, 844, 699],
+        ['older Safari', 0, iphone('Version/18.6 Mobile/15E148 Safari/604.1'), false, 390, 844, 699],
+        ['Chrome on iPhone', 0, iphone('CriOS/143.0.0.0 Mobile/15E148 Safari/604.1'), false, 390, 844, 699],
+        ['Edge on iPhone', 0, iphone('Version/26.0 EdgiOS/143.0 Mobile/15E148 Safari/605.1.15'), false, 390, 844, 699],
+        ['Instagram', 0, iphone('Mobile/15E148 Instagram 400.0'), false, 390, 844, 699],
+        ['Android', 0, 'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36', false, 412, 915, 770]
+      ];
+      const wrong = cases.filter(c => floatingBarGap(...c.slice(2)) !== c[1]).map(c => c[0]);
+      add('phones: the page reaches the browser bar, whatever the browser', !wrong.length, wrong.join(', '));
+    }
     add('a11y: ticker clones skip keyboard', !document.querySelector('.ticker-segment[aria-hidden="true"] button:not([tabindex="-1"])'));
     // A tab other than the current lens, so the check below can tell if it leaked.
     audienceSelect.value = originalStoryLens === 'diaspora' ? 'farmers' : 'diaspora';
@@ -433,11 +454,16 @@ async function runSelfTest() {
     add('smoke: city ticker resumes after country close',
       !tickerAnimation || (tickerAnimation.playState === 'running' && (!framesRendered || tickerTimeAfterClose > tickerTimeBeforeClose + 80)),
       tickerAnimation ? tickerAnimation.playState + ' ' + Math.round(tickerTimeBeforeClose) + '->' + Math.round(tickerTimeAfterClose) + (framesRendered ? '' : ' (page not painting)') : 'reduced motion');
-    openCountry('bw'); // a briefless country must show real wire stories (or the Country File fallback), never a dead end
+    // The thinnest desk of the day, never a dead end: its own stories when it has any (every
+    // country has had at least one since late 2026), else the region's wire or the Country File.
+    const thin = Object.keys(COUNTRY_INFO).sort((a, b) => (AI_BRIEFS[a] || []).length - (AI_BRIEFS[b] || []).length)[0];
+    const own = (AI_BRIEFS[thin] || []).length;
+    openCountry(thin);
     await new Promise(r => setTimeout(r, 900));
     const wireRows = document.querySelectorAll('#cv-cards .cv-news-row').length;
     const fileRows = document.querySelectorAll('#cv-cards .cv-df-row').length;
-    add('smoke: briefless country News shows wire or file', wireRows >= 2 || fileRows >= 3, wireRows + ' wire rows, ' + fileRows + ' file rows');
+    add('smoke: the country with the fewest stories is not a dead end', own ? wireRows >= own : (wireRows >= 2 || fileRows >= 3),
+        thin + ': ' + own + ' of its own, ' + wireRows + ' story rows, ' + fileRows + ' file rows');
     closeCountry();
     window.__wireOpen('All');
     await new Promise(r => setTimeout(r, 260));

@@ -1,0 +1,12 @@
+{
+  "why": "The owner asked for no empty band under the country strip on any phone: spare height goes above and below the continent, and the card rests on the strip",
+  "recorded": "2026-12-24",
+  "pieces": {
+    "styles of the continent and the story card (styles.css)": "84feebd2a41fb95d183fb9f73b79be57d1722280b63c29d4e9f3e052a4b19f8a",
+    "how the continent is drawn and sized (app.js)": "f9c20d7e18f20cd4aded1da3992dfa4b747ced95a359e680cf3be7a02c4ae7fc",
+    "how the six stories slide (app.js)": "84121594ffb15d5f6d252752a4122a5fd486d5eb32fb15f533b5d4324f53bbc9",
+    "the shapes of the 55 countries (data/app-core.js)": "12e36bead96d6d4911fa912d26d1a2f64d0e482d9925723d2b9175623d391021",
+    "their place on the page (index.html)": "448c6bb79f96f42cefbcb711a2a2b910d9e518c29a961d7c0d0427def2f35c1e",
+    "the card the daily run writes (build-home-front.ps1)": "9503716f6d18d468624883381362437a60aa3182c23a250119d59f72922ba94f"
+  }
+}

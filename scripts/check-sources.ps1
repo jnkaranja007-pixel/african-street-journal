@@ -50,7 +50,6 @@ param(
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 [Net.ServicePointManager]::DefaultConnectionLimit = 8
-# Diagnostic only: several outlets have misconfigured chains and a TLS warning should
 # There used to be a global certificate-validation override here, set to a ScriptBlock,
 # so that an outlet with a misconfigured chain was not reported as a closed paper.
 #

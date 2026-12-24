@@ -28,6 +28,8 @@
   --map-sea:rgba(120,150,128,.16);--map-lake:#f5f2eb;--map-tag:rgba(52,72,56,.85);
 }
 body{margin:0;height:100vh;height:100svh;background:var(--bg);color:var(--text);font:14px/1.5 var(--sans);display:flex;flex-direction:column;align-items:center;overflow:hidden}
+/* A country, a story or the Wire open on top (app.js sets this on body): the page behind stays put. */
+html:has(> body[style*="overflow: hidden"]){overflow:hidden}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--hi-rgb),.018) 1px,transparent 1px),linear-gradient(180deg,rgba(var(--hi-rgb),.014) 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(180deg,rgba(0,0,0,.28),transparent 62%);opacity:.32;z-index:0}
 button{font:inherit}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -97,7 +99,7 @@ canvas{width:100%;height:100%;display:block}
 #country-view.open{display:flex;animation:cv-enter 320ms ease both}
 @keyframes cv-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 #country-view::before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 78% 12%,rgba(76,175,80,0.07),transparent 40%);pointer-events:none;z-index:0}
-.cv-header{position:relative;flex-shrink:0;z-index:5;padding:12px clamp(16px,3vw,32px);display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);align-items:center;gap:16px;border-bottom:1px solid var(--rule);background:rgba(19,19,19,0.92);backdrop-filter:blur(8px)}
+.cv-header{position:relative;flex-shrink:0;z-index:5;padding:12px clamp(16px,3vw,32px);display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);align-items:center;gap:16px;border-bottom:1px solid var(--rule);background:var(--bg);backdrop-filter:blur(8px)}
 .cv-header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(76,175,80,.42),transparent)}
 .cv-header-meta{justify-self:center;text-align:center;display:flex;align-items:baseline;gap:18px;font:11px/1 var(--mono);letter-spacing:0.18em;color:var(--text-dim);text-transform:uppercase}
 .cv-header-meta b{color:var(--green);font-weight:700}
@@ -259,7 +261,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .cv-brief-head .m{font:500 11px/1 var(--sans);letter-spacing:0;color:var(--text-muted)}
 .cv-news-row{position:relative;border-bottom:1px solid rgba(var(--ink-rgb),.08);background:transparent}
 .cv-news-row.is-open{background:rgba(67,148,71,.035);box-shadow:inset 2px 0 0 var(--front-green)}
-.cv-news-summary{width:100%;border:0;background:transparent;color:inherit;display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;text-align:left}
+.cv-news-summary{width:100%;border:0;background:transparent;color:inherit;display:grid;grid-template-columns:minmax(0,1fr) 32px;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;text-align:left}
 .cv-news-summary:hover{background:rgba(67,148,71,.04)}
 .cv-news-summary:focus-visible{background:rgba(67,148,71,.04);box-shadow:inset 0 0 0 1px rgba(67,148,71,.55);outline:none}
 .cv-brief-rank{font:700 10px/1 var(--mono);letter-spacing:.06em;color:var(--text-dim)}
@@ -367,7 +369,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .your-desk .yd-head{display:flex;align-items:center;gap:10px;min-width:170px}
 .your-desk .yd-head-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
 .your-desk .yd-key{color:var(--green);flex:none}
-.your-desk .yd-sub{color:rgba(var(--ink-rgb),.34);font-weight:600;letter-spacing:.08em}
+.your-desk .yd-sub{color:var(--text-dim);font-weight:600;letter-spacing:.08em}
 .yd-toggle{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;padding:0 10px;border:1px solid rgba(var(--ink-rgb),.12);background:rgba(var(--hi-rgb),.018);color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;text-align:left}
 .yd-toggle:hover,.yd-toggle:focus-visible{border-color:rgba(76,175,80,.5);color:var(--text);background:rgba(76,175,80,.045);outline:none}
 .yd-toggle-icon{width:14px;height:14px;fill:none;stroke:var(--green-bright);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform 150ms}
@@ -843,7 +845,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
   .wire-brief-card,.wire-brief-card:nth-child(3n){min-height:0;border-right:0}
 }
 @media (max-width:560px){
-  .cv-news-summary{grid-template-columns:28px minmax(0,1fr) 44px;padding:12px 8px 12px 12px;gap:8px}
+  .cv-news-summary{padding:12px 8px 12px 12px;gap:8px}
   .cv-news-summary{scroll-margin-top:12px}
   .cv-news-toggle{width:44px;height:44px}
   .cv-brief-main{padding:0 12px 18px 48px}
@@ -991,7 +993,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
    duplicate it while costing a row of vertical space on the screen with least
    of it. Desktop keeps both - a mouse benefits from the arrows and has room. */
 @media (max-width:720px){
-  .cv-carousel-nav{display:none!important}  /* beats the !important at line 316 */
+  .cv-carousel-nav{display:none!important}
 }
 
 /* Secondary metadata steps back so the country name and its headline figure can
@@ -1264,7 +1266,9 @@ html,body{overflow-x:hidden}
 .cv-panel-head .meta,#cv-story-meta{font:400 14px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--text-muted)!important}
 .cv-panel-head h3{font:700 17px/1.3 var(--sans)!important;letter-spacing:0!important;text-transform:none!important}
 .cv-region,.cv-alm-key,.cv-file-kicker{letter-spacing:.02em!important}
-@media (max-width:640px){
+/* To 720px, where the wide design starts: from 641 to 720 neither applied, and each story
+   was squeezed into the 34px column its hidden rank number had left (24 Dec 2026). */
+@media (max-width:720px){
   .cv-panel-head{border:0!important;padding-bottom:4px!important}
   .cv-panel-head h3{display:none!important}          /* tab already says "News" */
   .cv-news-row{padding:16px 2px!important}
@@ -1305,7 +1309,7 @@ html,body{overflow-x:hidden}
 .cv-index-line.is-stale .cv-index-level{color:var(--text-dim)}
 /* stress-v1: phones held sideways (and short laptop windows) showed only North Africa;
    drop the big title so the whole continent fits in one screen. */
-@media (min-width:641px) and (max-height:520px){
+@media (min-width:641px) and (max-width:1079px) and (max-height:520px){
   .title-block{display:none}
   .stage{height:calc(100svh - 150px);width:auto;max-height:none}
 }
@@ -1335,7 +1339,11 @@ main{position:relative}
   .your-desk:not(.is-collapsed):not([hidden]){position:fixed;top:46px;right:max(20px,calc((100vw - 1400px)/2 + 20px));left:auto;z-index:9;width:min(760px,calc(100vw - 40px))!important;margin:0!important;padding:12px 16px 14px!important;background:var(--bg);border:1px solid var(--rule);border-radius:10px;box-shadow:0 16px 32px rgba(0,0,0,.16);max-height:calc(100svh - 70px);overflow:auto}
 }
 @media (max-width:640px){
-  .ticker-wrap{height:42px}
+  /* 24 Dec 2026, the owner's call: no empty band between the country names and the browser's
+     bar. The strip is only as tall as the names need, and the space saved goes to the map.
+     Not tighter: Chrome on iPhone rounds the page's bottom corners and would cut the names. */
+  .ticker-wrap{height:34px}
+  .ticker button{min-height:33px}
   /* My Africa on phones (13 Nov 2026): a star and the follow count in the top bar
      (.my-africa-entry); open, a sheet under the bar over the page. No landing row. */
   .your-desk.is-collapsed{display:none!important}
@@ -1750,8 +1758,8 @@ main{position:relative}
    The map-only landing page showed a phone reader no news at all: reading anything meant
    knowing to tap a country (Rwanda and Gambia are a few pixels wide) or a small corner
    link. Wide screens had two empty columns beside the map. Now: one top-story card under
-   the map on phones and tablets, still a single screen, and the same card beside the map
-   on wide screens: six stories, one at a time. Same ranking as the Wire's lead. */
+   the map on phones and tablets, still a single screen, and a wider one under the map
+   on computers: six stories, one at a time. Same ranking as the Wire's lead. */
 .home-front[hidden]{display:none!important}
 .home-front-kicker-label{color:var(--green-bright)}
 .home-front--top{display:none}
@@ -1784,29 +1792,38 @@ main{position:relative}
   .home-front--top .hf-dots i.on{background:var(--green-bright)}
 }
 @media (min-width:1080px){
-  .landing-stage-row{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);justify-content:stretch}
-  .landing-stage-row > .stage{grid-column:2}
-  /* The same six sliding stories as on a phone, in a card beside the map, with the
-     standfirst and two arrows (24 Dec 2026). It was a column of four headlines, which
+  /* The continent is big and the stories slide under it (24 Dec 2026, the owner's call).
+     Locked to one screen, the map only got the height the header left over: about 245px
+     in a laptop window at 150%. Now the map sets its own size and the page scrolls. At the
+     bottom of the page the whole continent, the stories and the country strip fill the
+     window exactly: 222px is the card, the strip and the space around them. */
+  body{height:auto;min-height:100svh;overflow-y:auto;overflow-x:hidden}
+  main,.landing-core{flex:none;overflow:visible}
+  .landing-core{grid-template-rows:auto auto auto}
+  .landing-stage-row{grid-template-columns:minmax(0,1fr);justify-items:center;height:auto;gap:14px;padding:10px 0 18px}
+  .stage{width:clamp(520px,calc(100svh - 222px),1040px);height:auto;max-width:92vw}
+  /* The same six sliding stories as on a phone, in one wide card under the map, with the
+     standfirst and two arrows. It was a column of four headlines beside the map, which
      short windows cut off part way through a line. */
   .home-front--side{
-    display:block;position:relative;grid-column:3;justify-self:stretch;align-self:center;box-sizing:border-box;
-    padding:18px 20px 12px;border:1px solid rgba(102,187,106,.32);border-radius:12px;background:rgba(76,175,80,.06);text-align:start;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;position:relative;box-sizing:border-box;
+    width:min(800px,calc(100% - 48px));max-height:none;
+    padding:14px 18px 14px 20px;border:1px solid rgba(102,187,106,.32);border-radius:12px;background:rgba(76,175,80,.06);text-align:start;
   }
-  .home-front--side .hf-track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+  .home-front--side .hf-track{grid-column:1;grid-row:1/3;align-self:center;min-width:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
   .home-front--side .hf-track::-webkit-scrollbar{display:none}
   .home-front--side .hf-track .home-story{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
   /* Until app.js runs, a page the desk built earlier shows its first story only. */
   .home-front--side > .home-story ~ .home-story{display:none}
   .home-front--side .home-story{box-sizing:border-box;border:0;padding:0 2px}
   .home-front--side .home-story-kicker{font:600 12px/1.3 var(--sans);letter-spacing:0;text-transform:none}
-  .home-front--side .home-story--lead .home-story-title{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(20px,1.6vw,26px);line-height:1.15}
+  .home-front--side .home-story--lead .home-story-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(20px,1.6vw,26px);line-height:1.15}
   .home-front--side .home-story.is-read .home-story-title{color:var(--text)}
-  .home-front--side .home-story--lead .home-story-dek{font-size:14px;-webkit-line-clamp:3}
-  .home-front--side .hf-dots{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:7px;height:44px;margin:0;padding:0 8px;border:0;border-radius:999px;background:none;cursor:pointer}
+  .home-front--side .home-story--lead .home-story-dek{font-size:14px;margin-top:6px;-webkit-line-clamp:2}
+  .home-front--side .hf-dots{grid-column:2;grid-row:2;justify-self:center;display:flex;align-items:center;gap:7px;height:44px;margin:0;padding:0 8px;border:0;border-radius:999px;background:none;cursor:pointer}
   .home-front--side .hf-dots i{width:8px;height:8px;border-radius:50%;background:rgba(var(--ink-rgb),.22);transition:background-color .2s}
   .home-front--side .hf-dots i.on{background:var(--green-bright)}
-  .home-front--side .hf-arrows{display:flex;justify-content:flex-end;gap:8px;min-height:44px;margin-top:10px}
+  .home-front--side .hf-arrows{grid-column:2;grid-row:1;align-self:end;display:flex;gap:8px;min-height:44px}
   .home-front--side .hf-arrows button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:50%;background:none;color:var(--text);cursor:pointer}
   .home-front--side .hf-arrows button:hover{border-color:var(--front-green);color:var(--front-green)}
   .home-front--side .hf-arrows svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1826,7 +1843,10 @@ main{position:relative}
    is width-limited and cannot give up room for the top-story card, so the spacing
    around it tightens instead. Measured flush at 360x640, 360x740, 390x844, 412x915. */
 @media (max-width:640px){
-  main{min-height:calc(100svh - 45px)}
+  main{min-height:calc(100svh - 45px + var(--bar-gap,0px))}
+  /* Safari's floating bar hangs a little below the space it gives a page: --bar-gap (app.js,
+     floatingBarGap) takes the front page down to it. It is still one screen, so no scrolling. */
+  html.bar-floats{overflow:hidden}
 }
 /* 4 Dec 2026: on tall phones the column spread its spare height into four even gaps
    (above the title, under the date, under the counter, under the map), which read as
@@ -1838,6 +1858,9 @@ main{position:relative}
   .tagline{margin-top:4px}
   .pop-counter{margin-top:10px}
   .landing-stage-row{padding:10px 0 8px}
+  /* 24 Dec 2026: on the tallest screens the map is as wide as it can be and some height is
+     left. It goes above and below the map, so the card always rests on the strip. */
+  .landing-stage-row{margin-block:auto}
 }
 @media (max-width:380px){
   .landing-stage-row{padding:3px 0}
@@ -1999,17 +2022,6 @@ main{position:relative}
   .cmp-row{grid-template-columns:minmax(70px,max-content) minmax(30px,1fr) minmax(80px,max-content);gap:8px}
 }
 
-/* ---- Front page ways in (12 Nov 2026): find a country by name, search stories ---- */
-.home-tools{flex:none;display:flex;justify-content:center;align-items:center;gap:10px;width:100%;padding:4px 16px 10px}
-.home-tool{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px 0 13px;border:1px solid rgba(var(--ink-rgb),.2);border-radius:999px;background:var(--surface);color:var(--text);font:600 15px/1 var(--sans);letter-spacing:0;text-transform:none;cursor:pointer;transition:border-color .15s,background .15s}
-.home-tool svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--front-green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.home-tool:hover{border-color:var(--front-green)}
-.home-tool:focus-visible{outline:2px solid var(--front-green);outline-offset:2px}
-@media (max-width:640px){
-  .home-tools{padding:2px 14px 8px;gap:8px}
-  .home-tool{flex:1 1 0;justify-content:center;max-width:220px;min-height:44px;padding:0 12px}
-}
-@media (max-height:600px) and (max-width:640px){ .home-tools{padding-bottom:4px} .home-tool{min-height:40px} }
 
 /* The strip under the map: country first, its capital after, in plain sans. */
 .ticker button{font:600 15px/1 var(--sans);letter-spacing:0;text-transform:none;color:var(--front-green);gap:7px}
@@ -2153,10 +2165,6 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 /* One grid row for the counter, the numbers and the Ask box: above 640px .landing-core
    is a three-row grid and the map's row is the flexible one. */
 .home-lead{display:flex;flex-direction:column;align-items:center;width:100%;flex:0 0 auto}
-@media (min-width:1080px){
-  .home-tools{grid-column:1;grid-row:1;justify-self:end;align-self:center;display:flex;flex-direction:column;align-items:stretch;gap:14px;width:100%;max-width:340px;padding-right:8px}
-  .landing-stage-row > .stage,.landing-stage-row > .home-front--side{grid-row:1}
-}
 
 /* Ask the desk (1 Dec 2026): a floating button at the bottom right of the front page and a chat
    panel that answers from the edition's stories (askDesk in app.js). Below the Wire (20),
@@ -2216,6 +2224,7 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 .masthead .asj-info[open]>summary,.masthead .asj-info>summary:hover{color:var(--front-green)}
 .masthead .wire-entry,.masthead .wire-entry .wire-entry-count{font-weight:600!important}
 .masthead .wire-entry{min-height:44px;padding:0;border:0}
+.masthead .wire-entry:focus-visible{outline:2px solid var(--front-green);outline-offset:3px}
 .masthead-right{gap:0 18px}
 /* The bar's links are 44px tall to tap; the bar itself stays as tall as it was, so the map keeps its room. */
 @media (min-width:641px){.masthead{padding-top:4px}.masthead+.rule{margin-top:2px}}
@@ -2304,24 +2313,14 @@ a.ask-story{text-decoration:none}
 /* 4 Dec 2026, laptops: on a 1366x768 screen (the commonest laptop screen across the
    continent) the name took 31% of the height, the map was 410px tall, and the map was
    centred on its own with the top stories to its right, leaving the left third of the
-   screen empty. The map and the stories are now centred as a pair, and the name scales
-   with the screen's height as well as its width, so the map's row gets the difference. */
+   screen empty. The name scales with the screen's height as well as its width, so more of
+   the map shows before scrolling. */
 @media (min-width:1080px){
-  .landing-stage-row{grid-template-columns:minmax(0,1fr) auto minmax(340px,440px) minmax(0,1fr);padding-top:10px}
   .title-block h1{font-size:clamp(44px,min(6.4vw,8.4svh),86px)}
 }
 
 /* The big number's old-style figures hang below their line; the label clears their tails. */
 @media (min-width:641px){.pop-label{margin-top:10px}}
-/* 24 Dec 2026, short windows (a 1366x768 laptop, or 1920x1080 at 150%, leaves the page
-   about 550 to 680px): the story card tightens so it always fits beside the map. */
-@media (min-width:1080px) and (max-height:700px){
-  .home-front--side{padding:14px 18px 8px}
-  .home-front--side .home-story--lead .home-story-dek{-webkit-line-clamp:2}
-  .home-front--side .hf-arrows{margin-top:6px}
-  .home-front--side .hf-dots{bottom:8px}
-}
-
 /* 4 Dec 2026, tap targets on the phone's top bar (DESIGN.md: 44px): the menu's language
    and follow links reach 44px too. Ask's button no longer sits on the country names in the strip:
    the strip fades out under it. */

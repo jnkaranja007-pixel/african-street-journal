@@ -13,12 +13,14 @@
 param(
   [string]$Key,
   [string[]]$Only,
-  [string]$Model = 'google/gemini-2.5-flash',
+  # Empty: the writer's own default, or ASJ_MODEL when it is set, as the daily run does.
+  [string]$Model = '',
   [switch]$NoCommit
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+. (Join-Path $PSScriptRoot 'edition-files.ps1')
 Push-Location $root
 try {
   if ($Key) { $env:OPENROUTER_API_KEY = $Key }
@@ -64,8 +66,7 @@ try {
   if ($NoCommit) {
     Write-Host '[desk] -NoCommit set; verified changes remain in the working tree.' -ForegroundColor DarkGray
   } else {
-    git add data/briefs.js data/briefs-state.json data/archive sitemap.xml robots.txt
-    Get-ChildItem -Directory | Where-Object { $_.Name -match '^[a-z]{2}$' } | ForEach-Object { git add "$($_.Name)/index.html" }
+    Add-EditionFiles
     git diff --staged --quiet
     if ($LASTEXITCODE -ne 0) {
       $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm UTC')

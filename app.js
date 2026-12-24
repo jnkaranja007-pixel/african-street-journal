@@ -674,33 +674,6 @@ if (editionLineEl && AI_BRIEFS_AT) {
   }
 }
 
-// Wide screens: the NEW pill takes the empty column left of the map,
-// opposite the top stories, so the map keeps its full height (above them they cost a
-// 768px laptop a quarter of the map). Narrower screens keep them above the map.
-(function homeTools() {
-  const wide = window.matchMedia('(min-width:1080px)');
-  const row = document.querySelector('.landing-stage-row');
-  const lead = document.querySelector('.home-lead');
-  const tools = document.createElement('div');
-  tools.className = 'home-tools';
-  function place() {
-    if (!row || !lead) return;
-    const pill = document.querySelector('.asj-new');
-    if (wide.matches) {
-      if (pill) tools.appendChild(pill);
-      row.insertBefore(tools, row.firstChild);
-    } else {
-      const block = document.querySelector('.title-block');
-      if (pill && block) block.insertBefore(pill, block.firstChild);
-      tools.remove();
-    }
-  }
-  place();
-  if (wide.addEventListener) wide.addEventListener('change', place);
-  // info-panel.js adds the NEW pill after this runs.
-  setTimeout(place, 50);
-}());
-
 // The language menu (1 Dec 2026), in the top bar on wide screens and next to Menu on
 // phones, shown by the language's own name with no globe (24 Dec 2026). Picking a language keeps it for this reader (localStorage 'asj-lang') and puts
 // it in the address (?lang=sw), so a shared link opens in the same language; the inline
@@ -1190,6 +1163,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   // its header puts both back where they started.
   const POS_KEY = 'asj-ask-pos';
   const EDGE = 8;
+  const phone = window.matchMedia('(max-width: 640px)');
   let pos = {};
   try { pos = JSON.parse(localStorage.getItem(POS_KEY) || '{}') || {}; } catch (e) { pos = {}; }
   for (const k of ['fab', 'panel']) {
@@ -1200,8 +1174,20 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   function placeFab() {
     const p = pos.fab, s = fab.style;
+    // On phones the button starts in the open Atlantic, just above the map's key: the strip
+    // at the bottom is too slim to hold it, so in the corner it would cover the story card.
+    const key = !p && phone.matches ? document.getElementById('map-key') : null;
+    const k = key && !key.hidden ? key.getBoundingClientRect() : null;
+    const sea = !!(k && k.height);
     // The country strip fades out under the button only while it sits in its corner.
-    document.documentElement.classList.toggle('ask-moved', !!p);
+    document.documentElement.classList.toggle('ask-moved', !!p || sea);
+    if (sea) {
+      s.left = Math.max(EDGE, k.left) + 'px';
+      s.top = Math.max(EDGE, k.top - fab.offsetHeight - 12) + 'px';
+      s.right = s.bottom = 'auto';
+      s.transform = 'none';
+      return;
+    }
     if (!p) { s.left = s.right = s.top = s.bottom = s.transform = ''; return; }
     const vw = window.innerWidth, vh = window.innerHeight;
     s.left = clampTo(p.x * vw, EDGE, Math.max(EDGE, vw - fab.offsetWidth - EDGE)) + 'px';
@@ -1282,6 +1268,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
     placeFab();
   });
   window.addEventListener('resize', () => { placeFab(); if (!panel.hidden) placePanel(); });
+  // The map and its key are drawn after this, and move when the header or the card changes size.
+  if (window.ResizeObserver) {
+    const watch = new ResizeObserver(placeFab);
+    for (const el of document.querySelectorAll('.stage,#map-key,.home-lead,.title-block,#home-front-top')) watch.observe(el);
+  }
   placeFab();
 
   function say(cls, html) {
@@ -1583,6 +1574,31 @@ const cities = Object.entries(COUNTRY_INFO)
   .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }) || a.id.localeCompare(b.id));
 
 const tickerEl = document.getElementById('ticker');
+
+/* Since iOS 26, Safari's address bar floats over the page: a 48px capsule above the home
+   indicator. Safari ends the page's screen 16px above that capsule, so a one-screen page
+   leaves an empty band there. Chrome, Firefox, the installed app and older iPhones end the
+   page right at their own bar and need nothing. The band is known by its size: the screen
+   less the status bar (47 to 68px, by model) less 98px. Safari's other two bar styles take
+   more room and are left alone. */
+function floatingBarGap(ua, installed, screenW, screenH, pageH) {
+  const version = /iPhone/.test(ua) && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo|YaBrowser|FBAN|FBAV|Instagram/.test(ua) && /Version\/(\d+)/.exec(ua);
+  if (!version || Number(version[1]) < 26 || installed || screenW > screenH) return 0;
+  const taken = screenH - pageH;
+  return taken >= 138 && taken <= 172 ? 16 : 0;
+}
+function fitFloatingBar() {
+  const root = document.documentElement, probe = document.createElement('div');
+  // 100svh, not innerHeight: the latter changes while the bar shrinks and grows.
+  probe.style.cssText = 'position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden';
+  document.body.appendChild(probe);
+  const gap = floatingBarGap(navigator.userAgent, navigator.standalone === true, screen.width, screen.height, probe.offsetHeight);
+  probe.remove();
+  root.style.setProperty('--bar-gap', gap + 'px');
+  root.classList.toggle('bar-floats', gap > 0);
+}
+fitFloatingBar();
+window.addEventListener('resize', fitFloatingBar);
 
 function makeCountryButton(label, id) {
   const button = document.createElement('button');
@@ -2444,7 +2460,10 @@ function layoutPhoneMap() {
     canvas.style.removeProperty('width'); canvas.style.removeProperty('height');
     canvas.style.removeProperty('left'); canvas.style.removeProperty('top');
     stage.classList.remove('stage--phone');
-    for (const t of islandHitTargets) { t.cx = t.ox; t.cy = t.oy; t.side = t.oside; }
+    // Rings are drawn at screen size, so on a small map (a phone held sideways) those of Cape
+    // Verde, Seychelles and Mauritius reached past the canvas and were cut in half.
+    const edge = 8 * 1000 / (canvas.getBoundingClientRect().width || 1000);
+    for (const t of islandHitTargets) { t.cx = Math.max(edge, Math.min(1000 - edge, t.ox)); t.cy = t.oy; t.side = t.oside; }
     islandLabelBounds = { x0: 4, x1: 996 };
     return;
   }
@@ -8151,9 +8170,9 @@ canvas.addEventListener('click', (e) => {
   }
 
   // The top stories slide past one at a time: in the card under the map on phones and
-  // tablets, and in the card beside it on computers, with the standfirst and two arrows
-  // (24 Dec 2026, at the owner's request; computers had a column that short windows cut
-  // off). The landing page stays one screen but offers more than one way in. Every slide
+  // tablets, and in a wider card under it on computers, with the standfirst and two arrows
+  // (24 Dec 2026, at the owner's request; computers had a column beside a small map).
+  // Phones keep one screen; on computers the page scrolls past a big map to the card. Every slide
   // is laid out at once, so the card is as tall as its tallest slide and never jumps (the map is
   // fitted once). It moves on by itself every few seconds for one round and then rests on
   // the first story (DESIGN.md: motion always stops; it used to loop for as long as the
@@ -8229,12 +8248,20 @@ canvas.addEventListener('click', (e) => {
         const i = Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth));
         if (i !== idx && i >= 0 && i < n) show(i);
       }, { passive: true });
-      ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(t => el.addEventListener(t, stop, { passive: true }));
+      ['pointerdown', 'touchstart', 'focusin'].forEach(t => el.addEventListener(t, stop, { passive: true }));
+      // Scrolling the page with the mouse over the card is not touching the card: only a
+      // sideways wheel stops it, and only a mouse that really moves on it holds it.
+      el.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+      el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) el.hfHeld = true; }, { passive: true });
+      el.addEventListener('pointerleave', () => { el.hfHeld = false; }, { passive: true });
       [next, el.querySelector('.hf-next')].forEach(b => b?.addEventListener('click', () => { const to = (was.idx + 1) % n; stop(); go(to); }));
       el.querySelector('.hf-prev')?.addEventListener('click', () => { const to = (was.idx + n - 1) % n; stop(); go(to); });
       if (!reduce && !stopped) {
         el.hfTimer = setInterval(() => {
-          if (stopped || document.hidden || !track.offsetParent || el.matches(':hover')) return;
+          if (stopped || document.hidden || !track.offsetParent || el.hfHeld) return;
+          // Below the fold it waits, so its one round starts when the reader reaches it.
+          const at = track.getBoundingClientRect();
+          if (at.top > window.innerHeight - 40 || at.bottom < 40) return;
           moves = was.moves += 1;
           go((idx + 1) % n);
           if (moves >= n) stop();
