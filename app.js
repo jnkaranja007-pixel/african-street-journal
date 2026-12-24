@@ -1163,6 +1163,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   // its header puts both back where they started.
   const POS_KEY = 'asj-ask-pos';
   const EDGE = 8;
+  const phone = window.matchMedia('(max-width: 640px)');
   let pos = {};
   try { pos = JSON.parse(localStorage.getItem(POS_KEY) || '{}') || {}; } catch (e) { pos = {}; }
   for (const k of ['fab', 'panel']) {
@@ -1173,8 +1174,20 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   function placeFab() {
     const p = pos.fab, s = fab.style;
+    // On phones the button starts in the open Atlantic, just above the map's key: the strip
+    // at the bottom is too slim to hold it, so in the corner it would cover the story card.
+    const key = !p && phone.matches ? document.getElementById('map-key') : null;
+    const k = key && !key.hidden ? key.getBoundingClientRect() : null;
+    const sea = !!(k && k.height);
     // The country strip fades out under the button only while it sits in its corner.
-    document.documentElement.classList.toggle('ask-moved', !!p);
+    document.documentElement.classList.toggle('ask-moved', !!p || sea);
+    if (sea) {
+      s.left = Math.max(EDGE, k.left) + 'px';
+      s.top = Math.max(EDGE, k.top - fab.offsetHeight - 12) + 'px';
+      s.right = s.bottom = 'auto';
+      s.transform = 'none';
+      return;
+    }
     if (!p) { s.left = s.right = s.top = s.bottom = s.transform = ''; return; }
     const vw = window.innerWidth, vh = window.innerHeight;
     s.left = clampTo(p.x * vw, EDGE, Math.max(EDGE, vw - fab.offsetWidth - EDGE)) + 'px';
@@ -1255,6 +1268,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
     placeFab();
   });
   window.addEventListener('resize', () => { placeFab(); if (!panel.hidden) placePanel(); });
+  // The map and its key are drawn after this, and move when the header or the card changes size.
+  if (window.ResizeObserver) {
+    const watch = new ResizeObserver(placeFab);
+    for (const el of document.querySelectorAll('.stage,#map-key,.home-lead,.title-block,#home-front-top')) watch.observe(el);
+  }
   placeFab();
 
   function say(cls, html) {
@@ -1556,6 +1574,31 @@ const cities = Object.entries(COUNTRY_INFO)
   .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }) || a.id.localeCompare(b.id));
 
 const tickerEl = document.getElementById('ticker');
+
+/* Since iOS 26, Safari's address bar floats over the page: a 48px capsule above the home
+   indicator. Safari ends the page's screen 16px above that capsule, so a one-screen page
+   leaves an empty band there. Chrome, Firefox, the installed app and older iPhones end the
+   page right at their own bar and need nothing. The band is known by its size: the screen
+   less the status bar (47 to 68px, by model) less 98px. Safari's other two bar styles take
+   more room and are left alone. */
+function floatingBarGap(ua, installed, screenW, screenH, pageH) {
+  const version = /iPhone/.test(ua) && /Safari\//.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|GSA\/|DuckDuckGo|YaBrowser|FBAN|FBAV|Instagram/.test(ua) && /Version\/(\d+)/.exec(ua);
+  if (!version || Number(version[1]) < 26 || installed || screenW > screenH) return 0;
+  const taken = screenH - pageH;
+  return taken >= 138 && taken <= 172 ? 16 : 0;
+}
+function fitFloatingBar() {
+  const root = document.documentElement, probe = document.createElement('div');
+  // 100svh, not innerHeight: the latter changes while the bar shrinks and grows.
+  probe.style.cssText = 'position:absolute;top:0;width:0;height:100vh;height:100svh;visibility:hidden';
+  document.body.appendChild(probe);
+  const gap = floatingBarGap(navigator.userAgent, navigator.standalone === true, screen.width, screen.height, probe.offsetHeight);
+  probe.remove();
+  root.style.setProperty('--bar-gap', gap + 'px');
+  root.classList.toggle('bar-floats', gap > 0);
+}
+fitFloatingBar();
+window.addEventListener('resize', fitFloatingBar);
 
 function makeCountryButton(label, id) {
   const button = document.createElement('button');

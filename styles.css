@@ -1339,7 +1339,11 @@ main{position:relative}
   .your-desk:not(.is-collapsed):not([hidden]){position:fixed;top:46px;right:max(20px,calc((100vw - 1400px)/2 + 20px));left:auto;z-index:9;width:min(760px,calc(100vw - 40px))!important;margin:0!important;padding:12px 16px 14px!important;background:var(--bg);border:1px solid var(--rule);border-radius:10px;box-shadow:0 16px 32px rgba(0,0,0,.16);max-height:calc(100svh - 70px);overflow:auto}
 }
 @media (max-width:640px){
-  .ticker-wrap{height:42px}
+  /* 24 Dec 2026, the owner's call: no empty band between the country names and the browser's
+     bar. The strip is only as tall as the names need, and the space saved goes to the map.
+     Not tighter: Chrome on iPhone rounds the page's bottom corners and would cut the names. */
+  .ticker-wrap{height:34px}
+  .ticker button{min-height:33px}
   /* My Africa on phones (13 Nov 2026): a star and the follow count in the top bar
      (.my-africa-entry); open, a sheet under the bar over the page. No landing row. */
   .your-desk.is-collapsed{display:none!important}
@@ -1839,7 +1843,10 @@ main{position:relative}
    is width-limited and cannot give up room for the top-story card, so the spacing
    around it tightens instead. Measured flush at 360x640, 360x740, 390x844, 412x915. */
 @media (max-width:640px){
-  main{min-height:calc(100svh - 45px)}
+  main{min-height:calc(100svh - 45px + var(--bar-gap,0px))}
+  /* Safari's floating bar hangs a little below the space it gives a page: --bar-gap (app.js,
+     floatingBarGap) takes the front page down to it. It is still one screen, so no scrolling. */
+  html.bar-floats{overflow:hidden}
 }
 /* 4 Dec 2026: on tall phones the column spread its spare height into four even gaps
    (above the title, under the date, under the counter, under the map), which read as
@@ -1851,6 +1858,9 @@ main{position:relative}
   .tagline{margin-top:4px}
   .pop-counter{margin-top:10px}
   .landing-stage-row{padding:10px 0 8px}
+  /* 24 Dec 2026: on the tallest screens the map is as wide as it can be and some height is
+     left. It goes above and below the map, so the card always rests on the strip. */
+  .landing-stage-row{margin-block:auto}
 }
 @media (max-width:380px){
   .landing-stage-row{padding:3px 0}

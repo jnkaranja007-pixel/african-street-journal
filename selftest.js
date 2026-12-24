@@ -373,6 +373,24 @@ async function runSelfTest() {
     );
     add('mobile dossier starts compact with sections above content', mobileDossierLayoutOk,
       mobileDossierMedia.matches ? Math.round(sectionTabsRect?.bottom || 0) + '/' + Math.round(carouselRect?.top || 0) : 'desktop skipped');
+    {
+      // iPhone Safari's floating bar gets the page down to it; every other browser stays as it is.
+      const iphone = tail => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ' + tail;
+      const safari = iphone('Version/26.1 Mobile/15E148 Safari/604.1');
+      const cases = [
+        ['iPhone 13', 16, safari, false, 390, 844, 699], ['iPhone 13 mini', 16, safari, false, 375, 812, 664],
+        ['iPhone 16 Pro', 16, safari, false, 402, 874, 714], ['iPhone 16 Pro Max', 16, safari, false, 440, 956, 796],
+        ['bar at the top', 0, safari, false, 390, 844, 640], ['no home indicator', 0, safari, false, 375, 667, 553],
+        ['on its side', 0, safari, false, 844, 390, 240], ['installed app', 0, safari, true, 390, 844, 699],
+        ['older Safari', 0, iphone('Version/18.6 Mobile/15E148 Safari/604.1'), false, 390, 844, 699],
+        ['Chrome on iPhone', 0, iphone('CriOS/143.0.0.0 Mobile/15E148 Safari/604.1'), false, 390, 844, 699],
+        ['Edge on iPhone', 0, iphone('Version/26.0 EdgiOS/143.0 Mobile/15E148 Safari/605.1.15'), false, 390, 844, 699],
+        ['Instagram', 0, iphone('Mobile/15E148 Instagram 400.0'), false, 390, 844, 699],
+        ['Android', 0, 'Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36', false, 412, 915, 770]
+      ];
+      const wrong = cases.filter(c => floatingBarGap(...c.slice(2)) !== c[1]).map(c => c[0]);
+      add('phones: the page reaches the browser bar, whatever the browser', !wrong.length, wrong.join(', '));
+    }
     add('a11y: ticker clones skip keyboard', !document.querySelector('.ticker-segment[aria-hidden="true"] button:not([tabindex="-1"])'));
     // A tab other than the current lens, so the check below can tell if it leaked.
     audienceSelect.value = originalStoryLens === 'diaspora' ? 'farmers' : 'diaspora';
