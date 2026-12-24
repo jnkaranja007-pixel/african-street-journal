@@ -233,6 +233,21 @@
       if (src) src.innerHTML = rows.length + ' currencies across the 55 countries. Reference rates: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a>' +
         (asOf ? ', ' + esc(KIT.dayLabel(asOf)) : live && live.time_last_update_utc ? ', ' + esc(day(new Date(live.time_last_update_utc).toISOString())) : '') + '.';
     }
+    // The converter: at once from the rates the desk saved (African currencies), then every
+    // other currency when the live rates arrive.
+    var fx = null, cv = null;
+    function converter(rates) {
+      if (!window.ASJ_CONVERTER || !rates || !(rates.KES > 0)) return;
+      fx = rates;
+      if (cv) { cv.update(); return; }
+      document.getElementById('convert').hidden = false;
+      cv = window.ASJ_CONVERTER.mount(document.getElementById('mk-convert'), { rates: function () { return fx; }, names: NAMES, lang: 'en' });
+    }
+    function saved(h) {
+      var last = h.days.length - 1, out = {};
+      Object.keys(h.rates || {}).forEach(function (c) { var v = h.rates[c][last]; if (v > 0) out[c] = v; });
+      return out;
+    }
     function liveRates() {
       return fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
@@ -240,8 +255,12 @@
     var hist = KIT ? KIT.load('/') : Promise.resolve(null);
     hist.then(function (h) {
       var newest = h && Array.isArray(h.days) && h.days.length ? h.days[h.days.length - 1] : '';
-      if (h && newest && ageDays(newest) < 4) { build(h, null); return; }
+      if (newest) converter(saved(h));
+      var fresh = newest && ageDays(newest) < 4;
+      if (fresh) build(h, null);
       liveRates().then(function (live) {
+        if (live) converter(live.rates);
+        if (fresh) return;
         if (!live && !h) { table.querySelector('tbody').innerHTML = '<tr><td colspan="3" class="mk-loading">Exchange rates are unavailable right now. Please try again shortly.</td></tr>'; return; }
         build(live ? null : h, live);
       });

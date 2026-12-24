@@ -1,12 +1,16 @@
-// Signals sections on phones: each heading opens or closes its section in place, on
-// iPhones (WebKit) as well as on Android (Chromium). Taps are real touch taps.
-// The row of section links this replaced scrolled the page to a section, and on a real
-// iPhone (10 Nov 2026) it kept landing short, past or nowhere in all three lenses. So:
-//   - a heading tap must never move the page: the heading stays where the finger was;
-//   - it must open the section (content shown, with height) and a second tap close it;
-//   - every section starts closed;
+// Signals sections on phones: a row of tabs shows one section at a time, on iPhones
+// (WebKit) as well as on Android (Chromium). Taps are real touch taps.
+// Links that scrolled to a section kept landing short or past it on a real iPhone, and
+// the folding headings that replaced them (10 Nov 2026) hid every section behind an arrow:
+// the owner asked for something better, and chose tabs (24 Dec 2026). The file keeps its
+// old name so the workflow that runs it stays as it is. So:
+//   - it opens on Overview, with the At a glance figures and no section;
+//   - a tab shows its own section, alone, with height, and marks itself chosen;
+//   - the chosen tab is inside the screen, and the section starts right under the row;
+//   - the button at the end leads to the next section, and is gone on the last one;
 //   - an At a glance figure must open its section, alone, and leave it on screen;
-//   - wider screens show every section, with nothing to tap.
+//   - no section folds, and nothing is wider than the phone;
+//   - wider screens show every section, with no tabs.
 // Run: npx -y playwright@1 install --with-deps chromium webkit && node tools/stress/signals-fold.mjs
 // Serves the repo itself, so it tests exactly what would deploy. ASCII only.
 import http from 'node:http';
@@ -32,21 +36,55 @@ const fails = [];
 const fail = m => { fails.push(m); console.log('FAIL ' + m); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-// The sections of a lens: id, label, open or not, content height, heading position.
-const SECTIONS = mode => Array.from(document.querySelectorAll('.audience-mode[data-mode="' + mode + '"] > .cv-fold')).map(s => {
-  const head = s.querySelector(':scope > .cv-section-head');
-  const content = Array.from(s.children).filter(el => el !== head);
+// What the reader sees of a lens: the tabs, the sections, and where they are.
+const STATE = mode => {
+  const seen = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.height > 0 && r.width > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+  const bar = document.getElementById('cv-sig-tabs'), next = document.getElementById('cv-sig-next');
+  const grid = document.querySelector('.audience-mode.cv-info-grid[data-mode="' + mode + '"]');
+  const sections = Array.from(grid ? grid.children : []).filter(el => el.querySelector(':scope > .cv-section-head h4'));
+  const tabs = Array.from(bar ? bar.querySelectorAll('.cv-sig-tab') : []);
+  const chosen = tabs.find(t => t.getAttribute('aria-pressed') === 'true');
+  const barBox = bar ? bar.getBoundingClientRect() : { top: 0, bottom: 0 };
+  const shown = sections.filter(seen);
+  const head = shown.length ? shown[0].querySelector('.cv-section-head').getBoundingClientRect() : null;
   return {
-    id: s.id,
-    label: head.querySelector('h4').textContent.trim(),
-    open: s.classList.contains('is-open'),
-    expanded: head.querySelector('.cv-fold-btn')?.getAttribute('aria-expanded'),
-    contentHeight: Math.round(content.reduce((sum, el) => sum + el.getBoundingClientRect().height, 0)),
-    headTop: Math.round(head.getBoundingClientRect().top)
+    lens: document.body.dataset.audience,
+    bar: seen(bar),
+    tabs: tabs.map(t => t.textContent.trim()),
+    pressed: tabs.filter(t => t.getAttribute('aria-pressed') === 'true').map(t => tabs.indexOf(t)),
+    tabLeft: chosen ? Math.round(chosen.getBoundingClientRect().left) : -1,
+    tabRight: chosen ? Math.round(chosen.getBoundingClientRect().right) : -1,
+    tabHeight: chosen ? Math.round(chosen.getBoundingClientRect().height) : 0,
+    sections: sections.length,
+    shown: shown.map(s => sections.indexOf(s)),
+    height: shown.reduce((sum, s) => sum + Math.round(s.getBoundingClientRect().height), 0),
+    glance: seen(document.getElementById('cv-glance')),
+    folds: document.querySelectorAll('#cv-panel-signals .cv-fold, #cv-panel-signals .cv-fold-btn').length,
+    barBottom: Math.round(barBox.bottom), headTop: head ? Math.round(head.top) : -1, headBottom: head ? Math.round(head.bottom) : -1,
+    next: seen(next) ? next.querySelector('b').textContent.trim() : '',
+    wide: document.getElementById('country-view').scrollWidth - innerWidth,
+    vw: innerWidth, vh: innerHeight
   };
-});
-const scrollTop = pg => pg.evaluate(() => Math.round(document.getElementById('country-view').scrollTop));
-const section = (pg, mode, id) => pg.evaluate(([m, i]) => SECTIONS_FN(m).find(s => s.id === i), [mode, id]);
+};
+
+// One section on screen, the right one, in the right place.
+function judge(r, tag, index) {
+  if (r.pressed.length !== 1 || r.pressed[0] !== index + 1) fail(tag + ': chosen tab ' + JSON.stringify(r.pressed) + ', expected ' + (index + 1));
+  if (r.tabLeft < 0 || r.tabRight > r.vw) fail(tag + ': the chosen tab is off the screen (' + r.tabLeft + '..' + r.tabRight + ' of ' + r.vw + ')');
+  if (r.tabHeight < 44) fail(tag + ': the tab is ' + r.tabHeight + 'px tall, a finger needs 44');
+  if (r.folds) fail(tag + ': ' + r.folds + ' folding parts are back');
+  if (r.wide > 1) fail(tag + ': the page is ' + r.wide + 'px wider than the phone');
+  if (index < 0) {
+    if (r.shown.length || !r.glance) fail(tag + ': the overview shows sections ' + JSON.stringify(r.shown) + ', figures ' + r.glance);
+  } else {
+    if (r.shown.length !== 1 || r.shown[0] !== index) fail(tag + ': shows sections ' + JSON.stringify(r.shown) + ', expected only ' + index);
+    if (r.glance) fail(tag + ': the overview figures are still there');
+    if (r.height < 40) fail(tag + ': its section is ' + r.height + 'px tall');
+    if (r.headTop < r.barBottom - 2 || r.headTop > r.barBottom + 60 || r.headBottom > r.vh) fail(tag + ': heading at ' + r.headTop + '..' + r.headBottom + ', the tabs end at ' + r.barBottom);
+  }
+  const following = r.tabs[index + 2] || '';
+  if (r.next !== following) fail(tag + ': the button at the end says "' + r.next + '", expected "' + following + '"');
+}
 
 async function runDevice(engine, device) {
   if (!pw.devices[device]) return fail('Playwright has no device profile named ' + device);
@@ -54,72 +92,69 @@ async function runDevice(engine, device) {
   for (const country of ['ke', 'ng', 'gh']) {
     const ctx = await browser.newContext({ ...pw.devices[device] });
     await ctx.route(/cloudflareinsights|supabase|open\.er-api|open-meteo|flagcdn|worldbank/, r => r.abort());
-    await ctx.addInitScript('window.SECTIONS_FN = ' + SECTIONS.toString());
     const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(String(e)));
     await pg.goto(BASE + '#/' + country + '/farmers', { waitUntil: 'load' });
-    await pg.waitForSelector('.audience-mode[data-mode="farmers"] > .cv-fold', { timeout: 15000 }).catch(() => {});
+    await pg.waitForSelector('#cv-sig-tabs .cv-sig-tab', { timeout: 15000 }).catch(() => {});
     await pg.waitForTimeout(400);
+    const tab = i => pg.locator('#cv-sig-tabs [data-sig-tab="' + i + '"]');
 
     for (const mode of ['farmers', 'investors', 'diaspora']) {
       await pg.locator('.cv-audience-tab[data-audience="' + mode + '"]').tap();
       await pg.waitForTimeout(400);
-      const start = await pg.evaluate(SECTIONS, mode);
+      const start = await pg.evaluate(STATE, mode);
       const tag0 = device + ' ' + country + ' ' + mode;
-      if (start.length < 2) { fail(tag0 + ': ' + start.length + ' fold sections'); continue; }
-      if (start.some(s => s.open)) fail(tag0 + ': on open, expected every section closed (' + start.map(s => s.open ? 1 : 0).join('') + ')');
-      for (const s of start) {
-        const tag = tag0 + ' "' + s.label + '"';
-        const head = pg.locator('#' + s.id + ' > .cv-section-head');
-        await head.scrollIntoViewIfNeeded();
-        await pg.waitForTimeout(150);
-        const before = await section(pg, mode, s.id), top0 = await scrollTop(pg);
-        await head.tap();
-        await pg.waitForTimeout(350);
-        const after = await section(pg, mode, s.id), top1 = await scrollTop(pg);
-        console.log(tag + ': open ' + before.open + ' -> ' + after.open + ', content ' + after.contentHeight + 'px, heading ' + before.headTop + ' -> ' + after.headTop + ', scrollTop ' + top0 + ' -> ' + top1);
-        if (after.open === before.open) fail(tag + ': tap did not toggle the section');
-        if (after.expanded !== String(after.open)) fail(tag + ': aria-expanded ' + after.expanded + ' but open ' + after.open);
-        if (after.open && after.contentHeight < 20) fail(tag + ': opened but its content is ' + after.contentHeight + 'px tall');
-        if (!after.open && after.contentHeight !== 0) fail(tag + ': closed but its content is ' + after.contentHeight + 'px tall');
-        if (Math.abs(top1 - top0) > 2 || Math.abs(after.headTop - before.headTop) > 2) fail(tag + ': the page moved on a heading tap');
-        // And back again.
-        await head.tap();
+      if (!start.bar || start.sections < 2 || start.tabs.length !== start.sections + 1) { fail(tag0 + ': ' + start.tabs.length + ' tabs for ' + start.sections + ' sections, row shown ' + start.bar); continue; }
+      if (new Set(start.tabs).size !== start.tabs.length || start.tabs.some(t => !t)) fail(tag0 + ': tabs need a name each (' + start.tabs.join(', ') + ')');
+      judge(start, tag0 + ' on open', -1);
+      // Every tab, by finger.
+      for (let i = 0; i < start.sections; i++) {
+        await tab(i).tap();
         await pg.waitForTimeout(300);
-        const back = await section(pg, mode, s.id);
-        if (back.open !== before.open) fail(tag + ': a second tap did not toggle it back');
+        const r = await pg.evaluate(STATE, mode);
+        const tag = tag0 + ' "' + start.tabs[i + 1] + '"';
+        console.log(tag + ': section ' + JSON.stringify(r.shown) + ', ' + r.height + 'px, heading ' + r.headTop + ' under the row at ' + r.barBottom + ', next "' + r.next + '"');
+        judge(r, tag, i);
       }
+      // Back to the first, then through all of them with the button at the end.
+      await tab(-1).tap();
+      await pg.waitForTimeout(300);
+      judge(await pg.evaluate(STATE, mode), tag0 + ' back on the overview', -1);
+      for (let i = 0; i < start.sections; i++) {
+        await pg.locator('#cv-sig-next').tap();
+        await pg.waitForTimeout(300);
+        judge(await pg.evaluate(STATE, mode), tag0 + ' next button to "' + start.tabs[i + 1] + '"', i);
+      }
+      await tab(-1).tap();
+      await pg.waitForTimeout(200);
     }
 
     // At a glance follows the lens: in each, every figure belongs to that lens, opens its
     // section alone, leaves the lens as it was and the heading on screen.
     for (const lens of ['farmers', 'investors', 'diaspora']) {
-    await pg.locator('.cv-audience-tab[data-audience="' + lens + '"]').tap();
-    await pg.waitForTimeout(400);
-    await pg.evaluate(() => { document.getElementById('country-view').scrollTop = 0; });
-    await pg.waitForTimeout(200);
-    const cells = await pg.$$eval('#cv-glance [data-glance-target]', bs => bs.map(b => ({ target: b.dataset.glanceTarget, mode: b.dataset.glanceMode, key: b.querySelector('.cv-glance-key')?.textContent })));
-    if (!cells.length) fail(device + ' ' + country + ': no At a glance figures');
-    if (cells.some(c => c.mode !== lens)) fail(device + ' ' + country + ' ' + lens + ': At a glance shows another lens\x27s figures (' + cells.map(c => c.key + '/' + c.mode).join(', ') + ')');
-    for (const cell of cells) {
-      await pg.evaluate(() => { document.getElementById('country-view').scrollTop = 0; });
+      await pg.locator('.cv-audience-tab[data-audience="' + lens + '"]').tap();
+      await pg.waitForTimeout(400);
+      const cells = await pg.$$eval('#cv-glance [data-glance-target]', bs => bs.map(b => ({ target: b.dataset.glanceTarget, mode: b.dataset.glanceMode, key: b.querySelector('.cv-glance-key')?.textContent })));
+      if (!cells.length) fail(device + ' ' + country + ' ' + lens + ': no At a glance figures');
+      if (cells.some(c => c.mode !== lens)) fail(device + ' ' + country + ' ' + lens + ': At a glance shows another lens\x27s figures (' + cells.map(c => c.key + '/' + c.mode).join(', ') + ')');
+      for (const cell of cells) {
+        await tab(-1).tap();
+        await pg.waitForTimeout(250);
+        await pg.locator('#cv-glance [data-glance-target="' + cell.target + '"][data-glance-mode="' + cell.mode + '"]').first().tap();
+        await pg.waitForTimeout(400);
+        const r = await pg.evaluate(STATE, cell.mode);
+        const want = await pg.evaluate(([target, mode]) => {
+          const grid = document.querySelector('.audience-mode.cv-info-grid[data-mode="' + mode + '"]');
+          return Array.from(grid.children).filter(el => el.querySelector(':scope > .cv-section-head h4')).findIndex(s => s.contains(document.getElementById(target)));
+        }, [cell.target, cell.mode]);
+        const tag = device + ' ' + country + ' glance "' + cell.key + '"';
+        console.log(tag + ': section ' + JSON.stringify(r.shown) + ' of ' + want + ', lens ' + r.lens);
+        if (want < 0) { fail(tag + ': no section for ' + cell.target); continue; }
+        if (r.lens !== cell.mode) fail(tag + ': lens is ' + r.lens + ', expected ' + cell.mode);
+        judge(r, tag, want);
+      }
+      await tab(-1).tap();
       await pg.waitForTimeout(200);
-      await pg.locator('#cv-glance [data-glance-target="' + cell.target + '"][data-glance-mode="' + cell.mode + '"]').first().tap();
-      await pg.waitForTimeout(500);
-      const r = await pg.evaluate(([target, mode]) => {
-        const s = document.getElementById(target)?.closest('.cv-fold');
-        if (!s) return null;
-        const head = s.querySelector('.cv-section-head').getBoundingClientRect();
-        const others = Array.from(s.parentElement.querySelectorAll(':scope > .cv-fold.is-open')).filter(o => o !== s).length;
-        return { lens: document.body.dataset.audience, open: s.classList.contains('is-open'), others, top: Math.round(head.top), bottom: Math.round(head.bottom), vh: innerHeight };
-      }, [cell.target, cell.mode]);
-      const tag = device + ' ' + country + ' glance "' + cell.key + '"';
-      console.log(tag + ': ' + JSON.stringify(r));
-      if (!r) { fail(tag + ': no section for ' + cell.target); continue; }
-      if (r.lens !== cell.mode) fail(tag + ': lens is ' + r.lens + ', expected ' + cell.mode);
-      if (!r.open || r.others) fail(tag + ': section open ' + r.open + ', ' + r.others + ' others open');
-      if (r.top < 0 || r.bottom > r.vh) fail(tag + ': heading off screen (' + r.top + '..' + r.bottom + ' of ' + r.vh + ')');
-    }
     }
     errs.forEach(e => fail(device + ' ' + country + ' page error: ' + e));
     await ctx.close();
@@ -127,19 +162,21 @@ async function runDevice(engine, device) {
   await browser.close();
 }
 
-// Wider screens: every section shown, nothing folded.
+// Wider screens: every section shown, and no tabs.
 async function runDesktop() {
   const browser = await pw.chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route(/cloudflareinsights|supabase|open\.er-api|open-meteo|flagcdn|worldbank/, r => r.abort());
   const pg = await ctx.newPage();
-  await pg.goto(BASE + '#/ke/farmers', { waitUntil: 'load' });
-  await pg.waitForSelector('.audience-mode[data-mode="farmers"] > .cv-fold', { timeout: 15000 }).catch(() => {});
-  await pg.waitForTimeout(400);
-  const hidden = await pg.evaluate(() => Array.from(document.querySelectorAll('.audience-mode[data-mode="farmers"] > .cv-fold'))
-    .filter(s => Array.from(s.children).some(el => !el.matches('.cv-section-head') && getComputedStyle(el).display === 'none')).map(s => s.id));
-  console.log('desktop ke farmers: hidden sections ' + JSON.stringify(hidden));
-  if (hidden.length) fail('desktop: sections hidden on a wide screen: ' + hidden.join(', '));
+  for (const mode of ['farmers', 'investors', 'diaspora']) {
+    await pg.goto(BASE + '#/ke/' + mode, { waitUntil: 'load' });
+    await pg.waitForSelector('#cv-sig-tabs .cv-sig-tab', { state: 'attached', timeout: 15000 }).catch(() => {});
+    await pg.waitForTimeout(500);
+    const r = await pg.evaluate(STATE, mode);
+    console.log('desktop ke ' + mode + ': ' + r.shown.length + ' of ' + r.sections + ' sections shown, tabs ' + r.bar);
+    if (r.sections < 2 || r.shown.length !== r.sections) fail('desktop ' + mode + ': ' + r.shown.length + ' of ' + r.sections + ' sections shown on a wide screen');
+    if (r.bar || r.next) fail('desktop ' + mode + ': the phone tabs are on a wide screen');
+  }
   await browser.close();
 }
 
@@ -150,5 +187,5 @@ const chains = [
 ];
 await Promise.all([runDesktop(), ...chains.map(async chain => { for (const [engine, device] of chain) await runDevice(engine, device); })]);
 server.close();
-console.log(fails.length ? fails.length + ' failure(s)' : 'signals-fold: all passed');
+console.log(fails.length ? fails.length + ' failure(s)' : 'signals tabs: all passed');
 process.exit(fails.length ? 1 : 0);

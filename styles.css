@@ -406,11 +406,6 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .yd-signup button:hover,.yd-signup button:focus-visible{border-color:var(--green-bright);background:rgba(76,175,80,.16);outline:none}
 .yd-signup button:disabled{opacity:.55;cursor:wait}
 .yd-signup-status{grid-column:2/-1;margin:0;min-height:14px;color:rgba(var(--ink-rgb),.42)}
-.cv-dia-calc{display:flex;align-items:baseline;gap:9px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(var(--ink-rgb),0.08);font:700 10px/1 var(--mono);letter-spacing:0.12em;text-transform:uppercase;color:var(--text-muted);flex-wrap:wrap}
-.cv-dia-calc input{width:92px;background:rgba(var(--hi-rgb),0.03);border:1px solid rgba(var(--ink-rgb),0.2);color:var(--text);font:700 15px/1 var(--mono);padding:7px 8px;border-radius:0;-moz-appearance:textfield}
-.cv-dia-calc input:focus{outline:none;border-color:rgba(76,175,80,0.6)}
-.cv-dia-calc input::-webkit-outer-spin-button,.cv-dia-calc input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.cv-dia-calc b{font:700 17px/1 var(--mono);color:var(--green-bright);letter-spacing:0;text-transform:none}
 .cv-crop-cal{display:flex;flex-direction:column;gap:7px}
 .cv-cal-months,.cv-cal-row{display:grid;grid-template-columns:88px repeat(12,1fr);gap:3px;align-items:center}
 .cv-cal-months u{text-decoration:none;font:700 8px/1 var(--mono);color:var(--text-dim);text-align:center}
@@ -621,7 +616,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
   .audience-mode[data-mode="investors"] .cv-econ{grid-template-columns:repeat(2,minmax(0,1fr))}
   .audience-mode[data-mode="investors"] .cv-econ-cell{padding:12px 10px}
   .audience-mode[data-mode="investors"] .cv-econ-cell:nth-child(2n){border-right:0}
-  .audience-mode[data-mode="investors"] .cv-econ-val{font-size:20px;overflow:visible;text-overflow:clip}
+  .audience-mode[data-mode="investors"] .cv-econ-val{font-size:20px;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
 }
 @media (max-width:640px){
   .masthead{justify-content:center;gap:0}
@@ -1502,7 +1497,7 @@ main{position:relative}
 #cv-panel-signals .cv-econ-cell+.cv-econ-cell{padding-left:16px!important}
 #cv-panel-signals p{font-size:15px!important;line-height:1.55!important;max-width:68ch}
 #cv-panel-signals input{font:600 17px/1 var(--sans)!important;min-height:44px}
-#cv-panel-signals .cv-dia-fact span,#cv-panel-signals .cv-dia-calc label,#cv-panel-signals .cv-dia-calc>span,#cv-panel-signals .cv-heat-tile span,#cv-panel-signals .cv-heat-tile b{font-size:13px!important}
+#cv-panel-signals .cv-dia-fact span,#cv-panel-signals .cv-heat-tile span,#cv-panel-signals .cv-heat-tile b{font-size:13px!important}
 #cv-panel-signals .cv-sector,#cv-panel-signals .cv-signal-card,#cv-panel-signals .cv-heat-detail,#cv-panel-signals .cv-heat-grid{background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important}
 #cv-panel-signals .cv-heat-tile{box-shadow:none!important}
 #cv-panel-signals .cv-dia-note{font-size:14px!important;line-height:1.55!important;max-width:60ch}
@@ -1877,28 +1872,50 @@ main{position:relative}
 .cv-fact-source a{color:var(--green-bright);text-decoration:underline;text-underline-offset:2px}
 .cv-fact-source a:hover,.cv-fact-source a:focus-visible{color:var(--text)}
 
-/* signals-fold-v1: on phones each Signals section heading opens or closes its section in
-   place (renderSignalsJump). On wider screens the heading is plain text and every section
-   is shown. */
-.cv-fold-btn{all:unset;font:inherit;color:inherit}
-.cv-fold-sum{display:none}
+/* reader-swipe-v1: the story before and after, by swipe on a phone (readerSwipe in app.js),
+   by the header's arrows on a computer. */
+.story-reader-scroll{touch-action:pan-y pinch-zoom;overflow-x:hidden}
+.story-reader-peek{position:absolute;inset:0;z-index:1;overflow:hidden;background:var(--bg);pointer-events:none}
+.story-reader-peek[hidden]{display:none}
+#story-reader-pos{min-width:36px;text-align:center;font:500 14px/1 var(--sans);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.story-reader-actions button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--text-muted);cursor:pointer}
+.story-reader-actions button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.story-reader-actions button:hover,.story-reader-actions button:focus-visible{color:var(--green-bright)}
+.story-reader-actions button:disabled{opacity:.3;cursor:default}
+#story-reader-pos:empty,#story-reader-pos:empty ~ button{display:none}
+.story-reader-actions:has(#story-reader-pos:empty) button{display:none}
+.lang-rtl .story-reader-actions svg{transform:scaleX(-1)}
 @media (max-width:720px){
-  #cv-panel-signals .cv-fold > .cv-section-head{cursor:pointer;touch-action:manipulation;min-height:44px;align-items:center;padding:6px 0!important;border-bottom:1px solid var(--rule)!important;-webkit-tap-highlight-color:transparent}
-  #cv-panel-signals .cv-fold.is-open > .cv-section-head{border-bottom-color:transparent!important;margin-bottom:6px!important}
-  #cv-panel-signals .cv-fold:not(.is-open) > :not(.cv-section-head){display:none!important}
-  /* Closed, a section is one row: its heading, no source line, little padding. */
-  #cv-panel-signals .cv-info-grid > .cv-fold{padding-top:10px!important}
-  #cv-panel-signals .cv-info-grid > .cv-fold:not(.is-open){padding-bottom:0!important}
-  #cv-panel-signals .cv-fold:not(.is-open) > .cv-section-head .meta{display:none}
-  /* Closed, the heading carries the section's first figure instead (signalsFoldSummary). */
-  #cv-panel-signals .cv-fold:not(.is-open) > .cv-section-head{flex-wrap:nowrap}
-  #cv-panel-signals .cv-fold:not(.is-open) > .cv-section-head .cv-fold-sum:not(:empty){display:block;flex:0 1 auto;min-width:0;max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px/1.3 var(--sans);color:var(--text-muted);text-align:right}
-  #cv-panel-signals .cv-fold > .cv-section-head h4{flex:0 0 auto}
-  #cv-panel-signals .cv-fold-btn{display:flex;align-items:center;min-height:44px;gap:10px;cursor:pointer}
-  #cv-panel-signals .cv-fold-btn::before{content:"";flex:0 0 auto;width:8px;height:8px;margin:0 2px 3px 2px;border-right:2px solid var(--text-muted);border-bottom:2px solid var(--text-muted);transform:rotate(-45deg);transition:transform .15s}
-  #cv-panel-signals .cv-fold.is-open .cv-fold-btn::before{transform:rotate(45deg);margin-bottom:6px}
-  #cv-panel-signals .cv-fold-btn:focus-visible{outline:2px solid var(--green-bright);outline-offset:3px;border-radius:2px}
-  #cv-panel-signals .cv-fold{scroll-margin-top:120px}
+  .story-reader-actions button{display:none}
+  /* news-tight-v1: a country's list. No arrow beside each story (a tap opens it), so the
+     words use the full width, and one gap between stories instead of two. */
+  .cv-news-row{padding:0 2px!important}
+  .cv-news-summary{grid-template-columns:minmax(0,1fr)!important;padding:15px 0 16px!important}
+  .cv-news-summary:hover{background:none}
+  .cv-news-summary:active{background:rgba(var(--ink-rgb),.04)}
+  .cv-news-toggle{display:none!important}
+  #cv-panel-news .cv-panel-head{padding:8px 2px 0!important}
+  #cv-panel-news .cv-panel-body{padding-top:2px!important}
+  .cv-body{gap:4px}
+  .cv-file-toggle{padding:6px 2px 6px}
+}
+/* signals-tabs-v1: on phones Signals shows one section at a time, picked from a row of tabs
+   (renderSignalsTabs). On wider screens every section is shown and the row is hidden. */
+.cv-sig-tabs,.cv-sig-next{display:none}
+@media (max-width:720px){
+  #cv-panel-signals .cv-sig-tabs{position:sticky;z-index:15;display:flex;gap:22px;margin:0 -12px;padding:0 12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--bg);border-bottom:1px solid var(--rule)}
+  .cv-sig-tabs::-webkit-scrollbar{display:none}
+  .cv-sig-tab{flex:none;min-height:46px;padding:2px 0 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--text-muted);font:600 15px/1 var(--sans);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .cv-sig-tab[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--green-bright)}
+  .cv-sig-tab:focus-visible,.cv-sig-next:focus-visible{outline:2px solid var(--green-bright);outline-offset:-2px}
+  #cv-panel-signals:not(.is-overview) .cv-glance{display:none!important}
+  #cv-panel-signals .cv-info-grid > :not(.is-shown){display:none!important}
+  #cv-panel-signals .cv-info-grid > .is-shown{padding-top:14px!important;border-top:0!important}
+  .cv-sig-next:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:18px;border:1px solid var(--rule);border-radius:12px;background:none;color:var(--text-muted);font:500 15px/1.2 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .cv-sig-next b{font-weight:650;color:var(--green-bright)}
+  /* Two figures to a row: the left one starts at the page's edge, like the headings. */
+  #cv-panel-signals .cv-econ-cell:nth-child(odd){padding-left:0!important}
+  #cv-panel-signals .cv-gdp-chart{padding-inline:0!important}
   /* The panels do not slide on phones, so the track needs no layer of its own. */
   .cv-carousel-track{will-change:auto}
 }
@@ -2112,7 +2129,7 @@ html.ticker-js .ticker,.ticker{animation:none!important}
    static-pages.css sets for article.story; change the two together. */
 .story-reader-inner{width:min(100% - 40px,720px);padding:26px 0 72px}
 .story-reader-kicker{margin:0 0 4px;font:400 14px/1.7 var(--sans)!important;color:var(--text-muted)}
-.story-reader-inner h2#story-reader-title{margin:14px 0;font:700 clamp(30px,5.6vw,46px)/1.12 var(--serif)}
+.story-reader-inner h2#story-reader-title,.story-reader-peek .story-reader-inner h2{margin:14px 0;font:700 clamp(30px,5.6vw,46px)/1.12 var(--serif)}
 .story-reader-dek{margin:0 0 16px;max-width:none;font:400 19px/1.5 var(--sans);color:var(--text-muted)}
 .story-reader-meta{display:block;padding:0 0 18px;font:400 15px/1.5 var(--sans)!important;text-transform:none;color:var(--text-dim)}
 .story-reader-meta>span,.story-reader-meta a{unicode-bidi:isolate}
@@ -2123,6 +2140,10 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 .story-reader-copy .photo img{display:block;width:100%;height:auto;border-radius:8px}
 .story-reader-copy .photo figcaption{margin-top:8px;font:400 14px/1.45 var(--sans);color:var(--text-dim)}
 .story-reader-copy .photo figcaption a{color:inherit}
+/* A leader's portrait sits small beside its caption, as on the story's own page. */
+.story-reader-copy .photo--person{display:flex;align-items:flex-end;gap:14px}
+.story-reader-copy .photo--person img{width:96px;flex:0 0 96px;aspect-ratio:4/5;object-fit:cover}
+.story-reader-copy .photo--person figcaption{margin-top:0}
 .story-reader-why{margin:22px 0 4px;padding:16px 0;font:400 17px/1.55 var(--sans)}
 .story-reader-why b{margin-bottom:6px;font:600 15px/1.3 var(--sans)!important;text-transform:none}
 .story-reader-sources{padding:0}
@@ -2155,7 +2176,7 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 .story-reader-next strong{font:650 17px/1.4 var(--sans)}
 @media (max-width:520px){
   .story-reader-inner{padding:18px 0 56px}
-  .story-reader-inner h2#story-reader-title{margin:10px 0;font-size:26px;line-height:1.16}
+  .story-reader-inner h2#story-reader-title,.story-reader-peek .story-reader-inner h2{margin:10px 0;font-size:26px;line-height:1.16}
   .story-reader-dek{font-size:17px;line-height:1.45}
   .story-reader-sharerow .story-reader-share{padding:0 12px}
 }

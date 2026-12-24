@@ -274,12 +274,52 @@ async function runSelfTest() {
     'ke ports ' + (countryFacts('ke')?.ports?.length || 0));
   add('facts: Africa medians exist for rates, not for dollar totals',
     Number.isFinite(africaMedian('inflation')) && africaMedian('remitUsd') === null, String(africaMedian('inflation')));
-  renderSignalsJump('farmers');
-  const foldButtons = document.querySelectorAll('.audience-mode[data-mode="farmers"] .cv-fold-btn[aria-controls]');
-  add('signals: every farmer section heading opens its section on phones', foldButtons.length === 5 &&
-    Array.from(foldButtons).every(b => document.getElementById(b.getAttribute('aria-controls'))) &&
-    !document.querySelector('#cv-panel-signals .cv-jump'), foldButtons.length + ' headings');
-  renderSignalsJump();
+  {
+    const wrong = [];
+    for (const [mode, count] of [['farmers', 5], ['investors', 3], ['diaspora', 2]]) {
+      renderSignalsTabs(mode);
+      const tabs = Array.from(document.querySelectorAll('#cv-sig-tabs .cv-sig-tab')), was = signalsTabByMode[mode];
+      if (tabs.length !== count + 1) wrong.push(mode + ' has ' + tabs.length + ' tabs');
+      for (let i = -1; i < count; i++) {
+        showSignalsTab(mode, i);
+        const shown = signalsSections(mode).map((s, k) => s.classList.contains('is-shown') ? k : -1).filter(k => k >= 0);
+        if (i < 0 ? shown.length : shown.length !== 1 || shown[0] !== i) wrong.push(mode + ' tab ' + i + ' shows ' + shown);
+        if (document.getElementById('cv-sig-next').hidden !== (i === count - 1)) wrong.push(mode + ' tab ' + i + ' next button');
+      }
+      showSignalsTab(mode, was);
+    }
+    renderSignalsTabs();
+    add('signals: on phones every section has a tab, and a tab shows that section alone', !wrong.length, wrong.join(', '));
+  }
+  {
+    // The converter: both ways, any pair, commas while typing, African countries first.
+    const kit = window.ASJ_CONVERTER, host = document.createElement('div'), wrong = [];
+    const kept = localStorage.getItem('asj:convert'), keptOld = localStorage.getItem('asj:send-amount');
+    localStorage.removeItem('asj:convert'); localStorage.removeItem('asj:send-amount');
+    document.body.appendChild(host);
+    const rates = { USD: 1, KES: 130, NGN: 1500, EUR: 0.9, GBP: 0.75, INR: 90, JPY: 150 };
+    kit.mount(host, { local: 'ke', rates: () => rates });
+    const [top, bottom] = host.querySelectorAll('.fxc-amt'), [from, to] = host.querySelectorAll('select');
+    const type = (el, text) => { el.value = text; el.dispatchEvent(new Event('input')); };
+    const pick = (el, v) => { el.value = v; el.dispatchEvent(new Event('change')); };
+    const is = (what, got, want) => { if (got !== want) wrong.push(what + ': ' + got + ', not ' + want); };
+    is('start', top.value + ' ' + from.value + ' = ' + bottom.value + ' ' + to.value, '200 USD = 26,000 ke');
+    type(top, '50000000'); is('commas', top.value, '50,000,000'); is('50m', bottom.value, '6,500,000,000');
+    is('in words', host.querySelector('.fxc-say').textContent, '50 million USD = 6.5 billion KES');
+    type(bottom, '13000'); is('back to dollars', top.value + ' ' + bottom.value, '100 13,000');
+    host.querySelector('.fxc-swap').click(); is('swap', from.value + ' ' + to.value + ' ' + top.value, 'ke USD 100');
+    pick(to, 'ng'); type(top, '1300'); is('shillings to naira', bottom.value, '15,000');
+    pick(to, 'in'); is('shillings to rupees', bottom.value, '900');
+    pick(from, 'in'); is('same currency swaps', from.value + ' ' + to.value, 'in ke');
+    is('first group', host.querySelector('optgroup').label, 'African countries');
+    is('decimals', [kit.plain('1,234.50'), kit.plain('\u0661\u0662\u066b\u0665'), kit.commas('1234567.8')].join(' '), '1234.50 12.5 1,234,567.8');
+    host.remove();
+    if (kept === null) localStorage.removeItem('asj:convert'); else localStorage.setItem('asj:convert', kept);
+    if (keptOld !== null) localStorage.setItem('asj:send-amount', keptOld);
+    add('converter: both ways, any pair, commas while typing', !wrong.length, wrong.join('; '));
+    const noCcy = Object.keys(COUNTRY_INFO).filter(id => kit.currencies[id] !== investorForCountry(id, COUNTRY_INFO[id]).currency);
+    add('converter: every African country is in it, with its own currency', kit.africa === 55 && !noCcy.length, noCcy.join(','));
+  }
   add('rail: Sierra Leone shows its freight line with a note', /Pepel-Tonkolili/.test(railSummaryHtml('sl')));
   // The Atlas relief is shaded from real elevation, not shapes generated from the
   // country code; and the Atlas has roads (Natural Earth), not only railways.
@@ -508,6 +548,31 @@ async function runSelfTest() {
     add('retention: continue reading advances on site',
       nextStoryAvailable && document.getElementById('story-reader-title')?.textContent !== firstReaderTitle,
       nextStoryAvailable ? firstReaderTitle + ' -> ' + (document.getElementById('story-reader-title')?.textContent || '') : 'no next story');
+    {
+      // A swipe: left for the next story in the list, right for the one before, and a
+      // scroll or a small nudge does neither.
+      const page = storyReader.querySelector('.story-reader-scroll'), wrong = [];
+      const touch = (type, x, y) => { const e = new Event(type, { bubbles:true }); e.touches = type === 'touchend' ? [] : [{ clientX:x, clientY:y }]; page.dispatchEvent(e); };
+      const swipe = async (dx, dy) => {
+        const x = innerWidth / 2;
+        touch('touchstart', x, 300); touch('touchmove', x + dx / 2, 300 + dy / 2); touch('touchmove', x + dx, 300 + dy);
+        await new Promise(r => setTimeout(r, 60)); touch('touchend');
+        await new Promise(r => setTimeout(r, 420));
+        return activeReaderQueue.findIndex(r => storyRecordKey(r) === storyRecordKey(activeReaderRecord));
+      };
+      const far = Math.round(page.clientWidth * 0.4), fwd = LANG?.dir === 'rtl' ? far : -far;
+      openStoryReader(activeReaderQueue[0].story, activeReaderQueue[0].context, storyReaderLastFocus, { continueQueue:true });
+      const is = (what, got, want) => { if (got !== want) wrong.push(what + ': story ' + got + ', not ' + want); };
+      is('before the first', await swipe(-fwd, 0), 0);
+      is('next', await swipe(fwd, 0), 1);
+      is('next again', await swipe(fwd, 10), 2);
+      is('back', await swipe(-fwd, 0), 1);
+      is('a scroll', await swipe(fwd / 2, 300), 1);
+      is('a nudge', await swipe(Math.sign(fwd) * 20, 0), 1);
+      if (page.style.transform) wrong.push('page left at ' + page.style.transform);
+      if (document.getElementById('story-reader-pos').textContent !== '2/' + activeReaderQueue.length) wrong.push('says ' + document.getElementById('story-reader-pos').textContent);
+      add('reader: a swipe leads to the next story and back', activeReaderQueue.length > 2 && !wrong.length, wrong.join('; '));
+    }
     closeStoryReader();
     add('a11y: wire returns after story close', document.getElementById('wire-view')?.getAttribute('aria-hidden') === 'false');
     window.__wireClose();
