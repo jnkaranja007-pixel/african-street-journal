@@ -309,6 +309,18 @@ $eatNow = [DateTime]::UtcNow.AddHours(3)
 $eatDay = if ($eatNow.Hour -lt 10) { $eatNow.Date.AddDays(-1) } else { $eatNow.Date }
 while ($eatDay.DayOfWeek -eq [DayOfWeek]::Saturday -or $eatDay.DayOfWeek -eq [DayOfWeek]::Sunday) { $eatDay = $eatDay.AddDays(-1) }
 $EatSessionDay = $eatDay.ToString('yyyy-MM-dd')
+# "LASI Index -0.57% at 24,404.88 on Wednesday, 18 November 2026" on a Mansa Markets page.
+# The page follows the session: on 24 Dec 2026 it gave Accra 13,781.96 and, minutes later,
+# 14,131.67, both dated that day. A figure for today is taken only once both exchanges have
+# closed; the night run has the close, and until then the last close stays.
+function Read-MansaSummary([string]$Page, [string]$Index) {
+  $hit = [regex]::Match($Page, [regex]::Escape($Index) + ' Index (?<pct>[+-]?\d+(?:\.\d+)?)% at (?<lvl>\d[\d,]*\.\d+) on [A-Za-z]+,? (?<d>\d{1,2} [A-Za-z]+ \d{4})')
+  if (-not $hit.Success) { return $null }
+  $d = [datetime]::MinValue
+  if (-not [datetime]::TryParseExact($hit.Groups['d'].Value, 'd MMMM yyyy', $Inv, [Globalization.DateTimeStyles]::None, [ref]$d)) { return $null }
+  if ($d -ge $today -and [DateTime]::UtcNow.Hour -lt 16) { Write-Host "[indices] mansamarkets.com ${Index}: today's session is not over; skipped"; return 'skip' }
+  return @{ level = [double]::Parse(($hit.Groups['lvl'].Value -replace ',', ''), $Inv); pct = [double]::Parse($hit.Groups['pct'].Value, $Inv); date = $d.ToString('yyyy-MM-dd') }
+}
 $SITES = @(
   # Nairobi: "Statistics as of 17-Nov-2026 ... NSE ALL SHARE INDEX 240.90 -0.66" (the
   # change is in points; the percentage is worked out from the previous close).
@@ -365,6 +377,12 @@ $SITES = @(
        $p = [double]::Parse(($hit.Groups['p'].Value -replace ',', ''), $Inv); $c = [double]::Parse(($hit.Groups['c'].Value -replace ',', ''), $Inv)
        return @{ level = $c; pct = $(if ($p -gt 0) { ($c - $p) / $p * 100 } else { $null }); date = $d.ToString('yyyy-MM-dd') }
      } }
+  # Accra again, for when gse.com.gh refuses automated reads (HTTP 403 since mid-December
+  # 2026): the daily summary Lusaka uses below, "GSE-CI Index +0.55% at 13,781.96 on
+  # Thursday, 24 December 2026".
+  @{ code = 'GSE'; site = 'mansamarkets.com'; url = 'https://www.mansamarkets.com/ghana'
+     name = 'GSE Composite Index (GSE-CI)'; labelRx = 'GSE[- ]CI|Composite Index'; sameDay = $false
+     parse = { param($page) Read-MansaSummary $page 'GSE-CI' } }
   # Harare: zse.co.zw is a Next.js app that loads its indices from this JSON API (found in
   # the site's script bundle, 17 Nov 2026). If the API moves, look for "fetch/indices" in
   # the bundles under https://www.zse.co.zw/_next/static/chunks/.
@@ -442,14 +460,7 @@ $SITES = @(
   # (probed 19 Nov 2026; robots.txt allows everything but /api/).
   @{ code = 'LuSE'; site = 'mansamarkets.com'; url = 'https://www.mansamarkets.com/zambia'
      name = 'LuSE All Share Index (LASI)'; labelRx = '\bLASI\b|All Share'; sameDay = $false
-     parse = {
-       param($page)
-       $hit = [regex]::Match($page, 'LASI Index (?<pct>[+-]?\d+(?:\.\d+)?)% at (?<lvl>\d[\d,]*\.\d+) on [A-Za-z]+,? (?<d>\d{1,2} [A-Za-z]+ \d{4})')
-       if (-not $hit.Success) { return $null }
-       $d = [datetime]::MinValue
-       if (-not [datetime]::TryParseExact($hit.Groups['d'].Value, 'd MMMM yyyy', $Inv, [Globalization.DateTimeStyles]::None, [ref]$d)) { return $null }
-       return @{ level = [double]::Parse(($hit.Groups['lvl'].Value -replace ',', ''), $Inv); pct = [double]::Parse($hit.Groups['pct'].Value, $Inv); date = $d.ToString('yyyy-MM-dd') }
-     } }
+     parse = { param($page) Read-MansaSummary $page 'LASI' } }
 )
 function Invoke-SiteLayer($List) {
 foreach ($site in $List) {

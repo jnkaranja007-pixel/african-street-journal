@@ -69,6 +69,9 @@ const AI_BRIEFS_DATES = (window.UNITED_AFRICA_BRIEFS && window.UNITED_AFRICA_BRI
 const LIVE_MARKETS = (window.UNITED_AFRICA_BRIEFS && window.UNITED_AFRICA_BRIEFS.markets) || {};
 const STORY_LENS_KEY = 'asj:story-lens:v1';
 const STORY_READ_KEY = 'asj:story-read:v1';
+// The countries the reader follows. Up here because the front page reads it on its first
+// paint, before the My Africa code below has run.
+const WATCHLIST_KEY = 'asj:watchlist';
 const STORY_LENSES = ['general','farmers','investors','diaspora'];
 const WHY_STOP = new Set('the and for with from that this these those will would could may might has have had their his her they she our not but over after into more than about who which what when are was were been its also can said says'.split(' '));
 const WHY_RESTATE_SHARE = 0.6;
@@ -698,8 +701,8 @@ if (editionLineEl && AI_BRIEFS_AT) {
   setTimeout(place, 50);
 }());
 
-// The language menu (1 Dec 2026), in the top bar on wide screens and next to About on
-// phones. Picking a language keeps it for this reader (localStorage 'asj-lang') and puts
+// The language menu (1 Dec 2026), in the top bar on wide screens and next to Menu on
+// phones, shown by the language's own name with no globe (24 Dec 2026). Picking a language keeps it for this reader (localStorage 'asj-lang') and puts
 // it in the address (?lang=sw), so a shared link opens in the same language; the inline
 // script before app.js in index.html reads both and loads that language's file. Amharic,
 // Hausa, Somali and isiZulu are translated for their own countries' stories only, so the
@@ -745,10 +748,8 @@ if (editionLineEl && AI_BRIEFS_AT) {
     btn.setAttribute('aria-haspopup', 'true');
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', label + ': ' + currentName);
-    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>' +
-      '<span class="lang-pick-name"></span><span class="lang-pick-code"></span><span class="lang-pick-caret" aria-hidden="true">▾</span>';
+    btn.innerHTML = '<span class="lang-pick-name"></span>';
     btn.querySelector('.lang-pick-name').textContent = currentName;
-    btn.querySelector('.lang-pick-code').textContent = current.toUpperCase();
     // A quiet hint in place of the old "NEW" pill (removed 2 Dec 2026): a reader on the
     // English page whose browser reads one of our languages sees a small dot on the menu,
     // and that language comes first in it.
@@ -761,7 +762,19 @@ if (editionLineEl && AI_BRIEFS_AT) {
     menu.hidden = true;
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', label);
-    (hinted ? [hinted].concat(LANGS.filter(l => l !== hinted)) : LANGS).forEach(([code, name, ccs]) => {
+    // Two groups: the languages that carry all of Africa, then those that carry their own
+    // region's stories only.
+    const word = en => (LANG && LANG.app && LANG.app[en]) || en;
+    const heading = text => {
+      const p = document.createElement('p');
+      p.className = 'lang-pick-h';
+      p.setAttribute('role', 'presentation');
+      p.textContent = text;
+      menu.appendChild(p);
+    };
+    const all = LANGS.filter(l => !l[2]), regional = LANGS.filter(l => l[2]);
+    const first = list => (hinted && list.includes(hinted) ? [hinted].concat(list.filter(l => l !== hinted)) : list);
+    const addItem = ([code, name, ccs]) => {
       const item = document.createElement('button');
       item.type = 'button';
       item.setAttribute('role', 'menuitemradio');
@@ -778,7 +791,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
       }
       item.addEventListener('click', () => choose(code));
       menu.appendChild(item);
-    });
+    };
+    heading(word('All of Africa'));
+    first(all).forEach(addItem);
+    heading(word('Regional news'));
+    first(regional).forEach(addItem);
     btn.addEventListener('click', event => {
       event.stopPropagation();
       // The dot has done its job once the menu is opened.
@@ -829,6 +846,9 @@ if (editionLineEl && AI_BRIEFS_AT) {
 (function langLabels() {
   if (!LANG) return;
   const app = LANG.app || {};
+  // A label whose English word means something else elsewhere names its own entry
+  // (the menu's "Read" heading; "Read" on a story row means already read).
+  document.querySelectorAll('[data-word]').forEach(el => { if (app[el.dataset.word]) el.textContent = app[el.dataset.word]; });
   const exact = new Map();
   const patterns = [];
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -3851,8 +3871,8 @@ function updateReaderContinuation() {
   renderReaderMore(activeReaderNextKey);
 }
 
-// Under the next story, up to three more from the same country, unread first, so a reader
-// who finishes one story has somewhere to go besides the single next link.
+// Up to three more from the same country, unread first, as on the story's own page; the
+// next story in the reader's queue follows them.
 let readerMoreRows = [];
 function renderReaderMore(nextKey) {
   const list = document.getElementById('story-reader-more');
@@ -3875,7 +3895,14 @@ function renderReaderMore(nextKey) {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.moreIndex = String(i);
-    b.textContent = row.story.headline;
+    const topic = shownTopic(row.story.topic);
+    if (topic) {
+      const tag = document.createElement('span');
+      tag.className = 'rel-topic';
+      tag.textContent = topic;
+      b.appendChild(tag);
+    }
+    b.appendChild(document.createTextNode(row.story.headline));
     if (isStoryReadKey(storyRecordKey(row))) b.classList.add('is-read');
     li.appendChild(b);
     ul.appendChild(li);
@@ -3960,6 +3987,58 @@ function renderLangFeedback(story, context) {
   });
 }
 
+// The Follow box, last on the story, the same one its own page has (story-kit.js).
+function mountReaderFollow(story, context) {
+  const host = document.getElementById('story-reader-follow');
+  const cc = context.countryCode;
+  if (!host) return;
+  host.hidden = true;
+  // Its words are in English only, so a translated front page goes without, as the
+  // translated story pages do.
+  if (LANG || !cc || !window.ASJ_STORY_KIT?.mountFollow) return;
+  window.ASJ_STORY_KIT.mountFollow(host, {
+    cc, country: context.country || '', headline: story.headline, english: true,
+    on: () => getWatchlist().includes(cc),
+    toggle: () => {
+      const list = getWatchlist();
+      saveWatchlist(list.includes(cc) ? list.filter(id => id !== cc) : list.concat(cc));
+    }
+  });
+}
+
+// The story's file photo and its "Related coverage", which the builder chooses for the
+// story's own page, read from that page (about 5 KB) once the story is open, so the story
+// looks the same wherever it is read. Not on Save-Data or a slow connection, and not once
+// the reader has scrolled, so nothing moves under their eyes.
+function fetchStoryExtras(story, countryCode, clientId) {
+  const thread = document.getElementById('story-reader-thread');
+  document.querySelectorAll('#story-reader-copy .photo').forEach(el => el.remove());
+  if (thread) { thread.hidden = true; thread.replaceChildren(); }
+  if (LANG || window.ASJ_SAVE_DATA || !story?.slug || !/^[a-z]{2}$/.test(String(countryCode || ''))) return;
+  fetch('/' + countryCode + '/' + encodeURIComponent(story.slug) + '/', { credentials: 'same-origin' })
+    .then(response => response.ok ? response.text() : Promise.reject(new Error(String(response.status))))
+    .then(html => {
+      if (activeReaderRecord?.clientId !== clientId || !storyReader.classList.contains('open')) return;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const own = (el, host, before) => {
+        if (!el) return false;
+        const copy = document.importNode(el, true);
+        copy.querySelectorAll('script').forEach(s => s.remove());
+        copy.querySelectorAll('[src],[href]').forEach(x => ['src', 'href'].forEach(k => {
+          const v = x.getAttribute(k);
+          if (v) x.setAttribute(k, v.replace(/^https:\/\/africanstreetjournal\.com\//, '/'));
+        }));
+        host.insertBefore(copy, before || null);
+        return true;
+      };
+      const copyEl = document.getElementById('story-reader-copy');
+      const scroll = storyReader.querySelector('.story-reader-scroll');
+      if (scroll && scroll.scrollTop < 40 && copyEl.children[0]) own(doc.querySelector('article.story .photo'), copyEl, copyEl.children[0].nextSibling);
+      if (thread && own(doc.querySelector('.thread'), thread)) thread.hidden = false;
+    })
+    .catch(() => {});
+}
+
 function mountReaderKit(args) {
   const host = document.getElementById('story-reader-kit');
   if (!host) return;
@@ -3981,7 +4060,15 @@ function mountReaderKit(args) {
   }
 }
 document.addEventListener('DOMContentLoaded', () => {
-  if (storyReader?.classList.contains('open')) mountReaderKit();
+  if (!storyReader?.classList.contains('open')) return;
+  mountReaderKit();
+  if (activeReaderRecord) mountReaderFollow(activeReaderRecord.story, activeReaderRecord.context);
+});
+document.getElementById('story-reader-link')?.addEventListener('click', async event => {
+  if (!activeReaderRecord) return;
+  const button = event.currentTarget;
+  const ok = await copyPlainText(readerShareUrl(activeReaderRecord).href);
+  pulseButtonLabel(button, ok ? 'Copied' : 'Could not copy');
 });
 // A link inside the reader that points into the journal (the Signals figure leads to
 // the country's figures) has to close the reader first, or the page it opens stays
@@ -4055,7 +4142,9 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
     }
   });
   if (!options.continueQueue) storyReaderLastFocus = sourceElement;
-  document.getElementById('story-reader-kicker').textContent = [shownTopic(topic), country].filter(Boolean).join(' · ');
+  // An Arabic story reads from the right in every part, buttons and lists included.
+  storyReader.querySelector('.story-reader-inner').dir = LANG && LANG.dir === 'rtl' && story.lang ? 'rtl' : 'ltr';
+  document.getElementById('story-reader-kicker').textContent = [country, shownTopic(topic)].filter(Boolean).join(' · ');
   document.getElementById('story-reader-title').textContent = story.headline;
   const dek = document.getElementById('story-reader-dek');
   dek.textContent = story.dek || '';
@@ -4074,13 +4163,24 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
     langNote.lang = story.lang ? LANG.code : 'en';
     langNote.hidden = !langNote.textContent;
   }
+  // The byline, worded as on the story's own page: every outlet by name, the date and the
+  // reading time (24 Dec 2026). It was "2 sources", which named nobody.
   const meta = [];
-  if (published) meta.push('<span><b>' + escapeHtml(formatShortDate(published) || String(published).slice(0, 10)) + '</b></span>');
-  meta.push('<span><b>' + readMinutes + ' min</b> read</span>');
-  if (uniqueSources.length) meta.push('<span><b>' + uniqueSources.length + '</b> ' + (uniqueSources.length === 1 ? 'source' : 'sources') + '</span>');
-  // 'high confidence' was the desk's own grade of its draft, not something a reader can use.
+  if (uniqueSources.length) {
+    const named = [];
+    uniqueSources.forEach(source => {
+      const n = String(source.name || 'Source').trim();
+      if (!named.some(x => x.n.toLowerCase() === n.toLowerCase())) named.push({ n, url: source.url });
+    });
+    const links = named.map(x => '<a href="' + escapeHtml(safeUrl(x.url)) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(x.n) + '</a>');
+    const label = LANG ? ((LANG.app && LANG.app['Reporting sources']) || 'Sources') : (links.length === 1 ? 'Source' : 'Sources');
+    const joined = LANG || links.length < 2 ? links.join(', ') : links.slice(0, -1).join(', ') + ' and ' + links[links.length - 1];
+    meta.push('<span>' + escapeHtml(label) + ': ' + joined + '</span>');
+  }
+  if (published) meta.push('<span>' + escapeHtml(formatShortDate(published) || String(published).slice(0, 10)) + '</span>');
+  meta.push('<span>' + readMinutes + (LANG ? ' min' : ' min read') + '</span>');
   if (readerLens !== 'general') meta.push('<span>' + escapeHtml(audienceLabel(readerLens)) + '</span>');
-  document.getElementById('story-reader-meta').innerHTML = meta.join('');
+  document.getElementById('story-reader-meta').innerHTML = meta.join('<span aria-hidden="true"> · </span>');
   mountReaderKit({ cc: context.countryCode || '', country, headline: story.headline, dek: story.dek || '', paragraphs, topic, slug: story.slug || '', translated: !!story.lang });
   document.getElementById('story-reader-copy').innerHTML = paragraphs
     .map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join('');
@@ -4096,14 +4196,18 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   why.hidden = !whyText;
   const sourcesEl = document.getElementById('story-reader-sources');
   sourcesEl.innerHTML = uniqueSources.length
-    ? '<span>Reporting sources</span><div class="story-reader-source-list">' + uniqueSources.map(source =>
+    ? '<span>' + (LANG ? 'Reporting sources' : 'Sources') + '</span><div class="story-reader-source-list">' + uniqueSources.map(source =>
         '<a href="' + escapeHtml(safeUrl(source.url)) + '" target="_blank" rel="noopener noreferrer">' +
-          escapeHtml(source.name || 'Source') + ' ↗</a>'
+          escapeHtml(source.name || 'Source') + '</a>'
       ).join('') + '</div>'
     : '';
   sourcesEl.hidden = !uniqueSources.length;
   updateReaderContinuation();
-  document.getElementById('story-reader-share').textContent = 'Share';
+  const nativeShare = document.getElementById('story-reader-share');
+  nativeShare.textContent = 'Share';
+  nativeShare.hidden = !navigator.share;
+  mountReaderFollow(story, { ...context, country });
+  fetchStoryExtras(story, context.countryCode, clientId);
   try { updateReaderWhatsApp(); } catch {}
   // A story gets its own address. Without this the URL never changed when a story
   // opened, which cost two things that matter more on a phone than anywhere else:
@@ -4280,6 +4384,8 @@ function briefRowHtml(b, i, countryTag, countryCode, published, sourceRank = i) 
     rank: sourceRank
   });
   const preview = (b.dek ? storyParagraphs(b)[0] : '') || b.dek || storyParagraphs(b)[0] || '';
+  // Every outlet by name, as on the country's own page.
+  const outlets = [...new Set((b.sources || []).map(s => String(s?.name || '').trim()).filter(Boolean))].join(', ');
   const readMinutes = Math.max(1, Number(b.readMinutes) || Math.ceil(storyWordCount(b) / 210));
   // Country pages have no lens control, so they read for everyone.
   const lens = 'general';
@@ -4293,8 +4399,7 @@ function briefRowHtml(b, i, countryTag, countryCode, published, sourceRank = i) 
         '<div class="cv-news-summary-meta">' +
           (countryTag ? '<span class="cv-news-country">' + escapeHtml(countryTag) + '</span><span>·</span>' : '') +
           (shownTopic(b.topic) ? '<span class="cv-brief-topic">' + escapeHtml(b.topic) + '</span><span>·</span>' : '') +
-          '<span class="cv-news-source">' + escapeHtml((b.sources?.[0]?.name) || 'Sourced report') + '</span>' +
-          
+          '<span class="cv-news-source">' + escapeHtml(outlets || 'Sourced report') + '</span>' +
           (read ? '<span>·</span><span class="cv-news-read-state">Read</span>' : '') + '</div>' +
         '<h4 class="cv-brief-title">' + escapeHtml(b.headline) + '</h4>' +
         (b.dek ? '<p class="cv-brief-dek">' + escapeHtml(b.dek) + '</p>' : '') +
@@ -5353,16 +5458,24 @@ async function copyPlainText(text) {
 
 function pulseButtonLabel(button, label) {
   if (!button) return;
-  const original = button.textContent;
+  // A second tap inside the 1.4 s used to take "Copied" for the button's own name and keep it.
+  if (button.dataset.label === undefined) button.dataset.label = button.textContent;
+  clearTimeout(button.pulseTimer);
   button.textContent = label;
-  window.setTimeout(() => { button.textContent = original; }, 1400);
+  button.pulseTimer = window.setTimeout(() => {
+    button.textContent = button.dataset.label;
+    delete button.dataset.label;
+  }, 1400);
 }
 
 function uniqueSourceCount(briefs) {
   const sources = new Set();
   (briefs || []).forEach(brief => {
     (brief.sources || []).forEach(source => {
-      if (source && (source.url || source.name)) sources.add(source.url || source.name);
+      // By outlet, not by link: the first load carries names before links, so counting links
+      // said "8 sources" and then "13" for the same six stories.
+      const name = String(source?.name || source?.url || '').trim().toLowerCase();
+      if (name) sources.add(name);
     });
   });
   return sources.size;
@@ -6601,17 +6714,6 @@ function relativeDateLabel(date) {
   return new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short' }).format(then);
 }
 
-function storySummary(story) {
-  if (story.summary) return story.summary;
-  const place = story.place || 'the capital';
-  const type = (story.type || 'local').toLowerCase();
-  if (type.includes('climate')) return 'Residents and local officials are tracking weather shifts, water levels, and the street-level impact around ' + place + '.';
-  if (type.includes('transport') || type.includes('movement')) return 'Commuters, drivers, and small businesses are watching how movement through ' + place + ' changes the cost of the day.';
-  if (type.includes('market') || type.includes('business')) return 'Traders in ' + place + ' are reading demand, delays, and prices as early signals for the week ahead.';
-  if (type.includes('river')) return 'Boat crews and river communities near ' + place + ' are mapping route changes as conditions shift.';
-  return 'A street-level report from ' + place + ', built around the voices, prices, and decisions shaping the day.';
-}
-
 function squarifyTreemap(items, W, H) {
   const out = [];
   const total = items.reduce((s, it) => s + it.value, 0) || 1;
@@ -7396,7 +7498,7 @@ canvas.addEventListener('click', (e) => {
     if (q) {
       text = n + ' ' + noun + ' matching \u201c' + q + '\u201d' + (activeTopic !== 'All' ? ' in ' + activeTopic : '');
     } else if (lens) {
-      text = n + ' of ' + s.stories + ' stories have a direct effect on ' + lensWho +
+      text = n + ' of ' + s.stories + ' stories affect ' + lensWho +
         (activeTopic !== 'All' ? ' in ' + activeTopic : '') + ' today';
     } else if (activeTopic !== 'All') {
       text = n + ' ' + noun + ' in ' + activeTopic;
@@ -7715,8 +7817,7 @@ canvas.addEventListener('click', (e) => {
       // for farmers today, and a reader is owed that rather than left guessing.
       const lensName = STORY_LENS_LABELS[activeStoryLens];
       const emptyCopy = (activeStoryLens !== 'general' && !query.trim())
-        ? 'Nothing in today\'s edition directly affects ' + escapeHtml(lensName.toLowerCase()) +
-          ' readers' + (activeTopic !== 'All' ? ' under ' + escapeHtml(activeTopic) : '') +
+        ? 'Nothing in today\'s edition affects ' + escapeHtml({ farmers:'farmers', investors:'investors', diaspora:'the diaspora' }[activeStoryLens] || lensName.toLowerCase()) + (activeTopic !== 'All' ? ' under ' + escapeHtml(activeTopic) : '') +
           '. Switch to All readers for the full edition.'
         : 'No headlines match your search.';
       resultsEl.innerHTML = '<div class="wire-empty">' + emptyCopy + '</div>';
@@ -7949,7 +8050,7 @@ canvas.addEventListener('click', (e) => {
    sit under the ticker on a phone. Ranking is the desk's own: same scores, same lens,
    so the landing page and the Wire never disagree about what today's lead is. */
 (function renderHomeFront(){
-  // A column beside the map on wide screens, one top-story card under it on phones and
+  // The slider of top stories: beside the map on wide screens, under it on phones and
   // tablets. CSS shows one or the other; both are filled so a rotation or resize needs
   // no repaint. (The sign-up form mounts into #home-front-mobile, which no longer
   // exists: the landing screen stays news, not a form.)
@@ -7986,6 +8087,19 @@ canvas.addEventListener('click', (e) => {
     // whichever country the ranker liked most that morning.
     const seen = new Set();
     const spread = [];
+    // The countries the reader follows come first, with today's stories only. The site has
+    // promised this since the Follow button arrived ("its latest stories lead your front
+    // page on this device") and nothing did it (24 Dec 2026). Four at most, so the day's
+    // biggest news always has a place.
+    const followed = new Set(getWatchlist());
+    if (followed.size) {
+      for (const item of fresh) {
+        if (spread.length >= Math.max(1, limit - 2)) break;
+        if (!followed.has(item.code) || seen.has(item.code)) continue;
+        seen.add(item.code);
+        spread.push({ ...item, followed: true });
+      }
+    }
     for (const item of ordered) {
       if (seen.has(item.code)) continue;
       seen.add(item.code);
@@ -8036,23 +8150,11 @@ canvas.addEventListener('click', (e) => {
     '</' + tag + '>';
   }
 
-  function fill(el, items, opts) {
-    if (!el) return false;
-    if (!items.length) { el.innerHTML = ''; el.hidden = true; return false; }
-    // No column heading. The headlines carry their own country, topic and outlet, and
-    // a label above them only repeated the masthead or made a claim about the clock.
-    el.innerHTML =
-      items.map((item, i) => storyMarkup(item, opts.lead && i === 0, opts)).join('') +
-      // One call to action per block, and it says what is behind it.
-      (opts.cta ? '<button class="home-front-all" type="button" data-home-all>' + escapeHtml(opts.cta) + ' &rarr;</button>' : '');
-    const wasHidden = el.hidden;
-    el.hidden = false;
-    return wasHidden;
-  }
-
-  // Phones: the top stories slide past one at a time in the card under the map, so the
-  // landing page stays one screen but offers more than one way in. Every slide is laid
-  // out at once, so the card is as tall as its tallest slide and never jumps (the map is
+  // The top stories slide past one at a time: in the card under the map on phones and
+  // tablets, and in the card beside it on computers, with the standfirst and two arrows
+  // (24 Dec 2026, at the owner's request; computers had a column that short windows cut
+  // off). The landing page stays one screen but offers more than one way in. Every slide
+  // is laid out at once, so the card is as tall as its tallest slide and never jumps (the map is
   // fitted once). It moves on by itself every few seconds for one round and then rests on
   // the first story (DESIGN.md: motion always stops; it used to loop for as long as the
   // page was open). A swipe, a touch, the wheel or keyboard focus stops it at once, and
@@ -8060,16 +8162,25 @@ canvas.addEventListener('click', (e) => {
   // (Dec 2026): the dots are one button that shows the next story, for phones without
   // swipe and for keyboards, and a story off the card can't be tabbed to or read out.
   const SLIDES = 6;
-  let sliderTimer = null;
-  function fillSlider(el, items) {
+  const ARROW = d => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>';
+  function fillSlider(el, items, opts = {}) {
     if (!el) return false;
-    clearInterval(sliderTimer);
-    if (!items.length) { el.innerHTML = ''; el.hidden = true; return false; }
     const n = items.length;
-    el.innerHTML = '<div class="hf-track">' +
-      items.map(item => storyMarkup(item, true, { label: n > 1 ? 'Top stories' : 'Top story', dek: false })).join('') +
+    const html = !n ? '' : '<div class="hf-track">' +
+      items.map(item => storyMarkup(item, true, { label: item.followed ? 'You follow' : n > 1 ? 'Top stories' : 'Top story', dek: !!opts.dek })).join('') +
       '</div>' +
-      (n > 1 ? '<button type="button" class="hf-dots">' + items.map((_, i) => '<i' + (i === 0 ? ' class="on"' : '') + '></i>').join('') + '</button>' : '');
+      (n > 1 ? '<button type="button" class="hf-dots">' + items.map((_, i) => '<i' + (i === 0 ? ' class="on"' : '') + '></i>').join('') + '</button>' : '') +
+      (n > 1 && opts.arrows ? '<div class="hf-arrows"><button type="button" class="hf-prev">' + ARROW('M15 5l-7 7 7 7') + '</button>' +
+        '<button type="button" class="hf-next">' + ARROW('M9 5l7 7-7 7') + '</button></div>' : '');
+    // Nothing on the card has changed (the full stories arrived behind it): leave it alone,
+    // so it never restarts in the middle of a slide.
+    if (n && el.hfHtml === html && !el.hidden) return false;
+    clearInterval(el.hfTimer);
+    clearTimeout(el.hfLand);
+    el.hfLand = 0;
+    el.hfHtml = html;
+    el.innerHTML = html;
+    if (!n) { el.hidden = true; return false; }
     const wasHidden = el.hidden;
     el.hidden = false;
     const track = el.querySelector('.hf-track');
@@ -8080,26 +8191,51 @@ canvas.addEventListener('click', (e) => {
       const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       // Right to left (the Arabic front page), scrollLeft runs from 0 down to minus.
       const sign = getComputedStyle(track).direction === 'rtl' ? -1 : 1;
-      let idx = 0, stopped = false, moves = 0;
+      // Repainting the same six (a story marked read, the reader closed) keeps the reader's
+      // place, and a card they have stopped stays stopped.
+      const keys = items.map(item => item.key).join('|');
+      const was = el.hfAt && el.hfAt.keys === keys ? el.hfAt : { keys, idx: 0, stopped: false, moves: 0 };
+      el.hfAt = was;
+      let idx = was.idx, stopped = was.stopped, moves = was.moves;
       const show = i => {
         idx = i;
+        if (!el.hfLand) was.idx = i;
         dots.forEach((d, j) => d.classList.toggle('on', j === i));
         slides.forEach((s, j) => { if ('inert' in s) s.inert = j !== i; });
-        next.setAttribute('aria-label', 'Next top story (' + (i + 1) + ' of ' + n + ')');
+        const at = ' (' + (i + 1) + '/' + n + ')';
+        [next, el.querySelector('.hf-next')].forEach(b => b?.setAttribute('aria-label', mapLabel('Next top story') + at));
+        el.querySelector('.hf-prev')?.setAttribute('aria-label', mapLabel('Previous top story') + at);
       };
-      const go = i => track.scrollTo({ left: sign * i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
-      const stop = () => { stopped = true; clearInterval(sliderTimer); };
-      show(0);
+      const put = i => track.scrollTo({ left: sign * i * track.clientWidth, behavior: 'auto' });
+      // A browser short of frames can drop a smooth scroll half-way: a second later the card
+      // is put squarely on the story it was heading for.
+      const go = i => {
+        was.idx = i;
+        clearTimeout(el.hfLand);
+        el.hfLand = setTimeout(() => { el.hfLand = 0; put(i); }, 1000);
+        track.scrollTo({ left: sign * i * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      // A resize or a rotated phone changes the slide's width: stay squarely on the same story.
+      if (window.ResizeObserver) new ResizeObserver(() => { if (!el.hfLand) put(idx); }).observe(track);
+      const stop = () => {
+        stopped = was.stopped = true;
+        clearInterval(el.hfTimer);
+        clearTimeout(el.hfLand);
+        el.hfLand = 0;
+      };
+      show(idx);
+      if (idx) put(idx);
       track.addEventListener('scroll', () => {
         const i = Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth));
         if (i !== idx && i >= 0 && i < n) show(i);
       }, { passive: true });
       ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(t => el.addEventListener(t, stop, { passive: true }));
-      next.addEventListener('click', () => { stop(); go((idx + 1) % n); });
-      if (!reduce) {
-        sliderTimer = setInterval(() => {
-          if (stopped || document.hidden || !track.offsetParent || track.matches(':hover')) return;
-          moves += 1;
+      [next, el.querySelector('.hf-next')].forEach(b => b?.addEventListener('click', () => { const to = (was.idx + 1) % n; stop(); go(to); }));
+      el.querySelector('.hf-prev')?.addEventListener('click', () => { const to = (was.idx + n - 1) % n; stop(); go(to); });
+      if (!reduce && !stopped) {
+        el.hfTimer = setInterval(() => {
+          if (stopped || document.hidden || !track.offsetParent || el.matches(':hover')) return;
+          moves = was.moves += 1;
           go((idx + 1) % n);
           if (moves >= n) stop();
         }, 6000);
@@ -8110,18 +8246,12 @@ canvas.addEventListener('click', (e) => {
 
   function paint() {
     const sliderItems = topStories(SLIDES);
-    const items = sliderItems.slice(0, 4);
-    if (!items.length) return;
+    if (!sliderItems.length) return;
     const fresh = newSinceLastVisit();
-    const total = Object.values(AI_BRIEFS || {}).reduce((n, list) => n + (Array.isArray(list) ? list.filter(s => s && s.headline).length : 0), 0);
-    const countries = Object.values(AI_BRIEFS || {}).filter(list => Array.isArray(list) && list.length).length;
-    const cta = fresh > 0
-      ? fresh + ' new since your last visit'
-      : 'All ' + total + ' stories from ' + countries + ' countries';
-    fill(slots.side, items, { lead: true, cta, label: 'Top story' });
+    fillSlider(slots.side, sliderItems, { dek: true, arrows: true });
     // The map lights the same countries (setMapToday), the lead first.
     try { window.dispatchEvent(new CustomEvent('asj:front-leads', { detail: sliderItems.map(it => ({ code: it.code })) })); } catch {}
-    // The phone card is one story, no dek and no button, so the landing page stays one
+    // The phone card has no standfirst and no arrows, so the landing page stays one
     // screen: the masthead's own "231 stories" entry (it turns into "N new" for a
     // returning reader, below) already leads to the rest. The map is re-fitted to the
     // space left the first time the card appears.
@@ -8144,8 +8274,6 @@ canvas.addEventListener('click', (e) => {
   }
 
   document.addEventListener('click', event => {
-    const all = event.target.closest('[data-home-all]');
-    if (all) { window.__wireOpen?.('All'); return; }
     const trigger = event.target.closest('[data-home-story]');
     if (!trigger) return;
     // Ctrl/Cmd/Shift or a middle click opens the story's page in a new tab, as any link.
@@ -8166,6 +8294,11 @@ canvas.addEventListener('click', (e) => {
   // Opening the Wire rewrites the snapshot, so the count is stale the moment the reader
   // comes back to the landing page. Repaint on the route change that brings them here.
   window.addEventListener('hashchange', paint);
+  // Following or unfollowing a country changes who leads; so does coming Back to this page
+  // from a story's own page, where the Follow button is too.
+  const followChanged = () => { paint(); renderYourDesk(); };
+  window.addEventListener('asj:watchlist-changed', followChanged);
+  window.addEventListener('pageshow', event => { if (event.persisted) followChanged(); });
 })();
 
 /* ── Lazy country data: detail outline + GIS load per country, on demand ──
@@ -8239,7 +8372,6 @@ function preloadAdjacentCountryData(countryId) {
 }
 
 /* ── Watchlist: follow countries, "Your desk" strip on the landing ────── */
-const WATCHLIST_KEY = 'asj:watchlist';
 const WATCHLIST_SEEN_KEY = 'asj:watchlist-seen:v1';
 const DESK_SIGNUP_KEY = 'asj:desk-signup:v1';
 function getWatchlist() {

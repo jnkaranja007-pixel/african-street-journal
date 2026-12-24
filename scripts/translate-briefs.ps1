@@ -18,7 +18,9 @@
       Arabic digits;
     - it has the same number of paragraphs and no field is empty;
     - it is not still English (a few common English words give it away), and, where the
-      language has its own script, most letters are in that script.
+      language has its own script, most letters are in that script;
+    - no word has letters from another alphabet in it (scripts/lang-script.ps1). A story
+      that fails this is asked for once more in the same run.
   A story that fails is left for the next run, never published half-translated.
 
   Off the critical path on purpose: the free tier sheds load first ("high demand", HTTP
@@ -45,6 +47,7 @@ param(
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path $PSScriptRoot -Parent
+. (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord
 $inv = [Globalization.CultureInfo]::InvariantCulture
 if (-not $StateFile) { $StateFile = Join-Path $root 'data\briefs-state.json' }
 if (-not $OutFile) { $OutFile = Join-Path $root "data\briefs-$Lang.json" }
@@ -59,7 +62,7 @@ $i18n = [IO.File]::ReadAllText($i18nPath, [Text.Encoding]::UTF8) | ConvertFrom-J
 if (-not $i18n.desk) { Write-Host "$tag $i18nPath has no translation brief (desk); nothing to do."; exit 0 }
 $LANGNAME = [string]$i18n.englishName
 $SCRIPT_CLASS = [string]$i18n.script
-$SYSTEM = ([string]$i18n.desk) + "`n`n" + 'Answer with JSON only: {"stories":[{"id":"...","headline":"...","dek":"...","why":"...","paragraphs":["...", "..."]}]}'
+$SYSTEM = ([string]$i18n.desk) + "`n- Finish every word in the script it began in. Never use a letter from any other alphabet, and never join an English word to one in ${LANGNAME}: translate it.`n`n" + 'Answer with JSON only: {"stories":[{"id":"...","headline":"...","dek":"...","why":"...","paragraphs":["...", "..."]}]}'
 # A language for one country's readers translates only that country's stories.
 if (-not $Only -and $i18n.scope) { $Only = (@($i18n.scope) -join ',') }
 
@@ -111,6 +114,8 @@ function Test-Translation($en, $fr) {
     if ([string]$en.$f -and -not ([string]$fr.$f).Trim()) { return "empty $f" }
   }
   if (Test-HasMarkup $fr) { return 'markup in the text' }
+  $stray = Get-StoryStrayWord $fr $Lang $en
+  if ($stray) { return "stray letters: $stray" }
   # The headline's own figures must survive in the headline, not only somewhere below.
   $hlNums = Get-Numbers ([string]$fr.headline)
   $hlCores = @($hlNums | ForEach-Object { $_.TrimEnd('0') } | Where-Object { $_.Length -ge 3 })
@@ -231,8 +236,8 @@ try {
       $fp = Get-Fingerprint $b
       $live[$id] = $true
       if ($store.Contains($id) -and [string]$store[$id].fp -eq $fp) {
-        if (-not (Test-HasMarkup $store[$id])) { continue }
-        $store.Remove($id)   # a stored translation with markup is done again
+        if (-not (Test-HasMarkup $store[$id]) -and -not (Get-StoryStrayWord $store[$id] $Lang $b)) { continue }
+        $store.Remove($id)   # a stored translation with markup or stray letters is done again
       }
       $score = 0.0; [void][double]::TryParse([string]$b.selectionScore, [Globalization.NumberStyles]::Float, $inv, [ref]$score)
       $todo.Add([pscustomobject]@{ id = $id; code = $prop.Name; fp = $fp; b = $b; score = $score; pub = $(if ($b.published -is [datetime]) { $b.published.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } else { [string]$b.published }) })
@@ -245,9 +250,14 @@ try {
 
   $clock = [Diagnostics.Stopwatch]::StartNew()
   $ok = 0; $rejected = 0; $calls = 0; $failsInRow = 0
-  for ($i = 0; $i -lt $todo.Count; $i += $Batch) {
+  # A story with stray letters goes to the end of the queue once: the slip is random, and
+  # a second answer is usually clean.
+  $queue = New-Object System.Collections.Generic.List[object]
+  foreach ($t in $todo) { $queue.Add($t) }
+  $again = @{}
+  for ($i = 0; $i -lt $queue.Count; $i += $Batch) {
     if ($clock.Elapsed.TotalMinutes -ge $Minutes) { Write-Host "$tag time budget reached; the rest waits for the next run"; break }
-    $chunk = @($todo[$i..([Math]::Min($todo.Count, $i + $Batch) - 1)])
+    $chunk = @($queue.GetRange($i, [Math]::Min($Batch, $queue.Count - $i)))
     $calls++
     $got = Invoke-Translate $chunk $key
     if (-not $got) {
@@ -263,6 +273,10 @@ try {
       $fr = @($got | Where-Object { [string]$_.id -eq $c.id }) | Select-Object -First 1
       if (-not $fr) { $rejected++; Write-Host "$tag $($c.code)/$($c.id): missing from the answer"; continue }
       $why = Test-Translation $c.b $fr
+      if ($why -like 'stray letters:*' -and -not $again.ContainsKey($c.id)) {
+        $again[$c.id] = 1; $queue.Add($c)
+        Write-Host "$tag $($c.code)/$($c.id): $why; asking once more"; continue
+      }
       if ($why) { $rejected++; Write-Host "$tag $($c.code)/$($c.id): rejected ($why)"; continue }
       $store[$c.id] = [ordered]@{ fp = $c.fp; code = $c.code; headline = ([string]$fr.headline).Trim(); dek = ([string]$fr.dek).Trim(); why = ([string]$fr.why).Trim()
                                    paragraphs = @($fr.paragraphs | Where-Object { [string]$_ } | ForEach-Object { ([string]$_).Trim() }); model = $Model

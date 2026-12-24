@@ -156,6 +156,9 @@ foreach ($ex in $EXCHANGES) {
     $failed.Add($ex.slug); Start-Sleep -Milliseconds $DelayMs; continue
   }
   $okExchanges++
+  # The day the prices are from, as the page states it: a run on a Saturday reads Friday's.
+  $stamp = [regex]::Match($html, '<time id=u datetime=(\d{4}-\d{2}-\d{2})')
+  $asOf = if ($stamp.Success -and $stamp.Groups[1].Value -le $today) { $stamp.Groups[1].Value } else { $today }
   # Largest movers first, so a small panel shows the day's actual action.
   $top = @($rows | Sort-Object { [Math]::Abs($_.change) } -Descending | Select-Object -First $PerCountry)
   foreach ($c in $wanted) {
@@ -163,7 +166,7 @@ foreach ($ex in $EXCHANGES) {
       exchange  = $ex.code
       name      = $ex.name
       sourceUrl = $url
-      asOf      = $today
+      asOf      = $asOf
       companies = @($top | ForEach-Object { @{ t = $_.t; name = $_.name; cap = $_.price; change = $_.change } })
     }
   }
@@ -176,7 +179,6 @@ if ($okExchanges -eq 0) {
   exit 1
 }
 
-[IO.File]::WriteAllText($outPath, ($result | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))
 Write-Host ''
 # Retire a price block nobody can refresh. AFX carries ten exchanges; EGX, SGBV and
 # BVMAC are not among them, so Egypt, Algeria and Equatorial Guinea were left on
@@ -201,6 +203,10 @@ if (Test-Path $existingPath) {
     else { $dropped++ }
   }
 }
+# Written after the carry above, not before it: the file used to be saved first and then
+# read back as "previous", so a country whose exchange did not answer that day lost its
+# company list (found 24 Dec 2026).
+[IO.File]::WriteAllText($outPath, ($result | ConvertTo-Json -Depth 8), (New-Object Text.UTF8Encoding($false)))
 if ($carried -or $dropped) {
   Write-Host "[markets] carried $carried block(s) this run cannot refresh, dropped $dropped past $MaxBlockAgeDays days" -ForegroundColor DarkGray
 }

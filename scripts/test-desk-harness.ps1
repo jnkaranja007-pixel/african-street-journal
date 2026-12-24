@@ -266,6 +266,13 @@ $server = [PowerShell]::Create()
         $ctx.Response.OutputStream.Write($err, 0, $err.Length)
         continue
       }
+      # As a used-up allowance answers: the first country is served, the next is refused.
+      if ([string]$req.model -eq 'stand-in/quota' -and $prompt -match 'Country: Quotaland') {
+        $ctx.Response.StatusCode = 400
+        $err = [Text.Encoding]::UTF8.GetBytes('{"error":{"message":"You exceeded your current quota","code":400}}')
+        $ctx.Response.OutputStream.Write($err, 0, $err.Length)
+        continue
+      }
       # As Claude Haiku 5.5 answered every rewrite on 10 Nov 2026: HTTP 200, the whole
       # allowance spent thinking, and no content.
       if ([string]$req.model -eq 'stand-in/silent') {
@@ -304,6 +311,18 @@ $dupLogPath = Join-Path $tmp 'writer-dup.log'
 $deepOutPath = Join-Path $tmp 'out-deep.json'
 $deepMetricsPath = Join-Path $tmp 'metrics-deep.json'
 $deepLogPath = Join-Path $tmp 'writer-deep.log'
+$stopFeedPath = Join-Path $tmp 'feed-stop.json'
+$stopOutPath = Join-Path $tmp 'out-stop.json'
+$stopMetricsPath = Join-Path $tmp 'metrics-stop.json'
+$stopLogPath = Join-Path $tmp 'writer-stop.log'
+$shortOutPath = Join-Path $tmp 'out-short.json'
+$shortCachePath = Join-Path $tmp 'cache-short.json'
+$shortLogPath = Join-Path $tmp 'writer-short.log'
+$stopFeed = [ordered]@{ fetched = '2026-10-22T06:30:00Z'; byCountry = [ordered]@{
+  xx = [ordered]@{ country = 'Fixtureland'; items = @($items[0], $items[4]) }
+  yy = [ordered]@{ country = 'Quotaland'; items = @($items[1], $items[3], $items[5]) }
+} }
+[IO.File]::WriteAllText($stopFeedPath, ($stopFeed | ConvertTo-Json -Depth 10), $utf8)
 $saved = @{}
 foreach ($k in 'ASJ_OPENROUTER_URL','OPENROUTER_API_KEY','GEMINI_API_KEY','ASJ_PROVIDER','ASJ_MODEL','ASJ_FALLBACK_MODELS','ASJ_REWRITE_MODEL','ASJ_EDITOR_MODEL','ASJ_EDITOR_REVISE','ASJ_HARNESS_DUP') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
 try {
@@ -365,6 +384,16 @@ try {
   $deepExit = $LASTEXITCODE
   $deepRequests = @($log.requests)[$beforeDeep..($log.requests.Count - 1)]
   $deepPrompts = @($log.prompts)[$beforeDeep..($log.prompts.Count - 1)]
+  # And with an API that stops answering after the first country (24 Dec 2026): once
+  # with enough countries finished to publish, once without.
+  $env:ASJ_MODEL = 'stand-in/quota'
+  $env:ASJ_FALLBACK_MODELS = 'stand-in/quota'
+  & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only 'xx,yy' -InFile $stopFeedPath -OutFile $stopOutPath `
+    -MetricsFile $stopMetricsPath -NoCache -JsonMode -DelayMs 0 -MinCountriesOnStop 1 *> $stopLogPath
+  $stopExit = $LASTEXITCODE
+  & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only 'xx,yy' -InFile $stopFeedPath -OutFile $shortOutPath `
+    -MetricsFile (Join-Path $tmp 'metrics-short.json') -CacheFile $shortCachePath -JsonMode -DelayMs 0 *> $shortLogPath
+  $shortExit = $LASTEXITCODE
 } finally {
   foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) }
   $listener.Stop()
@@ -517,6 +546,19 @@ try {
   Assert-Harness 'a four-paragraph story written to the deeper form is published' ($deepPort -ge 1 -and $portDeep -and @($portDeep.paragraphs).Count -eq 4) ("port prompts {0}, paragraphs {1}" -f $deepPort, @($portDeep.paragraphs).Count)
   Assert-Harness 'the deep run still publishes six stories' ($deepStories.Count -eq 6) "got $($deepStories.Count)"
   Assert-Harness 'the plain run offers no deeper form to short packets' (@($mainRequests | Where-Object { $_.deep }).Count -eq 0 -and [int]$metrics.deepAssigned -eq 0)
+
+  # 24 Dec 2026: two runs in one morning wrote 42 and 45 countries and published none.
+  Write-Host '[harness] an API that stops answering part-way' -ForegroundColor Cyan
+  $script:logPath = $stopLogPath
+  Assert-Harness 'writer exits cleanly' ($stopExit -eq 0) "exit $stopExit"
+  $stopOut = [IO.File]::ReadAllText($stopOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $stopMetrics = [IO.File]::ReadAllText($stopMetricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  Assert-Harness 'the finished country is published and the unfinished one is left out' (@($stopOut.xx).Count -eq 2 -and -not $stopOut.PSObject.Properties['yy']) ("xx {0}" -f @($stopOut.xx).Count)
+  Assert-Harness 'the metrics and the log say the run was stopped' ([bool]$stopMetrics.stoppedEarly -and [int]$stopMetrics.countriesWritten -eq 1 -and -not [bool]$metrics.stoppedEarly -and (Get-Content $stopLogPath -Raw) -match 'publishing the 1 of 2 countries')
+  $script:logPath = $shortLogPath
+  Assert-Harness 'with too few countries finished the run fails and writes no edition' ($shortExit -eq 1 -and -not (Test-Path $shortOutPath)) "exit $shortExit"
+  $shortCache = if (Test-Path $shortCachePath) { [IO.File]::ReadAllText($shortCachePath, [Text.Encoding]::UTF8) | ConvertFrom-Json } else { $null }
+  Assert-Harness 'its finished stories are in the cache for the next attempt' ($shortCache -and @($shortCache.entries.PSObject.Properties).Count -eq 2) ("entries {0}" -f $(if ($shortCache) { @($shortCache.entries.PSObject.Properties).Count } else { 'none' }))
   Write-Host "[harness] OK - $passed checks"
 } finally {
   Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue

@@ -380,6 +380,13 @@ Assert-Desk 'a foreign company visiting is kept when the article names the count
 $late = Get-NewsItemPlaceIssue (New-PlaceItem 'County opens new fresh produce market' ('Traders moved into the new stalls on Monday. ' * 9) 'One supplier had driven in from Uganda.') $desk['ke']
 Assert-Desk 'a foreign name deep in the article, not the opening, is kept' (-not $late)
 
+Write-Host '[ranking-test] words that only look alike' -ForegroundColor Cyan
+Assert-Desk 'electricity is not an election' ((ConvertTo-CanonicalNewsText 'electricity electrique elections electorale') -eq 'electricity electrique election election')
+Assert-Desk 'an investigation is not an investment' ((ConvertTo-CanonicalNewsText 'investigation investors investissement') -eq 'investigation investment investment')
+Assert-Desk 'important is not an import' ((ConvertTo-CanonicalNewsText 'important imports importations') -eq 'important import import')
+Assert-Desk 'parler is not parliament' ((ConvertTo-CanonicalNewsText 'parler parlement parlamento parliamentary') -eq 'parler parliament parliament parliament')
+Assert-Desk 'a power tariff story is Business' ((Get-NewsTopicHint 'Electricity tariffs rise 12% in July' '') -eq 'Business')
+
 Write-Host ''
 if ($failed) {
   Write-Host "[ranking-test] FAIL - $failed failed, $passed passed" -ForegroundColor Red

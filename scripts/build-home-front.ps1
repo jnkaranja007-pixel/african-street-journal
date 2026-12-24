@@ -7,8 +7,8 @@
   3G connection a reader saw the paper's name and the population counter until about
   250 KB of script had arrived, and a search engine saw no headline on the home page at
   all. This writes the same stories the app leads with into the two front-page blocks
-  (#home-front-side beside the map on wide screens, #home-front-top under it on phones)
-  as plain links to each story's own page. app.js repaints both blocks in place once it
+  (#home-front-side beside the map on wide screens, #home-front-top under it on phones):
+  the same six sliding stories in both, as plain links to each story's own page. app.js repaints both blocks in place once it
   runs; until then a tap opens the story's page.
 
   The order copies app.js renderHomeFront/topStories and storyLensRank('general'): the
@@ -19,8 +19,7 @@
   when the blocks change. Never commit an index.html built on a local machine.
 #>
 param(
-  [int]$Slides = 6,
-  [int]$Side = 4
+  [int]$Slides = 6
 )
 
 $ErrorActionPreference = 'Stop'
@@ -113,9 +112,10 @@ $slideHtml = (@($top | ForEach-Object { Get-HomeStory $_ $true $label $false }) 
 $dots = ''
 if ($top.Count -gt 1) { $dots = '<div class="hf-dots" aria-hidden="true">' + ((0..($top.Count - 1) | ForEach-Object { if ($_ -eq 0) { '<i class="on"></i>' } else { '<i></i>' } }) -join '') + '</div>' }
 $topHtml = "<section class=""home-front home-front--top"" id=""home-front-top"" aria-label=""Top stories""><div class=""hf-track"">$slideHtml</div>$dots</section>"
-$sideItems = @($top | Select-Object -First $Side)
-$sideHtml = "<section class=""home-front home-front--side"" id=""home-front-side"" aria-label=""Today's top stories"">" +
-  ((0..($sideItems.Count - 1) | ForEach-Object { if ($_ -eq 0) { Get-HomeStory $sideItems[$_] $true 'Top story' $true } else { Get-HomeStory $sideItems[$_] $false '' $false } }) -join '') + '</section>'
+$sideSlides = (@($top | ForEach-Object { Get-HomeStory $_ $true $label $true }) -join '')
+# The empty row keeps the card's height steady until app.js draws the two arrows in it.
+$sideHtml = "<section class=""home-front home-front--side"" id=""home-front-side"" aria-label=""Today's top stories""><div class=""hf-track"">$sideSlides</div>$dots" +
+  $(if ($top.Count -gt 1) { '<div class="hf-arrows" aria-hidden="true"></div>' } else { '' }) + '</section>'
 
 $html = [IO.File]::ReadAllText($homePath, [Text.Encoding]::UTF8)
 $reSide = [regex]'(?s)<section class="home-front home-front--side" id="home-front-side"[^>]*>.*?</section>'

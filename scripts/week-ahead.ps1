@@ -71,6 +71,12 @@ function Get-WeekDates([string]$Sentence, [datetime]$Published, [switch]$Headlin
       if (-not $adjourned -and $before -match "(?i)\b(through|until|till|ending|ends)\s*$wd$") { continue }
       # "the 8-9 December meeting was delayed" is off; "postponed the case to 10 December" is a new date.
       if ($calledOff -and $before -notmatch "(?i)\b(to|until|till|for)\s*$wd$") { continue }
+      # "took effect on January 6, 1986" is history, not the 6th of next month.
+      if ($Sentence.Substring($m.Index + $m.Length) -match '^,?\s+1\d{3}\b') { continue }
+      # "estimates reported by allAfrica on 24 December" is the day of the report.
+      if ($before -match "(?i)\b(reported|published|said|announced|stated|issued)\b[^,;.]{0,24}\bon\s+$wd$") { continue }
+      # "30 to 04 December" is a range written wrong; there is no telling which day.
+      if ($m.Value -match '^(\d{1,2})\D+(\d{1,2})\D' -and [int]$Matches[2] -lt [int]$Matches[1]) { continue }
       $mn = $script:WeekMonths[$m.Groups[1].Value]
       if (-not $mn) { continue }
       $day = [int]$m.Groups['d'].Value
@@ -97,6 +103,36 @@ function Get-WeekDates([string]$Sentence, [datetime]$Published, [switch]$Headlin
     }
   }
   return $found
+}
+
+# The line as the page prints it. It leads the entry, so it is kept short, and it always
+# still says the date: a long sentence ends at the first clause after the date, or, where
+# the date comes late ("deadlines are X on 15 December, Y on 20 December ..."), starts
+# near it.
+function Get-WeekLine([string]$Text, [datetime]$Date) {
+  $t = $Text.Trim()
+  if ($t.Length -le 180) { return $t }
+  $names = @($script:WeekMonths.Keys | Where-Object { $script:WeekMonths[$_] -eq $Date.Month }) -join '|'
+  $at = [regex]::Match($t, "\b(?:0?$($Date.Day)(?:st|nd|rd|th)?\b.{0,14}?\b(?:$names)|(?:$names)\.?\s+0?$($Date.Day))\b\.?(?:,?\s+20\d\d)?")
+  if (-not $at.Success) { $at = [regex]::Match($t, "\b$($Date.DayOfWeek)\b") }
+  if (-not $at.Success) { return $t.Substring(0, 177).TrimEnd() + '...' }
+  $end = $at.Index + $at.Length
+  if ($end -le 180) {
+    foreach ($m in [regex]::Matches($t.Substring($end), '(;|,)\s')) {
+      $cut = $end + $m.Index
+      if ($cut -lt 60) { continue }
+      if ($cut -gt 200) { break }
+      return $t.Substring(0, $cut).TrimEnd() + $(if ($m.Groups[1].Value -eq ';') { '.' } else { ' ...' })
+    }
+    if ($end -gt 175) { return $t.Substring(0, $end) + ' ...' }
+    return ($t.Substring(0, 177) -replace '\s+\S*$', '') + ' ...'
+  }
+  $tail = $t.Substring($end)
+  $stop = [regex]::Match($tail, '[;,.]\s|\.$')
+  $last = if ($stop.Success -and $stop.Index -lt 60) { $end + $stop.Index } else { $end }
+  $first = [Math]::Max(0, $last - 150)
+  $lead = $t.Substring($first, $last - $first) -replace '^\S*\s+', ''
+  return '... ' + $lead + $(if ($last -lt $t.Length - 1) { ' ...' } else { '.' })
 }
 
 $script:WeekOffRx = '(?i)\b(postpone[sd]?|delay(?:s|ed)|cancel(?:s|led|ed)|calls? off|called off|scraps?|scrapped|suspend(?:s|ed))\b'
@@ -144,8 +180,7 @@ function Get-WeekAhead($Pages, [datetime]$Today, [int]$Days = 14, [string]$BaseU
     $ln = $pick.ln; $dt = $pick.dt
     $kind = ''
     foreach ($kd in $script:WeekKinds) { if ("$($b.headline) $($ln.text)" -match $kd.rx) { $kind = $kd.label; break } }
-    $text = $ln.text.Trim()
-    if ($text.Length -gt 240) { $text = $text.Substring(0, 237).TrimEnd() + '...' }
+    $text = Get-WeekLine $ln.text $dt
     $entries.Add([pscustomobject]@{ day = $dt.ToString('yyyy-MM-dd', $inv); date = $dt; code = $p.code; country = $p.country; kind = $kind
       headline = [string]$b.headline; line = $(if ($ln.head) { '' } else { $text }); url = "$BaseUrl/$($p.code)/$($p.slug)/"
       published = $pub; head = (Get-WeekHeadWords ([string]$b.headline)); words = @(([regex]::Matches("$($b.headline) $text".ToLowerInvariant(), '[a-z]{4,}') | ForEach-Object { $_.Value }) | Select-Object -Unique) })

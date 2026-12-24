@@ -51,33 +51,6 @@
     return (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(digits == null ? 2 : digits) + '%';
   }
   function tone(p) { return !isFinite(p) || Math.abs(p) < 0.005 ? '' : p > 0 ? ' is-up' : ' is-down'; }
-  // The movers count up to their figure when they come into view (Dec 2026): 0.6 s, in the
-  // figure's own format, ending on exactly the published number. Still with reduced motion.
-  function countUp(els) {
-    if (!window.requestAnimationFrame || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    var items = [];
-    Array.prototype.forEach.call(els, function (el) {
-      var m = /^([+\u2212-]?)(\d+)(?:\.(\d+))?(%?)$/.exec(el.textContent.trim());
-      if (!m) return;
-      items.push({ el: el, final: el.textContent, sign: m[1], to: Number(m[2] + '.' + (m[3] || '0')), dp: (m[3] || '').length, pct: m[4] });
-    });
-    if (!items.length) return;
-    function run() {
-      var t0 = 0;
-      (function step(now) {
-        if (!t0) t0 = now;
-        var t = Math.min(1, (now - t0) / 600), e = 1 - Math.pow(1 - t, 3);
-        items.forEach(function (x) { x.el.textContent = t >= 1 ? x.final : x.sign + (x.to * e).toFixed(x.dp) + x.pct; });
-        if (t < 1) requestAnimationFrame(step);
-      })(performance.now());
-    }
-    var host = items[0].el.closest('section,div') || items[0].el;
-    if (!('IntersectionObserver' in window)) { run(); return; }
-    var io = new IntersectionObserver(function (entries) {
-      if (entries.some(function (en) { return en.isIntersecting; })) { io.disconnect(); run(); }
-    }, { threshold: 0.4 });
-    io.observe(host);
-  }
 
   /* -- Sortable tables ---------------------------------------------------------------- */
   function sortable(table, rows, render, initialKey, initialDir) {
@@ -141,7 +114,7 @@
       return '<tr' + (x.stale ? ' class="is-stale"' : '') + '>' +
         '<th scope="row"><span class="mk-name">' + esc(r.name || r.label) + '</span><span class="mk-sub">' + where + '</span></th>' +
         '<td class="num"><span class="mk-val">' + esc(Number(r.level).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 })) + '</span>' +
-          '<span class="mk-sub">' + (x.stale ? 'Last traded ' : '') + esc(day(r.date)) + '</span></td>' +
+          '<span class="mk-sub">' + (x.stale ? 'Our latest: ' : '') + esc(day(r.date)) + '</span></td>' +
         '<td class="num"><span class="mk-val' + tone(x.pct) + '">' + (isFinite(x.pct) ? esc(signed(x.pct)) : '<span class="mk-none">' + NONE[period] + '</span>') + '</span>' +
           (line ? '<span class="mk-spark" title="' + esc('Since ' + day(x.points[0].d)) + '">' + line + '</span>' : '') + '</td>' +
       '</tr>';
@@ -150,7 +123,7 @@
     var picker = document.getElementById('mk-period');
     var note = document.getElementById('mk-idx-note');
     var NOTES = {
-      day: 'Each exchange2019s main index at its latest close, and the day2019s move.',
+      day: 'Each exchange\u2019s main index at its latest close, and the day\u2019s move.',
       week: 'The change from the close a week earlier. A dash means we have no close for that date.',
       ytd: 'The change since the final close of last year. A dash means we have not yet recorded that close.'
     };
@@ -190,8 +163,11 @@
     (function movers() {
       var box = document.getElementById('mk-movers');
       if (!box) return;
-      var newest = rows.map(function (x) { return String(x.r.date || ''); }).sort().pop();
-      var live = rows.filter(function (x) { return isFinite(x.m.day) && Math.abs(x.m.day) >= 0.005 && ageDays(x.r.date) - ageDays(newest) < 1.5; });
+      // Only markets with a day's move set the date: on 24 Dec 2026 Uganda's index carried
+      // that day's date with no move, so six results from the 23rd were headed 24 Dec.
+      var moved = rows.filter(function (x) { return x.m.day != null && isFinite(x.m.day) && Math.abs(x.m.day) >= 0.005 && x.r.date; });
+      var newest = moved.map(function (x) { return String(x.r.date).slice(0, 10); }).sort().pop();
+      var live = moved.filter(function (x) { return ageDays(x.r.date) - ageDays(newest) < 1.5; });
       if (live.length < 3) return;
       var up = live.filter(function (x) { return x.m.day > 0; }).sort(function (a, b) { return b.m.day - a.m.day; }).slice(0, 3);
       var down = live.filter(function (x) { return x.m.day < 0; }).sort(function (a, b) { return a.m.day - b.m.day; }).slice(0, 3);
@@ -202,14 +178,16 @@
           '<span class="mk-val' + tone(x.m.day) + '">' + esc(signed(x.m.day)) + '</span></li>';
       }
       function col(title, list) { return list.length ? '<div class="mk-movers-col"><h3>' + title + '</h3><ul>' + list.map(li).join('') + '</ul></div>' : ''; }
-      box.innerHTML = '<p class="mk-movers-head">Biggest movers, ' + esc(day(newest)) + '</p>' + col('Up', up) + col('Down', down);
+      // The date is that of the moves listed, both ends where they span two sessions.
+      var dates = up.concat(down).map(function (x) { return String(x.r.date).slice(0, 10); }).sort();
+      var from = day(dates[0]), to = day(dates[dates.length - 1]);
+      box.innerHTML = '<p class="mk-movers-head">Biggest movers, ' + esc(from === to ? to : from + ' and ' + to) + '</p>' + col('Up', up) + col('Down', down);
       box.hidden = false;
-      countUp(box.querySelectorAll('.mk-val'));
     }());
     var src = document.getElementById('mk-idx-source');
     var fetched = window.ASJ_INDICES.fetchedAt ? day(window.ASJ_INDICES.fetchedAt) : '';
     if (src) src.textContent = rows.length + ' indices. Sources: ' + (window.ASJ_INDICES.source || 'the exchanges') + '.' + (fetched ? ' Updated ' + fetched + '.' : '') +
-      (stale ? ' ' + stale + ' have not traded in more than a week; their latest close is shown.' : '');
+      (stale ? ' For ' + stale + (stale === 1 ? ' index' : ' indices') + ', the latest close we could get is more than a week old; its date is shown.' : '');
   }());
 
   /* -- Currencies ---------------------------------------------------------------------- */
