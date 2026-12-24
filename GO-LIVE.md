@@ -7,7 +7,7 @@ operations note: how the desk works, what to do when it breaks, and what it cost
 
 ## How the desk works
 
-Three steps, nightly at 05:00 UTC, entirely in GitHub Actions. No PC needed.
+Three steps, nightly at 01:40 UTC (retry 02:40), entirely in GitHub Actions. No PC needed.
 
 | Step | Script | What it does |
 |---|---|---|
@@ -52,7 +52,7 @@ enough.
 
 | When | What |
 |---|---|
-| Daily 05:00 UTC | The desk: gather, write, gate, publish |
+| Daily 01:40 UTC, retry 02:40 | The desk: gather, write, gate, publish |
 | Sundays 04:00 UTC | `check-sources.yml` verifies every feed and repairs the registry |
 | Monthly, 3rd | World Bank GDP/growth refresh |
 

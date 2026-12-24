@@ -674,33 +674,6 @@ if (editionLineEl && AI_BRIEFS_AT) {
   }
 }
 
-// Wide screens: the NEW pill takes the empty column left of the map,
-// opposite the top stories, so the map keeps its full height (above them they cost a
-// 768px laptop a quarter of the map). Narrower screens keep them above the map.
-(function homeTools() {
-  const wide = window.matchMedia('(min-width:1080px)');
-  const row = document.querySelector('.landing-stage-row');
-  const lead = document.querySelector('.home-lead');
-  const tools = document.createElement('div');
-  tools.className = 'home-tools';
-  function place() {
-    if (!row || !lead) return;
-    const pill = document.querySelector('.asj-new');
-    if (wide.matches) {
-      if (pill) tools.appendChild(pill);
-      row.insertBefore(tools, row.firstChild);
-    } else {
-      const block = document.querySelector('.title-block');
-      if (pill && block) block.insertBefore(pill, block.firstChild);
-      tools.remove();
-    }
-  }
-  place();
-  if (wide.addEventListener) wide.addEventListener('change', place);
-  // info-panel.js adds the NEW pill after this runs.
-  setTimeout(place, 50);
-}());
-
 // The language menu (1 Dec 2026), in the top bar on wide screens and next to Menu on
 // phones, shown by the language's own name with no globe (24 Dec 2026). Picking a language keeps it for this reader (localStorage 'asj-lang') and puts
 // it in the address (?lang=sw), so a shared link opens in the same language; the inline
@@ -2444,7 +2417,10 @@ function layoutPhoneMap() {
     canvas.style.removeProperty('width'); canvas.style.removeProperty('height');
     canvas.style.removeProperty('left'); canvas.style.removeProperty('top');
     stage.classList.remove('stage--phone');
-    for (const t of islandHitTargets) { t.cx = t.ox; t.cy = t.oy; t.side = t.oside; }
+    // Rings are drawn at screen size, so on a small map (a phone held sideways) those of Cape
+    // Verde, Seychelles and Mauritius reached past the canvas and were cut in half.
+    const edge = 8 * 1000 / (canvas.getBoundingClientRect().width || 1000);
+    for (const t of islandHitTargets) { t.cx = Math.max(edge, Math.min(1000 - edge, t.ox)); t.cy = t.oy; t.side = t.oside; }
     islandLabelBounds = { x0: 4, x1: 996 };
     return;
   }
@@ -8151,9 +8127,9 @@ canvas.addEventListener('click', (e) => {
   }
 
   // The top stories slide past one at a time: in the card under the map on phones and
-  // tablets, and in the card beside it on computers, with the standfirst and two arrows
-  // (24 Dec 2026, at the owner's request; computers had a column that short windows cut
-  // off). The landing page stays one screen but offers more than one way in. Every slide
+  // tablets, and in a wider card under it on computers, with the standfirst and two arrows
+  // (24 Dec 2026, at the owner's request; computers had a column beside a small map).
+  // Phones keep one screen; on computers the page scrolls past a big map to the card. Every slide
   // is laid out at once, so the card is as tall as its tallest slide and never jumps (the map is
   // fitted once). It moves on by itself every few seconds for one round and then rests on
   // the first story (DESIGN.md: motion always stops; it used to loop for as long as the
@@ -8229,12 +8205,20 @@ canvas.addEventListener('click', (e) => {
         const i = Math.round(Math.abs(track.scrollLeft) / Math.max(1, track.clientWidth));
         if (i !== idx && i >= 0 && i < n) show(i);
       }, { passive: true });
-      ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(t => el.addEventListener(t, stop, { passive: true }));
+      ['pointerdown', 'touchstart', 'focusin'].forEach(t => el.addEventListener(t, stop, { passive: true }));
+      // Scrolling the page with the mouse over the card is not touching the card: only a
+      // sideways wheel stops it, and only a mouse that really moves on it holds it.
+      el.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stop(); }, { passive: true });
+      el.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) el.hfHeld = true; }, { passive: true });
+      el.addEventListener('pointerleave', () => { el.hfHeld = false; }, { passive: true });
       [next, el.querySelector('.hf-next')].forEach(b => b?.addEventListener('click', () => { const to = (was.idx + 1) % n; stop(); go(to); }));
       el.querySelector('.hf-prev')?.addEventListener('click', () => { const to = (was.idx + n - 1) % n; stop(); go(to); });
       if (!reduce && !stopped) {
         el.hfTimer = setInterval(() => {
-          if (stopped || document.hidden || !track.offsetParent || el.matches(':hover')) return;
+          if (stopped || document.hidden || !track.offsetParent || el.hfHeld) return;
+          // Below the fold it waits, so its one round starts when the reader reaches it.
+          const at = track.getBoundingClientRect();
+          if (at.top > window.innerHeight - 40 || at.bottom < 40) return;
           moves = was.moves += 1;
           go((idx + 1) % n);
           if (moves >= n) stop();

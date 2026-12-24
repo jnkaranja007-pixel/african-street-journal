@@ -39,20 +39,23 @@ async function runSelfTest() {
 
   // --- the front page on the landing screen -------------------------------------
   {
-    add('landing: the home screen is a single screen (no below-hero stories block)',
-        !document.getElementById('home-front-mobile'), 'headlines live in the Wire and country views');
-    const titles = [...document.querySelectorAll('#home-front-mobile .home-story-title')]
-      .map(el => el.textContent.trim());
-    add('landing: no headline appears twice', new Set(titles).size === titles.length, titles.length + ' shown');
+    // The two cards hold the same six stories: #home-front-side on computers, under the
+    // map, and #home-front-top on phones and tablets. These checks used to look for blocks
+    // that left the page in December 2026, so they passed whatever it showed.
+    const slidesIn = id => [...document.querySelectorAll('#' + id + ' .home-story-title')].map(el => el.textContent.trim());
+    const titles = slidesIn('home-front-side');
+    const phoneTitles = slidesIn('home-front-top');
+    add('landing: six sliding top stories, on computers and on phones', titles.length === 6 && phoneTitles.length === 6,
+        titles.length + ' and ' + phoneTitles.length);
+    add('landing: no headline appears twice', titles.length > 0 && new Set(titles).size === titles.length, titles.length + ' shown');
     // A daily cannot lead on a story from a previous edition while a current one exists.
     // Measured from the edition, not the clock (isBeforeEdition): after midnight UTC the
     // clock test called the 28 October lead stale and the paper led on a bail hearing.
-    const leadEl = document.querySelector('.home-story--lead .home-story-title');
-    const leadTitle = leadEl ? leadEl.textContent.trim() : '';
+    const leadTitle = titles[0] || '';
     const lead = Object.values(AI_BRIEFS || {}).flat().find(s => s && s.headline === leadTitle);
     const anyFresh = Object.values(AI_BRIEFS || {}).flat().some(s => s && s.published && !isBeforeEdition(s.published));
     add('landing: the lead story is from a current edition',
-        !lead || !anyFresh || !isBeforeEdition(lead.published || ''),
+        !!lead && (!anyFresh || !isBeforeEdition(lead.published || '')),
         leadTitle + ' @ ' + (lead ? lead.published : 'unknown'));
     // The two-day clock rule, at 01:38 UTC on the 29th, failed a story from the 27th
     // while the 28th's edition was still the current one.
@@ -433,11 +436,16 @@ async function runSelfTest() {
     add('smoke: city ticker resumes after country close',
       !tickerAnimation || (tickerAnimation.playState === 'running' && (!framesRendered || tickerTimeAfterClose > tickerTimeBeforeClose + 80)),
       tickerAnimation ? tickerAnimation.playState + ' ' + Math.round(tickerTimeBeforeClose) + '->' + Math.round(tickerTimeAfterClose) + (framesRendered ? '' : ' (page not painting)') : 'reduced motion');
-    openCountry('bw'); // a briefless country must show real wire stories (or the Country File fallback), never a dead end
+    // The thinnest desk of the day, never a dead end: its own stories when it has any (every
+    // country has had at least one since late 2026), else the region's wire or the Country File.
+    const thin = Object.keys(COUNTRY_INFO).sort((a, b) => (AI_BRIEFS[a] || []).length - (AI_BRIEFS[b] || []).length)[0];
+    const own = (AI_BRIEFS[thin] || []).length;
+    openCountry(thin);
     await new Promise(r => setTimeout(r, 900));
     const wireRows = document.querySelectorAll('#cv-cards .cv-news-row').length;
     const fileRows = document.querySelectorAll('#cv-cards .cv-df-row').length;
-    add('smoke: briefless country News shows wire or file', wireRows >= 2 || fileRows >= 3, wireRows + ' wire rows, ' + fileRows + ' file rows');
+    add('smoke: the country with the fewest stories is not a dead end', own ? wireRows >= own : (wireRows >= 2 || fileRows >= 3),
+        thin + ': ' + own + ' of its own, ' + wireRows + ' story rows, ' + fileRows + ' file rows');
     closeCountry();
     window.__wireOpen('All');
     await new Promise(r => setTimeout(r, 260));

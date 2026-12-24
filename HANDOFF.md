@@ -58,7 +58,7 @@ GitHub Pages serves `main`, so **whatever is on `main` is live**.
 | `76e05017` | **Reader speed + data saver** (cloud): deep links skip the map animation (blocking time 2.4 -> 1.1 s); in Save-Data or 3G mode `briefs-full.js` (146 KB) is not downloaded; fixed a tab freeze. |
 | `f1eabfda` | **55-country audit (desktop, 22 Oct):** per-country landmark points (42 landmarks, all 55 countries); main seaports from a checked list (Luanda, Tema, Maputo, Matadi, Durban...); the capital is always listed among the largest cities; impossible WB values hidden (`FACT_LIMITS`). |
 | `344051eb` | Food: Algeria's Sahrawi camps (WFP spells "Laayoun") are camps; a camp-only country shows a warning; Sierra Leone SLL -> SLE; markets priced in the national currency preferred (Somalia); a market needs 2+ foods. |
-| `d75605e0`, `5faa7551` | Exchange listings refresh from the **owner's PC** (AFX blocks GitHub runners): `scripts/refresh-markets-desktop.ps1`, run by the Windows scheduled task "ASJ markets refresh" (daily 18:30, from the worktree `C:\Users\karan\Documents\James Code\asj-markets-refresh`). Log: `%LOCALAPPDATA%\ASJ\markets-refresh.log`. |
+| `d75605e0`, `5faa7551` | Exchange listings refresh from the **owner's PC** (AFX blocks GitHub runners): `scripts/refresh-markets-desktop.ps1`, run by the Windows scheduled task "ASJ markets refresh" (daily 18:30, from its own worktree on that PC). Log: `%LOCALAPPDATA%\ASJ\markets-refresh.log`. |
 | `836eae90` | Desk writer harness (`scripts/write-briefs.ps1`, prompt `story-v14`). See "How the desk writer works". |
 
 Asset version is now **81** (`?v=` in `index.html`, `window.ASJ_ASSET_VERSION`, `const V` in
@@ -306,7 +306,7 @@ banned phrases live in `Get-StockPhraseRules` and are injected into the prompt.
   (Factbook and Wikidata cross-checks).
 - `node tools/stress/site-check.mjs` (what CI runs) and `node tools/stress/country-check.mjs <outDir>`
   both need Playwright. The desktop has no Node, so those run in CI or the cloud.
-- Desktop preview: `.claude/launch.json` in `C:\Users\karan\Documents\James Code` starts
+- Desktop preview: `.claude/launch.json` in the owner's project folder starts
   `united-africa/serve.ps1` on port 8733.
 
 ## Cloud-session limits

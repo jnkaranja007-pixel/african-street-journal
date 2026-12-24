@@ -23,14 +23,18 @@ headline. Nothing else on the home page competes with it.
 
 Today's top stories are written into the front page's own HTML at every edition
 (`scripts/build-home-front.ps1`), as links to their pages, so a reader on a slow
-connection sees headlines before any script arrives; app.js repaints them in place. On
-laptops the map and the top stories are centred as a pair, and the name scales with the
-screen's height so a 768px screen gives its height to the map.
+connection sees headlines before any script arrives; app.js repaints them in place. The
+name scales with the screen's height, so a 768px screen shows more of the map.
 
-The top stories are the same six sliding stories on every screen (24 Dec 2026): one card,
-under the map below 1080px and beside it from there, where it also has the standfirst and
-two arrows. Never a column of headlines: a short window cut it off mid-line. Nothing may
+The continent is big and the six top stories slide in one card under it, on every screen
+(24 Dec 2026, the owner's layout). From 1080px the card also has the standfirst and two
+arrows, the map is never under 520px, and the page scrolls: its end shows the continent,
+the card and the country strip together. Never put the stories beside the map: locked to
+one screen, that left it about 245px tall in a laptop window at 150%. Nothing may
 sit on the map: its key ends in the open sea west of Namibia at every size.
+
+These positions and sizes are locked: they change only when the owner asks. Features and
+fixes that leave them in place are welcome (`CLAUDE.md`, `scripts/test-front-lock.ps1`).
 
 ## Colour
 

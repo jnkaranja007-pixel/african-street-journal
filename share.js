@@ -251,7 +251,7 @@
   if (window.ASJ_STORY_KIT || !story) return;
   var me = document.currentScript, src = (me && me.src) || '';
   var s = document.createElement('script');
-  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=180';
+  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=181';
   s.async = true;
   document.head.appendChild(s);
 }());
