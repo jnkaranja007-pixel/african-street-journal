@@ -51,6 +51,28 @@ const LABELS = () => {
   return { n: rs.length, bad, overflow: document.documentElement.scrollWidth > innerWidth };
 };
 
+const FRONT_FITS = () => {
+  const bad = [], box = s => document.querySelector(s)?.getBoundingClientRect();
+  const card = box('#home-front-side'), key = box('#map-key'), row = box('.landing-stage-row'), strip = box('.ticker-wrap'), label = box('.pop-label');
+  const canvas = document.getElementById('map'), map = canvas.getBoundingClientRect();
+  const hits = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const slides = document.querySelectorAll('#home-front-side .hf-track > .home-story').length;
+  if (slides !== 6) bad.push(slides + ' sliding stories, not 6');
+  if (card.top < row.top || card.bottom > row.bottom) bad.push('the story card is cut off');
+  if (card.bottom > strip.top || card.top < label.bottom) bad.push('the story card overlaps the page');
+  if (hits(card, map) || hits(card, key)) bad.push('the story card overlaps the map');
+  if (key.left < 0 || key.bottom > strip.top) bad.push('the map key runs off the page');
+  const g = canvas.getContext('2d'), sx = canvas.width / map.width, sy = canvas.height / map.height;
+  let land = 0;
+  for (let x = Math.max(key.left, map.left); x < key.right; x += 2) for (let y = key.top; y < Math.min(key.bottom, map.bottom); y += 2) {
+    const p = g.getImageData((x - map.left) * sx, (y - map.top) * sy, 1, 1).data;
+    if (p[3] > 200 && p[1] > p[0] + 15 && p[1] > p[2] + 15) land++;
+  }
+  if (land) bad.push('the map key sits on the map');
+  if (document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth) bad.push('the page is bigger than the window');
+  return bad;
+};
+
 const browser = await chromium.launch();
 for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 900, 1], [2560, 1440, 1], [844, 390, 2]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: w < 700, hasTouch: w < 900 });
@@ -63,14 +85,14 @@ for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 
   hit.bad.forEach(b => fail(tag + ' ' + b));
   const lb = await pg.evaluate(LABELS); if (lb.n < 5) fail(tag + ' island tags missing'); lb.bad.forEach(b => fail(tag + ' ' + b));
   if (lb.overflow) fail(tag + ' horizontal overflow');
-  // Today's news on the landing screen: the top-story card under the map below 1080px,
-  // the column beside it from 1080px. A phone's landing page stays one screen.
+  // Today's news on the landing screen: the sliding top stories under the map below
+  // 1080px, beside it from 1080px. A phone's landing page stays one screen.
   const front = await pg.evaluate(() => {
     const shown = id => { const el = document.getElementById(id); return !!el && !el.hidden && el.offsetParent !== null && !!el.querySelector('.home-story'); };
     return { top: shown('home-front-top'), side: shown('home-front-side'), tall: document.documentElement.scrollHeight - innerHeight };
   });
   if (w < 1080 && !front.top) fail(tag + ' no top story under the map');
-  if (w >= 1080 && !front.side) fail(tag + ' no news column beside the map');
+  if (w >= 1080 && !front.side) fail(tag + ' no top stories beside the map');
   if (w <= 640 && h >= 560 && front.tall > 1) fail(tag + ' landing page is ' + front.tall + 'px taller than the screen');
   if (w === 390) {
     const ids = await pg.evaluate(() => paths.map(p => p.id));
@@ -99,6 +121,40 @@ for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 
     }
   }
   errs.forEach(e => fail(tag + ' page error: ' + e));
+  await ctx.close();
+}
+// Computers, short windows included (a laptop at 150% leaves about 1273x551): six sliding
+// stories, nothing cut off, and nothing on top of the map, the card or the page's name. On
+// 24 Dec 2026 the owner found a story sliced in half and the map key printed on South Africa.
+for (const [w, h] of [[1090, 620], [1273, 551], [1366, 650], [1440, 900], [1920, 1000]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  const pg = await ctx.newPage();
+  await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
+  const bad = await pg.evaluate(FRONT_FITS);
+  bad.forEach(b => fail(w + 'x' + h + ' front page: ' + b));
+  await ctx.close();
+}
+// The Follow button says a country's stories will lead the reader's front page. Until
+// 24 Dec 2026 nothing made that true, so follow one that is not there and look.
+const FRONT_CODES = () => [...document.querySelectorAll('#home-front-side .hf-track > .home-story')].map(a => a.getAttribute('href').split('/')[1]);
+const FOLLOWABLE = on => {
+  const all = window.UNITED_AFRICA_BRIEFS.byCountry;
+  return Object.keys(all).find(c => !on.includes(c) && all[c].some(s => !isBeforeEdition(s.published)));
+};
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  const pg = await ctx.newPage();
+  await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(2500);
+  const cc = await pg.evaluate(FOLLOWABLE, await pg.evaluate(FRONT_CODES));
+  if (cc) {
+    await pg.evaluate(c => localStorage.setItem('asj:watchlist', JSON.stringify([c])), cc);
+    await pg.reload({ waitUntil: 'load' }); await pg.waitForTimeout(3800);
+    const front = await pg.evaluate(FRONT_CODES);
+    if (front[0] !== cc) fail('following ' + cc + ' does not put it first on the front page: ' + front.join(' '));
+    (await pg.evaluate(FRONT_FITS)).forEach(b => fail('front page with a followed country: ' + b));
+  }
   await ctx.close();
 }
 // Low-data readers. With Save-Data (or 3G or slower) the ~146 KB prose file must not
