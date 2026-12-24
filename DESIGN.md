@@ -194,8 +194,13 @@ before the pages are built and writes `data/story-photos.json`; no model and no 
 - **Nobody the story does not name.** No unnamed person's face beside any story, and none at
   all beside harm. An obituary shows the one who died or nothing. A company's photo must have
   its name in the title.
+- Judged by eye on 24 Dec 2026, 102 of the first 211 were refused. So: no child beside any
+  story; a named person only when alone in the photo; a foreign body (the IMF) only by its own
+  building; never just any building, street or river of the country; a sport story only sport.
 - A free Google model looks at each choice as a photo editor would and turns down what is
-  blurred, unrelated or in the wrong mood. To take a photo off by hand, add its file name to
+  blurred, unrelated or in the wrong mood. One it could not look at is left out, unless the
+  story names what it shows. "Photo trial" on the Actions page runs the whole search and
+  publishes nothing; its page of pictures is under Artifacts. To take a photo off by hand, add its file name to
   `data/story-photos-never.txt`.
 - **No photo beats a wrong one.** A story without a good match keeps the album picture below.
 - In a country's list the first story's photo runs across a phone and the others sit beside
