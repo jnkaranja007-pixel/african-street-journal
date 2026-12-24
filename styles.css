@@ -616,7 +616,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
   .audience-mode[data-mode="investors"] .cv-econ{grid-template-columns:repeat(2,minmax(0,1fr))}
   .audience-mode[data-mode="investors"] .cv-econ-cell{padding:12px 10px}
   .audience-mode[data-mode="investors"] .cv-econ-cell:nth-child(2n){border-right:0}
-  .audience-mode[data-mode="investors"] .cv-econ-val{font-size:20px;overflow:visible;text-overflow:clip}
+  .audience-mode[data-mode="investors"] .cv-econ-val{font-size:20px;white-space:normal;overflow-wrap:anywhere;overflow:visible;text-overflow:clip}
 }
 @media (max-width:640px){
   .masthead{justify-content:center;gap:0}
