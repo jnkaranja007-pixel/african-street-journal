@@ -85,9 +85,9 @@ The night shift does those requests first. Plain words are fine, for example
 - Allow africanstreetjournal.com, ask.africanstreetjournal.com and
   productionresultssa0.blob.core.windows.net (run artifacts) and download.pytorch.org in the cloud environment's
   network settings (live sweep, Ask test, link checks and artifact reads are blocked).
-- Top up OpenRouter credit: it ran out (HTTP 402) during the 23 Dec edition. On 24 Dec it
-  was -$0.20 and both desk runs failed (Gemini free tier hit its 500-a-day limit): no 24 Dec
-  edition. Issues #15, #17 and #18 are all this. After topping up, run the desk by hand.
+- OpenRouter: credit was topped up on 24 Dec and that day's edition published (d91166a92). The API
+  key's own $10 monthly cap had only $1.41 left, about 4 days: raise or remove it at
+  openrouter.ai/settings/keys or editions stop around 28 Dec (issue #15).
 - Market listings stuck since 11 Dec (issue #16): AFX blocks GitHub and Cloudflare, so only the
   PC task "ASJ markets refresh" (scripts/refresh-markets-desktop.ps1, 18:30) updates them.
   It has not run since 11 Dec: turn the PC on or check the task.
