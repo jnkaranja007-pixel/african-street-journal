@@ -292,13 +292,18 @@ article .dek{margin:0 0 12px}
 .cc-tabs a[aria-current]{color:var(--c-f2f0ed);border-bottom-color:var(--c-66bb6a)}
 .cc-when{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:44px;margin:4px 0 0;font:400 14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
 .cc-when a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px}
-article.cc-row{padding:16px 0 18px}
+article.cc-row{padding:16px 0 18px;display:flow-root}
+.cc-photo{display:block;float:right;width:176px;height:117px;margin:4px 0 8px 22px;overflow:hidden;border-radius:8px;background:var(--c-181818)}
+.cc-photo.is-portrait{width:104px;height:130px}
+.cc-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 32%}
+.asj-lite .cc-photo{display:none}
 article.cc-row .kicker{margin:0 0 5px;font:500 14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
 article.cc-row .kicker b{font-weight:500;color:var(--c-66bb6a)}
 article.cc-row h2{margin:0;font-size:20px!important;line-height:1.35!important}
 article.cc-row h2 a{display:block}
 article.cc-row .dek{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--c-b4aea6)}
 @media (max-width:720px){.cc-tabs{gap:0}.cc-tabs a{flex:1 1 0;justify-content:center}}
+@media (max-width:720px){.cc-photo{width:112px;height:84px;margin:3px 0 8px 14px;border-radius:10px}.cc-photo.is-portrait{width:84px;height:104px}.cc-photo.is-lead{float:none;width:100%;height:auto;aspect-ratio:16/9;margin:0 0 12px;border-radius:12px}}
 @media (max-width:520px){article.cc-row h2{font-size:18px!important}.cc-head img{width:52px}}
 /* 30 Nov 2026: smaller story headline and standfirst on phones, so a long headline leaves room for the opening sentence on the first screen. */
 @media (max-width:520px){.story-head h1{font-size:26px!important;line-height:1.16!important;margin:10px 0!important}.story-head .dek{font-size:17px!important;line-height:1.45!important}.story-head .byline{font-size:15px!important;line-height:1.5!important}}
@@ -374,7 +379,7 @@ html[dir=rtl] .masthead .asj-info--right{margin-left:0;margin-right:auto;padding
 @media (max-width:520px){.story-head .meta a.meta-cc{display:inline-flex}.story-head .meta span.meta-cc{display:inline;white-space:pre}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=182" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=183" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -694,6 +699,41 @@ foreach ($p in $pagesOnDisk) {
   $p.superseded = [bool]($p.movedTo -or ($p.home -and $p.home -ne $p.slug))
 }
 
+# Since Dec 2026 each story of the day has its own recent photo (find-story-photos.ps1),
+# shown from Wikimedia's own image servers, which allow it; saving 250 a day here would
+# outgrow the site in months. The album above is for a story without one.
+$ownPhotos = @{}
+$ownPhotoPath = Join-Path $root 'data\story-photos.json'
+if (Test-Path $ownPhotoPath) {
+  try {
+    $ownList = [IO.File]::ReadAllText($ownPhotoPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    foreach ($op in $ownList.PSObject.Properties) { if ([string]$op.Value.url -match '^https://(?:upload|thumb)\.wikimedia\.org/') { $ownPhotos[$op.Name] = $op.Value } }
+  } catch { Write-Host "[static] data/story-photos.json unreadable: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+}
+# A photo taken off by hand (data/story-photos-never.txt) goes from every page that has it.
+$neverPhotos = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+$neverPhotoPath = Join-Path $root 'data\story-photos-never.txt'
+if (Test-Path $neverPhotoPath) {
+  foreach ($line in [IO.File]::ReadAllLines($neverPhotoPath, [Text.Encoding]::UTF8)) {
+    $line = ($line -replace '^\s*#.*$', '').Trim() -replace ' ', '_'
+    if ($line) { [void]$neverPhotos.Add($line) }
+  }
+}
+function Test-FigureAllowed([string]$Figure) {
+  foreach ($m in [regex]::Matches($Figure, 'commons\.wikimedia\.org/wiki/File:([^"]+)')) {
+    if ($neverPhotos.Contains(([Uri]::UnescapeDataString([Net.WebUtility]::HtmlDecode($m.Groups[1].Value)) -replace ' ', '_'))) { return $false }
+  }
+  return $true
+}
+function Get-RowPhotoHtml($Brief, [string]$Url, [bool]$Lead) {
+  $p = if ($Brief.articleId) { $ownPhotos[[string]$Brief.articleId] } else { $null }
+  if (-not $p) { return '' }
+  $at = { param($w) Esc ([string]$p.url -replace '/960px-', "/${w}px-") }
+  $sizes = if ($Lead) { '(max-width:720px) 94vw, 176px' } else { '(max-width:720px) 112px, 176px' }
+  $cls = 'cc-photo' + $(if ($p.shape -eq 'portrait') { ' is-portrait' } elseif ($Lead) { ' is-lead' })
+  # The story's own page has the caption, the photographer and the licence.
+  return "<a class=""$cls"" href=""$Url"" tabindex=""-1"" aria-hidden=""true""><img src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w, $(& $at 960) 960w"" sizes=""$sizes"" alt="""" title=""$(Esc ('Photo: ' + $p.credit))"" decoding=""async""$(if (-not $Lead) { ' loading="lazy"' }) onerror=""this.parentNode.remove()""></a>`n"
+}
 foreach ($prop in $byCountry.PSObject.Properties) {
   $code = $prop.Name
   $stories = @($prop.Value | Where-Object { Test-StoryIsRenderable $_ })
@@ -731,6 +771,7 @@ foreach ($prop in $byCountry.PSObject.Properties) {
     $topicHtml = Esc (Get-ShownTopic $b.topic)
     if ($topicHtml) { $topicHtml = "<b>$topicHtml</b>" }
     [void]$body.Append("<article class=""cc-row"">`n")
+    [void]$body.Append((Get-RowPhotoHtml $b $storyUrl ($storyIndex -eq 0)))
     [void]$body.Append("<div class=""kicker"">$((@($topicHtml, (Esc ($srcNames -join ', '))) | Where-Object { $_ }) -join ' &middot; ')</div>`n")
     [void]$body.Append("<h2><a href=""$storyUrl"">$(Esc $b.headline)</a></h2>`n")
     if ($b.dek) { [void]$body.Append("<p class=""dek"">$(Esc $b.dek)</p>`n") }
@@ -815,7 +856,7 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=182">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1237,6 +1278,13 @@ function Get-StoryPhotoHtml($Photo) {
   $credit = if ($Photo.credit) { Esc $Photo.credit } else { 'Wikimedia Commons' }
   $lic = if ($Photo.licenseUrl) { "<a href=""$(Esc $Photo.licenseUrl)"" rel=""license nofollow noopener"" target=""_blank"">$(Esc $Photo.license)</a>" } else { Esc $Photo.license }
   $by = "Photo: <a href=""$(Esc $Photo.source)"" rel=""nofollow noopener"" target=""_blank"">$credit</a>, $lic, via Wikimedia Commons"
+  if ($Photo.url) {
+    # A photo taken down at Wikimedia leaves no broken picture behind.
+    $cls = if ($Photo.shape -eq 'portrait') { 'photo photo--person' } else { 'photo' }
+    $high = [int][Math]::Round(960 * [double]$Photo.h / [Math]::Max(1.0, [double]$Photo.w))
+    return "<figure class=""$cls""><img src=""$(Esc $Photo.url)"" width=""960"" height=""$high"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"" onerror=""this.parentNode.remove()"">" +
+      "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject), $($Photo.year). $by</figcaption></figure>"
+  }
   if ($Photo.shape -eq 'portrait') {
     # A head-and-shoulders portrait beside its caption, dated: a leader's picture ages.
     $when = if ($Photo.year) { ", $($Photo.year)" } else { '' }
@@ -1336,11 +1384,21 @@ foreach ($sp in $pagesToWrite) {
   # The story's file photo, chosen here so a big one can lead the share preview and the
   # article's "image" list: a lead story keeps its drawn share card; any other story with a
   # photo 1200 px wide shows that photo, the country card staying second in the list.
-  $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek) ([string]$sp.country) ([string]$b.topic)
+  $photo = if ($b.articleId) { $ownPhotos[[string]$b.articleId] } else { $null }
+  # An earlier day's story, rebuilt from the archive, keeps the photo on its page. Today's
+  # does not: with no photo in the list, the one on its page was turned down.
+  $keptFigure = ''
+  if (-not $photo -and -not $todayKeys.ContainsKey($pageKey) -and (Test-Path (Join-Path $storyDirPath 'index.html'))) {
+    $fm = $figLine.Match([IO.File]::ReadAllText((Join-Path $storyDirPath 'index.html'), [Text.Encoding]::UTF8))
+    if ($fm.Success -and $fm.Value -match 'src="https://(?:upload|thumb)\.wikimedia\.org/' -and (Test-FigureAllowed $fm.Value)) { $keptFigure = $fm.Value.Trim() }
+  }
+  if (-not $photo) { $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek) ([string]$sp.country) ([string]$b.topic) }
   $ogW = 1200; $ogH = 630
   $ldImages = @($ogImage)
   $bigPhotoFile = ''
-  if ($photo -and $photo.kind -ne 'map' -and $photo.shape -ne 'portrait' -and (Test-Path (Join-Path $root $photo.file))) {
+  if ($photo.url -and $photo.shape -ne 'portrait' -and [int]$photo.w -ge 1280) {
+    $ldImages = @(([string]$photo.url -replace '/960px-', '/1280px-'), $ogImage)
+  } elseif ($photo.file -and $photo.kind -ne 'map' -and $photo.shape -ne 'portrait' -and (Test-Path (Join-Path $root $photo.file))) {
     $psz = Get-JpegSize (Join-Path $root $photo.file)
     if ($psz -and $psz[0] -ge 1200) {
       $bigPhotoFile = Join-Path $root $photo.file
@@ -1430,9 +1488,9 @@ foreach ($sp in $pagesToWrite) {
   }
   # A file photo when the story is about a central bank, a parliament or the capital.
   $photoHtml = ''; $photoHead = ''
-  if ($photo -and (Test-Path (Join-Path $root $photo.file))) {
+  if ($keptFigure -or $photo.url -or ($photo.file -and (Test-Path (Join-Path $root $photo.file)))) {
     $photoShown++
-    $photoHtml = Get-StoryPhotoHtml $photo
+    $photoHtml = if ($keptFigure) { $keptFigure } else { Get-StoryPhotoHtml $photo }
     # Save-Data and 2G/3G readers skip it: a lazy image that is not displayed is not fetched.
     $photoHead = "<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))document.documentElement.className+=' asj-lite'})()</script>"
   }
@@ -1495,7 +1553,7 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=182">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1634,7 +1692,10 @@ Write-Host "[static] ask archive: $($askArchive.Count) earlier stories" -Foregro
 # About, Privacy, Contact, Corrections. Added 20 Oct 2026: a news site with none of
 # these reads as anonymous, and Google News expects them.
 $trustPages = [ordered]@{
-  about = @{ title = 'About'; desc = 'What The African Street Journal is, how the desk works and how to reach us.'; body = @"
+  about = @{ title = 'About'; desc = 'Free daily news from all 55 African countries, for the more than 1.5 billion people who live there. Who we are and how the desk works.'; body = @"
+<p>More than 1.5 billion people live in Africa. The African Street Journal is here to be their news source.</p>
+<p>We want to democratize the news. Knowing what happens in your country, and in the one next door, should not depend on what you can pay, which language you read or where you live. So the paper is free to read, with no account. It covers all 55 countries every day, and comes in English and eight other languages.</p>
+<h2>What it is</h2>
 <p>The African Street Journal is a daily summary of the news from every African country. Each story is a short account of a report by a local newspaper, broadcaster or news site, and it names and links that report.</p>
 <p>Most news in Africa is reported by outlets in the country where it happens, and little of it reaches readers next door. A reader in Accra seldom sees what Nairobi's papers carried that morning, or the other way round. We put those reports side by side.</p>
 <h2>Who writes it</h2>
@@ -1733,7 +1794,7 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=182">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1809,7 +1870,7 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=182">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1844,7 +1905,7 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=182">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1956,7 +2017,7 @@ $waHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=182">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2045,7 +2106,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=182">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -2114,7 +2175,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=182">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

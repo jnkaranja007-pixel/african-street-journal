@@ -228,6 +228,11 @@ if ($UnitOnly) {
   }
   Check "$($topicFiles.Count) topic pages built and every story they list exists" ($topicFiles.Count -gt 0 -and $deadTopic.Count -eq 0) "$($topicFiles.Count) pages; dead: $(($deadTopic | Select-Object -First 5) -join ', ')"
 
+  # The owner's mission opens the About page (24 Dec 2026), in the template and on the page.
+  $aboutFile = Join-Path $root 'about/index.html'
+  $about = if (Test-Path $aboutFile) { [IO.File]::ReadAllText($aboutFile, [Text.Encoding]::UTF8) } else { '' }
+  Check 'About opens with the mission' ($about -match '<h1>About</h1>\s*<p>More than 1\.5 billion people live in Africa\.' -and $about -match 'democratize the news') ''
+
   # Digest: the posts the owner pastes into WhatsApp and Facebook. Kept out of search,
   # and every story link in them is a page that exists.
   $digestFile = Join-Path $root 'digest/index.html'

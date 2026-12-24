@@ -11,17 +11,22 @@
   A story is translated once: data/briefs-<lang>.json keeps each translation with a
   fingerprint of the English it came from, and only new or changed stories are sent.
 
-  The model is Gemini (GEMINI_API_KEY, the free tier, about 15 requests a minute). Stories
-  go six to a request. A translation is kept only if it passes these checks:
+  The models are free ones, in a row (24 Dec 2026). Google gives each Gemini model its own
+  free allowance (gemini-3.5-flash-lite: 15 requests a minute, 500 a day). That day the
+  English desk had run out of paid credit and spent the 500 itself, and French got 49
+  stories of 258, Swahili 6. Now the next model takes over when one is spent or busy; after
+  Google's, for French, Portuguese and Arabic, a free one on OpenRouter (GLM, from China).
+  Every country's first story goes before any country's second, so a short day is short
+  everywhere and no country is left out. Stories go six to a request. A translation is kept only if it passes these checks:
     - every number in the English (figures, dates, years, percentages) is in the
       translation, allowing for other separators (1,234.5 becomes 1 234,5) and Eastern
       Arabic digits;
     - it has the same number of paragraphs and no field is empty;
     - it is not still English (a few common English words give it away), and, where the
       language has its own script, most letters are in that script;
-    - no word has letters from another alphabet in it (scripts/lang-script.ps1). A story
-      that fails this is asked for once more in the same run.
-  A story that fails is left for the next run, never published half-translated.
+    - no word has letters from another alphabet in it (scripts/lang-script.ps1).
+  A story that fails is asked for once more, of another model when there is one; if that
+  fails too it is left for the next run, never published half-translated.
 
   Off the critical path on purpose: the free tier sheds load first ("high demand", HTTP
   503, seen on 19 Nov 2026), so this retries with backoff, stops at -Minutes, keeps what
@@ -42,6 +47,7 @@ param(
   [string]$StateFile = '',
   [string]$OutFile = '',
   [string]$Only = '',
+  [int]$PauseMs = 4500,
   [switch]$DryRun
 )
 
@@ -51,8 +57,12 @@ $root = Split-Path $PSScriptRoot -Parent
 $inv = [Globalization.CultureInfo]::InvariantCulture
 if (-not $StateFile) { $StateFile = Join-Path $root 'data\briefs-state.json' }
 if (-not $OutFile) { $OutFile = Join-Path $root "data\briefs-$Lang.json" }
-if (-not $Model) { $Model = if ($env:ASJ_TRANSLATE_MODEL) { $env:ASJ_TRANSLATE_MODEL.Trim() } else { 'gemini-3.5-flash-lite' } }
-$url = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+# -Model or ASJ_TRANSLATE_MODEL (comma-separated) goes first; the rest stay behind it.
+$firstChoice = if ($Model) { $Model } elseif ($env:ASJ_TRANSLATE_MODEL) { $env:ASJ_TRANSLATE_MODEL } else { '' }
+$FREE_GOOGLE = 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'
+$FREE_OPENROUTER = 'z-ai/glm-5.3:free'
+$GOOGLE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+$OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'
 $tag = "[$Lang]"
 
 # The language's brief lives with its words in data/i18n (UTF-8; this script stays ASCII).
@@ -168,7 +178,24 @@ function Test-Translation($en, $fr) {
   return $null
 }
 
-function Invoke-Translate($items, [string]$key) {
+# One row of models. "spent" is for the day, or for good when a model refuses the request;
+# "rest" is until when a busy one is left alone.
+function New-Routes([string]$First, [string]$GoogleKey, [string]$OpenRouterKey, [string]$Language) {
+  $out = New-Object System.Collections.Generic.List[object]
+  $names = New-Object System.Collections.Generic.List[string]
+  if ($GoogleKey) { foreach ($m in @($First -split ',') + $FREE_GOOGLE) { $m = $m.Trim() -replace '^google/', ''; if ($m -and -not $names.Contains($m)) { $names.Add($m); $out.Add([pscustomobject]@{ model = $m; url = $GOOGLE_URL; key = $GoogleKey; spent = $false; rest = [datetime]::MinValue; slips = 0 }) } } }
+  # GLM is good at the big languages; Hausa, Somali, Zulu, Amharic and Swahili stay with Google.
+  # Only names ending in :free, so this never costs anything.
+  if ($OpenRouterKey -and $Language -in 'fr', 'pt', 'ar') { foreach ($m in $FREE_OPENROUTER) { if ($m -like '*:free') { $out.Add([pscustomobject]@{ model = $m; url = $OPENROUTER_URL; key = $OpenRouterKey; spent = $false; rest = [datetime]::MinValue; slips = 0 }) } } }
+  return , $out
+}
+# Google's day begins at midnight in California. The models spent today are written down, so
+# the other languages of the same run do not ask them again.
+function Get-SpentPath { return Join-Path ([IO.Path]::GetTempPath()) ('asj-translate-spent-' + (Get-Date).ToUniversalTime().AddHours(-8).ToString('yyyyMMdd') + '.txt') }
+
+$script:answeredBy = ''
+# The stories a model sent back, or nothing once every model is spent or the wait is too long.
+function Invoke-Translate($items, $Routes, [string]$Avoid) {
   $payload = @($items | ForEach-Object { [ordered]@{ id = $_.id; headline = $_.b.headline; dek = $_.b.dek; why = $_.b.why; paragraphs = @($_.b.paragraphs) } })
   $user = "Translate these " + $payload.Count + " briefs into $LANGNAME.`n" + (ConvertTo-Json -InputObject @{ stories = $payload } -Depth 6 -Compress)
   # A JSON schema, as the desk sends Gemini (json_object alone is refused with HTTP 400).
@@ -177,38 +204,59 @@ function Invoke-Translate($items, [string]$key) {
     properties = [ordered]@{ id = @{ type = 'string' }; headline = @{ type = 'string' }; dek = @{ type = 'string' }; why = @{ type = 'string' }; paragraphs = @{ type = 'array'; items = @{ type = 'string' } } }
     required = @('id', 'headline', 'dek', 'why', 'paragraphs')
   }
-  $body = [ordered]@{
-    model = $Model; temperature = 0.2
-    response_format = [ordered]@{ type = 'json_schema'; json_schema = [ordered]@{ name = "asj_$($Lang)_desk"; strict = $true
-      schema = [ordered]@{ type = 'object'; additionalProperties = $false; properties = @{ stories = @{ type = 'array'; items = $item } }; required = @('stories') } } }
-    messages = @(@{ role = 'system'; content = $SYSTEM }, @{ role = 'user'; content = $user })
-  } | ConvertTo-Json -Depth 12 -Compress
-  $headers = @{ Authorization = "Bearer $key"; 'x-goog-api-key' = $key }
-  $wait = 8
-  for ($try = 1; $try -le 5; $try++) {
+  for ($try = 1; $try -le 12; $try++) {
+    $alive = @($Routes | Where-Object { -not $_.spent })
+    if (-not $alive.Count -or ($clock -and $clock.Elapsed.TotalMinutes -ge $Minutes)) { return $null }
+    $ready = @($alive | Where-Object { $_.rest -le (Get-Date) })
+    $route = @(@($ready | Where-Object { $_.model -ne $Avoid }) + $ready) | Select-Object -First 1
+    if (-not $route) {
+      # Everybody is busy: wait for the first to come back.
+      $route = $alive | Sort-Object rest | Select-Object -First 1
+      Wait-Until $route.rest
+    }
+    $body = [ordered]@{
+      model = $route.model; temperature = 0.2
+      response_format = [ordered]@{ type = 'json_schema'; json_schema = [ordered]@{ name = "asj_$($Lang)_desk"; strict = $true
+        schema = [ordered]@{ type = 'object'; additionalProperties = $false; properties = @{ stories = @{ type = 'array'; items = $item } }; required = @('stories') } } }
+      messages = @(@{ role = 'system'; content = $SYSTEM }, @{ role = 'user'; content = $user })
+    } | ConvertTo-Json -Depth 12 -Compress
+    $headers = @{ Authorization = "Bearer $($route.key)" }
+    if ($route.url -eq $GOOGLE_URL) { $headers['x-goog-api-key'] = $route.key }
     try {
       # Invoke-WebRequest and an explicit UTF-8 decode: Windows PowerShell's
       # Invoke-RestMethod guesses the charset and mangles accents.
-      $resp = Invoke-WebRequest -Uri $url -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 120 -UseBasicParsing
+      $resp = Invoke-WebRequest -Uri $route.url -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 120 -UseBasicParsing
       $raw = if ($resp.RawContentStream) { [Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray()) } else { [string]$resp.Content }
-      $r = $raw | ConvertFrom-Json
-      $text = [string]$r.choices[0].message.content
-      $text = $text -replace '^\s*```(?:json)?\s*', '' -replace '\s*```\s*$', ''
-      return ($text | ConvertFrom-Json).stories
+      $text = [string]($raw | ConvertFrom-Json).choices[0].message.content
+      $got = @((($text -replace '^\s*```(?:json)?\s*', '' -replace '\s*```\s*$', '') | ConvertFrom-Json).stories)
+      if (-not $got.Count) { throw 'no stories in the answer' }
+      $route.slips = 0
+      $script:answeredBy = $route.model
+      return $got
     } catch {
       $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch {}
-      if ($code -in 429, 500, 502, 503, 504 -or $code -eq 0) {
-        Write-Host "$tag HTTP $code on try $try; waiting ${wait}s"
-        Start-Sleep -Seconds $wait; $wait = [Math]::Min(120, $wait * 2); continue
+      $say = ([string]$_.ErrorDetails.Message + ' ' + $_.Exception.Message) -replace '\s+', ' '
+      if ($code -eq 429 -and $say -match '(?i)per day|per-day|daily') {
+        $route.spent = $true
+        try { [IO.File]::AppendAllText((Get-SpentPath), $route.model + "`n") } catch {}
+        Write-Host "$tag $($route.model): today's free allowance is used up; next model"
+      } elseif ($code -in 400, 401, 402, 403, 404) {
+        $route.spent = $true
+        Write-Host "$tag $($route.model): refused, HTTP $code $($say.Substring(0, [Math]::Min(200, $say.Length))); next model"
+      } else {
+        # Busy (503), too fast (429 a minute), or an answer that was not JSON: leave this model
+        # alone for a while. The free tier says itself how long.
+        $route.slips++
+        $m = [regex]::Match($say, '(?i)retry in ([\d.]+)\s*s')
+        $sec = if ($m.Success) { [Math]::Min(70, 1 + [double]::Parse($m.Groups[1].Value, $inv)) } else { [Math]::Min(240, 10 * [Math]::Pow(2, $route.slips)) }
+        $route.rest = (Get-Date).AddSeconds($sec)
+        Write-Host ("$tag {0}: HTTP {1}, slip {2}; left alone for {3:N0}s" -f $route.model, $code, $route.slips, $sec)
       }
-      $detail = [string]$_.ErrorDetails.Message
-      if ($detail.Length -gt 400) { $detail = $detail.Substring(0, 400) }
-      Write-Host "$tag request failed: HTTP $code $($_.Exception.Message) $detail"
-      return $null
     }
   }
   return $null
 }
+function Wait-Until([datetime]$When) { $s = ($When - (Get-Date)).TotalSeconds; if ($s -gt 0) { Start-Sleep -Seconds ([Math]::Ceiling($s)) } }
 
 try {
   # Left for the workflow when the model turns this language away (HTTP 503 twice), so it
@@ -217,7 +265,9 @@ try {
   $overloadMark = Join-Path ([IO.Path]::GetTempPath()) "asj-translate-overload-$Lang"
   Remove-Item -LiteralPath $overloadMark -ErrorAction SilentlyContinue
   $key = ([string]$env:GEMINI_API_KEY).Trim()
-  if (-not $key -and -not $DryRun) { Write-Host "$tag GEMINI_API_KEY not set; no translations."; exit 0 }
+  $routes = New-Routes -First $firstChoice -GoogleKey $key -OpenRouterKey (([string]$env:OPENROUTER_API_KEY).Trim()) -Language $Lang
+  if (-not $routes.Count -and -not $DryRun) { Write-Host "$tag GEMINI_API_KEY not set; no translations."; exit 0 }
+  if (Test-Path (Get-SpentPath)) { $gone = @([IO.File]::ReadAllLines((Get-SpentPath))); foreach ($r in $routes) { if ($gone -contains $r.model) { $r.spent = $true } } }
 
   $state = [IO.File]::ReadAllText($StateFile, [Text.Encoding]::UTF8) | ConvertFrom-Json
   $store = [ordered]@{}
@@ -240,18 +290,18 @@ try {
         $store.Remove($id)   # a stored translation with markup or stray letters is done again
       }
       $score = 0.0; [void][double]::TryParse([string]$b.selectionScore, [Globalization.NumberStyles]::Float, $inv, [ref]$score)
-      $todo.Add([pscustomobject]@{ id = $id; code = $prop.Name; fp = $fp; b = $b; score = $score; pub = $(if ($b.published -is [datetime]) { $b.published.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } else { [string]$b.published }) })
+      $todo.Add([pscustomobject]@{ id = $id; code = $prop.Name; fp = $fp; b = $b; score = $score; rank = $(if ([int]$b.countryRank -gt 0) { [int]$b.countryRank } else { 9 }); pub = $(if ($b.published -is [datetime]) { $b.published.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } else { [string]$b.published }) })
     }
   }
   foreach ($k in @($store.Keys)) { if (-not $live.ContainsKey($k)) { $store.Remove($k) } }
-  $todo = @($todo | Sort-Object -Property @{ Expression = { $_.pub }; Descending = $true }, @{ Expression = { $_.score }; Descending = $true } | Select-Object -First $Max)
-  Write-Host "$tag $($todo.Count) to translate, $($store.Count) already done, model $Model"
+  # Every country's first story, then every country's second.
+  $todo = @($todo | Sort-Object -Property rank, @{ Expression = { $_.score }; Descending = $true } | Select-Object -First $Max)
+  Write-Host "$tag $($todo.Count) to translate, $($store.Count) already done, models $(@($routes | Where-Object { -not $_.spent } | ForEach-Object { $_.model }) -join ', ')"
   if ($DryRun) { exit 0 }
 
   $clock = [Diagnostics.Stopwatch]::StartNew()
   $ok = 0; $rejected = 0; $calls = 0; $failsInRow = 0
-  # A story with stray letters goes to the end of the queue once: the slip is random, and
-  # a second answer is usually clean.
+  # A story that fails a check goes to the end of the queue once, for another model.
   $queue = New-Object System.Collections.Generic.List[object]
   foreach ($t in $todo) { $queue.Add($t) }
   $again = @{}
@@ -259,11 +309,12 @@ try {
     if ($clock.Elapsed.TotalMinutes -ge $Minutes) { Write-Host "$tag time budget reached; the rest waits for the next run"; break }
     $chunk = @($queue.GetRange($i, [Math]::Min($Batch, $queue.Count - $i)))
     $calls++
-    $got = Invoke-Translate $chunk $key
+    $avoid = [string]($chunk | Where-Object { $again.ContainsKey($_.id) } | ForEach-Object { $again[$_.id] } | Select-Object -First 1)
+    $got = Invoke-Translate $chunk $routes $avoid
     if (-not $got) {
-      # Each failed request has already waited out five retries (about four minutes). Two in a
-      # row means the model is down or overloaded (24 Nov 2026: HTTP 503 all day), so stop
-      # here and leave the time to the other languages instead of burning the whole budget.
+      if (-not @($routes | Where-Object { -not $_.spent }).Count) { Write-Host "$tag every free model is used up for today; the rest waits for the next run"; break }
+      # Each failed request has already been round all the models. Two in a row means they are
+      # all overloaded, so leave the time to the other languages.
       $failsInRow++
       if ($failsInRow -ge 2) { Write-Host "$tag two requests in a row failed; stopping this language for this run"; [IO.File]::WriteAllText($overloadMark, 'overloaded'); break }
       continue
@@ -271,21 +322,20 @@ try {
     $failsInRow = 0
     foreach ($c in $chunk) {
       $fr = @($got | Where-Object { [string]$_.id -eq $c.id }) | Select-Object -First 1
-      if (-not $fr) { $rejected++; Write-Host "$tag $($c.code)/$($c.id): missing from the answer"; continue }
-      $why = Test-Translation $c.b $fr
-      if ($why -like 'stray letters:*' -and -not $again.ContainsKey($c.id)) {
-        $again[$c.id] = 1; $queue.Add($c)
+      $why = if ($fr) { Test-Translation $c.b $fr } else { 'missing from the answer' }
+      if ($why -and -not $again.ContainsKey($c.id)) {
+        $again[$c.id] = $script:answeredBy; $queue.Add($c)
         Write-Host "$tag $($c.code)/$($c.id): $why; asking once more"; continue
       }
       if ($why) { $rejected++; Write-Host "$tag $($c.code)/$($c.id): rejected ($why)"; continue }
       $store[$c.id] = [ordered]@{ fp = $c.fp; code = $c.code; headline = ([string]$fr.headline).Trim(); dek = ([string]$fr.dek).Trim(); why = ([string]$fr.why).Trim()
-                                   paragraphs = @($fr.paragraphs | Where-Object { [string]$_ } | ForEach-Object { ([string]$_).Trim() }); model = $Model
+                                   paragraphs = @($fr.paragraphs | Where-Object { [string]$_ } | ForEach-Object { ([string]$_).Trim() }); model = $script:answeredBy
                                    translated = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', $inv) }
       $ok++
     }
-    Start-Sleep -Milliseconds 4500   # free tier: about 15 requests a minute
+    Start-Sleep -Milliseconds $PauseMs   # free tier: about 15 requests a minute
   }
-  $out = [ordered]@{ generated = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', $inv); model = $Model; stories = $store }
+  $out = [ordered]@{ generated = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ', $inv); model = (@($store.Values | ForEach-Object { [string]$_.model } | Sort-Object -Unique) -join ', '); stories = $store }
   [IO.File]::WriteAllText($OutFile, ($out | ConvertTo-Json -Depth 8 -Compress), (New-Object Text.UTF8Encoding($false)))
   Write-Host ("$tag translated {0}, rejected {1}, {2} requests, {3:N1} min; {4} stories in $LANGNAME" -f $ok, $rejected, $calls, $clock.Elapsed.TotalMinutes, $store.Count)
 } catch {

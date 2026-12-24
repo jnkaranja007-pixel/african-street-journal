@@ -15,6 +15,8 @@ $script:EDITION_PATHS = @(
   'data/briefs.js','data/briefs-full.js','data/briefs-state.json','data/archive','data/earlier','data/ask-archive.json','topics','digest',
   'sitemap.xml','news-sitemap.xml','feed.xml','robots.txt','static-pages.css','404.html',
   'about','privacy','contact','corrections','methods','countries','data/fx-history.json',
+  # Each story's own photo, and the ones shown lately (find-story-photos.ps1, Dec 2026).
+  'data/story-photos.json','data/story-photos-used.json',
   # The week-ahead page (Dec 2026) was built every run but never published until it was
   # listed here: every page linked to a 404.
   'week-ahead',
