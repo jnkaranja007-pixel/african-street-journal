@@ -16,7 +16,7 @@ function Test-That([string]$What, [bool]$Ok) { $script:checks++; if (-not $Ok) {
 
 # The rules and the functions, without running the search.
 $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'find-story-photos.ps1'), [ref]$null, [ref]$null)
-$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'notNews', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays'
+$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays'
 foreach ($st in $tree.EndBlock.Statements) {
   if ($st -is [Management.Automation.Language.FunctionDefinitionAst]) { . ([scriptblock]::Create($st.Extent.Text)); continue }
   if ($st -is [Management.Automation.Language.AssignmentStatementAst] -and $want -contains ([string]$st.Left.Extent.Text).TrimStart('$')) { . ([scriptblock]::Create($st.Extent.Text)) }
@@ -56,6 +56,20 @@ Test-That 'an upright view is not' ((Measure-Photo (New-Photo 'Bank branch' -W 2
 Test-That 'a face must be the named one' ((Measure-Photo (New-Photo 'Visit of Ursula von der Leyen') $none $none $false $true $false 'Tinubu') -lt 0)
 Test-That 'and is taken when it is' ((Measure-Photo (New-Photo 'Bola Tinubu in Abuja') $none $none $false $true $false 'Tinubu') -gt 0)
 Test-That 'no party beside a tragedy' ((Measure-Photo (New-Photo 'Street festival' -Direct $true) $none $none $true $false $true '') -lt 0)
+# What 211 photos judged by eye taught (24 Dec 2026).
+Test-That 'training people is not a railway' ((Get-First 'Ivory Coast trains nearly 80 young people') -notmatch '^Rail')
+Test-That 'a commuter train is' ((Get-First 'Commuter train returns to Durban') -match '^Rail')
+Test-That 'a railway is' ((Get-First 'Railway to the coast opens') -match '^Rail')
+Test-That 'a mineral lick is not a mine' ((Get-First 'Massingir uses mineral salt blocks to supplement livestock') -match '^Livestock')
+Test-That 'any building will not do for politics' (-not @($subjects | Where-Object { $_.cats -match '(^|\|)(Buildings|Streets|Rivers|Landscapes|People|Children|Money) \{' -and $_.cats -notmatch '^(Roads|Road transport|Water)' }).Count)
+Test-That 'no child beside a story' ((Measure-Photo (New-Photo 'Enfants a la ferme' -Direct $true) $none $bank $false $false $true '') -lt 0)
+Test-That 'a children''s hospital is a hospital' ((Measure-Photo (New-Photo 'Shoe4Africa_Public_Children''s_Hospital' -Direct $true) $none $bank $false $false $true '') -gt 0)
+Test-That 'the police football club is not the police' ((Measure-Photo (New-Photo 'NEC_FC_VS_POLICE_FC_03' -Direct $true -From 'Uganda Police FC') $none ('police', 'station') $false $false $true '') -lt 0)
+Test-That 'football is for football' ((Measure-Photo (New-Photo 'Football match in Accra' -Direct $true) $none ('football', 'stadium') $false $false $true '') -gt 0)
+Test-That 'a named face comes alone' ((Measure-Photo (New-Photo 'Vladimir_Putin_with_Patrick_Herminie') $none $none $false $true $false 'Herminie') -lt 0)
+Test-That 'also in French' ((Measure-Photo (New-Photo 'Tanguy_en_compagnie_du_Prof_Touadera') $none $none $false $true $false 'Touadera') -lt 0)
+Test-That 'the IMF is its building' ($seat.IsMatch('International_Monetary_Fund_(IMF)_Building') -and -not $seat.IsMatch('PBBM_strengthens_partnership_with_World_Food_Programme'))
+Test-That 'a town is a view of it' ($cityView.IsMatch('Skyline of Juba') -and -not $cityView.IsMatch('Rain_5'))
 # Nobody a story does not name (24 Dec 2026).
 Test-That 'no lawyer beside an abuse case' ((Measure-Photo (New-Photo 'Dr.M.Mahran' -Direct $true -From 'Lawyers from Egypt') $none $none $true $false $false '') -lt 0)
 Test-That 'no ministers on an obituary' ((Measure-Photo (New-Photo 'UK Minister meets Cabinet Secretary at the Ministry of Interior' -Direct $true) $none $none $true $false $false '') -lt 0)

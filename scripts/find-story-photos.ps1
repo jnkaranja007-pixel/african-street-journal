@@ -45,7 +45,7 @@ $script:refused = 0
 $script:slowed = 0
 # Wikimedia allows 200 requests a minute to a script that says who runs it (a web address in
 # its name) and 10 to one that does not: https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
-$script:pause = if ($PauseMs) { $PauseMs } elseif ($Agent -match 'https?://') { 450 } else { 6200 }
+$script:pause = if ($PauseMs) { $PauseMs } elseif ($Agent -match 'https?://') { 250 } else { 6200 }
 if ($Cache -and -not (Test-Path $Cache)) { New-Item -ItemType Directory -Force -Path $Cache | Out-Null }
 
 function Get-Folded([string]$Text) {
@@ -172,30 +172,30 @@ foreach ($w in 'Africa', 'African', 'Africans', 'Congo', 'DRC', 'DR Congo', 'Swa
 # word pattern | collections, best first ({0} = "in Kenya", {1} = "of Kenya") | words that help
 $subjects = @(
   @{ rx = '\b(highway|roads?|dual(ling|led)|motorway|tarmac|bridges?|expressway|toll)\b'; cats = 'Roads {0}|Highways {0}|Road transport {0}|Streets {0}|Road bridges {0}|Bridges {0}'; help = 'road highway street bridge traffic route rue pont' }
-  @{ rx = '\b(rail\w*|trains?|locomotives?|metro|tram\w*)\b'; cats = 'Rail transport {0}|Railway stations {0}|Trains {0}|Locomotives {1}|Rail infrastructure {0}'; help = 'train rail station locomotive' }
+  @{ rx = '\b(rail(ways?|roads?)?|locomotives?|metro|tram(s|way|ways)?|(commuter|passenger|freight|express|high-speed|cargo|goods) trains?|train (services?|stations?|crash\w*|derail\w*|lines?|drivers?|tickets?|fares?))\b'; cats = 'Rail transport {0}|Railway stations {0}|Trains {0}|Locomotives {1}|Rail infrastructure {0}'; help = 'train rail station locomotive' }
   @{ rx = '\b(airports?|acsa|jet fuel|airlines?|flights?|aviation|aircraft|planes?)\b'; cats = 'Airports {0}|Aviation {0}|Airlines {1}|Aircraft {0}'; help = 'airport aircraft terminal' }
   @{ rx = '\b(ports?|harbours?|shipping|containers?|vessels?|maritime|cargo)\b'; cats = 'Ports and harbours {1}|Ports and harbours {0}|Ships {0}|Water transport {0}|Container terminals {0}'; help = 'port ship harbour container navire' }
   @{ rx = '\b(drivers?|truck(s|ers)?|taxis?|matatus?|bus(es)?|transport|fuel prices?|motorcycles?|vehicles?|road safety)\b'; cats = 'Road transport {0}|Buses {0}|Trucks {0}|Taxis {0}|Transport {0}|Streets {0}'; help = 'bus truck taxi traffic matatu' }
   @{ rx = '\b(solar|wind farm|power (cuts?|plants?|stations?|grid|supply)|electricity|energy|hydro\w*|grid|megawatts?)\b'; cats = 'Solar power {0}|Power stations {0}|Energy {0}|Electricity {0}|Hydroelectric power plants {0}|Electric power {0}|Wind power {0}'; help = 'solar power electric energy turbine panel' }
   @{ rx = '\b(oil|petroleum|gas|refiner(y|ies)|fuel|diesel|petrol|LNG|pipeline)\b'; cats = 'Petroleum {0}|Petroleum industry {0}|Filling stations {0}|Oil refineries {0}|Natural gas {0}|Energy {0}'; help = 'oil refinery fuel petrol station tanker' }
-  @{ rx = '\b(min(es?|ers?|ing)|gold|copper|cobalt|lithium|diamonds?|bauxite|iron ore|uranium|phosphate|minerals?|manganese|graphite)\b'; cats = 'Mining {0}|Mines {0}|Gold mining {0}|Diamond mining {0}|Quarries {0}'; help = 'mine mining gold quarry miner' }
+  @{ rx = '\b(min(es?|ers?|ing)|gold|copper|cobalt|lithium|diamonds?|bauxite|iron ore|uranium|phosphate|minerals|critical mineral|mineral (sands?|rights|deposits?|exploration|exports?|resources?|wealth|licen[cs]\w*)|manganese|graphite)\b'; cats = 'Mining {0}|Mines {0}|Gold mining {0}|Diamond mining {0}|Quarries {0}'; help = 'mine mining gold quarry miner' }
   @{ rx = '\b(cocoa|coffee|tea|maize|cotton|cashews?|sesame|rice|wheat|farm(s|ers?|ing)?|crops?|harvest\w*|agricultur\w*|fertili[sz]er|irrigation|sugar|horticultur\w*|flowers?|avocados?|gum arabic|seeds?)\b'; cats = 'Agriculture {0}|Farms {0}|Farmers {0}|Crops {0}|Harvesting {0}|Fields {0}|Irrigation {0}|Fruit markets {0}'; help = 'farm farmer field harvest crop plantation' }
   @{ rx = '\b(livestock|cattle|goats?|camels?|herders?|pastoral\w*|poultry|dairy|beef|sheep)\b'; cats = 'Livestock {0}|Cattle {0}|Animal husbandry {0}|Pastoralism {0}|Agriculture {0}'; help = 'cattle herd goat livestock camel cow betail boeuf elevage' }
   @{ rx = '\b(fish(ing|ers?|eries|ermen)?|tuna|trawlers?)\b'; cats = 'Fishing {0}|Fishing boats {0}|Fishermen {0}|Fish markets {0}'; help = 'fishing boat fishermen fish pech pirogue' }
   @{ rx = '\b(hospitals?|health\w*|doctors?|nurses?|clinics?|vaccin\w*|malaria|cholera|ebola|mpox|disease|medic\w*|patients?|maternal)\b'; cats = 'Hospitals {0}|Health {0}|Healthcare {0}|Clinics {0}|Medicine {0}|Health care {0}'; help = 'hospital clinic health nurse doctor medical hopital sante' }
   @{ rx = '\b(universit\w*|students?|campus\w*|lecturers?|graduat\w*)\b'; cats = 'Universities and colleges {0}|Universities {0}|Students {0}|Education {0}|Schools {0}'; help = 'university campus student library' }
-  @{ rx = '\b(schools?|teachers?|pupils?|education|exams?|classrooms?|learners?)\b'; cats = 'Schools {0}|Education {0}|Students {0}|Teachers {0}|Children {0}'; help = 'school classroom pupil student education ecole eleve' }
+  @{ rx = '\b(schools?|teachers?|pupils?|education|exams?|classrooms?|learners?)\b'; cats = 'Schools {0}|Education {0}|Students {0}|Teachers {0}'; help = 'school classroom pupil student education ecole eleve' }
   @{ rx = '\b(fire(fighters?|men)?|blazes?|wildfires?|inferno|burn(s|ed|t)?)\b'; cats = 'Firefighting {0}|Fire departments {0}|Fire stations {0}|Fire engines {0}|Fires {0}'; help = 'fire firefighter engine brigade' }
   @{ rx = '\b(courts?|executes?|convict\w*|judges?|judiciary|trial|sentenced?|lawyers?|prosecut\w*|constitutional|tribunal|appeals?)\b'; cats = 'Courthouses {0}|Court buildings {0}|Courts {0}|Supreme Court {1}|Law {1}|Judiciary {1}'; help = 'court justice supreme law' }
   @{ rx = '\b(elections?|elector\w*|vot(e|es|ers?|ing)|ballots?|polls?|polling|candidates?|nominations?|campaign)\b'; cats = 'Elections {0}|Politics {1}|Political parties {0}|Voting {0}|Government buildings {0}'; help = 'election vote ballot polling' }
   @{ rx = '\b(parliament\w*|assembly|senat\w*|lawmakers?|MPs|deputies|legislat\w*)\b'; cats = 'Parliament {1}|Parliament buildings {0}|National Assembly {1}|Legislature {1}|Politics {1}|Government buildings {0}'; help = 'parliament assembly legislature' }
   @{ rx = '\b(police\w*|policing|crime|arrest\w*|smuggl\w*|traffick\w*|prison\w*|jail\w*|gang\w*)\b'; cats = 'Police {1}|Law enforcement {0}|Police stations {0}|Police vehicles {1}|Prisons {0}'; help = 'police station officer' }
-  @{ rx = '\b(army|military|soldiers?|troops|terror\w*|insurgen\w*|militants?|rebels?|defen[cs]e|navy|jihadist\w*|armed|call-up)\b'; cats = 'Military {1}|Armed forces {1}|Army {1}|Military vehicles {1}|Streets {0}'; help = 'army soldier military troops' }
-  @{ rx = '\b(refugees?|displac\w*|migrants?|migration|humanitarian|aid|camps?|hunger|famine)\b'; cats = 'Refugee camps {0}|Refugees {0}|Humanitarian aid {0}|Villages {0}'; help = 'refugee camp aid tents' }
-  @{ rx = '\b(floods?|storms?|cyclones?|drought|rain\w*|heatwaves?|climate|weather|landslides?|erosion)\b'; cats = 'Weather {0}|Floods {0}|Climate {1}|Droughts {0}|Rivers {1}|Clouds {0}|Landscapes {1}'; help = 'flood storm rain drought cloud river' }
+  @{ rx = '\b(army|military|soldiers?|troops|terror\w*|insurgen\w*|militants?|rebels?|defen[cs]e|navy|jihadist\w*|armed|call-up)\b'; cats = 'Military {1}|Armed forces {1}|Army {1}|Military vehicles {1}'; help = 'army soldier military troops' }
+  @{ rx = '\b(refugees?|displac\w*|migrants?|migration|humanitarian|aid|camps?|hunger|famine)\b'; cats = 'Refugee camps {0}|Refugees {0}|Humanitarian aid {0}'; help = 'refugee camp aid tents' }
+  @{ rx = '\b(floods?|storms?|cyclones?|drought|rain\w*|heatwaves?|climate|weather|landslides?|erosion)\b'; cats = 'Weather {0}|Floods {0}|Climate {1}|Droughts {0}|Clouds {0}'; help = 'flood storm rain drought cloud' }
   @{ rx = '\b(water|sanitation|boreholes?|dams?|reservoirs?|rivers?|lakes?|sew(age|er\w*))\b'; cats = 'Water supply {0}|Dams {0}|Water {0}|Rivers {1}|Lakes {1}|Wells {0}'; help = 'water dam river well borehole eau barrage fleuve' }
   @{ rx = '\b(telecom\w*|internet|mobile|digital|tech\w*|start-?ups?|software|data centres?|satellites?|5G|fibre|e-?commerce|cyber\w*|AI|spam calls?)\b'; cats = 'Telecommunications {0}|Mobile phones {0}|Internet {0}|Technology {0}|Information technology {0}|Radio masts and towers {0}|Office buildings {0}'; help = 'phone internet mobile tower computer technology' }
-  @{ rx = '\b(banks?|banking|loans?|bonds?|eurobond|inflation|interest rates?|currency|forex|dollar|shilling|naira|cedi|rand|IMF|debt|credit|fintech|payments?|insur\w*|lend\w*)\b'; cats = 'Banks {1}|Bank buildings {0}|Central banks {0}|Economy {1}|Money {1}|Office buildings {0}|Skyscrapers {0}|Commercial buildings {0}'; help = 'bank tower office money business' }
+  @{ rx = '\b(banks?|banking|loans?|bonds?|eurobond|inflation|interest rates?|currency|forex|dollar|shilling|naira|cedi|rand|IMF|debt|credit|fintech|payments?|insur\w*|lend\w*)\b'; cats = 'Banks {1}|Bank buildings {0}|Central banks {0}|Economy {1}|Office buildings {0}|Skyscrapers {0}|Commercial buildings {0}'; help = 'bank tower office money business' }
   @{ rx = '\b(stock exchange|shares|listing|investors?|IPO|securities|profits?|losses|company|compan(y|ies)|firms?|acqui\w*|takeover|merger)\b'; cats = 'Office buildings {0}|Skyscrapers {0}|Companies {1}|Commercial buildings {0}|Economy {1}|Industry {0}'; help = 'office tower building business factory' }
   @{ rx = '\b(factor(y|ies)|manufactur\w*|industr\w*|cement|steel|textiles?|assembly plant|processing)\b'; cats = 'Factories {0}|Industry {0}|Industrial buildings {0}|Manufacturing {0}|Textile industry {0}'; help = 'factory plant industry workers' }
   @{ rx = '\b(markets?|traders?|vendors?|shops?|retail\w*|prices|food|supermarkets?|consumers?|imports?|exports?|trade|customs|tariffs?|AfCFTA)\b'; cats = 'Markets {0}|Street vendors {0}|Shops {0}|Food markets {0}|Retail {0}|Trade {0}|Commerce {0}'; help = 'market stall vendor trader shop marche' }
@@ -211,9 +211,9 @@ $subjects = @(
   @{ rx = '\b(church\w*|mosques?|bishops?|pope|imams?|pilgrim\w*|religio\w*|hajj)\b'; cats = 'Churches {0}|Mosques {0}|Religion {0}|Cathedrals {0}'; help = 'church mosque cathedral' }
   @{ rx = '\b(protest\w*|demonstrat\w*|rall(y|ies)|unrest)\b'; cats = 'Demonstrations and protests {0}|Protests {0}|Politics {1}'; help = 'protest demonstration demonstrator march manifestation crowd' }
   @{ rx = '\b(strik(e|es|ing|ers)|union|workers?|jobs?|wages?|labou?r|hiring|unemploy\w*)\b'; cats = 'Workers {0}|People at work {0}|Labor {0}|Trade unions {0}|Industry {0}'; help = 'worker work labour factory trader' }
-  @{ rx = '\b(women|girls|gender|mothers?|child(ren)?|youth|young people)\b'; cats = 'Women {0}|Women {1}|Youth {0}|Children {0}|People {1}'; help = 'women girl youth' }
+  @{ rx = '\b(women|girls|gender|mothers?|child(ren)?|youth|young people)\b'; cats = 'Women {0}|Women {1}|Youth {0}'; help = 'women girl youth' }
   @{ rx = '\b(diplomat\w*|embass(y|ies)|summit|foreign minister|African Union|ECOWAS|SADC|bilateral|visas?|UN|United Nations|Security Council)\b'; cats = 'Foreign relations {1}|Government buildings {0}|Politics {1}|Embassies {0}'; help = 'summit minister flag government' }
-  @{ rx = '\b(president\w*|minist\w*|government|cabinet|treasury|budget|tax\w*|revenue|county|governors?|civil servants?|corruption|anti-corruption|audit\w*|party|coalition|opposition)\b'; cats = 'Government buildings {0}|Ministries {1}|Politics {1}|Government {1}|Buildings {0}'; help = 'government ministry treasury building office' }
+  @{ rx = '\b(president\w*|minist\w*|government|cabinet|treasury|budget|tax\w*|revenue|county|governors?|civil servants?|corruption|anti-corruption|audit\w*|party|coalition|opposition)\b'; cats = 'Government buildings {0}|Ministries {1}|Politics {1}|Government {1}'; help = 'government ministry treasury building office' }
 )
 $byTopic = @{ Business = 'company'; Economy = 'company'; Politics = 'government'; Health = 'hospital'; Education = 'school'; Agriculture = 'farm'; Sport = 'sport'; Climate = 'climate'; Tech = 'tech'; Culture = 'culture'; Security = 'police'; Energy = 'energy'; Travel = 'tourism' }
 
@@ -227,6 +227,15 @@ $grave = [regex]'(?i)\b(abus\w*|rape\w*|raping|sexual\w*|molest\w*|defil\w*|traf
 # of it: on 24 Dec 2026 a lawyer's portrait came up for an abuse case, and two serving
 # ministers for an obituary.
 $somebody = [regex]'(?i)(\b(portraits?|lawyers?|advocates?|politicians?|ministers?|secretar(y|ies)|presidents?|governors?|mayors?|ambassadors?|judges|justices|directors?|chair(man|woman|person)|CEO|businesspeople|activists?|journalists?|musicians?|singers?|actors?|actresses|players?|coach(es)?|cricketers|footballers|members of|delegations?|meets|meeting|visits?|handshakes?|courtesy call|interview\w*|speech|speak(s|ing|ers?)|births|people (of|from|by|associated)|(men|women) (of|from|by))\b|\b(Dr|Mr|Mrs|Ms|Hon|Prof|Gen|Col|Sir)\b\.?[ _.])'
+# No child beside a story, except where the name is a hospital's (24 Dec 2026).
+$young = [regex]'(?i)\b(child(ren)?|kids?|enfants?|crian[c\u00e7]as?|girls?|boys?|filles|pupils?|babies|baby|orphan\w*)\b(?!.{0,3}[ _](public )?(hospital|clinic))'
+# Somebody named, photographed with somebody the caption does not name.
+$company = [regex]'(?i)(?<![a-z])(with|meets?|met|meeting|and|avec|et|con|en compagnie|receives?|greets?|welcomes?)(?![a-z])'
+# A club that carries the name of the police or of a bank is a football team.
+$pitch = [regex]'(?i)(?<![a-z])(F\.?C\.?|football|supporters)(?![a-z])'
+# A foreign body in the headline (the IMF, a telecoms group) is shown by its own building.
+$seat = [regex]'(?i)(building|headquarter|\bHQ\b|\boffices?\b|tower|si[e\u00e8]ge|\bsede\b)'
+$cityView = [regex]'(?i)(skyline|view|\bvue|panoram|street|avenue|boulevard|\brue\b|\broad\b|aerial|a[e\u00e9]rien|downtown|centre|center|city|ville|roundabout|rond-point|market|march[e\u00e9])'
 # On a story about harm, nobody at all.
 $anybody = [regex]'(?i)\b(officers?|policem[ae]n|soldiers?|workers?|wom[ae]n|m[ae]n|girls?|boys?|child(ren)?|students?|pupils?|patients?|nurses?|doctors?|farmers?|drivers?|vendors?|crowds?|famil(y|ies)|people)\b'
 $notNews = [regex]'(?i)(\bmaps?\b|logo|\bflag\b|coat of arms|\bseal\b|chart|graph\b|diagram|stamp|banknote|\bcoins?\b|screenshot|document|poster|book ?cover|plaque|\bscan|\bpdf\b|wiki|edit-?a-?thon|meet-?up|workshop|training|hackathon|SICSS|selfie|atelier|formation|open ?data|openstreetmap|\bOSM\b|data editor|conference call|group photo|photo de famille|tournament|foundation stone|targa|lapide|gedenk|inscription|\bsign(board|post)?\b|\bstone\b|\bstaff\b|\bcup\b|birthday|wedding|matric|prefect|my |satellite|copernicus|\bEFFIS|\bESA\b|\bISS0|landsat|sentinel|NASA|astronaut|tomb|grave|cemetery|statue|\bbust\b|painting|drawing|engraving|postcard|specimen|herbarium|\bMHNT|\bmuseum number|infographic|signature|\bmenu\b|\bfood dish|recipe|nude|topless|bikini|model release|passport|certificate|QR|\bicon\b|animation|panorama 360|equirectangular|insect|butterfl|spider|beetle|\bmoth\b|dragonfl|lizard|\bbirds?\b|orchid|flowering|\bsp\.|Panoramio|locator|blank|template)'
@@ -461,7 +470,9 @@ function Measure-Photo($Photo, $StoryWords, $HelpWords, [bool]$Sad, [bool]$Perso
   if (-not $Person) {
     $who = ($Photo.title -replace '_', ' ') + ' | ' + $Photo.from + ' | ' + $Photo.cats
     if ($somebody.IsMatch($who) -or ($Sad -and $anybody.IsMatch($who))) { return -1 }
-  }
+    if ($young.IsMatch(($Photo.title -replace '_', ' ') + ' | ' + $Photo.from)) { return -1 }
+    if (-not $Named -and $HelpWords -notcontains 'stadium' -and $pitch.IsMatch(($Photo.title -replace '_', ' ') + ' | ' + $Photo.from)) { return -1 }
+  } elseif ($company.IsMatch(($Photo.title -replace '_', ' '))) { return -1 }
   # What is named must be in the photo's own title: a bank's collection has its guests too.
   if ($Named -and -not (Test-SaysName $Photo.title $Named)) { return -1 }
   $ratio = $Photo.w / $Photo.h
@@ -530,6 +541,8 @@ foreach ($s in $todo) {
   $about = @(& $find $s.headline)
   if (-not $about.Count) { $about = @(& $find $s.dek) }
   if ($byTopic[$s.topic] -and -not $harm.IsMatch($s.headline + ' ' + $s.dek)) { $about += @($subjects | Where-Object { $byTopic[$s.topic] -match $_.rx } | Select-Object -First 1) }
+  # A player hurt in a cup game is sport, not a hospital.
+  if ($s.topic -eq 'Sport') { $about = @($about | Where-Object { $_.help -match 'stadium' }) }
   $s | Add-Member about @($about | Select-Object -First 3)
   $s | Add-Member named (Get-Subjects $s)
   foreach ($a in $s.about) { foreach ($c in ($a.cats.Replace('{0}', 'in ' + $land[$s.cc].name).Replace('{1}', 'of ' + $land[$s.cc].name) -split '\|')) { [void]$need.Add($c) } }
@@ -564,7 +577,9 @@ foreach ($s in $List) {
     if ($place) { if ($n.inHead -or $n.inDek) { $towns.Add($n.album) }; continue }
     # A face already in today's edition gives way to the story's subject, when that has a photo.
     if ($n.person -and $facesToday.ContainsKey($n.q) -and $about.Count) { continue }
-    $got = Select-Best (Get-Collection $n.album) $s $storyWords $help $sad $n.person $false $(if ($n.person) { ($n.name -split ' ')[-1] } else { '' }) $(if ($n.person) { @() } else { @($n.name, $n.album) })
+    $album = Get-Collection $n.album
+    if (-not $n.person -and -not $n.isHome) { $album = @($album | Where-Object { $seat.IsMatch($_.title) }) }
+    $got = Select-Best $album $s $storyWords $help $sad $n.person $false $(if ($n.person) { ($n.name -split ' ')[-1] } else { '' }) $(if ($n.person) { @() } else { @($n.name, $n.album) })
     if (-not $got) { continue }
     $worth = $got.score + $(if ($n.inHead) { 60 } else { 25 }) - 3 * $n.rank
     if (-not $choice -or $worth -gt $choice.score) { $choice = [pscustomobject]@{ photo = $got.photo; score = $worth }; $why = 'named'; $shown = $n.name; $person = $n.person; $face = $(if ($n.person) { $n.q } else { '' }) }
@@ -591,10 +606,10 @@ foreach ($s in $List) {
   # The town itself, last; never beside children hurt or abused.
   if (-not $choice -and -not $grave.IsMatch($text)) {
     foreach ($t in ($towns | Select-Object -First 2)) {
-      $view = @{ cats = 'Streets {0}|Buildings {0}|Skylines {1}|Views {1}|Markets {0}'; help = '' }
+      $view = @{ cats = 'Skylines {1}|Views {1}|Streets {0}|Markets {0}'; help = '' }
       $key = "$t|view"
       if (-not $pools.ContainsKey($key)) { $pools[$key] = Get-Pool $t $view $true }
-      $got = Select-Best $pools[$key] $s $storyWords @() $sad $false
+      $got = Select-Best @($pools[$key] | Where-Object { $cityView.IsMatch($_.title) }) $s $storyWords @() $sad $false
       if ($got) { $choice = $got; $why = "view: $t"; break }
     }
   }
@@ -619,13 +634,17 @@ Set-Picks $todo
 # --- 4. A second pair of eyes ----------------------------------------------------------------
 # Words cannot say whether a photo is blurred, or shows a wall. A free Google model that sees
 # looks at each choice as a photo editor would; what it turns down is chosen again, twice at
-# most, and a story whose photos all fail has none. Without a key the choices stand.
+# most, and a story whose photos all fail has none. On 24 Dec 2026, 286 choices were judged by
+# eye: half of those made from the subject alone ("Government buildings in Kenya") were wrong,
+# so with a key one that no model got to look at is dropped. Without a key all stand.
 $eyes = @('gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemma-4-31b-it')
 $script:eye = 0
 $editorSays = @'
 You are the photo editor of a serious daily newspaper. For each number you get a headline, its summary, the caption and one photo. The photo is a file photo: it does not claim to show the event, but it must suit the story.
 Answer ok=false when any of these is true:
-- the photo shows something else than the caption, or has nothing to do with the story;
+- the photo shows something else than the caption, or has nothing to do with the story: a careful reader must see at once why it is there. A power station beside shop queues, a river beside a power cut, a farm beside butchers, a harbour beside an ambassador are all false;
+- it shows a named organisation, school, park, club or company other than the one in the story;
+- a child is recognisable in it, or it is a museum piece, a banknote, a drawing, a satellite image, or old or black-and-white;
 - a reader could take a person in it for someone in the story, and the caption does not name that person; on crime, abuse, death, illness or scandal this holds for any recognisable face;
 - it is blurred, very dark, crooked, badly cropped, or mostly a sign, a wall, a screen or empty ground;
 - its mood is wrong: cheerful beside harm, or insulting to the people in the story.
@@ -639,7 +658,7 @@ function Get-Verdicts($Batch, [string]$Key) {
     $small = $s.pick.url -replace '/960px-', '/500px-'
     try { $r = Invoke-WebRequest -Uri $small -UserAgent $Agent -UseBasicParsing -TimeoutSec 30; $bytes = if ($r.RawContentStream) { $r.RawContentStream.ToArray() } else { [byte[]]$r.Content } } catch { $bytes = $null }
     $parts.Add(@{ type = 'text'; text = "Number $n. Headline: $($s.headline) Summary: $($s.dek) Caption: File photo: $($s.pick.subject), $($s.pick.year)" })
-    if ($bytes) { $parts.Add(@{ type = 'image_url'; image_url = @{ url = 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes) } }) } else { $parts.Add(@{ type = 'text'; text = '(no photo came; answer ok=true)' }) }
+    if ($bytes) { $parts.Add(@{ type = 'image_url'; image_url = @{ url = 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes) } }) } else { $parts.Add(@{ type = 'text'; text = '(no photo came; answer ok=false)' }) }
   }
   for ($try = 1; $try -le 6 -and $script:eye -lt $eyes.Count; $try++) {
     $body = @{ model = $eyes[$script:eye]; temperature = 0; messages = @(@{ role = 'system'; content = $editorSays }, @{ role = 'user'; content = $parts.ToArray() }) } | ConvertTo-Json -Depth 8 -Compress
@@ -659,7 +678,7 @@ function Get-Verdicts($Batch, [string]$Key) {
 }
 $eyeKey = ([string]$env:GEMINI_API_KEY).Trim()
 $look = @($todo | Where-Object { $_.pick })
-for ($round = 1; $round -le 3 -and $eyeKey -and $look.Count -and $clock.Elapsed.TotalMinutes -lt $MaxMinutes + 4; $round++) {
+for ($round = 1; $round -le 3 -and $eyeKey -and $look.Count -and $clock.Elapsed.TotalMinutes -lt $MaxMinutes + 8; $round++) {
   $again = New-Object System.Collections.Generic.List[object]
   $seen = 0
   foreach ($b in @(Split-Batch $look 6)) {
@@ -669,6 +688,7 @@ for ($round = 1; $round -le 3 -and $eyeKey -and $look.Count -and $clock.Elapsed.
       $at = [int]$v.n - 1
       if ($at -lt 0 -or $at -ge $b.Count) { continue }
       $seen++
+      $b[$at] | Add-Member seen $b[$at].pick.source -Force
       if ($v.ok -eq $false) { Write-Host ("[eyes] no: {0} | {1} | {2}" -f $b[$at].headline, $b[$at].pick.subject, $v.why); $kept.Remove($b[$at].id); $b[$at].pick = $null; $again.Add($b[$at]) }
     }
     Start-Sleep -Milliseconds 4500
@@ -676,6 +696,12 @@ for ($round = 1; $round -le 3 -and $eyeKey -and $look.Count -and $clock.Elapsed.
   Write-Host ("[eyes] round {0}: {1} looked at, {2} turned down" -f $round, $seen, $again.Count)
   if ($round -lt 3) { Set-Picks $again }
   $look = @($again | Where-Object { $_.pick })
+}
+
+if ($eyeKey) {
+  $blind = @($todo | Where-Object { $_.pick -and $_.seen -ne $_.pick.source -and $_.why -match '^(subject|view)' })
+  foreach ($s in $blind) { $kept.Remove($s.id); $s.pick = $null }
+  if ($blind.Count) { Write-Host ("::warning::[eyes] {0} photos were never looked at and are left out" -f $blind.Count) }
 }
 
 # One story to a line, so a day's change reads as one.
