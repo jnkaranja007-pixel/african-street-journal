@@ -64,5 +64,28 @@ if ($structured -notmatch '^Structured evidence' -or $structured -match 'Fallbac
 if ($structured.Length -gt 900) { throw 'structured evidence exceeded its character cap' }
 Write-Host 'PASS structured articleBody is preferred and capped'
 
-Write-Host '[article-evidence] OK - 3 checks'
+# 24 Dec 2026: the footer rule cut reports at the words "the post" and "l'article".
+$prose = Clear-Html "Mr Sall was appointed to the post of finance minister on Monday. He starts in January."
+$law = Clear-Html "Le gouvernement invoque l'article 49 de la Constitution. Le vote aura lieu vendredi."
+$entry = Clear-Html "La ley fija la entrada en vigor el lunes. Los bancos tienen un mes."
+if ($prose -notmatch 'January\.$' -or $law -notmatch 'vendredi\.$' -or $entry -notmatch 'un mes\.$') {
+  throw 'ordinary news text was cut as if it were a feed footer'
+}
+Write-Host 'PASS "the post of", "l''article 49" and "la entrada en vigor" keep the rest of the report'
+
+$footers = @(
+  "He was named to the post of minister. The post Minister named appeared first on Premium Times Nigeria.",
+  "He was named to the post of minister. The post Minister named first appeared on Premium Times Nigeria.",
+  "Le vote suit l'article 49. L'article Le vote est fix$([char]0xE9) est apparu en premier sur Gabon Review.",
+  "El banco abre. La entrada El banco abre se public$([char]0xF3) primero en Diario Rombe.",
+  "O banco abre. O post O banco abre apareceu primeiro em Folha 8."
+)
+foreach ($f in $footers) {
+  $clean = Clear-Html $f
+  if ($clean -match 'Premium Times|Gabon Review|Diario Rombe|Folha 8') { throw "a feed footer was left in: $clean" }
+  if ($clean -notmatch 'minister\.$|article 49\.$|abre\.$') { throw "the footer rule cut the report as well: $clean" }
+}
+Write-Host 'PASS feed footers are still removed, and only the footer'
+
+Write-Host '[article-evidence] OK - 5 checks'
 exit 0

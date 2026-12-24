@@ -278,8 +278,10 @@ function ConvertTo-NewsToken([string]$Word) {
   switch -Regex ($Word) {
     '^journal' { return 'journalist' }
     '^(arrest|arret|deten|inculpa)' { return 'detained' }
-    '^elect' { return 'election' }
-    '^invest' { return 'investment' }
+    # Not "electricity", "investigation", "important" or the French "parler": until 24 Dec
+    # 2026 a power cut counted as an election and a murder inquiry as an investment.
+    '^elect(?!r[io])' { return 'election' }
+    '^invest(?!ig)' { return 'investment' }
     '^inflation' { return 'inflation' }
     '^agric' { return 'agriculture' }
     '^econom' { return 'economy' }
@@ -288,12 +290,12 @@ function ConvertTo-NewsToken([string]$Word) {
     '^gouvern' { return 'government' }
     '^ministr' { return 'minister' }
     '^presid' { return 'president' }
-    '^parl' { return 'parliament' }
+    '^parl(?:am|em|iam)' { return 'parliament' }
     '^senat' { return 'parliament' }
     '^protest' { return 'protest' }
     '^sanction' { return 'sanctions' }
     '^export' { return 'export' }
-    '^import' { return 'import' }
+    '^import(?!an[tc])' { return 'import' }
     '^univers' { return 'university' }
     '^cultur' { return 'culture' }
     '^(herit|patrimo)' { return 'heritage' }

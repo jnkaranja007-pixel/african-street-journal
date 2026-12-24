@@ -77,6 +77,12 @@ param(
   # Abort the whole run after this many API errors in a row, instead of grinding
   # through 55 countries x 3 attempts against a dead endpoint for half an hour.
   [int]$MaxConsecutiveApiErrors = 3,
+  # A run the API stopped still publishes when it finished at least this many countries;
+  # the rest keep their last good stories. On 24 Dec 2026 the credit ran out, the free
+  # backup hit its limit after 42 countries (186 stories), and the run threw them all
+  # away; the next one lost 45 countries the same way. Below this the run fails, but its
+  # finished stories stay in the cache for the next attempt.
+  [int]$MinCountriesOnStop = 30,
   [string[]]$Only,
   [string]$InFile     = 'data/feed-items.json',
   [string]$OutFile    = 'data/manual-briefs.json',
@@ -189,6 +195,7 @@ if ($RewriteModel -eq 'none' -or $RewriteModel -eq $Model -or $Provider -ne 'ope
 if (-not $EditorModel) { $EditorModel = if ($env:ASJ_EDITOR_MODEL) { $env:ASJ_EDITOR_MODEL.Trim() } else { 'anthropic/claude-haiku-5.5' } }
 if ($EditorModel -eq 'none' -or $Provider -ne 'openrouter') { $EditorModel = '' }
 $consecutiveApiErrors = 0
+$stoppedEarly = $false
 $servedModels = @{}
 if (-not (Test-Path $inPath)) {
   Write-Host "[write] $InFile not found - run scripts/fetch-news.ps1 first." -ForegroundColor Red
@@ -2207,7 +2214,7 @@ function Add-KeptStyleCounts($Brief, $Item, $AskedKinds) {
   if ($kept.GenericWhy) { $script:keptWhyGeneric++ }
 }
 
-foreach ($code in $codes) {
+:countries foreach ($code in $codes) {
   $entry = $feed.byCountry.$code
   $rawItems = @($entry.items)
   $items = @($rawItems | Where-Object { (Get-AssignmentEvidenceWordCount $_) -ge $MinEvidenceWords })
@@ -2522,8 +2529,9 @@ weekday, write that instead of a month. Do not add facts while repairing.
         if ($lastErr -match '^(HTTP \d|API error)') {
           $consecutiveApiErrors++
           if ($consecutiveApiErrors -ge $MaxConsecutiveApiErrors) {
-            Write-Host "[write] FAIL FAST: $consecutiveApiErrors consecutive API errors (last: $lastErr). Aborting the run instead of retrying every country." -ForegroundColor Red
-            exit 1
+            Write-Host "[write] FAIL FAST: $consecutiveApiErrors consecutive API errors (last: $lastErr). Writing stops here; $($result.Count) countries are finished." -ForegroundColor Red
+            $stoppedEarly = $true
+            break countries
           }
         }
         if ($lastErr -match 'HTTP 402|402 \(Payment Required\)') {
@@ -3025,6 +3033,8 @@ $metrics = [ordered]@{
   draftsCopyingSource = $copyFlagged
   earlierIdsKept = $leadIdsReused
   countriesWritten = $result.Count
+  # True when the API stopped the run before every country was tried.
+  stoppedEarly = $stoppedEarly
   storiesWritten = $stories
   apiCalls = $apiCalls
   countriesRanked = $script:rankCalls - $script:rankFailures
@@ -3062,6 +3072,15 @@ if ($result.Count -eq 0) {
     Write-Host '        Check the model slug, the key, and the first SKIPPED reason above.' -ForegroundColor DarkGray
   }
   exit 1
+}
+
+if ($stoppedEarly) {
+  $stopFloor = [Math]::Min($MinCountriesOnStop, $codes.Count)
+  if ($result.Count -lt $stopFloor) {
+    Write-Host "[write] FAIL: the API stopped the run with $($result.Count) of $($codes.Count) countries finished, and $stopFloor are needed to publish. The finished stories are in the cache for the next attempt." -ForegroundColor Red
+    exit 1
+  }
+  Write-Host "::warning::[write] the API stopped the run early: publishing the $($result.Count) of $($codes.Count) countries that are finished; the others keep their last good stories"
 }
 
 # -Merge keeps countries already in the output file that this run did not cover, so a

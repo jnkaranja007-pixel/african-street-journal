@@ -569,6 +569,10 @@ foreach ($f in $fresh) {
   $words = (($fr.paragraphs -join ' ') -split '\s+').Count
   $mins = [Math]::Max(1, [int][Math]::Round($words / 200.0))
   $day = Format-Day $r.published
+  # The English page hides a "why it matters" line that guesses, says the summary again or
+  # says nothing (Test-ShowWhy, build-static-pages.ps1). Its translation is hidden too: on
+  # 24 Dec 2026, 13 of 250 were on these pages and not on the English ones.
+  $showWhy = [string]$fr.why -and -not (Test-WhyRestatesDek $b) -and -not (Test-WhyGuesses ([string]$b.why)) -and -not (Test-WhyGeneric ([string]$b.why))
   $photoHtml = Get-LangPhoto $r
   $image =if (Test-Path (Join-Path $root "og\$($r.code).jpg")) { "$BaseUrl/og/$($r.code).jpg" } else { "$BaseUrl/og-image.png" }
   $more = @($byCountry[$r.code] | Where-Object { $_.slug -ne $r.slug } | Select-Object -First 3)
@@ -626,7 +630,7 @@ $headCommon
   <p class="byline">$byline &middot; <time datetime="$($r.published)">$(Esc $day)</time> &middot; <bdi>$(if ($T.readFormat) { Esc ([string]$T.readFormat).Replace('{n}', [string]$mins) } else { "$mins $(Esc $T.readMin)" })</bdi></p>
   </header>
 $(Add-PhotoAfterLead $paras $photoHtml)
-<p class="why"><b>$(Esc $T.why)</b>$(Esc ([string]$fr.why))</p>
+$(if ($showWhy) { "<p class=""why""><b>$(Esc $T.why)</b>$(Esc ([string]$fr.why))</p>" })
 <p class="meta"><a href="$enUrl" hreflang="en" lang="en">$(Esc $T.readEnglish) $arrow</a> $(Esc $T.note)</p>
   $(if ($srcLinks.Count) { "<h2 class=""section-label"">$(Esc $T.sourcesTitle)</h2>`n<div class=""src"">$($srcLinks -join '')</div>" })
   <div class="share-after">

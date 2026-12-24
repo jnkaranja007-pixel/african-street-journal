@@ -1664,6 +1664,8 @@ $(if ($langEditions.Count) { "<h2 id=""languages"">Other languages</h2><p>The da
 <p>The site keeps a copy of its pages in your browser so that it opens quickly and works offline. That copy never leaves your device.</p>
 <p>Your settings, such as the countries you follow and light or dark mode, are stored the same way and are never sent to us.</p>
 <p>If a page hits an error, the site records the last few on your device so that "Report a problem" in the About menu can include them. Nothing is sent unless you send that email yourself, and you can delete any of it first.</p>
+<h2>Ask the desk</h2>
+<p>A question you type into Ask the desk is sent to an AI service, which writes the answer. We do not store the question. Please leave out personal details.</p>
 <h2>Email</h2>
 <p>If you write to us, we use your address only to reply. We do not run a mailing list.</p>
 <p>Questions about privacy: <a href="mailto:hello@africanstreetjournal.com">hello@africanstreetjournal.com</a>.</p>
@@ -1846,7 +1848,7 @@ $analytics
 <div class="wrap page">
 <div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu '' $tiUrl)</div>
 <h1>Topics</h1>
-<p class="meta">Every story we have published in the last $StoryDays days, by subject.</p>
+<p class="meta">Our latest stories, by subject.</p>
 <nav class="related" aria-label="Topics"><ul>$($topicIndex.ToString())</ul></nav>
 $footerHtml
 </div>

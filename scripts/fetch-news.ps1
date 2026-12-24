@@ -165,10 +165,13 @@ function Clear-Html([string]$s) {
   # RSS plugins append the outlet name after the actual lede. Besides wasting prompt
   # tokens, "appeared first on Premium Times Nigeria" made a Cameroon story pass the
   # Nigeria relevance gate. Strip these generated trailers before any ranking signal.
-  $s = $s -replace '(?is)\s+the post\s+.*$', ' '
-  $s = $s -replace '(?is)\s+l.article\s+.*$', ' '
-  $s = $s -replace '(?is)\s+la entrada\s+.*$', ' '
-  $s = $s -replace '(?is)\s+o post\s+.*$', ' '
+  # The whole footer, not its first words. Until 24 Dec 2026 each opener alone cut the text,
+  # so "appointed to the post of finance minister" and "l'article 49 de la Constitution"
+  # lost everything after them: 16 reports in that day's feeds, one of them 24,000
+  # characters long, most from French-language outlets on law and politics.
+  $opener = '(?:the post|cet article|l.article|la entrada|o post|o conte.do)'
+  $closer = '(?:appeared first on|first appeared on|appeared on|apparu en premier sur|aparece primero en|se public. primero en|aparece(?:u)? primeiro em)'
+  $s = $s -replace ('(?is)(?:^|\s+)' + $opener + '\s(?:(?!\s' + $opener + '\s).){1,400}?\s' + $closer + '\s.*$'), ' '
   $s = $s -replace '(?is)\s+read more:\s*https?://\S+.*$', ' '
   return ($s -replace '\s+', ' ').Trim()
 }
