@@ -74,6 +74,23 @@ async function runSelfTest() {
         storyLensRank(unscored, 'general', 0) + ' vs ' + storyLensRank(scored, 'general', 0));
   }
 
+  // --- a story's own photo --------------------------------------------------------
+  {
+    const list = STORY_PHOTOS.byId;
+    const base = 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/x.jpg/960px-x.jpg';
+    STORY_PHOTOS.byId = {
+      good:{ url:base, subject:'Roads <in> Mali', year:2024, credit:'A. Person', license:'CC BY 4.0', licenseUrl:'https://creativecommons.org/licenses/by/4.0', source:'https://commons.wikimedia.org/wiki/File:X.jpg', w:3000, h:2000, shape:'wide' },
+      elsewhere:{ url:'https://example.com/x.jpg', subject:'x', w:1, h:1 }
+    };
+    const figure = ownPhotoFigure('good');
+    add('photos: the story names who took its photo and the licence',
+        !!figure && /A\. Person/.test(figure.textContent) && /CC BY 4\.0/.test(figure.textContent) && figure.querySelectorAll('figcaption a').length === 2,
+        String(figure?.textContent));
+    add('photos: only from Wikimedia, and none for a story without one',
+        ownPhotoFigure('elsewhere') === null && ownPhotoFigure('nobody') === null && rowPhotoHtml('elsewhere', true) === '');
+    STORY_PHOTOS.byId = list;
+  }
+
   // --- a story has its own address ----------------------------------------------
   {
     // Through the Wire, which is where readers open stories now. This used to click a
@@ -567,15 +584,72 @@ async function runSelfTest() {
       is('next', await swipe(fwd, 0), 1);
       is('next again', await swipe(fwd, 10), 2);
       is('back', await swipe(-fwd, 0), 1);
-      is('a scroll', await swipe(fwd / 2, 300), 1);
+      is('a scroll', await swipe(fwd / 2, -300), 1);
       is('a nudge', await swipe(Math.sign(fwd) * 20, 0), 1);
       if (page.style.transform) wrong.push('page left at ' + page.style.transform);
       if (document.getElementById('story-reader-pos').textContent !== '2/' + activeReaderQueue.length) wrong.push('says ' + document.getElementById('story-reader-pos').textContent);
       add('reader: a swipe leads to the next story and back', activeReaderQueue.length > 2 && !wrong.length, wrong.join('; '));
+      if (mobileDossierMedia.matches) {
+        // Pulled down from its top a story goes away; a short pull springs back, and a pull
+        // in the middle of the text is only a scroll.
+        const lost = [], open = () => storyReader.classList.contains('open');
+        await swipe(0, 60);
+        if (!open() || storyReader.style.transform) lost.push('a short pull: ' + (open() ? storyReader.style.transform : 'closed'));
+        page.scrollTop = 200;
+        await swipe(0, 300);
+        if (page.scrollTop > 0 && !open()) lost.push('closed from the middle of the text');
+        page.scrollTop = 0;
+        await swipe(0, 300);
+        for (let i = 0; i < 20 && (open() || storyReader.classList.contains('is-leaving')); i++) await new Promise(r => setTimeout(r, 50));
+        if (open() || getComputedStyle(storyReader).display !== 'none') lost.push('a long pull left it open');
+        add('reader: pulled down from the top, a story closes', !lost.length, lost.join('; '));
+      }
     }
     closeStoryReader();
     add('a11y: wire returns after story close', document.getElementById('wire-view')?.getAttribute('aria-hidden') === 'false');
     window.__wireClose();
+    if (mobileDossierMedia.matches) {
+      // A country on a phone: one finger leads from News through every Signals tab to Atlas
+      // and back, each panel where the reader left it, and the bars step aside on the way down.
+      const wrong = [], body = document.querySelector('.cv-body'), wait = ms => new Promise(r => setTimeout(r, ms));
+      openCountry('ke', null, { panel:0, audience:'farmers' });
+      await wait(150);
+      const touch = (el, type, x, y) => { const e = new Event(type, { bubbles:true }); e.touches = type === 'touchend' ? [] : [{ clientX:x, clientY:y }]; el.dispatchEvent(e); };
+      const drag = async (dx, dy = 0) => {
+        const el = document.querySelector('.cv-panel[aria-hidden="false"] .cv-panel-head') || body, x = innerWidth / 2;
+        touch(el, 'touchstart', x, 400); touch(el, 'touchmove', x + dx / 2, 400 + dy / 2); touch(el, 'touchmove', x + dx, 400 + dy);
+        await wait(60); touch(el, 'touchend');
+        await wait(480);
+        return activePanelIndex + (activePanelIndex === 1 ? '/' + (signalsTabByMode.farmers ?? -1) : '');
+      };
+      const far = Math.round(innerWidth * 0.4), fwd = LANG?.dir === 'rtl' ? far : -far;
+      const is = (what, got, want) => { if (got !== want) wrong.push(what + ': ' + got + ', not ' + want); };
+      showSignalsTab('farmers', -1);
+      const deep = panelStartScrollTop() + 300;
+      countryView.scrollTop = deep; await wait(80);
+      const left = Math.round(countryView.scrollTop);
+      is('before News', await drag(-fwd), '0');
+      is('a scroll', await drag(fwd / 2, -300), '0');
+      is('to Signals', await drag(fwd), '1/-1');
+      const tabs = signalsSections('farmers').length;
+      for (let i = 0; i < tabs; i++) is('tab ' + i, await drag(fwd), '1/' + i);
+      is('to Atlas', await drag(fwd), '2');
+      is('after Atlas', await drag(fwd), '2');
+      for (let i = tabs - 1; i >= -1; i--) is('back to tab ' + i, await drag(-fwd), '1/' + i);
+      is('back to News', await drag(-fwd), '0');
+      is('the place in News', Math.round(countryView.scrollTop), left);
+      if (document.querySelector('.is-peek') || document.querySelector('.cv-panel[style*="translate"]')) wrong.push('something is left where it was dragged');
+      add('phones: a finger leads through News, every Signals tab and Atlas, and back', !wrong.length, wrong.join('; '));
+      const bars = [];
+      for (const y of [0, 40, 90, 150]) { countryView.scrollTop = panelStartScrollTop() + y; await wait(60); }
+      await wait(320);
+      const header = document.querySelector('.cv-header');
+      if (header.getBoundingClientRect().bottom > 1) bars.push('still there reading down');
+      countryView.scrollTop -= 40; await wait(380);
+      if (Math.abs(header.getBoundingClientRect().top) > 1) bars.push('not back on the way up');
+      add('phones: the bars step aside reading down and come back', !bars.length, bars.join('; '));
+      closeCountry();
+    }
     const signupMarkup = deskSignupHtml(['ke', 'ng']);
     add('trust: signup copy matches cloud connection state',
       // Unconfigured shows nothing at all - no form, no "not connected" notice.

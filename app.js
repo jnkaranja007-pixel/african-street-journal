@@ -837,15 +837,23 @@ if (editionLineEl && AI_BRIEFS_AT) {
     if (name && info.name) exact.set(info.name, name);
   }
   for (const [en, local] of Object.entries(LANG.topics || {})) if (local) exact.set(en, local);
+  // "Yesterday" also answers for "yesterday": the language files, read by PowerShell, cannot
+  // hold both.
+  const flip = (s, up) => (up ? s[0].toLocaleUpperCase(LANG.code) : s[0].toLocaleLowerCase(LANG.code)) + s.slice(1);
   function word(t) {
     if (exact.has(t)) return exact.get(t);
+    if (/^[A-Za-z]/.test(t)) {
+      const up = t[0] === t[0].toUpperCase();
+      const twin = (up ? t[0].toLowerCase() : t[0].toUpperCase()) + t.slice(1);
+      if (exact.has(twin)) return flip(exact.get(twin), up);
+    }
     for (const p of patterns) {
       const m = p.re.exec(t);
       if (!m) continue;
       let i = 1;
       return p.local.replace(/\{[ns]\}/g, k => {
         const v = m[i++] || '';
-        return k === '{s}' ? (exact.get(v) || v) : v;
+        return k === '{s}' ? (word(v) || v) : v;
       });
     }
     return null;
@@ -3071,6 +3079,7 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   if (ROUTE_AUDIENCES.includes(options.audience) && audienceSelect) audienceSelect.value = options.audience;
   ensureCountryData(countryId);
   prefetchRelief(countryId);
+  if (!wasOpen || activeCountryMap?.countryId !== countryId) glide.forget();
   // The element to return focus to on close: what opened the view, not the Next button.
   if (!wasOpen) lastFocus = sourceElement;
   document.getElementById('cv-region').textContent = info.region;
@@ -3397,10 +3406,188 @@ document.getElementById('cv-next')?.addEventListener('click', () => openCountryB
 document.getElementById('cv-map-prev')?.addEventListener('click', () => openCountryByOffset(-1));
 document.getElementById('cv-map-next')?.addEventListener('click', () => openCountryByOffset(1));
 dots.forEach(dot => dot.addEventListener('click', () => {
-  setPanel(Number(dot.dataset.panel));
+  const to = Number(dot.dataset.panel), same = to === activePanelIndex;
+  const y = same ? 0 : glide.leave(to);
+  setPanel(to);
   syncRoute();
-  showPanelStart();
+  if (y) glide.jump(y); else showPanelStart();
 }));
+
+/* Phones: moving like a good app (24 Dec 2026, after the owner's recording of X).
+   - The bars step aside while reading down and come back on the way up.
+   - A finger drags from News to Signals, tab by tab, to Atlas, and the next page comes
+     along under it, already at the place where the reader left it.
+   Only transforms move, so nothing is laid out again while the finger is down. */
+const calmMotion = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function barsStepAside(scroller, host, from, measure) {
+  let last = 0, run = 0;
+  const away = on => {
+    if (on === host.classList.contains('bars-away')) return;
+    if (on) measure?.();
+    host.classList.toggle('bars-away', on);
+  };
+  scroller.addEventListener('scroll', () => {
+    if (!mobileDossierMedia.matches) return;
+    const y = scroller.scrollTop, by = y - last;
+    last = y;
+    if (!by) return;
+    run = (run > 0) === (by > 0) ? run + by : by;
+    if (y <= from() + 4) away(false);
+    else if (run > 28 && y < scroller.scrollHeight - scroller.clientHeight) away(true);
+    else if (run < -14 && y < scroller.scrollHeight - scroller.clientHeight - 60) away(false);
+  }, { passive:true });
+  // A jump made by the page itself is not the reader reading.
+  return { show: () => away(false), jump: y => { scroller.scrollTop = y; last = scroller.scrollTop; run = 0; } };
+}
+
+// One finger, sideways. The phone's own back swipe, pinches, fields, selected text, and
+// anything that scrolls sideways by itself (a table, a row of tabs) keep theirs.
+function trackSwipe(el, on) {
+  const EDGE = 24;
+  let start = null, x = 0;
+  const own = node => {
+    if (node.closest('input,select,textarea,audio,[role="slider"]')) return true;
+    for (; node && node !== el; node = node.parentElement) {
+      if (node.scrollWidth > node.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
+    }
+    return false;
+  };
+  const stop = () => { const moved = start?.sideways; start = null; if (moved) on.cancel(); };
+  el.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1) { stop(); return; }
+    const t = event.touches[0];
+    if (!on.ready(event.target) || t.clientX < EDGE || t.clientX > window.innerWidth - EDGE || (window.visualViewport?.scale || 1) > 1.05) return;
+    if (own(event.target) || String(window.getSelection?.() || '')) return;
+    start = { x: t.clientX, y: t.clientY, at: Date.now(), sideways: false };
+    x = 0;
+  }, { passive:true });
+  el.addEventListener('touchmove', event => {
+    if (!start) return;
+    if (event.touches.length !== 1) { stop(); return; }
+    x = event.touches[0].clientX - start.x;
+    const y = event.touches[0].clientY - start.y;
+    if (!start.sideways) {
+      if (Math.max(Math.abs(x), Math.abs(y)) < 10) return;
+      if (Math.abs(x) < Math.abs(y) * 1.4) { start = null; return; }
+      start.sideways = true;
+    }
+    on.move(x);
+  }, { passive:true });
+  el.addEventListener('touchend', () => {
+    if (!start) return;
+    const { sideways, at } = start;
+    start = null;
+    if (sideways) on.end(Math.abs(x) > 36 && Math.abs(x) / Math.max(1, Date.now() - at) > 0.4);
+  }, { passive:true });
+  el.addEventListener('touchcancel', stop, { passive:true });
+}
+
+const glide = (() => {
+  const panels = [0, 1, 2].map(i => document.querySelector('.cv-panel[data-panel="' + i + '"]'));
+  const bars = barsStepAside(countryView, countryView, panelStartScrollTop, () => countryView.style.setProperty('--bars',
+    (document.querySelector('.cv-header')?.offsetHeight || 0) + (document.getElementById('cv-dots')?.offsetHeight || 0) - 1));
+  const places = {};                     // where the reader left each panel of this country
+  let page = null, dx = 0, leaving = false;
+  const right = () => (LANG?.dir === 'rtl' ? -1 : 1);
+  // Has the reader scrolled past the country's name? A page too short to scroll that far
+  // (Atlas on a tall phone) moves them up without their asking, and "cut" remembers that.
+  let cut = null;
+  const still = () => cut !== null && Math.abs(countryView.scrollTop - cut) < 3;
+  const passed = () => countryView.scrollTop >= panelStartScrollTop() - 8 || still();
+  const go = y => {
+    const before = still();
+    bars.jump(y);
+    const now = countryView.scrollTop;
+    cut = now < y - 2 || (before && now < panelStartScrollTop() - 8) ? now : null;
+  };
+  // The place to return to in a panel, or 0 for its start. Leaving remembers this one.
+  const leave = to => {
+    if (!mobileDossierMedia.matches) return 0;
+    const start = panelStartScrollTop(), y = countryView.scrollTop;
+    places[activePanelIndex] = y > start + 40 ? y : 0;
+    return passed() ? places[to] || 0 : 0;
+  };
+  // What lies one step on: the next Signals tab, or the next panel.
+  const beside = step => {
+    if (activePanelIndex === 1) {
+      const mode = audienceSelect?.value || 'farmers', sections = signalsSections(mode);
+      const glance = document.getElementById('cv-glance'), at = signalsTabByMode[mode] ?? -1, tab = at + step;
+      if (tab >= -1 && tab < sections.length) return { mode, tab, now: at < 0 ? glance : sections[at], next: tab < 0 ? glance : sections[tab] };
+    }
+    const panel = activePanelIndex + step;
+    return panels[panel] ? { panel, now: panels[activePanelIndex], next: panels[panel] } : null;
+  };
+  const put = (x, ms) => [[page.now, x], [page.next, x + page.side * countryView.clientWidth], [page.tail, x]].forEach(([el, at]) => {
+    if (!el) return;
+    el.style.transition = ms && !calmMotion() ? 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)' : 'none';
+    el.style.transform = 'translate3d(' + at + 'px,0,0)';
+  });
+  const clear = () => {
+    if (page) [page.now, page.next, page.tail].forEach(el => { if (el) { el.style.transition = el.style.transform = el.style.top = ''; el.classList.remove('is-peek'); } });
+    page = null; dx = 0; leaving = false;
+  };
+  const show = x => {
+    const side = x < 0 ? 1 : -1;
+    if (page && page.side === side) return;
+    clear();
+    const found = beside(side * right());
+    page = { ...(found || { now: beside(-side * right())?.now || panels[activePanelIndex], next: null }), side };
+    page.tail = page.tab === undefined ? null : document.getElementById('cv-sig-next');
+    if (!found) return;
+    const y = countryView.scrollTop, start = panelStartScrollTop(), top = page.now.getBoundingClientRect().top;
+    if (page.tab !== undefined) {
+      // A tab starts right under the row of tabs, wherever the page is.
+      page.at = document.getElementById('cv-sig-tabs').getBoundingClientRect().bottom + 12;
+    } else {
+      const back = leave(page.panel);
+      if (!back) bars.show();
+      page.y = back || (passed() ? start : y);
+      page.at = top + y - page.y;
+    }
+    page.next.classList.add('is-peek');
+    page.next.style.top = (page.at - page.next.offsetParent.getBoundingClientRect().top) + 'px';
+    page.at = page.next.getBoundingClientRect().top;
+    if (page.mode === 'investors') refitHeatTickers();
+    if (page.panel === 2 && activeCountryMap) requestAnimationFrame(() => drawCountryMap(activeCountryMap.countryId, activeCountryMap.countryPath));
+  };
+  const land = () => {
+    const { mode, tab, panel, next, at, y } = page;
+    clear();
+    if (tab !== undefined) {
+      showSignalsTab(mode, tab);
+      go(countryView.scrollTop + next.getBoundingClientRect().top - at);
+    } else {
+      setPanel(panel);
+      syncRoute();
+      go(y);
+    }
+    // A short page cannot always sit where it slid in: it settles instead of jumping.
+    const off = at - next.getBoundingClientRect().top;
+    if (Math.abs(off) < 2 || calmMotion()) return;
+    bars.show();
+    next.style.transition = 'none';
+    next.style.transform = 'translate3d(0,' + off + 'px,0)';
+    next.getBoundingClientRect();
+    next.style.transition = 'transform 200ms cubic-bezier(.2,.7,.2,1)';
+    next.style.transform = 'translate3d(0,0,0)';
+    setTimeout(() => { if (page?.next !== next && page?.now !== next) next.style.transition = next.style.transform = ''; }, 220);
+  };
+  const back = () => { if (!page) return; const was = page; dx = 0; put(0, 200); setTimeout(() => { if (page === was && !dx && !leaving) clear(); }, 220); };
+  trackSwipe(document.querySelector('.cv-body'), {
+    ready: target => mobileDossierMedia.matches && !leaving && !!target.closest('.cv-carousel') && !target.closest('.cv-map-stage'),
+    move: x => { show(x); dx = page.next ? x : x / 5; put(dx, 0); },
+    end: fast => {
+      if (!page) return;
+      if (!page.next || !(fast || Math.abs(dx) > countryView.clientWidth * 0.3)) { back(); return; }
+      leaving = true;
+      put(-page.side * countryView.clientWidth, 200);
+      setTimeout(land, calmMotion() ? 0 : 210);
+    },
+    cancel: back
+  });
+  return { leave, jump: go, forget: () => { clear(); cut = null; [0, 1, 2].forEach(i => delete places[i]); bars.show(); } };
+})();
 document.getElementById('cv-dots')?.addEventListener('keydown', event => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
   event.preventDefault();
@@ -3966,11 +4153,39 @@ function mountReaderFollow(story, context) {
 // story's own page, read from that page (about 5 KB) once the story is open, so the story
 // looks the same wherever it is read. Not on Save-Data or a slow connection, and not once
 // the reader has scrolled, so nothing moves under their eyes.
+// The story's own photo comes from the day's list instead, so it is there in every language.
+function ownPhotoFigure(id) {
+  const photo = STORY_PHOTOS.byId?.[id];
+  if (!photo || !/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(String(photo.url || ''))) return null;
+  const link = (href, text) => /^https?:\/\//.test(String(href || ''))
+    ? '<a href="' + escapeHtml(href) + '" rel="nofollow noopener" target="_blank">' + escapeHtml(text) + '</a>' : escapeHtml(text);
+  const person = photo.shape === 'portrait';
+  // In another language the English name of a place stays in the alt text; a person keeps theirs.
+  const what = !LANG || person ? ' <bdi>' + escapeHtml(photo.subject || '') + (photo.year ? ', ' + escapeHtml(photo.year) : '') + '</bdi>.' : '';
+  const figure = document.createElement('figure');
+  figure.className = 'photo photo--own' + (person ? ' photo--person' : '');
+  figure.innerHTML = '<img src="' + escapeHtml(photo.url) + '" width="960" height="' + Math.round(960 * (Number(photo.h) || 540) / Math.max(1, Number(photo.w) || 960)) + '" alt="' + escapeHtml(photo.subject || '') + '" decoding="async">' +
+    '<figcaption><span class="photo-kind">' + escapeHtml(mapLabel('File photo')) + '</span>' + what + (LANG ? ' ' : ' Photo: ') +
+    '<bdi>' + link(photo.source, photo.credit || 'Wikimedia Commons') + ', ' + link(photo.licenseUrl, photo.license || '') + '</bdi>' + (LANG ? ' \u00b7 ' : ', via ') + 'Wikimedia Commons</figcaption>';
+  const img = figure.querySelector('img');
+  if (!img.complete) img.classList.add('is-coming');
+  img.addEventListener('load', () => img.classList.remove('is-coming'), { once:true });
+  img.addEventListener('error', () => figure.remove(), { once:true });
+  return figure;
+}
+
 function fetchStoryExtras(story, countryCode, clientId) {
   const thread = document.getElementById('story-reader-thread');
   document.querySelectorAll('#story-reader-copy .photo').forEach(el => el.remove());
   if (thread) { thread.hidden = true; thread.replaceChildren(); }
+  const ownPhoto = window.ASJ_SAVE_DATA ? null : ownPhotoFigure(story?.articleId);
+  if (ownPhoto) document.getElementById('story-reader-copy').children[0]?.after(ownPhoto);
   if (LANG || window.ASJ_SAVE_DATA || !story?.slug || !/^[a-z]{2}$/.test(String(countryCode || ''))) return;
+  // The photo's place, held in grey, so the text does not jump when it comes.
+  const hold = document.createElement('div');
+  hold.className = 'photo photo--hold';
+  hold.setAttribute('aria-hidden', 'true');
+  if (!ownPhoto) document.getElementById('story-reader-copy').children[0]?.after(hold);
   fetch('/' + countryCode + '/' + encodeURIComponent(story.slug) + '/', { credentials: 'same-origin' })
     .then(response => response.ok ? response.text() : Promise.reject(new Error(String(response.status))))
     .then(html => {
@@ -3989,10 +4204,28 @@ function fetchStoryExtras(story, countryCode, clientId) {
       };
       const copyEl = document.getElementById('story-reader-copy');
       const scroll = storyReader.querySelector('.story-reader-scroll');
-      if (scroll && scroll.scrollTop < 40 && copyEl.children[0]) own(doc.querySelector('article.story .photo'), copyEl, copyEl.children[0].nextSibling);
+      const photo = doc.querySelector('article.story .photo');
+      if (photo && hold.isConnected) {
+        const img = photo.querySelector('img');
+        img?.removeAttribute('loading');
+        own(photo, copyEl, hold);
+        const shown = hold.previousElementSibling.querySelector('img');
+        if (shown && !shown.complete) {
+          shown.classList.add('is-coming');
+          const here = () => shown.classList.remove('is-coming');
+          shown.addEventListener('load', here, { once:true });
+          shown.addEventListener('error', here, { once:true });
+        }
+        hold.remove();
+      }
       if (thread && own(doc.querySelector('.thread'), thread)) thread.hidden = false;
     })
-    .catch(() => {});
+    .catch(() => {})
+    .finally(() => {
+      // No picture after all: the place closes, unless that would move what is being read.
+      if (storyReader.querySelector('.story-reader-scroll')?.scrollTop > 40) hold.style.visibility = 'hidden';
+      else hold.remove();
+    });
 }
 
 function mountReaderKit(args) {
@@ -4202,6 +4435,11 @@ function closeStoryReader() {
   if (!storyReader?.classList.contains('open')) return;
   try { window.ASJ_STORY_KIT?.stopListening?.(); } catch {}
   storyReader.classList.remove('open');
+  // On phones the story slides away; everything else is already done by then.
+  if (mobileDossierMedia.matches && !calmMotion()) {
+    storyReader.classList.add('is-leaving');
+    setTimeout(() => storyReader.classList.remove('is-leaving'), 230);
+  }
   const wireOpen = document.getElementById('wire-view')?.classList.contains('open');
   const countryOpen = countryView.classList.contains('open');
   if (!wireOpen && !countryOpen) document.body.style.overflow = '';
@@ -4327,12 +4565,10 @@ const readerSwipe = (() => {
   peek.className = 'story-reader-peek';
   peek.setAttribute('aria-hidden', 'true');
   storyReader.appendChild(peek);
-  const EDGE = 24;                       // the phone's own back swipe starts here
-  let start = null, dx = 0, leaving = false, shown = 0;
-  const calm = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let dx = 0, leaving = false, shown = 0;
   const stepFor = x => (x < 0) === (LANG?.dir !== 'rtl') ? 1 : -1;
   const place = (x, ms) => {
-    [page, peek].forEach(el => { el.style.transition = ms && !calm() ? 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)' : 'none'; });
+    [page, peek].forEach(el => { el.style.transition = ms && !calmMotion() ? 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)' : 'none'; });
     page.style.transform = x ? 'translate3d(' + x + 'px,0,0)' : '';
     peek.style.transform = 'translate3d(' + (x + (shown < 0 ? 1 : -1) * page.clientWidth) + 'px,0,0)';
   };
@@ -4349,54 +4585,76 @@ const readerSwipe = (() => {
       escapeHtml([country, shownTopic(next.story.topic || next.context.topic || 'News')].filter(Boolean).join(' \u00b7 ')) + '</div><h2>' + escapeHtml(next.story.headline) + '</h2>' +
       (next.story.dek ? '<p class="story-reader-dek">' + escapeHtml(next.story.dek) + '</p>' : '') + '</div>';
   };
-  const settle = () => { start = null; dx = 0; leaving = false; shown = 0; peek.hidden = true; page.style.transition = 'none'; page.style.transform = ''; };
-  const back = () => { start = null; if (dx) { place(0, 200); setTimeout(() => { if (!start && !leaving) settle(); }, 220); } dx = 0; };
-  // A chart or a table that scrolls sideways by itself keeps its own swipe.
-  const scrollsSideways = el => {
-    for (; el && el !== page; el = el.parentElement) {
-      if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
-    }
-    return false;
-  };
-  page.addEventListener('touchstart', event => {
-    if (leaving) return;
-    const t = event.touches[0];
-    if (event.touches.length !== 1) { back(); return; }
-    if (t.clientX < EDGE || t.clientX > window.innerWidth - EDGE || (window.visualViewport?.scale || 1) > 1.05) return;
-    if (event.target.closest('input,select,textarea,audio,[role="slider"]') || scrollsSideways(event.target)) return;
-    if (String(window.getSelection?.() || '')) return;
-    start = { x: t.clientX, y: t.clientY, at: Date.now(), sideways: false };
-    dx = 0;
-  }, { passive:true });
-  page.addEventListener('touchmove', event => {
-    if (!start || leaving) return;
-    if (event.touches.length !== 1) { back(); return; }
-    const x = event.touches[0].clientX - start.x, y = event.touches[0].clientY - start.y;
-    if (!start.sideways) {
-      if (Math.max(Math.abs(x), Math.abs(y)) < 10) return;
-      if (Math.abs(x) < Math.abs(y) * 1.4) { start = null; return; }
-      start.sideways = true;
-    }
-    show(x);
-    // Nothing on that side: the page gives a little and springs back.
-    dx = peek.hidden ? x / 5 : x;
-    place(dx, 0);
-  }, { passive:true });
-  page.addEventListener('touchend', () => {
-    if (!start || leaving) return;
-    const fast = Math.abs(dx) > 36 && Math.abs(dx) / Math.max(1, Date.now() - start.at) > 0.4;
-    if (!start.sideways || peek.hidden || !(fast || Math.abs(dx) > page.clientWidth * 0.3)) { back(); return; }
-    leaving = true;
-    start = null;
-    const step = stepFor(dx);
-    place(dx < 0 ? -page.clientWidth : page.clientWidth, 200);
-    // openStoryReader settles the page once the story is in, also when its text still had
-    // to load; until then the headline that slid in stays.
-    setTimeout(() => { if (!goToReaderNeighbour(step)) settle(); }, calm() ? 0 : 210);
-  }, { passive:true });
-  page.addEventListener('touchcancel', back, { passive:true });
+  const settle = () => { dx = 0; leaving = false; shown = 0; peek.hidden = true; page.style.transition = 'none'; page.style.transform = ''; };
+  const back = () => { if (dx) { place(0, 200); setTimeout(() => { if (!dx && !leaving) settle(); }, 220); } dx = 0; };
+  trackSwipe(page, {
+    ready: () => !leaving,
+    move: x => {
+      show(x);
+      // Nothing on that side: the page gives a little and springs back.
+      dx = peek.hidden ? x / 5 : x;
+      place(dx, 0);
+    },
+    end: fast => {
+      if (peek.hidden || !(fast || Math.abs(dx) > page.clientWidth * 0.3)) { back(); return; }
+      leaving = true;
+      const step = stepFor(dx);
+      place(dx < 0 ? -page.clientWidth : page.clientWidth, 200);
+      // openStoryReader settles the page once the story is in, also when its text still had
+      // to load; until then the headline that slid in stays.
+      setTimeout(() => { if (!goToReaderNeighbour(step)) settle(); }, calmMotion() ? 0 : 210);
+    },
+    cancel: back
+  });
   peek.hidden = true;
   return { settle };
+})();
+// Phones: the bar over a story steps aside while reading down. Pulled down from its top,
+// the story follows the finger and goes away, as a sheet does in the phone's own apps.
+(() => {
+  const page = storyReader?.querySelector('.story-reader-scroll');
+  if (!page) return;
+  barsStepAside(page, storyReader, () => 0);
+  let start = null, y = 0;
+  const place = (at, ms) => {
+    storyReader.style.transition = ms && !calmMotion() ? 'transform ' + ms + 'ms cubic-bezier(.2,.7,.2,1)' : 'none';
+    storyReader.style.transform = at ? 'translate3d(0,' + at + 'px,0)' : '';
+    storyReader.classList.toggle('is-pulled', !!at);
+  };
+  const back = () => { if (start?.down) place(0, 200); start = null; y = 0; };
+  storyReader.addEventListener('touchstart', event => {
+    if (event.touches.length !== 1) { back(); return; }
+    const inBar = !!event.target.closest('.story-reader-head');
+    if (!mobileDossierMedia.matches || !storyReader.classList.contains('open') || (!inBar && page.scrollTop > 0) || (window.visualViewport?.scale || 1) > 1.05) return;
+    if (event.target.closest('input,select,textarea,audio,[role="slider"]') || String(window.getSelection?.() || '')) return;
+    start = { x: event.touches[0].clientX, y: event.touches[0].clientY, at: Date.now(), down: false };
+  }, { passive:true });
+  storyReader.addEventListener('touchmove', event => {
+    if (!start) return;
+    if (event.touches.length !== 1) { back(); return; }
+    const dx = Math.abs(event.touches[0].clientX - start.x);
+    y = event.touches[0].clientY - start.y;
+    if (!start.down) {
+      if (Math.max(dx, Math.abs(y)) < 4) return;
+      if (y <= dx * 1.4) { start = null; return; }
+      start.down = true;
+    }
+    if (event.cancelable) event.preventDefault();
+    place(Math.max(1, y), 0);
+  }, { passive:false });
+  storyReader.addEventListener('touchend', () => {
+    if (!start?.down) { start = null; return; }
+    // A deliberate pull: a flick at the top while scrolling back up must not close it.
+    const fast = y > 100 && y / Math.max(1, Date.now() - start.at) > 0.6;
+    if (!fast && y < 150) { back(); return; }
+    storyReader.style.setProperty('--pulled', Math.max(0, y) + 'px');
+    start = null; y = 0;
+    place(0, 0);
+    storyReader.classList.add('is-leaving');
+    requestCloseStoryReader();
+    setTimeout(() => storyReader.style.removeProperty('--pulled'), 260);
+  }, { passive:true });
+  storyReader.addEventListener('touchcancel', back, { passive:true });
 })();
 
 function readerShareUrl(record) {
@@ -4453,6 +4711,43 @@ document.addEventListener('keydown', event => {
   requestCloseStoryReader();
 }, true);
 
+// Each story's own photo (scripts/find-story-photos.ps1, daily), by article id. Loaded once,
+// when the page is idle or a country opens, and never on Save-Data or a slow connection.
+const STORY_PHOTOS = { byId:null, loading:null };
+function loadStoryPhotos() {
+  if (STORY_PHOTOS.byId || STORY_PHOTOS.loading || window.ASJ_SAVE_DATA) return;
+  STORY_PHOTOS.loading = fetch('data/story-photos.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')))
+    .then(response => response.ok ? response.json() : {})
+    .then(found => { STORY_PHOTOS.byId = found || {}; showRowPhotos(); })
+    .catch(() => { STORY_PHOTOS.loading = null; });
+}
+// A list on screen before its photos came gets them now, unless it is already being read.
+function showRowPhotos() {
+  if (countryView?.scrollTop > 120) return;
+  document.querySelectorAll('.cv-news-row[data-photo-of]:not(.has-photo)').forEach(row => {
+    const html = rowPhotoHtml(row.dataset.photoOf, !row.previousElementSibling?.matches('.cv-news-row'));
+    if (!html) return;
+    row.classList.add('has-photo');
+    row.querySelector('.cv-news-summary-main')?.insertAdjacentHTML('afterbegin', html);
+  });
+}
+function rowPhotoHtml(id, lead) {
+  const photo = STORY_PHOTOS.byId?.[id];
+  if (!photo || !/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(String(photo.url || ''))) return '';
+  const at = width => escapeHtml(photo.url.replace(/\/960px-/, '/' + width + 'px-'));
+  // The first story's photo runs across a phone; the others are an inch wide.
+  const sizes = lead ? '(max-width:720px) 94vw, 176px' : '(max-width:720px) 112px, 176px';
+  // The full caption, with who took it and its licence, is on the story itself.
+  return '<span class="cv-row-photo' + (photo.shape === 'portrait' ? ' is-portrait' : '') + '">' +
+    '<img src="' + at(330) + '" srcset="' + at(330) + ' 330w, ' + at(500) + ' 500w, ' + at(960) + ' 960w" sizes="' + sizes + '" alt="' + escapeHtml(photo.subject || '') + '" title="' + escapeHtml('Photo: ' + (photo.credit || 'Wikimedia Commons')) + '" decoding="async"></span>';
+}
+document.addEventListener('error', event => {
+  const slot = event.target?.closest?.('.cv-row-photo');
+  if (!slot) return;
+  slot.closest('.cv-news-row')?.classList.remove('has-photo');
+  slot.remove();
+}, true);
+
 function briefRowHtml(b, i, countryTag, countryCode, published, sourceRank = i) {
   const domId = 'cv-brief-' + String(countryCode || 'wire').replace(/[^a-z0-9-]/gi, '') + '-' + i;
   const storyKey = registerStory(b, {
@@ -4470,15 +4765,16 @@ function briefRowHtml(b, i, countryTag, countryCode, published, sourceRank = i) 
   const lensData = storyLensData(b, lens);
   const read = isStoryReadKey(storyKey);
   const whyLabel = lens === 'general' ? 'Why it matters' : 'Why it matters for ' + ({ farmers:'farmers', investors:'investors', diaspora:'the diaspora' }[lens] || 'you');
-  return '<article class="cv-news-row' + (read ? ' is-read' : '') + '">' +
+  const rowPhoto = rowPhotoHtml(b.articleId, i === 0);
+  return '<article class="cv-news-row' + (read ? ' is-read' : '') + (rowPhoto ? ' has-photo' : '') + '"' + (b.articleId ? ' data-photo-of="' + escapeHtml(b.articleId) + '"' : '') + '>' +
     '<button class="cv-news-summary" id="' + domId + '-summary" type="button" aria-expanded="false" aria-controls="' + domId + '-detail">' +
       '<span class="cv-brief-rank">' + String(i + 1).padStart(2, '0') + '</span>' +
-      '<div class="cv-news-summary-main">' +
+      '<div class="cv-news-summary-main">' + rowPhoto +
         '<div class="cv-news-summary-meta">' +
           (countryTag ? '<span class="cv-news-country">' + escapeHtml(countryTag) + '</span><span>·</span>' : '') +
           (shownTopic(b.topic) ? '<span class="cv-brief-topic">' + escapeHtml(b.topic) + '</span><span>·</span>' : '') +
           '<span class="cv-news-source">' + escapeHtml(outlets || 'Sourced report') + '</span>' +
-          (read ? '<span>·</span><span class="cv-news-read-state">Read</span>' : '') + '</div>' +
+          (read ? '<span>·</span><span class="cv-news-read-state">' + escapeHtml((LANG && LANG.app && LANG.app['row.read']) || 'Read') + '</span>' : '') + '</div>' +
         '<h4 class="cv-brief-title">' + escapeHtml(b.headline) + '</h4>' +
         (b.dek ? '<p class="cv-brief-dek">' + escapeHtml(b.dek) + '</p>' : '') +
       '</div>' +
@@ -4561,7 +4857,7 @@ function relativeUpdated(d) {
   const hrs = Math.round(mins / 60);
   if (hrs < 24) return hrs === 1 ? '1 hour ago' : hrs + ' hours ago';
   if (hrs < 48) return 'yesterday';
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+  return new Intl.DateTimeFormat(LANG && Intl.DateTimeFormat.supportedLocalesOf(LANG.code).length ? LANG.code : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
 }
 function updatedStampHtml(countryId, briefs) {
   const d = countryUpdatedAt(countryId, briefs);
@@ -6565,7 +6861,7 @@ function trimReliefImages() {
 const reliefReady = img => !!img && img.__ready && img.naturalWidth > 0;
 // The index is 3 KB: fetched once the page is idle, so the first country opened goes
 // straight to its image.
-if (!window.ASJ_SAVE_DATA) (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => loadReliefIndex());
+if (!window.ASJ_SAVE_DATA) (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => { loadReliefIndex(); loadStoryPhotos(); });
 
 // Start the relief downloads when a country opens, not when the Atlas is first drawn.
 // The Atlas used to ask for the index, wait, ask for the image, wait, and redraw: the map

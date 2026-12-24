@@ -178,6 +178,44 @@ app never see the button.
 - **The converter** (`converter.js`, on country pages and `/markets/`) turns any currency
   into any other: African countries first, commas while typing, millions also in words.
 
+## A photo of its own for every story (24 Dec 2026)
+
+The owner's words: "unique pictures for every story", in all 55 countries, recent, free, and
+good enough to feel like a news source. `scripts/find-story-photos.ps1` runs each morning
+before the pages are built and writes `data/story-photos.json`; no model and no money.
+
+- It never searches by keyword. It finds what a story names (a person, a company, an office)
+  on Wikipedia, then takes the newest unused good photo from that subject's own collection on
+  Wikimedia Commons. Without one, a photo of the story's subject in its own country
+  ("Roads in Kenya"), which must show that subject.
+- Taken in 2012 or later, sharp, free to use, credited on the story. Not used again for 45
+  days. No maps, logos, workshops, satellite images or group photos.
+- A story about deaths, attacks or illness shows only a place or an institution.
+- **Nobody the story does not name.** No unnamed person's face beside any story, and none at
+  all beside harm. An obituary shows the one who died or nothing. A company's photo must have
+  its name in the title.
+- A free Google model looks at each choice as a photo editor would and turns down what is
+  blurred, unrelated or in the wrong mood. To take a photo off by hand, add its file name to
+  `data/story-photos-never.txt`.
+- **No photo beats a wrong one.** A story without a good match keeps the album picture below.
+- In a country's list the first story's photo runs across a phone and the others sit beside
+  the headline, an inch wide. The text keeps its size.
+- The pictures come from Wikimedia's own servers, which allow it; 250 a day saved here would
+  outgrow the site in months. One that is taken down leaves no gap.
+- `scripts/test-story-photos.ps1` holds the mistakes made on the way (tear gas beside a
+  business survey, a school race beside a stroke).
+
+## How it moves on a phone (24 Dec 2026)
+
+The owner likes how smooth X feels. On phones:
+
+- Reading down, the bars step aside; the first move up brings them back.
+- News, each Signals tab and Atlas follow the finger from one to the next, and each opens
+  where the reader left it. Another country starts afresh.
+- A story rises over the list, and goes away with Back or a long pull down from its top.
+- A photo's place is held in grey, so the words never jump when it comes.
+- Nothing moves for readers who ask their phone for less motion.
+
 ## File photos
 
 Some story pages carry a file photo of what the story is about (Dec 2026). Two lists feed
