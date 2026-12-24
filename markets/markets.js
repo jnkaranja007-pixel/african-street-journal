@@ -114,7 +114,7 @@
       return '<tr' + (x.stale ? ' class="is-stale"' : '') + '>' +
         '<th scope="row"><span class="mk-name">' + esc(r.name || r.label) + '</span><span class="mk-sub">' + where + '</span></th>' +
         '<td class="num"><span class="mk-val">' + esc(Number(r.level).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 })) + '</span>' +
-          '<span class="mk-sub">' + (x.stale ? 'Last traded ' : '') + esc(day(r.date)) + '</span></td>' +
+          '<span class="mk-sub">' + (x.stale ? 'Our latest: ' : '') + esc(day(r.date)) + '</span></td>' +
         '<td class="num"><span class="mk-val' + tone(x.pct) + '">' + (isFinite(x.pct) ? esc(signed(x.pct)) : '<span class="mk-none">' + NONE[period] + '</span>') + '</span>' +
           (line ? '<span class="mk-spark" title="' + esc('Since ' + day(x.points[0].d)) + '">' + line + '</span>' : '') + '</td>' +
       '</tr>';
@@ -187,7 +187,7 @@
     var src = document.getElementById('mk-idx-source');
     var fetched = window.ASJ_INDICES.fetchedAt ? day(window.ASJ_INDICES.fetchedAt) : '';
     if (src) src.textContent = rows.length + ' indices. Sources: ' + (window.ASJ_INDICES.source || 'the exchanges') + '.' + (fetched ? ' Updated ' + fetched + '.' : '') +
-      (stale ? ' ' + stale + ' have not traded in more than a week; their latest close is shown.' : '');
+      (stale ? ' For ' + stale + (stale === 1 ? ' index' : ' indices') + ', the latest close we could get is more than a week old; its date is shown.' : '');
   }());
 
   /* -- Currencies ---------------------------------------------------------------------- */
