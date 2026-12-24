@@ -24,10 +24,6 @@ p{margin:0 0 12px;color:var(--c-c9c5c0)}
 .src a{margin-right:14px;text-decoration:none;border-bottom:1px solid var(--c-2f5c33)}
 .read{display:inline-block;margin-top:8px;font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--c-4caf50);padding-bottom:5px}
 footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--c-66615b)}
-.morenav{margin-top:34px;padding-top:20px;border-top:1px solid var(--c-232323)}
-.morenav h2{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--c-8a847b);margin:0 0 12px}
-.morenav a{display:inline-block;margin:0 14px 7px 0;font:400 13px/1.5 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;color:var(--c-9a958e);text-decoration:none;border-bottom:1px solid transparent}
-.morenav a:hover{color:var(--c-66bb6a);border-bottom-color:var(--c-2f5c33)}
 .asj-info{position:relative;display:inline-block;font:inherit;letter-spacing:inherit;text-transform:uppercase}.asj-info>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--c-8f8a83);padding:4px 0;white-space:nowrap;-webkit-user-select:none;user-select:none}.asj-info>summary::-webkit-details-marker{display:none}.asj-info>summary::marker{content:''}.asj-info>summary::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s}.asj-info[open]>summary::after{transform:translateY(1px) rotate(225deg)}.asj-info>summary:hover,.asj-info>summary:focus-visible,.asj-info[open]>summary{color:var(--c-66bb6a);outline:none}.asj-info>summary:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:3px}.asj-info-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:2000;min-width:180px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:var(--c-161616);border:1px solid var(--c-2c2c2c);border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.55);padding:6px 0;text-align:left}.asj-info-menu a,.asj-info-menu a:visited{display:block;padding:10px 16px;color:var(--c-cfcbc6);text-decoration:none;border:0;font:700 11px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}.asj-info-menu a:hover,.asj-info-menu a:focus-visible{background:var(--c-1f241f);color:var(--c-66bb6a);outline:none}.asj-info--right{margin-left:auto;padding-left:10px}.asj-info--right .asj-info-menu{left:auto;right:0}
 
 .masthead>a{overflow:hidden;text-overflow:ellipsis;min-width:0}.masthead>a:last-of-type{flex-shrink:1}.masthead>a:first-child{flex-shrink:2}
@@ -51,7 +47,7 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .share .share-wa{background:var(--c-1d3a24);border-color:var(--c-2f6b3b);color:var(--c-dff3e1)}
 .share-status{font:12px ui-monospace,monospace;color:var(--c-66bb6a)}
 .section-label{font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--c-948e85);margin:30px 0 12px}
-.related{margin-top:34px}
+.related{margin-top:22px}
 .related ul{list-style:none;margin:0;padding:0}
 .related li a{display:block;padding:10px 0;border-bottom:1px solid var(--c-1f1f1f);color:var(--c-ebe8e4);text-decoration:none;font:700 17px/1.3 'Playfair Display','Playfair',Georgia,serif}
 .related li a:hover{color:var(--c-66bb6a)}
@@ -83,9 +79,26 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .page .wa li{padding:12px 0;border-bottom:1px solid var(--c-1f1f1f);max-width:none}
 .wa-tag{display:block;font:500 13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-948e85);margin-bottom:2px}
 .wa-kind{color:var(--c-66bb6a);font-weight:600;margin-left:6px}
-.wa a{color:var(--c-ebe8e4);text-decoration:none;font:600 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wa a{display:block;color:var(--c-ebe8e4);text-decoration:none;font:600 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
 .wa a:hover{color:var(--c-66bb6a)}
-.wa-line{display:block;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-b4aea6);margin-top:4px}
+.page .wa li[hidden],.wa-day[hidden]{display:none}
+.wa-bar{position:sticky;top:0;z-index:5;margin:18px -20px 0;background:var(--c-131313);border-bottom:1px solid var(--c-2a2a2a)}
+.wa-days{position:relative;display:flex;gap:6px;overflow-x:auto;padding:10px 20px;scrollbar-width:none;overscroll-behavior-x:contain}
+.wa-days::-webkit-scrollbar{display:none}
+.wa-days a{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:46px;min-height:52px;padding:0 6px;border:1px solid var(--c-2a2a2a);border-radius:10px;color:var(--c-cfcac3);text-decoration:none;font:500 13px/1.25 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wa-days a b{font-size:17px;font-weight:650;color:var(--c-f2f0ed)}
+.wa-days a:hover{border-color:var(--c-66bb6a)}
+.wa-days a.is-none{opacity:.45}
+.wa-days a[aria-current]{background:#1f7a46;border-color:#1f7a46;color:#fff;opacity:1}
+.wa-days a[aria-current] b{color:#fff}
+.page .wa-where{display:flex;align-items:center;gap:12px;margin:14px 0 0;max-width:none;font-size:15px;color:var(--c-a8a39d)}
+.page .wa-where[hidden]{display:none}
+.wa-where select{flex:1;min-width:0;max-width:320px;min-height:44px;padding:0 10px;border:1px solid var(--c-3a3733);border-radius:8px;background:var(--c-181818);color:var(--c-e8e6e3);font:500 16px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wa-where select:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:2px}
+.wa-day .section-label{scroll-margin-top:84px;margin:22px 0 4px}
+.wa-more{display:block;width:100%;min-height:48px;margin-top:14px;border:1px solid var(--c-3a3733);border-radius:8px;background:none;color:var(--c-66bb6a);font:600 16px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.wa-more[hidden]{display:none}
+.wa-line{display:block;font:400 15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-b4aea6);margin-top:4px}
 .page .wa-note{font-size:14px;color:var(--c-948e85);margin-top:28px}
 
 .page h2{margin-top:30px}
@@ -110,7 +123,7 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
    app's country page and Wire. Labels, sources and links are 14px sans with no caps
    tracking; v2 reached the story pages but country pages still set them in 10-11px
    monospace capitals. */
-.meta,.open,.src,.read,footer,.morenav h2{font-family:system-ui,-apple-system,'Segoe UI',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.meta,.open,.src,.read,footer{font-family:system-ui,-apple-system,'Segoe UI',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
 .meta{font-size:14px!important;font-weight:400!important;color:var(--c-a8a39d)}
 .meta a{color:inherit;text-decoration:none;border-bottom:1px solid var(--c-3a3733)}
 .meta a:hover{color:var(--c-f3efe8);border-bottom-color:var(--c-f3efe8)}
@@ -118,8 +131,6 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .src{font-size:14px!important;font-weight:500!important;line-height:1.8!important}
 .read{font-size:15px!important;font-weight:600!important}
 footer{font-size:13px!important;font-weight:400!important;line-height:1.8!important;color:var(--c-8a847b)}
-.morenav h2{font-size:15px!important;font-weight:650!important;color:var(--c-cfcac3)}
-.morenav a{font:400 15px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif!important}
 article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI',sans-serif!important}
 .story-head h1{font:700 clamp(30px,5.6vw,46px)/1.12 'Playfair Display','Playfair',Georgia,'Times New Roman',serif!important;letter-spacing:0!important}
 .related li a{font:650 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif!important}
@@ -133,7 +144,13 @@ article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI
 .hub-note{margin-top:28px;color:var(--c-a8a39d)!important}
 .page code{font:14px/1.4 ui-monospace,Consolas,monospace;color:var(--c-e8e6e3);word-break:break-all}
 /* 12 Nov 2026: share row after the story, so the opening sentence is on a phone's first screen */
-.share-after{margin:30px 0 4px;padding-top:22px;border-top:1px solid var(--c-232323)}
+.share-after{margin:20px 0 4px;padding-top:18px;border-top:1px solid var(--c-232323)}
+.story .src{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.story .src a{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0 14px;border:1px solid var(--c-2e2e2e);border-radius:8px;color:var(--c-cfcac3);font:500 15px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none}
+.story .src a:hover{border-color:var(--c-66bb6a);color:var(--c-66bb6a)}
+.story .why{margin:22px 0 4px;padding:16px 0;border-top:2px solid var(--c-66bb6a);border-bottom:1px solid var(--c-232323);max-width:none;color:var(--c-e8e6e3);font-size:17px;line-height:1.55}
+.story .why b{display:block;margin:0 0 6px;color:var(--c-66bb6a);font-size:15px;font-weight:600}
+@media (max-width:560px){.share{gap:8px}.share a,.share button{padding:0 12px}}
 .story .share-label,.story .asj-kit-share-label{font:600 15px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:var(--c-cfcac3);margin:0 0 10px}
 .story-head{padding-bottom:18px;margin-bottom:22px}
 /* 18 Nov 2026: the name in the masthead is set as the app sets its wordmark, and a
@@ -144,29 +161,67 @@ article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI
 .brand-lockup em{font-style:italic;font-weight:400}
 .brand-lockup b{font-weight:700;color:var(--c-4caf50)}
 .masthead>a.brand-lockup:hover b,.masthead>a.brand-lockup:focus-visible b{text-decoration:underline;text-underline-offset:3px}
-.country-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin:18px 0 6px}
-.country-actions .open{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin:0!important;border:0;border-radius:8px;background:var(--c-2f6b3b);color:var(--c-f3efe8);text-decoration:none}
-.country-actions .open:hover,.country-actions .open:focus-visible{background:var(--c-2f5c33)}
-.country-actions .rss{font:500 14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d);text-decoration:none;border-bottom:1px solid var(--c-3a3733)}
 article .dek{margin:0 0 12px}
-@media (max-width:520px){.country-actions .open{flex:1 1 100%;justify-content:center}}
+/* 24 Dec 2026: a country's page and the same country in the app are one design: name and
+   facts, the three tabs (News here; Signals and Atlas open in the app), then rows of
+   topic and source, headline, standfirst. Sizes are the app's (styles.css .cv-dot,
+   .cv-brief-title); change the two together. */
+/* Country pages built before 24 Dec 2026, until the desk's next run rebuilds them. */
+.country-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin:14px 0 6px}
+.country-actions .rss{font:500 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
+.morenav{margin-top:34px;padding-top:20px;border-top:1px solid var(--c-232323)}
+.morenav h2{font:650 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-cfcac3);margin:0 0 12px}
+.morenav a{display:inline-block;margin:0 14px 7px 0;font:400 15px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-9a958e);text-decoration:none}
+.cc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:14px 0 14px}
+.cc-head h1{margin:2px 0 4px;font-size:clamp(34px,6vw,48px);line-height:1.05}
+.cc-head .meta{margin:0}
+.cc-head img{flex:0 0 auto;width:64px;height:auto;border-radius:3px}
+.story h2.section-label{font:700 15px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif!important}
+.cc-tabs{display:flex;gap:28px;border-bottom:1px solid var(--c-232323)}
+.cc-tabs a{display:inline-flex;align-items:center;min-height:48px;padding:0 2px;margin-bottom:-1px;border-bottom:2px solid transparent;color:var(--c-a8a39d);font:600 16px/1 system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none}
+.cc-tabs a:hover{color:var(--c-66bb6a)}
+.cc-tabs a[aria-current]{color:var(--c-f2f0ed);border-bottom-color:var(--c-66bb6a)}
+.cc-when{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px;min-height:44px;margin:4px 0 0;font:400 14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
+.cc-when a{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+article.cc-row{padding:16px 0 18px}
+article.cc-row .kicker{margin:0 0 5px;font:500 14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
+article.cc-row .kicker b{font-weight:500;color:var(--c-66bb6a)}
+article.cc-row h2{margin:0;font-size:20px!important;line-height:1.35!important}
+article.cc-row h2 a{display:block}
+article.cc-row .dek{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--c-b4aea6)}
+@media (max-width:720px){.cc-tabs{gap:0}.cc-tabs a{flex:1 1 0;justify-content:center}}
+@media (max-width:520px){article.cc-row h2{font-size:18px!important}.cc-head img{width:52px}}
 /* 30 Nov 2026: smaller story headline and standfirst on phones, so a long headline leaves room for the opening sentence on the first screen. */
 @media (max-width:520px){.story-head h1{font-size:26px!important;line-height:1.16!important;margin:10px 0!important}.story-head .dek{font-size:17px!important;line-height:1.45!important}.story-head .byline{font-size:15px!important;line-height:1.5!important}}
 /* Dec 2026: the footer (site-foot), set as a paper sets one, and tap targets of 44px or
    more for the topic and country links that were 14-24px tall. */
-footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2f5c33);font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
+footer.site-foot{margin-top:44px;padding-top:24px;border-top:2px solid var(--c-2f5c33);font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
 .site-foot .foot-mark{display:block;font:700 clamp(30px,8.5vw,56px)/1.02 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--c-f2f0ed);text-decoration:none}
-.site-foot .foot-promise{margin:12px 0 22px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
-.site-foot h2{margin:0 0 8px;font:650 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--c-8a847b)}
-.site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 30px}
+.site-foot .foot-promise{margin:10px 0 18px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
+.site-foot h2{margin:0 0 8px;font:650 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-8a847b)}
+.site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px}
 .site-foot .foot-follow span{flex:1 1 100%;font-size:14px;color:var(--c-8a847b)}
 .site-foot .foot-follow a{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--c-3a3733);border-radius:8px;color:var(--c-e8e6e3);text-decoration:none;font-weight:600}
 .site-foot .foot-follow a.foot-wa{background:#1f7a46;border-color:#1f7a46;color:#fff}
-.site-foot .foot-regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:22px 20px;padding:24px 0;border-top:1px solid var(--c-2a2a2a)}
-.site-foot .foot-regions a,.site-foot .foot-langs a{display:block;padding:5px 0;color:var(--c-c9c5c0);text-decoration:none;font-size:15px}
+/* 24 Dec 2026: the countries fold up by region. Listed open they made the footer 1,960px
+   tall on a phone, two and a half screens. A tap opens a region; it needs no script. */
+.site-foot .foot-regions{padding:0 0 4px;border-top:1px solid var(--c-2a2a2a)}
+.site-foot .foot-regions h2{margin:18px 0 6px}
+.site-foot .foot-regions details{border-bottom:1px solid var(--c-2a2a2a)}
+.site-foot .foot-regions details:last-child{border-bottom:0}
+.site-foot .foot-regions summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;list-style:none;color:var(--c-e8e6e3);font-weight:600;font-size:16px}
+.site-foot .foot-regions summary::-webkit-details-marker{display:none}
+.site-foot .foot-regions summary small{color:var(--c-8a847b);font-size:14px;font-weight:400}
+.site-foot .foot-regions summary::after{content:'';width:7px;height:7px;margin:0 4px 4px auto;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.site-foot .foot-regions details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
+.site-foot .foot-regions summary:hover{color:var(--c-66bb6a)}
+.site-foot .foot-regions summary:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:2px}
+.foot-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 16px;padding:0 0 10px}
+.site-foot .foot-list a{display:flex;align-items:center;min-height:44px;color:var(--c-c9c5c0);text-decoration:none;font-size:15px;line-height:1.25}
+.site-foot .foot-langs a{display:block;padding:5px 0;color:var(--c-c9c5c0);text-decoration:none;font-size:15px}
 .site-foot .foot-langs{padding:20px 0;border-top:1px solid var(--c-2a2a2a)}
 .site-foot .foot-langs a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px}
-.site-foot .foot-links{display:flex;flex-wrap:wrap;gap:0 18px;padding:16px 0 0;border-top:1px solid var(--c-2a2a2a)}
+.site-foot .foot-links{display:flex;flex-wrap:wrap;gap:0 18px;padding:8px 0 0;border-top:1px solid var(--c-2a2a2a)}
 .site-foot .foot-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-a8a39d);text-decoration:none;font-size:14px}
 .site-foot a:hover,.site-foot a:focus-visible{color:var(--c-66bb6a)}
 .site-foot .foot-follow a:hover,.site-foot .foot-follow a:focus-visible{border-color:var(--c-66bb6a)}
@@ -174,26 +229,37 @@ footer.site-foot{margin-top:56px;padding-top:28px;border-top:2px solid var(--c-2
 .masthead>a:not(:first-child){display:inline-flex;align-items:center;min-height:44px}
 /* 4 Dec 2026: on a phone the masthead row (name, "/ Ethiopia", About) was wider than the screen, and the name was the part cut, to "The African Street Jou...". The name never shrinks now; the crumb gives way on phones (the story end links to the country twice). */
 @media (max-width:520px){.masthead>a:first-child{flex-shrink:0!important;overflow:visible!important}.masthead>span[aria-hidden],.masthead>a:not(:first-child){display:none!important}}
-/* 7 Dec 2026: one place to change language, the globe button before About (scripts/lang-menu.ps1), as on the front page. On a phone it shows the code ("EN") and the name is set at 17px so the row fits a 360px screen. */
-.asj-lang{position:relative;display:inline-block;margin-left:auto;padding-left:10px}
-.asj-lang~.asj-info--right{margin-left:0!important}
-.asj-lang>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer;color:var(--c-8f8a83);white-space:nowrap;-webkit-user-select:none;user-select:none}
+/* 24 Dec 2026: the top bar. Computers list the sections (Markets, Week ahead, Countries), then About; phones have one Menu button with all of them. Beside it, the one place to change language, by its own name ("English"), with no globe (scripts/lang-menu.ps1). Every item is centred on one line and 44px tall. On a phone both panels open across the page. */
+.masthead{position:relative;align-items:center;gap:0 14px;padding-bottom:12px}
+.masthead>a.brand-lockup{flex-shrink:0;overflow:visible}
+.asj-bar{display:none;margin-left:auto;align-items:center;gap:0 16px}
+.masthead .asj-bar a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-8f8a83);font:500 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none}
+.masthead .asj-bar a:hover,.masthead .asj-bar a:focus-visible,.masthead .asj-bar a[aria-current]{color:var(--c-66bb6a)}
+.masthead .asj-info--right{margin-left:auto;padding-left:0}
+.asj-bar~.asj-lang{margin-left:0}
+.asj-lang{position:relative;display:inline-block;margin-left:0}
+.masthead .asj-info>summary,.masthead .asj-lang>summary{display:inline-flex;align-items:center;gap:7px;min-height:44px;margin:0;padding:0;font:500 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;color:var(--c-8f8a83);cursor:pointer;white-space:nowrap;list-style:none;-webkit-user-select:none;user-select:none}
 .asj-lang>summary::-webkit-details-marker{display:none}.asj-lang>summary::marker{content:''}
-.asj-lang>summary svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.asj-lang>summary svg,.asj-lang-code{display:none}
 .asj-lang>summary::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
 .asj-lang[open]>summary::after{transform:translateY(1px) rotate(225deg)}
-.asj-lang>summary:hover,.asj-lang>summary:focus-visible,.asj-lang[open]>summary{color:var(--c-66bb6a);outline:none}
+.masthead .asj-lang>summary:hover,.masthead .asj-lang>summary:focus-visible,.masthead .asj-lang[open]>summary,.masthead .asj-info>summary:hover,.masthead .asj-info[open]>summary{color:var(--c-66bb6a);outline:none}
 .asj-lang>summary:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:3px}
-.asj-lang-code{display:none}
-.masthead .asj-lang-menu{position:absolute;top:100%;right:0;z-index:2000;min-width:220px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:var(--c-161616);border:1px solid var(--c-2c2c2c);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.3);padding:6px 0;white-space:normal;text-align:left}
+.asj-w-d{display:none}
+.asj-info-menu .asj-menu-h,.asj-lang-menu .asj-lang-h{margin:0;padding:8px 16px 4px;color:var(--c-8f8a83);font:600 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none}
+.asj-lang-menu .asj-lang-h:not(:first-child){margin-top:6px;padding-top:12px;border-top:1px solid var(--c-2c2c2c)}
+.masthead .asj-lang-menu{position:absolute;top:100%;right:0;z-index:2000;min-width:240px;max-width:calc(100vw - 24px);max-height:calc(100vh - 96px);overflow:auto;display:flex;flex-direction:column;background:var(--c-161616);border:1px solid var(--c-2c2c2c);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.3);padding:6px 0;white-space:normal;text-align:left}
 .masthead .asj-lang-menu a,.masthead .asj-lang-menu a:visited{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;padding:6px 16px;color:var(--c-cfcbc6)!important;text-decoration:none;font-size:16px!important;font-weight:500!important;line-height:1.25}
-.masthead .asj-lang-menu small{color:var(--c-8f8a83);font-size:12.5px;font-weight:400;line-height:1.3}
+.masthead .asj-lang-menu small{color:var(--c-8f8a83);font-size:13px;font-weight:400;line-height:1.3}
 .masthead .asj-lang-menu a:hover,.masthead .asj-lang-menu a:focus-visible{background:var(--c-1f241f);color:var(--c-66bb6a)!important;outline:none}
 .masthead .asj-lang-menu a[aria-current]{color:var(--c-66bb6a)!important;font-weight:700!important;box-shadow:inset 3px 0 0 var(--c-66bb6a)}
-html[dir=rtl] .asj-lang{margin-left:0;margin-right:auto;padding-left:0;padding-right:10px}html[dir=rtl] .masthead .asj-lang-menu{right:auto;left:0;text-align:right}html[dir=rtl] .masthead .asj-lang-menu a[aria-current]{box-shadow:inset -3px 0 0 var(--c-66bb6a)}
-@media (max-width:520px){.asj-lang-name,.asj-lang>summary::after{display:none}.asj-lang-code{display:inline}.asj-lang,html[dir=rtl] .asj-lang{padding-left:0;padding-right:0}.asj-lang>summary{gap:4px}.asj-lang~.asj-info--right{padding-left:0!important}}
-@media (max-width:400px){.masthead>a.brand-lockup:first-child{font-size:17px!important}}
+html[dir=rtl] .masthead .asj-info--right{margin-left:0;margin-right:auto;padding-right:0}html[dir=rtl] .masthead .asj-lang-menu{right:auto;left:0;text-align:right}html[dir=rtl] .masthead .asj-lang-menu a[aria-current]{box-shadow:inset -3px 0 0 var(--c-66bb6a)}
+@media (min-width:800px){.asj-bar{display:flex}.asj-bar~.asj-info--right{margin-left:2px!important}.asj-w-m,.asj-info-menu .asj-menu-in-bar{display:none!important}.asj-w-d{display:inline}}
+@media (max-width:640px){.wrap{padding-top:14px}.masthead{gap:0 12px}.masthead .asj-info,.masthead .asj-lang{position:static}.masthead .asj-info .asj-info-menu,.masthead .asj-lang-menu,html[dir=rtl] .masthead .asj-info .asj-info-menu,html[dir=rtl] .masthead .asj-lang-menu{top:calc(100% - 6px);left:0;right:0;width:auto!important;min-width:0;max-width:none}}
+/* The name shrinks with the screen, so Menu and the longest language name (Portugues,
+   Kiswahili) stay beside it down to 320px. */
+@media (max-width:420px){.masthead{gap:0 8px}.masthead>a.brand-lockup:first-child{font-size:clamp(13px,4.05vw,17px)!important}}
+@media (max-width:374px){.masthead .asj-info>summary::after,.masthead .asj-lang>summary::after{display:none}}
 /* 7 Dec 2026: on a phone the masthead's crumb ("/ Gambia") is hidden, so a reader arriving from WhatsApp could not see which country a story is from. The kicker names it there: "Gambia . Politics". */
 .story-head .meta .meta-cc{display:none}
 @media (max-width:520px){.story-head .meta a.meta-cc{display:inline-flex}.story-head .meta span.meta-cc{display:inline;white-space:pre}}
-@media (max-width:340px){.masthead>a.brand-lockup:first-child{font-size:15.5px!important}}

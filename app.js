@@ -698,8 +698,8 @@ if (editionLineEl && AI_BRIEFS_AT) {
   setTimeout(place, 50);
 }());
 
-// The language menu (1 Dec 2026), in the top bar on wide screens and next to About on
-// phones. Picking a language keeps it for this reader (localStorage 'asj-lang') and puts
+// The language menu (1 Dec 2026), in the top bar on wide screens and next to Menu on
+// phones, shown by the language's own name with no globe (24 Dec 2026). Picking a language keeps it for this reader (localStorage 'asj-lang') and puts
 // it in the address (?lang=sw), so a shared link opens in the same language; the inline
 // script before app.js in index.html reads both and loads that language's file. Amharic,
 // Hausa, Somali and isiZulu are translated for their own countries' stories only, so the
@@ -745,10 +745,8 @@ if (editionLineEl && AI_BRIEFS_AT) {
     btn.setAttribute('aria-haspopup', 'true');
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', label + ': ' + currentName);
-    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>' +
-      '<span class="lang-pick-name"></span><span class="lang-pick-code"></span><span class="lang-pick-caret" aria-hidden="true">▾</span>';
+    btn.innerHTML = '<span class="lang-pick-name"></span>';
     btn.querySelector('.lang-pick-name').textContent = currentName;
-    btn.querySelector('.lang-pick-code').textContent = current.toUpperCase();
     // A quiet hint in place of the old "NEW" pill (removed 2 Dec 2026): a reader on the
     // English page whose browser reads one of our languages sees a small dot on the menu,
     // and that language comes first in it.
@@ -761,7 +759,19 @@ if (editionLineEl && AI_BRIEFS_AT) {
     menu.hidden = true;
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', label);
-    (hinted ? [hinted].concat(LANGS.filter(l => l !== hinted)) : LANGS).forEach(([code, name, ccs]) => {
+    // Two groups: the languages that carry all of Africa, then those that carry their own
+    // region's stories only.
+    const word = en => (LANG && LANG.app && LANG.app[en]) || en;
+    const heading = text => {
+      const p = document.createElement('p');
+      p.className = 'lang-pick-h';
+      p.setAttribute('role', 'presentation');
+      p.textContent = text;
+      menu.appendChild(p);
+    };
+    const all = LANGS.filter(l => !l[2]), regional = LANGS.filter(l => l[2]);
+    const first = list => (hinted && list.includes(hinted) ? [hinted].concat(list.filter(l => l !== hinted)) : list);
+    const addItem = ([code, name, ccs]) => {
       const item = document.createElement('button');
       item.type = 'button';
       item.setAttribute('role', 'menuitemradio');
@@ -778,7 +788,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
       }
       item.addEventListener('click', () => choose(code));
       menu.appendChild(item);
-    });
+    };
+    heading(word('All of Africa'));
+    first(all).forEach(addItem);
+    heading(word('Regional news'));
+    first(regional).forEach(addItem);
     btn.addEventListener('click', event => {
       event.stopPropagation();
       // The dot has done its job once the menu is opened.
@@ -829,6 +843,9 @@ if (editionLineEl && AI_BRIEFS_AT) {
 (function langLabels() {
   if (!LANG) return;
   const app = LANG.app || {};
+  // A label whose English word means something else elsewhere names its own entry
+  // (the menu's "Read" heading; "Read" on a story row means already read).
+  document.querySelectorAll('[data-word]').forEach(el => { if (app[el.dataset.word]) el.textContent = app[el.dataset.word]; });
   const exact = new Map();
   const patterns = [];
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -3851,8 +3868,8 @@ function updateReaderContinuation() {
   renderReaderMore(activeReaderNextKey);
 }
 
-// Under the next story, up to three more from the same country, unread first, so a reader
-// who finishes one story has somewhere to go besides the single next link.
+// Up to three more from the same country, unread first, as on the story's own page; the
+// next story in the reader's queue follows them.
 let readerMoreRows = [];
 function renderReaderMore(nextKey) {
   const list = document.getElementById('story-reader-more');
@@ -3875,7 +3892,14 @@ function renderReaderMore(nextKey) {
     const b = document.createElement('button');
     b.type = 'button';
     b.dataset.moreIndex = String(i);
-    b.textContent = row.story.headline;
+    const topic = shownTopic(row.story.topic);
+    if (topic) {
+      const tag = document.createElement('span');
+      tag.className = 'rel-topic';
+      tag.textContent = topic;
+      b.appendChild(tag);
+    }
+    b.appendChild(document.createTextNode(row.story.headline));
     if (isStoryReadKey(storyRecordKey(row))) b.classList.add('is-read');
     li.appendChild(b);
     ul.appendChild(li);
@@ -3960,6 +3984,58 @@ function renderLangFeedback(story, context) {
   });
 }
 
+// The Follow box, last on the story, the same one its own page has (story-kit.js).
+function mountReaderFollow(story, context) {
+  const host = document.getElementById('story-reader-follow');
+  const cc = context.countryCode;
+  if (!host) return;
+  host.hidden = true;
+  // Its words are in English only, so a translated front page goes without, as the
+  // translated story pages do.
+  if (LANG || !cc || !window.ASJ_STORY_KIT?.mountFollow) return;
+  window.ASJ_STORY_KIT.mountFollow(host, {
+    cc, country: context.country || '', headline: story.headline, english: true,
+    on: () => getWatchlist().includes(cc),
+    toggle: () => {
+      const list = getWatchlist();
+      saveWatchlist(list.includes(cc) ? list.filter(id => id !== cc) : list.concat(cc));
+    }
+  });
+}
+
+// The story's file photo and its "Related coverage", which the builder chooses for the
+// story's own page, read from that page (about 5 KB) once the story is open, so the story
+// looks the same wherever it is read. Not on Save-Data or a slow connection, and not once
+// the reader has scrolled, so nothing moves under their eyes.
+function fetchStoryExtras(story, countryCode, clientId) {
+  const thread = document.getElementById('story-reader-thread');
+  document.querySelectorAll('#story-reader-copy .photo').forEach(el => el.remove());
+  if (thread) { thread.hidden = true; thread.replaceChildren(); }
+  if (LANG || window.ASJ_SAVE_DATA || !story?.slug || !/^[a-z]{2}$/.test(String(countryCode || ''))) return;
+  fetch('/' + countryCode + '/' + encodeURIComponent(story.slug) + '/', { credentials: 'same-origin' })
+    .then(response => response.ok ? response.text() : Promise.reject(new Error(String(response.status))))
+    .then(html => {
+      if (activeReaderRecord?.clientId !== clientId || !storyReader.classList.contains('open')) return;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const own = (el, host, before) => {
+        if (!el) return false;
+        const copy = document.importNode(el, true);
+        copy.querySelectorAll('script').forEach(s => s.remove());
+        copy.querySelectorAll('[src],[href]').forEach(x => ['src', 'href'].forEach(k => {
+          const v = x.getAttribute(k);
+          if (v) x.setAttribute(k, v.replace(/^https:\/\/africanstreetjournal\.com\//, '/'));
+        }));
+        host.insertBefore(copy, before || null);
+        return true;
+      };
+      const copyEl = document.getElementById('story-reader-copy');
+      const scroll = storyReader.querySelector('.story-reader-scroll');
+      if (scroll && scroll.scrollTop < 40 && copyEl.children[0]) own(doc.querySelector('article.story .photo'), copyEl, copyEl.children[0].nextSibling);
+      if (thread && own(doc.querySelector('.thread'), thread)) thread.hidden = false;
+    })
+    .catch(() => {});
+}
+
 function mountReaderKit(args) {
   const host = document.getElementById('story-reader-kit');
   if (!host) return;
@@ -3981,7 +4057,15 @@ function mountReaderKit(args) {
   }
 }
 document.addEventListener('DOMContentLoaded', () => {
-  if (storyReader?.classList.contains('open')) mountReaderKit();
+  if (!storyReader?.classList.contains('open')) return;
+  mountReaderKit();
+  if (activeReaderRecord) mountReaderFollow(activeReaderRecord.story, activeReaderRecord.context);
+});
+document.getElementById('story-reader-link')?.addEventListener('click', async event => {
+  if (!activeReaderRecord) return;
+  const button = event.currentTarget;
+  const ok = await copyPlainText(readerShareUrl(activeReaderRecord).href);
+  pulseButtonLabel(button, ok ? 'Copied' : 'Could not copy');
 });
 // A link inside the reader that points into the journal (the Signals figure leads to
 // the country's figures) has to close the reader first, or the page it opens stays
@@ -4055,7 +4139,9 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
     }
   });
   if (!options.continueQueue) storyReaderLastFocus = sourceElement;
-  document.getElementById('story-reader-kicker').textContent = [shownTopic(topic), country].filter(Boolean).join(' · ');
+  // An Arabic story reads from the right in every part, buttons and lists included.
+  storyReader.querySelector('.story-reader-inner').dir = LANG && LANG.dir === 'rtl' && story.lang ? 'rtl' : 'ltr';
+  document.getElementById('story-reader-kicker').textContent = [country, shownTopic(topic)].filter(Boolean).join(' · ');
   document.getElementById('story-reader-title').textContent = story.headline;
   const dek = document.getElementById('story-reader-dek');
   dek.textContent = story.dek || '';
@@ -4074,13 +4160,24 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
     langNote.lang = story.lang ? LANG.code : 'en';
     langNote.hidden = !langNote.textContent;
   }
+  // The byline, worded as on the story's own page: every outlet by name, the date and the
+  // reading time (24 Dec 2026). It was "2 sources", which named nobody.
   const meta = [];
-  if (published) meta.push('<span><b>' + escapeHtml(formatShortDate(published) || String(published).slice(0, 10)) + '</b></span>');
-  meta.push('<span><b>' + readMinutes + ' min</b> read</span>');
-  if (uniqueSources.length) meta.push('<span><b>' + uniqueSources.length + '</b> ' + (uniqueSources.length === 1 ? 'source' : 'sources') + '</span>');
-  // 'high confidence' was the desk's own grade of its draft, not something a reader can use.
+  if (uniqueSources.length) {
+    const named = [];
+    uniqueSources.forEach(source => {
+      const n = String(source.name || 'Source').trim();
+      if (!named.some(x => x.n.toLowerCase() === n.toLowerCase())) named.push({ n, url: source.url });
+    });
+    const links = named.map(x => '<a href="' + escapeHtml(safeUrl(x.url)) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(x.n) + '</a>');
+    const label = LANG ? ((LANG.app && LANG.app['Reporting sources']) || 'Sources') : (links.length === 1 ? 'Source' : 'Sources');
+    const joined = LANG || links.length < 2 ? links.join(', ') : links.slice(0, -1).join(', ') + ' and ' + links[links.length - 1];
+    meta.push('<span>' + escapeHtml(label) + ': ' + joined + '</span>');
+  }
+  if (published) meta.push('<span>' + escapeHtml(formatShortDate(published) || String(published).slice(0, 10)) + '</span>');
+  meta.push('<span>' + readMinutes + (LANG ? ' min' : ' min read') + '</span>');
   if (readerLens !== 'general') meta.push('<span>' + escapeHtml(audienceLabel(readerLens)) + '</span>');
-  document.getElementById('story-reader-meta').innerHTML = meta.join('');
+  document.getElementById('story-reader-meta').innerHTML = meta.join('<span aria-hidden="true"> · </span>');
   mountReaderKit({ cc: context.countryCode || '', country, headline: story.headline, dek: story.dek || '', paragraphs, topic, slug: story.slug || '', translated: !!story.lang });
   document.getElementById('story-reader-copy').innerHTML = paragraphs
     .map(paragraph => '<p>' + escapeHtml(paragraph) + '</p>').join('');
@@ -4096,14 +4193,18 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   why.hidden = !whyText;
   const sourcesEl = document.getElementById('story-reader-sources');
   sourcesEl.innerHTML = uniqueSources.length
-    ? '<span>Reporting sources</span><div class="story-reader-source-list">' + uniqueSources.map(source =>
+    ? '<span>' + (LANG ? 'Reporting sources' : 'Sources') + '</span><div class="story-reader-source-list">' + uniqueSources.map(source =>
         '<a href="' + escapeHtml(safeUrl(source.url)) + '" target="_blank" rel="noopener noreferrer">' +
-          escapeHtml(source.name || 'Source') + ' ↗</a>'
+          escapeHtml(source.name || 'Source') + '</a>'
       ).join('') + '</div>'
     : '';
   sourcesEl.hidden = !uniqueSources.length;
   updateReaderContinuation();
-  document.getElementById('story-reader-share').textContent = 'Share';
+  const nativeShare = document.getElementById('story-reader-share');
+  nativeShare.textContent = 'Share';
+  nativeShare.hidden = !navigator.share;
+  mountReaderFollow(story, { ...context, country });
+  fetchStoryExtras(story, context.countryCode, clientId);
   try { updateReaderWhatsApp(); } catch {}
   // A story gets its own address. Without this the URL never changed when a story
   // opened, which cost two things that matter more on a phone than anywhere else:
@@ -4280,6 +4381,8 @@ function briefRowHtml(b, i, countryTag, countryCode, published, sourceRank = i) 
     rank: sourceRank
   });
   const preview = (b.dek ? storyParagraphs(b)[0] : '') || b.dek || storyParagraphs(b)[0] || '';
+  // Every outlet by name, as on the country's own page.
+  const outlets = [...new Set((b.sources || []).map(s => String(s?.name || '').trim()).filter(Boolean))].join(', ');
   const readMinutes = Math.max(1, Number(b.readMinutes) || Math.ceil(storyWordCount(b) / 210));
   // Country pages have no lens control, so they read for everyone.
   const lens = 'general';
@@ -4293,8 +4396,7 @@ function briefRowHtml(b, i, countryTag, countryCode, published, sourceRank = i) 
         '<div class="cv-news-summary-meta">' +
           (countryTag ? '<span class="cv-news-country">' + escapeHtml(countryTag) + '</span><span>·</span>' : '') +
           (shownTopic(b.topic) ? '<span class="cv-brief-topic">' + escapeHtml(b.topic) + '</span><span>·</span>' : '') +
-          '<span class="cv-news-source">' + escapeHtml((b.sources?.[0]?.name) || 'Sourced report') + '</span>' +
-          
+          '<span class="cv-news-source">' + escapeHtml(outlets || 'Sourced report') + '</span>' +
           (read ? '<span>·</span><span class="cv-news-read-state">Read</span>' : '') + '</div>' +
         '<h4 class="cv-brief-title">' + escapeHtml(b.headline) + '</h4>' +
         (b.dek ? '<p class="cv-brief-dek">' + escapeHtml(b.dek) + '</p>' : '') +
@@ -5362,7 +5464,10 @@ function uniqueSourceCount(briefs) {
   const sources = new Set();
   (briefs || []).forEach(brief => {
     (brief.sources || []).forEach(source => {
-      if (source && (source.url || source.name)) sources.add(source.url || source.name);
+      // By outlet, not by link: the first load carries names before links, so counting links
+      // said "8 sources" and then "13" for the same six stories.
+      const name = String(source?.name || source?.url || '').trim().toLowerCase();
+      if (name) sources.add(name);
     });
   });
   return sources.size;

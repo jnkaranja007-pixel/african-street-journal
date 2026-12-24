@@ -1200,7 +1200,7 @@ body.asj-waiting .home-story,body.asj-waiting .wire-item,body.asj-waiting [data-
 .asj-info--right .asj-info-menu{left:auto;right:0}
 
 .asj-info--m{display:none}
-@media (max-width:760px){.asj-info--m{display:inline-block;margin-left:10px;font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;align-self:center}}
+@media (max-width:640px){.asj-info--m{display:inline-block;align-self:center}}
 
 
 /* ---- Phone home screen (map-v2): one calm screen ----------------------------
@@ -1210,11 +1210,10 @@ body.asj-waiting .home-story,body.asj-waiting .wire-item,body.asj-waiting [data-
   html.ticker-js .ticker{animation:none}
   .ticker-wrap{scrollbar-width:none;overscroll-behavior-x:contain}
   .ticker-wrap::-webkit-scrollbar{display:none}
-  .mobile-masthead{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding:0 16px;gap:12px}
+  .mobile-masthead{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 16px;gap:18px}
   .mobile-wordmark,.mobile-wordmark-name{display:none}
-  .asj-info--m{margin-left:0;font:700 10px/1 var(--mono);letter-spacing:.16em}
-  .mobile-wire-entry{min-height:38px;padding:0;border:0;gap:6px}
-  .mobile-wire-entry .wire-entry-count{max-width:none;font:700 10px/1 var(--mono);letter-spacing:.16em;white-space:nowrap}
+  .mobile-wire-entry{padding:0;border:0;gap:6px}
+  .mobile-wire-entry .wire-entry-count{max-width:none;white-space:nowrap}
   .mobile-wire-entry .wire-entry-icon,.mobile-wire-entry svg{width:14px;height:14px}
   .rule{background:rgba(var(--ink-rgb),.1)}
   body{min-height:100svh}
@@ -1280,6 +1279,24 @@ html,body{overflow-x:hidden}
   .cv-brief-main{padding-left:16px!important;margin-left:0!important}
   .cv-news-summary[aria-expanded="true"] .cv-brief-dek{display:none!important}
 }
+/* 24 Dec 2026: the country in the app and the country's own page (/ke/) are one design:
+   the name and its facts on the page itself, not in a green box, the standfirst in full,
+   and every outlet named. .cc-head and .cc-row in static-pages.css are the same sizes. */
+.cv-news-summary-meta{display:block!important}
+.cv-news-summary-meta>span+span{margin-left:6px}
+.cv-news-summary-meta .cv-news-source{max-width:none;overflow:visible;white-space:normal}
+@media (max-width:720px){
+  .cv-brief-dek{display:block!important;-webkit-line-clamp:unset!important;overflow:visible}
+  .cv-file-toggle{grid-template-columns:minmax(0,1fr) 28px;gap:0 12px;padding:10px 2px 12px;border:0;background:none}
+  .cv-file-toggle:hover,.cv-file-toggle:focus-visible{background:none}
+  .cv-file-toggle:focus-visible{outline:2px solid var(--front-green);outline-offset:2px}
+  .cv-file-kicker,.cv-id-main .cv-name{display:none}   /* the name is on the line above */
+  .cv-file-title strong{font-size:34px;line-height:1.05}
+  .cv-file-facts{grid-column:1;grid-row:2;flex-direction:row;flex-wrap:wrap;gap:0 6px;margin-top:4px;text-align:left}
+  .cv-file-facts span,.cv-file-facts span:last-child{max-width:none;font:400 14px/1.5 var(--sans)!important;color:var(--text-muted)!important}
+  .cv-file-facts span+span::before{content:'\00b7';margin-right:6px}
+  .cv-file-toggle svg{grid-column:2;grid-row:1 / 3;justify-self:end;width:22px;height:22px}
+}
 @media (prefers-reduced-motion:reduce){
   .ticker,.ticker *{animation:none!important;transition:none!important}
 }
@@ -1332,8 +1349,6 @@ main{position:relative}
 .masthead-right{justify-self:end;display:flex;align-items:center;gap:14px}
 /* 14 Nov 2026: Today's stories moved up from its own row under the bar, so the title sits higher. */
 .masthead-right .wire-entry{white-space:nowrap}
-@media (max-width:900px){.masthead-right .wire-entry-label{display:none}.masthead-right .wire-entry .wire-entry-count{border-left:0;padding-left:0}}
-@media (min-width:641px) and (max-width:760px){.masthead-kicker{visibility:hidden}}
 .my-africa-entry:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;padding:0 8px;border:0;border-radius:999px;background:none;color:var(--front-green);font:700 13px/1 var(--mono);letter-spacing:.04em;cursor:pointer}
 .my-africa-entry svg{width:16px;height:16px;fill:currentColor}
 .my-africa-entry[aria-expanded="true"]{background:rgba(76,175,80,.12)}
@@ -2077,6 +2092,61 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 .brand-lockup:hover b,.brand-lockup:focus-visible b{text-decoration:underline;text-underline-offset:3px}
 @media (max-width:640px){.story-reader-brand.brand-lockup{font-size:14px!important}}
 
+/* -- The story screen, matched to the story's own page (24 Dec 2026) ------------------
+   A story opened from the front page and the same story opened from a link looked like
+   two different papers: a 38-68px headline here, 26-46px there, sources named only on one,
+   the share buttons at the top of one and under the other. These are the sizes and order
+   static-pages.css sets for article.story; change the two together. */
+.story-reader-inner{width:min(100% - 40px,720px);padding:26px 0 72px}
+.story-reader-kicker{margin:0 0 4px;font:400 14px/1.7 var(--sans)!important;color:var(--text-muted)}
+.story-reader-inner h2#story-reader-title{margin:14px 0;font:700 clamp(30px,5.6vw,46px)/1.12 var(--serif)}
+.story-reader-dek{margin:0 0 16px;max-width:none;font:400 19px/1.5 var(--sans);color:var(--text-muted)}
+.story-reader-meta{display:block;padding:0 0 18px;font:400 15px/1.5 var(--sans)!important;text-transform:none;color:var(--text-dim)}
+.story-reader-meta>span,.story-reader-meta a{unicode-bidi:isolate}
+.story-reader-meta a{color:var(--front-green);text-decoration:underline;text-underline-offset:3px}
+.story-reader-copy{padding:22px 0 0}
+.story-reader-copy p,.story-reader-copy p:first-child{margin:0 0 1.1em;max-width:65ch;font:400 18px/1.65 var(--sans);letter-spacing:.01em;word-spacing:.06em;color:var(--text)}
+.story-reader-copy .photo{margin:6px 0 26px}
+.story-reader-copy .photo img{display:block;width:100%;height:auto;border-radius:8px}
+.story-reader-copy .photo figcaption{margin-top:8px;font:400 14px/1.45 var(--sans);color:var(--text-dim)}
+.story-reader-copy .photo figcaption a{color:inherit}
+.story-reader-why{margin:22px 0 4px;padding:16px 0;font:400 17px/1.55 var(--sans)}
+.story-reader-why b{margin-bottom:6px;font:600 15px/1.3 var(--sans)!important;text-transform:none}
+.story-reader-sources{padding:0}
+.story-reader-sources>span,.story-reader-more-head,#story-reader-thread .section-label{display:block;margin:30px 0 12px;font:700 15px/1.3 var(--sans)!important;text-transform:none;color:var(--text-muted)}
+.story-reader-sharerow{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;padding-top:18px;border-top:1px solid var(--rule)}
+.story-reader-sharerow .story-reader-share{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;font:600 15px/1.2 var(--sans)!important;text-transform:none;color:var(--text)}
+.story-reader-sharerow .story-reader-share[hidden]{display:none}
+.story-reader-sharerow .story-reader-wa{color:var(--green-ink)}
+.story-reader-continue{margin-top:22px;border-top:0}
+.story-reader-more{padding:0;border-top:0}
+.story-reader-more ul{list-style:none;margin:0;padding:0}
+/* "Related coverage": the dated line the story's page draws (.thread in static-pages.css) */
+#story-reader-thread .thread{margin:0}
+#story-reader-thread ol{list-style:none;margin:0 0 0 4px;padding:0;border-left:2px solid var(--rule)}
+#story-reader-thread li{position:relative;display:flex;gap:12px;align-items:baseline;padding:10px 0 10px 16px}
+#story-reader-thread li::before{content:'';position:absolute;left:-7px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--bg);border:2px solid var(--front-green)}
+#story-reader-thread li.thread-here::before{background:var(--front-green)}
+#story-reader-thread time{flex:none;min-width:52px;font:500 13px/1.5 var(--sans);color:var(--text-dim)}
+#story-reader-thread .thread-here span{font:600 15px/1.4 var(--sans);color:var(--front-green)}
+#story-reader-thread .thread-newer{margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--front-green);background:var(--surface);font:15px/1.5 var(--sans);color:var(--text-muted)}
+#story-reader-thread .thread-newer a{color:var(--text);font-weight:600}
+.story-reader-more li,.story-reader-more li:last-child,#story-reader-thread li{margin:0;border-bottom:1px solid var(--rule)}
+.story-reader-next,.story-reader-more button{text-align:start}
+.story-reader-more button{display:block;padding:14px 0;font:650 17px/1.4 var(--sans);color:var(--text)}
+#story-reader-thread li a{display:block;font:600 16px/1.4 var(--sans);color:var(--text);text-decoration:none}
+#story-reader-thread li a:hover,#story-reader-thread li a:focus-visible{color:var(--green-bright)}
+.story-reader-more .rel-topic{display:block;margin-bottom:2px;font:500 13px/1.5 var(--sans);color:var(--front-green)}
+.story-reader-next{min-height:0;grid-template-columns:minmax(0,1fr);gap:2px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.story-reader-next>span{font:700 15px/1.3 var(--sans)!important;text-transform:none;color:var(--text-muted);margin:14px 0 10px}
+.story-reader-next strong{font:650 17px/1.4 var(--sans)}
+@media (max-width:520px){
+  .story-reader-inner{padding:18px 0 56px}
+  .story-reader-inner h2#story-reader-title{margin:10px 0;font-size:26px;line-height:1.16}
+  .story-reader-dek{font-size:17px;line-height:1.45}
+  .story-reader-sharerow .story-reader-share{padding:0 12px}
+}
+
 /* Front page: today's numbers and the Ask box (30 Nov 2026). Compact on phones, where
    the map and the top-story card must still share the first screen. */
 /* One grid row for the counter, the numbers and the Ask box: above 640px .landing-core
@@ -2133,26 +2203,40 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 }
 @media print{.ask-fab,.ask-panel{display:none!important}}
 
-/* The language menu (langPicker in app.js) and the page in another language (1 Dec 2026). */
+/* The top bar (24 Dec 2026). Computers name the sections, then About; phones have one Menu
+   button with all of them. The language is its own name with no globe (langPicker in
+   app.js). Every item is sentence case, on one line, and 44px tall. */
+.masthead-left{display:flex;align-items:center;gap:0 18px}
+.asj-bar{display:none;align-items:center;gap:0 18px}
+.asj-bar a{display:inline-flex;align-items:center;min-height:44px;color:var(--text-muted);text-decoration:none;white-space:nowrap}
+.asj-bar a:hover,.asj-bar a:focus-visible{color:var(--front-green)}
+.masthead .asj-bar a,.masthead .asj-info>summary,.lang-pick-btn,.masthead .wire-entry,.masthead .wire-entry .wire-entry-count{font:500 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+.masthead .asj-info>summary{min-height:44px;gap:7px;padding:0;color:var(--text-muted)}
+.masthead .asj-info[open]>summary,.masthead .asj-info>summary:hover{color:var(--front-green)}
+.masthead .wire-entry,.masthead .wire-entry .wire-entry-count{font-weight:600!important}
+.masthead .wire-entry{min-height:44px;padding:0;border:0}
+.masthead-right{gap:0 18px}
+.masthead-right .wire-entry .wire-entry-label{display:none}
+.masthead-right .wire-entry .wire-entry-count{padding:0;border:0}
+.asj-w-d{display:none}
+@media (min-width:800px){.asj-bar{display:flex}.masthead .asj-w-m,.asj-info-menu .asj-menu-in-bar{display:none!important}.asj-w-d{display:inline}}
+@media (min-width:641px) and (max-width:1180px){.masthead-kicker{visibility:hidden;width:0;overflow:hidden}}
 .lang-pick{position:relative;display:inline-flex;flex:none}
-.lang-pick-btn{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 8px;border:1px solid rgba(var(--ink-rgb),.2);border-radius:999px;background:none;color:var(--text);font:600 13px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;white-space:nowrap}
-.lang-pick-btn:hover,.lang-pick-btn:focus-visible,.lang-pick-btn[aria-expanded="true"]{border-color:var(--front-green);color:var(--front-green);outline:none}
-.lang-pick-btn svg{width:16px;height:16px;flex:none;fill:none;stroke:var(--front-green);stroke-width:1.8;stroke-linejoin:round}
-.lang-pick-caret{font-size:10px;opacity:.7}
-.lang-pick-btn{position:relative}
-.lang-pick-btn--hint::after{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--front-green);box-shadow:0 0 0 2px var(--bg)}
-.lang-pick-code{display:none}
-.lang-pick-menu{position:absolute;top:calc(100% + 6px);right:0;z-index:60;display:flex;flex-direction:column;min-width:210px;padding:6px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.lang-pick-btn{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0;border:0;background:none;color:var(--text-muted);cursor:pointer;white-space:nowrap}
+.lang-pick-btn::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
+.lang-pick-btn[aria-expanded="true"]::after{transform:translateY(1px) rotate(225deg)}
+.lang-pick-btn:hover,.lang-pick-btn:focus-visible,.lang-pick-btn[aria-expanded="true"]{color:var(--front-green)}
+.lang-pick-btn--hint::before{content:"";position:absolute;top:8px;right:-6px;width:7px;height:7px;border-radius:50%;background:var(--front-green)}
+.lang-pick-menu{position:absolute;top:calc(100% + 2px);right:0;z-index:60;display:flex;flex-direction:column;min-width:240px;max-height:calc(100vh - 80px);overflow:auto;padding:6px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.3)}
 .lang-pick-menu[hidden]{display:none}
-.lang-pick-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:40px;justify-content:center;padding:6px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:500 15px/1.25 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:start;cursor:pointer}
+.lang-pick-h{margin:0;padding:8px 12px 4px;color:var(--text-dim);font:600 13px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:start}
+.lang-pick-menu button+.lang-pick-h{margin-top:6px;padding-top:12px;border-top:1px solid var(--rule)}
+.lang-pick-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:44px;flex:none;justify-content:center;padding:6px 12px;border:0;border-radius:8px;background:none;color:var(--text);font:500 16px/1.25 system-ui,-apple-system,'Segoe UI',sans-serif;text-align:start;cursor:pointer}
 .lang-pick-menu button:hover,.lang-pick-menu button:focus-visible{background:var(--surface-raised);color:var(--front-green);outline:none}
 .lang-pick-menu button[aria-checked="true"]{color:var(--front-green);font-weight:700}
-.lang-pick-menu small{color:var(--text-dim);font-size:12px;font-weight:400}
+.lang-pick-menu small{color:var(--text-dim);font-size:13px;font-weight:400}
 @media (max-width:640px){
   .lang-pick--m{margin-inline-end:auto}
-  .lang-pick--m .lang-pick-btn{min-height:30px;padding:0 8px 0 6px;font:700 10px/1 var(--mono);letter-spacing:.12em}
-  .lang-pick--m .lang-pick-name{display:none}
-  .lang-pick--m .lang-pick-code{display:inline}
   .lang-pick--m .lang-pick-menu{left:0;right:auto}
 }
 /* A story whose translation is not in yet, shown in English. */
@@ -2225,15 +2309,10 @@ a.ask-story{text-decoration:none}
   .title-block h1{font-size:clamp(44px,min(6.4vw,8.4svh),86px)}
 }
 
-/* 4 Dec 2026, tap targets on the phone's top bar (DESIGN.md: 44px). About was 32px tall
-   and the language button 30px. About takes the bar's full height; the language pill
-   keeps its look and gets an invisible 44px hit area. The menu's language and follow
-   links reach 44px too. Ask's button no longer sits on the country names in the strip:
+/* 4 Dec 2026, tap targets on the phone's top bar (DESIGN.md: 44px): the menu's language
+   and follow links reach 44px too. Ask's button no longer sits on the country names in the strip:
    the strip fades out under it. */
 @media (max-width:760px){
-  .mobile-masthead .asj-info--m>summary{min-height:44px}
-  .lang-pick--m .lang-pick-btn{position:relative}
-  .lang-pick--m .lang-pick-btn::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
   .asj-info-menu .asj-langs a{min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
   .asj-info-menu .asj-follow a{min-width:44px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
 }

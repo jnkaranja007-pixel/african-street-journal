@@ -274,6 +274,48 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add();
 }());
 
+/* menu-v3 (24 Dec 2026): the top bar. Computers name the sections (Markets, Week ahead,
+   Countries) beside About; phones have one Menu button with everything, in two groups:
+   what there is to read, and the paper itself. The builders and index.html write this into
+   each page; a page built before then (kept stories from October on) is given it here, and
+   its footer's open country lists are folded by region as the builders now write them. */
+(function () {
+  'use strict';
+  var english = (document.documentElement.getAttribute('lang') || 'en').slice(0, 2) === 'en';
+  function bring() {
+    // Menu first, then the language, in every edition.
+    Array.prototype.forEach.call(document.querySelectorAll('.masthead > .asj-lang + .asj-info'), function (info) {
+      info.parentNode.insertBefore(info, info.previousElementSibling);
+    });
+    if (!english) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.masthead > .asj-info'), function (info) {
+      var menu = info.querySelector('.asj-info-menu'), sum = info.querySelector('summary');
+      if (!menu || !sum || menu.querySelector('.asj-menu-h')) return;
+      Array.prototype.forEach.call(menu.querySelectorAll(':scope > a'), function (a) { if (/^\/(countries|topics|week-ahead|markets|about|contact|corrections|privacy|methods)\/$/.test(a.pathname)) a.remove(); });
+      sum.innerHTML = '<span class="asj-w-m">Menu</span><span class="asj-w-d">About</span>';
+      menu.insertAdjacentHTML('afterbegin', '<p class="asj-menu-h">Read</p><a class="asj-menu-in-bar" href="/markets/">Markets</a><a class="asj-menu-in-bar" href="/week-ahead/">Week ahead</a><a href="/topics/">Topics</a><a href="/countries/">All countries (text only)</a>' +
+        '<p class="asj-menu-h">The paper</p><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a>');
+      var bar = document.createElement('nav');
+      bar.className = 'asj-bar'; bar.setAttribute('aria-label', 'Sections');
+      bar.innerHTML = '<a href="/markets/">Markets</a><a href="/week-ahead/">Week ahead</a><a href="/countries/">Countries</a>';
+      info.parentNode.insertBefore(bar, info);
+      var lang = info.parentNode.querySelector('.asj-lang');
+      if (lang) info.parentNode.insertBefore(lang, info.nextSibling);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.site-foot .foot-regions > div'), function (div) {
+      var h = div.querySelector('h2'), links = div.querySelectorAll('a');
+      if (!h || !links.length) return;
+      var d = document.createElement('details'), s = document.createElement('summary'), n = document.createElement('small'), list = document.createElement('div');
+      s.textContent = h.textContent + ' '; n.textContent = links.length; s.appendChild(n);
+      list.className = 'foot-list';
+      Array.prototype.forEach.call(links, function (a) { list.appendChild(a); });
+      d.appendChild(s); d.appendChild(list);
+      div.parentNode.replaceChild(d, div);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bring); else bring();
+}());
+
 /* menu-v2 (19 Nov 2026): the About menu as a compact panel, the same on every page.
    The site links sit in two columns, "Report a problem" and the theme switch share a
    row, and the paper's accounts are one row of icons. Sentence case throughout, and
@@ -303,9 +345,12 @@
   var GREEN = 'var(--c-66bb6a,var(--green-bright,#66bb6a))';
   var SANS = "system-ui,-apple-system,'Segoe UI',sans-serif";
   var CSS =
-    '.asj-info .asj-info-menu{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 4px;width:min(320px,calc(100vw - 24px));min-width:0!important;max-height:calc(100vh - 96px);overflow:auto;padding:8px!important;border-radius:12px!important;text-transform:none!important}' +
+    '.asj-info .asj-info-menu{display:grid!important;grid-template-columns:1fr 1fr;gap:2px 4px;width:min(320px,calc(100vw - 24px));min-width:0!important;max-height:calc(100vh - 96px);overflow:hidden auto;padding:8px!important;border-radius:12px!important;text-transform:none!important}' +
     '.asj-info .asj-info-menu>a,.asj-info .asj-info-menu>a:visited,.asj-info .asj-info-menu>.asj-theme{display:flex!important;align-items:center;min-height:44px;margin:0!important;padding:0 10px!important;border:0!important;border-radius:8px;background:none;color:' + INK + '!important;font:500 15px/1.25 ' + SANS + '!important;letter-spacing:0!important;text-transform:none!important;white-space:normal!important;text-align:left;width:auto!important;cursor:pointer}' +
     '.asj-info .asj-info-menu>a:hover,.asj-info .asj-info-menu>a:focus-visible,.asj-info .asj-info-menu>.asj-theme:hover,.asj-info .asj-info-menu>.asj-theme:focus-visible{background:' + HOVER_BG + '!important;color:' + GREEN + '!important;outline:none}' +
+    '.asj-info .asj-info-menu>.asj-menu-h{grid-column:1 / -1;margin:8px 10px 0!important;padding:0!important;color:' + MUTED + ';font:600 13px/1.3 ' + SANS + ';letter-spacing:0;text-transform:none;max-width:none}' +
+    '.asj-info .asj-info-menu>a+.asj-menu-h{margin-top:6px!important;padding-top:12px!important;border-top:1px solid ' + RULE + '}' +
+    '.asj-w-d{display:none}@media (min-width:800px){.asj-w-m,.asj-info .asj-info-menu>.asj-menu-in-bar{display:none!important}.asj-w-d{display:inline}}' +
     '.asj-info .asj-info-menu>.asj-report{grid-column:1;position:relative;margin-top:9px!important;color:' + MUTED + '!important;font-size:14px!important}' +
     '.asj-info .asj-info-menu>.asj-theme{grid-column:2;margin-top:9px!important;color:' + MUTED + '!important;font-size:14px!important}' +
     '.asj-info .asj-info-menu>.asj-report::before{content:"";position:absolute;left:0;right:-200%;top:-6px;border-top:1px solid ' + RULE + '}' +
@@ -316,8 +361,8 @@
     '.asj-info .asj-info-menu .asj-follow svg{width:19px;height:19px;fill:currentColor}' +
     // Tap targets of at least 44px (audit, 15 Dec 2026), without moving anything: the
     // padding grows the tappable box and the negative margin gives the space back.
-    '.masthead>a.brand-lockup{padding-top:12px;padding-bottom:12px;margin-top:-12px;margin-bottom:-12px}' +
-    '.masthead .asj-info>summary{min-height:44px;margin-top:-6px;margin-bottom:-6px}' +
+    '.masthead>a.brand-lockup{padding-top:15px;padding-bottom:15px;margin-top:-15px;margin-bottom:-15px}' +
+    '.masthead .asj-info>summary{min-height:44px}' +
     'footer .follow a{display:inline-block;padding:13px 8px;margin:-13px -8px}' +
     'p>a.open{display:inline-flex;align-items:center;min-height:44px;margin:6px 0 0!important}' +
     // A keyboard reader always sees where they are (night-shift report, 16 Dec 2026):
@@ -355,7 +400,7 @@
 // Language editions (v149), each built by scripts/build-lang-pages.ps1 under its own
 // folder with the English page's address: French, Portuguese, Swahili and Arabic carry
 // the whole edition; Amharic, Hausa, Somali and isiZulu carry their regions' stories.
-// - One place to change language (7 Dec 2026): the globe button in the masthead, written
+// - One place to change language (7 Dec 2026): the language button in the masthead, written
 //   into each page by the builders (scripts/lang-menu.ps1) and drawn by app.js on the
 //   front page. A page built before then gets the same button here, linking to this
 //   story's or country's twin when the page names one (hreflang), otherwise to that
@@ -452,7 +497,7 @@
     var st = document.createElement('style'); st.id = 'asj-langs-style'; st.textContent = CSS;
     (document.head || document.documentElement).appendChild(st);
   }
-  // The globe button on a page built before scripts/lang-menu.ps1 wrote it into the HTML
+  // The language button on a page built before scripts/lang-menu.ps1 wrote it into the HTML
   // (the same markup, styled by static-pages.css), and the old language links removed.
   function regionName(code) {
     try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code.toUpperCase()) || code.toUpperCase(); } catch (e) { return code.toUpperCase(); }
@@ -468,12 +513,14 @@
     var d = document.createElement('details'); d.className = 'asj-lang';
     var s = document.createElement('summary');
     s.setAttribute('aria-label', (lang === 'en' ? 'Language' : W.languages) + ': ' + curName);
-    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>' +
-      '<span class="asj-lang-name"></span><span class="asj-lang-code" aria-hidden="true"></span>';
+    s.innerHTML = '<span class="asj-lang-name"></span>';
     s.querySelector('.asj-lang-name').textContent = curName;
-    s.querySelector('.asj-lang-code').textContent = lang.toUpperCase();
     var menu = document.createElement('div'); menu.className = 'asj-lang-menu';
+    var regionalYet = false;
+    function heading(text) { var h = document.createElement('p'); h.className = 'asj-lang-h'; h.textContent = text; menu.appendChild(h); }
+    heading(W['All of Africa'] || 'All of Africa');
     [{ code: 'en', name: 'English', dir: 'ltr' }].concat(EDITIONS).forEach(function (e) {
+      if (e.regional && !regionalYet) { regionalYet = true; heading(W['Regional news'] || 'Regional news'); }
       var a = document.createElement('a');
       a.lang = e.code; a.hreflang = e.code; a.setAttribute('data-lang', e.code);
       if (e.code === lang) { a.href = location.pathname; a.setAttribute('aria-current', 'true'); } else a.href = target(e);
@@ -482,7 +529,7 @@
       menu.appendChild(a);
     });
     d.appendChild(s); d.appendChild(menu);
-    info.parentNode.insertBefore(d, info);
+    info.parentNode.insertBefore(d, info.nextSibling);
   }
   // The "read it in Swahili" line goes under the opening paragraph, not the byline: on a
   // phone the byline is already low, and a line above the story pushed the opening

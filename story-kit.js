@@ -409,7 +409,7 @@
 
   /* ── Styles: the kit carries its own, reading the page's colours where it has them ── */
   var CSS = [
-    '.asj-kit,.asj-listen,.asj-kit-share-label{--k-ink:var(--text,var(--c-e8e6e3,#e8e6e3));--k-muted:var(--text-muted,var(--c-a8a39d,#a8a39d));--k-dim:var(--text-dim,var(--c-8a847b,#8a847b));--k-rule:var(--rule,var(--c-2a2a2a,#2a2a2a));--k-surface:var(--surface,var(--c-181818,#1a1a1a));--k-accent:var(--green-bright,var(--c-66bb6a,#66bb6a));--k-hi:var(--front-green,#439447);--k-cta:var(--kit-cta,#2e7d32);--k-land:var(--kit-land,#2c322d);--k-sea:var(--kit-sea,#151816);--k-map-ink:#f2f0ed;--k-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);--k-serif:var(--serif,"Playfair Display","Playfair",Georgia,serif);box-sizing:border-box}',
+    '.asj-kit,.asj-listen{--k-ink:var(--text,var(--c-e8e6e3,#e8e6e3));--k-muted:var(--text-muted,var(--c-a8a39d,#a8a39d));--k-dim:var(--text-dim,var(--c-8a847b,#8a847b));--k-rule:var(--rule,var(--c-2a2a2a,#2a2a2a));--k-surface:var(--surface,var(--c-181818,#1a1a1a));--k-accent:var(--green-bright,var(--c-66bb6a,#66bb6a));--k-hi:var(--front-green,#439447);--k-cta:var(--kit-cta,#2e7d32);--k-land:var(--kit-land,#2c322d);--k-sea:var(--kit-sea,#151816);--k-map-ink:#f2f0ed;--k-mono:var(--mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);--k-serif:var(--serif,"Playfair Display","Playfair",Georgia,serif);box-sizing:border-box}',
     '.asj-kit *{box-sizing:border-box}',
     '.asj-kit[hidden]{display:none!important}',
     '.asj-kit-visual{display:flex;gap:18px;align-items:center;margin:22px 0 8px;padding:14px;border:1px solid var(--k-rule);background:var(--k-surface);text-align:left}',
@@ -425,7 +425,7 @@
     '.asj-kit .k-ring{fill:none;stroke:var(--k-map-ink);stroke-width:1}',
     '.asj-kit .k-txt{font:600 9.5px/1 system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--k-map-ink);paint-order:stroke;stroke:var(--k-sea);stroke-width:2.6px;stroke-linejoin:round}',
     '.asj-kit-stats{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:14px}',
-    '.asj-kit-label,.asj-kit-signal small,.asj-kit-where small,.asj-kit-figs small{display:block;margin:0 0 5px;font:500 11px/1.3 var(--k-mono);letter-spacing:.03em;text-transform:uppercase;color:var(--k-hi)}',
+    '.asj-kit-label,.asj-kit-signal small,.asj-kit-where small{display:block;margin:0 0 5px;font:500 11px/1.3 var(--k-mono);letter-spacing:.03em;text-transform:uppercase;color:var(--k-hi)}',
     '.asj-kit-big b{display:block;font:700 clamp(32px,8vw,54px)/1 var(--k-serif);letter-spacing:0;color:var(--k-ink);overflow-wrap:anywhere}',
     '.asj-kit-big span{display:block;margin-top:7px;font-size:14px;line-height:1.35;color:var(--k-muted)}',
     '.asj-kit-signal{display:block;padding-top:12px;border-top:1px solid var(--k-rule);text-decoration:none!important;color:inherit!important}',
@@ -434,39 +434,21 @@
     '.asj-kit-signal span,.asj-kit-where span{display:block;margin-top:5px;font-size:13px;line-height:1.4;color:var(--k-dim)}',
     '.asj-kit-signal em{font-style:normal;white-space:nowrap;color:var(--k-accent)}',
     '.asj-kit-signal:hover b,.asj-kit-signal:focus-visible b{color:var(--k-accent)}',
-    '.asj-kit-signal:focus-visible,.asj-kit-figs a:focus-visible,.asj-kit-cta:focus-visible,.asj-kit-follow button:focus-visible{outline:2px solid var(--k-accent);outline-offset:3px}',
-    '.asj-kit-land{margin:30px 0 10px;text-align:left}',
-    '.asj-kit-follow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 0;border-top:2px solid var(--k-hi);border-bottom:1px solid var(--k-rule)}',
-    '.asj-kit-follow button{min-height:44px;padding:0 16px;border:1px solid var(--k-hi);border-radius:0;background:transparent;color:var(--k-accent);font:600 14px/1 inherit;font-family:inherit;cursor:pointer}',
-    '.asj-kit-follow button[aria-pressed="true"]{background:var(--k-cta);border-color:var(--k-cta);color:#fff}',
-    '.asj-kit-follow span{flex:1;min-width:190px;font-size:14px;line-height:1.4;color:var(--k-muted)}',
-    // What a reader can do next, once they have finished (Dec 2026): the WhatsApp channel,
-    // where most of the paper's readers are, and a question to the desk about this story.
-    // Each is a full-width 52px target; the footer's text links were 17px tall.
-    '.asj-kit-next{display:grid;gap:10px;margin:16px 0 4px}',
-    '.asj-kit-next a{display:flex;align-items:center;gap:14px;min-height:52px;padding:12px 16px;border:1px solid var(--k-rule);text-decoration:none!important;color:var(--k-ink)!important}',
-    '.asj-kit-next a.asj-kit-wa{background:#1f7a46;border-color:#1f7a46;color:#fff!important}',
-    '.asj-kit-next svg{flex:0 0 24px;width:24px;height:24px;fill:currentColor}',
-    '.asj-kit-next b{display:block;font-weight:650;font-size:16px;line-height:1.25}',
-    '.asj-kit-next small{display:block;margin-top:2px;font-size:13px;line-height:1.35;opacity:.82}',
-    '.asj-kit-next a:hover,.asj-kit-next a:focus-visible{outline:2px solid var(--k-accent);outline-offset:2px}',
-    '.asj-kit-figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--k-rule)}',
-    '.asj-kit-figs a{display:block;padding:14px 10px 14px 0;text-decoration:none!important;color:inherit!important}',
-    '.asj-kit-figs a+a{padding-left:12px;border-left:1px solid var(--k-rule)}',
-    '.asj-kit-figs b{display:block;font:700 24px/1.1 var(--k-serif);color:var(--k-ink)}',
-    '.asj-kit-figs span{display:block;margin-top:4px;font-size:12px;line-height:1.35;color:var(--k-dim)}',
-    '.asj-kit-figs a:hover b{color:var(--k-accent)}',
-    '.asj-kit-figs-more{display:flex;align-items:center;min-height:44px;padding:0;font-size:13px;color:var(--k-dim)}',
-    '.asj-kit-earlier{margin-top:24px}',
+    '.asj-kit-signal:focus-visible,.asj-kit-land button:focus-visible,.asj-kit-land a:focus-visible{outline:2px solid var(--k-accent);outline-offset:3px}',
+    // One box, last on the page (24 Dec 2026): follow the country, and the WhatsApp channel
+    // where most of the paper's readers are. It was four boxes, above the next story.
+    '.asj-kit-land{margin:30px 0 10px;padding:18px;border:1px solid var(--k-rule);border-radius:12px;background:var(--k-surface);text-align:left}',
+    '.asj-kit-land h2{margin:0;font:700 21px/1.25 var(--k-serif)!important;letter-spacing:0;text-transform:none;color:var(--k-ink)}',
+    '.asj-kit-land .asj-kit-note{margin:6px 0 14px;max-width:none;font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--k-muted)}',
+    '.asj-kit-acts{display:flex;flex-wrap:wrap;gap:8px}',
+    '.asj-kit-acts button,.asj-kit-acts a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 16px;border:1px solid var(--k-rule);border-radius:8px;background:none;color:var(--k-ink)!important;font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;text-decoration:none!important;cursor:pointer}',
+    '.asj-kit-acts button{background:#1f7a46;border-color:#1f7a46;color:#fff!important}',
+    '.asj-kit-acts button[aria-pressed="true"]{background:none;border-color:var(--k-hi);color:var(--k-accent)!important}',
+    '.asj-kit-acts button:hover,.asj-kit-acts a:hover{border-color:var(--k-accent)}',
+    '.asj-kit-land .asj-kit-ask{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:var(--k-accent);font:500 15px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none}',
     '.asj-kit-earlier ul{list-style:none;margin:0;padding:0}',
-    '.asj-kit-earlier li{margin:0;padding:11px 0;border-bottom:1px solid var(--k-rule)}',
-    '.asj-kit-earlier a{display:block;font-weight:600;font-size:16px;line-height:1.35;text-decoration:none!important;color:var(--k-ink)!important}',
-    '.asj-kit-earlier a:hover{color:var(--k-accent)!important}',
-    '.asj-kit-earlier time{display:block;margin-bottom:3px;font:500 11px/1.3 var(--k-mono);letter-spacing:.03em;text-transform:uppercase;color:var(--k-dim)}',
-    '.asj-kit-cta{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:26px 0 0;padding:16px 18px;background:var(--k-cta);color:#fff!important;text-decoration:none!important}',
-    '.asj-kit-cta b{display:block;font:700 21px/1.2 var(--k-serif)}',
-    '.asj-kit-cta span{display:block;margin-top:3px;font-size:13.5px;line-height:1.35;color:#fff}',
-    '.asj-kit-cta i{font-style:normal;font-size:24px;line-height:1}',
+    '.asj-kit-earlier li{margin:0;padding:0;border-bottom:1px solid var(--k-rule)}',
+    '.asj-kit-earlier time{display:block;font:500 13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--k-dim)}',
     '.asj-listen{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}',
     '.asj-listen[hidden],.asj-listen [hidden]{display:none!important}',
     '.asj-listen button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border:1px solid var(--k-rule);border-radius:999px;background:var(--k-surface);color:var(--k-ink);font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}',
@@ -482,8 +464,7 @@
     '.story-head .meta.asj-meta-listen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}',
     '.story-head .meta.asj-meta-listen .asj-listen{margin:0}',
     '@media (max-width:560px){.asj-story-page .wrap{padding-top:22px!important}.asj-story-page .masthead{padding-bottom:14px!important}.story-head h1{margin-top:8px!important}.story-head .dek{margin-bottom:10px!important}.story-head .byline{margin-bottom:0!important}body .story-head{padding-bottom:14px!important;margin-bottom:16px!important}}',
-    '.asj-kit-share-label{margin:28px 0 8px;font:600 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--k-muted)}',
-    '@media (max-width:520px){.asj-kit-visual{gap:12px;padding:10px;align-items:flex-start}.asj-kit-map{flex-basis:112px}.asj-kit-map svg{width:112px;height:112px}.asj-kit-signal b,.asj-kit-where b{font-size:22px}.asj-kit-figs b{font-size:20px}}'
+    '@media (max-width:520px){.asj-kit-visual{gap:12px;padding:10px;align-items:flex-start}.asj-kit-map{flex-basis:112px}.asj-kit-map svg{width:112px;height:112px}.asj-kit-signal b,.asj-kit-where b{font-size:22px}}'
   ].join('\n');
   function ensureCss() {
     if (document.getElementById('asj-kit-css')) return;
@@ -773,19 +754,43 @@
       .sort(function (a, b) { return b.score - a.score || a.i - b.i; })
       .slice(0, 3).map(function (x) { return x.e; });
   }
-  // The WhatsApp channel's address is the one in the page's own footer (data/social-config.js
-  // at build time), so there is one place to change it. English pages only: the language
-  // editions carry their own words.
-  var WA_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.2A9.7 9.7 0 0 0 3.6 16.8L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .1-1.2c0-.1-.2-.2-.4-.3z"/></svg>';
-  function nextSteps(home, headline) {
-    if (!/^en/i.test(document.documentElement.lang || 'en')) return '';
-    var wa = document.querySelector('footer a[href^="https://whatsapp.com/channel/"]');
-    var ask = home + '?ask=' + encodeURIComponent(String(headline || '').trim().slice(0, 200));
-    return '<div class="asj-kit-next">' +
-      (wa ? '<a class="asj-kit-wa" href="' + esc(wa.href) + '" rel="noopener">' + WA_ICON + '<span><b>Get Africa’s news on WhatsApp</b><small>Follow our channel. It is free, and we never see your number.</small></span></a>' : '') +
-      (headline ? '<a class="asj-kit-ask" href="' + esc(ask) + '"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm.1 15.6a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4zm1.6-5.4c-.8.5-1 .8-1 1.5v.4h-1.9v-.5c0-1.3.4-1.9 1.4-2.6.8-.5 1.1-.9 1.1-1.5 0-.7-.5-1.2-1.4-1.2s-1.5.5-1.6 1.4H8.4c.1-2 1.5-3.2 3.6-3.2 2.1 0 3.4 1.1 3.4 2.8 0 1.2-.6 2-1.7 2.9z"/></svg><span><b>Ask the desk about this story</b><small>A short AI answer from our reporting, with every source linked.</small></span></a>' : '') +
-      '</div>';
+  // The one Follow box under a story. The WhatsApp channel's address is the one in the
+  // page's own footer (data/social-config.js at build time); the app, which has no footer,
+  // uses the address info-panel.js has.
+  // o: { cc, country, home, headline, english, on(), toggle() }. The app passes on/toggle
+  // so its own list of followed countries stays in step; a static page keeps the list here.
+  function mountFollow(host, o) {
+    if (!host || !o || !o.cc) return;
+    ensureCss();
+    var name = o.country || 'this country';
+    var on = o.on || function () { return watchlist().indexOf(o.cc) >= 0; };
+    var toggle = o.toggle || function () {
+      var list = watchlist(), at = list.indexOf(o.cc);
+      if (at >= 0) list.splice(at, 1); else list.push(o.cc);
+      try { localStorage.setItem(WATCH_KEY, JSON.stringify(list)); } catch (e) {}
+    };
+    var ask = o.english && o.headline ? (o.home || '/') + '?ask=' + encodeURIComponent(String(o.headline).trim().slice(0, 200)) : '';
+    var foot = document.querySelector('footer a[href^="https://whatsapp.com/channel/"]');
+    host.className = 'asj-kit asj-kit-land';
+    host.hidden = false;
+    host.innerHTML = '<h2></h2><p class="asj-kit-note"></p><div class="asj-kit-acts"><button type="button" aria-pressed="false"></button>' +
+      '<a href="' + esc(foot ? foot.href : WA_CHANNEL) + '" target="_blank" rel="noopener">WhatsApp channel</a></div>' +
+      (ask ? '<a class="asj-kit-ask" href="' + esc(ask) + '">Ask the desk about this story →</a>' : '');
+    host.querySelector('h2').textContent = 'Follow ' + name;
+    host.setAttribute('aria-label', 'Follow ' + name);
+    var button = host.querySelector('button'), note = host.querySelector('.asj-kit-note');
+    var paint = function () {
+      var is = on();
+      button.setAttribute('aria-pressed', is ? 'true' : 'false');
+      button.textContent = is ? 'Following ' + name + ' ✓' : '+ Follow ' + name;
+      note.textContent = is
+        ? name + ' now leads your front page on this device. Tap again to unfollow.'
+        : 'Put ' + name + '’s stories at the top of your front page. No account or email needed.';
+    };
+    button.addEventListener('click', function () { toggle(); paint(); });
+    paint();
   }
+  var WA_CHANNEL = 'https://whatsapp.com/channel/0029Vb9FDpiCRs1xMjnqBy3Q';
   // Runs fn once el reaches the screen, or has been scrolled past (16 Dec 2026). The map
   // card, the country figures and "Earlier on this story" all sit after the story, so a
   // reader who leaves after the opening paragraphs never fetches the locator outline
@@ -833,11 +838,35 @@
     var home = new URL('.', BASE).href;
     var link = function (tab) { return home + '#/' + cc + '/' + tab; };
 
-    // The story first (12 Nov 2026). The share buttons and this map card sat between the
-    // byline and the first paragraph, which put the opening sentence below a phone's first
-    // screen. Both now follow the story, before its sources. Pages built since carry the
-    // share row there already; older ones are moved here.
-    var after = article.querySelector('.share-after') || article.querySelector('.section-label') || null;
+    // The page's order (24 Dec 2026): the story, why it matters, this map card, the sources,
+    // one row to share, more news, and the Follow box last. Pages built since are written
+    // that way; an older kept page is put in the same order here, before its first paint
+    // below the fold.
+    var kids = function (sel) { return Array.prototype.filter.call(article.children, function (el) { return el.matches(sel); }); };
+    var related = document.querySelector('nav.related');
+    var srcBox = kids('.src')[0] || null;
+    var srcHead = srcBox && srcBox.previousElementSibling && srcBox.previousElementSibling.matches('h2.section-label') ? srcBox.previousElementSibling : null;
+    var shareRow = kids('.share-after')[0] || null;
+    var headShare = head && head.querySelector('.share');
+    if (headShare) {
+      shareRow = document.createElement('div'); shareRow.className = 'share-after';
+      shareRow.appendChild(headShare); article.appendChild(shareRow);
+    }
+    if (shareRow) {
+      if (srcBox && (shareRow.compareDocumentPosition(srcBox) & 4)) {
+        if (srcHead) article.insertBefore(srcHead, shareRow);
+        article.insertBefore(srcBox, shareRow);
+      }
+      Array.prototype.forEach.call(shareRow.querySelectorAll('.share-label,.share a:not(.share-wa)'), function (el) { el.remove(); });
+    }
+    var thread = kids('.thread')[0];
+    if (thread && related) related.insertBefore(thread, related.firstChild);
+    if (related) {
+      var lists = related.querySelectorAll(':scope > ul');
+      if (lists[0]) Array.prototype.slice.call(lists[0].children, 3).forEach(function (li) { li.remove(); });
+      if (lists[1] && lists[0].children.length >= 3) { var lh = lists[1].previousElementSibling; if (lh && lh.matches('h2')) lh.remove(); lists[1].remove(); }
+    }
+    var after = srcHead || srcBox || shareRow;
     var place = function (el) { if (after && after.parentNode === article) article.insertBefore(el, after); else article.appendChild(el); };
     if (head) {
       var visual = document.createElement('aside');
@@ -847,14 +876,6 @@
       whenNear(paraEls[paraEls.length - 1] || after, function () {
         mountVisual(visual, { cc: cc, country: country, headline: headline, dek: dek, paragraphs: paragraphs, topic: topic, link: link });
       });
-      var oldShare = head.querySelector('.share');
-      if (oldShare) {
-        var label = document.createElement('p');
-        label.className = 'asj-kit-share-label';
-        label.textContent = 'Share this story';
-        place(label);
-        place(oldShare);
-      }
       // A byline that named one outlet when the story cites several (pages built before
       // 12 Nov 2026): name them all, from the sources list under the story.
       var byline = head.querySelector('.byline');
@@ -884,58 +905,21 @@
     }
 
     var land = document.createElement('section');
-    land.className = 'asj-kit asj-kit-land';
-    land.setAttribute('aria-label', 'More from The African Street Journal');
-    var name = country || 'this country';
-    land.innerHTML =
-      '<div class="asj-kit-follow"><button type="button" aria-pressed="false"></button><span></span></div>' +
-      nextSteps(home, headline) +
-      '<div class="asj-kit-figs" hidden></div>' +
-      '<div class="asj-kit-earlier" hidden></div>' +
-      '<a class="asj-kit-cta" href="' + esc(home) + '"><div><b>Read today’s edition</b><span>All 55 countries on one front page, every source named and linked.</span></div><i aria-hidden="true">→</i></a>';
-    article.parentNode.insertBefore(land, article.nextSibling);
+    (related || article).parentNode.insertBefore(land, (related || article).nextSibling);
+    mountFollow(land, { cc: cc, country: country, home: home, headline: headline, english: /^en/i.test(document.documentElement.lang || 'en') });
 
-    var button = land.querySelector('.asj-kit-follow button'), note = land.querySelector('.asj-kit-follow span');
-    var paint = function () {
-      var on = watchlist().indexOf(cc) >= 0;
-      button.setAttribute('aria-pressed', on ? 'true' : 'false');
-      button.textContent = on ? 'Following ' + name + ' ✓' : '+ Follow ' + name;
-      note.textContent = on
-        ? name + ' now leads your front page on this device. Tap again to unfollow.'
-        : 'Put ' + name + '’s stories at the top of your front page. No account or email needed.';
-    };
-    button.addEventListener('click', function () {
-      var list = watchlist(), at = list.indexOf(cc);
-      if (at >= 0) list.splice(at, 1); else list.push(cc);
-      try { localStorage.setItem(WATCH_KEY, JSON.stringify(list)); } catch (e) {}
-      paint();
-    });
-    paint();
-
-    whenNear(land, function () { ensureFacts(cc).then(function (f) {
-      var cells = [];
-      ['growth', 'inflation', 'unemployment', 'electricity', 'internet', 'extDebt'].forEach(function (key) {
-        var e = wbFact(f, key), def = FACTS[key];
-        if (!e || cells.length >= 3) return;
-        cells.push('<a href="' + esc(link(def.tab)) + '"><small>' + esc(def.label) + '</small><b>' + esc(fmtFact(def.fmt, e.v)) + '</b><span>' + esc(def.sub + (e.y ? ', ' + e.y : '')) + '</span></a>');
-      });
-      if (cells.length < 2) return;
-      var figs = land.querySelector('.asj-kit-figs');
-      figs.innerHTML = cells.join('');
-      figs.style.gridTemplateColumns = 'repeat(' + cells.length + ',minmax(0,1fr))';
-      figs.hidden = false;
-      figs.insertAdjacentHTML('afterend', '<a class="asj-kit-figs-more" href="' + esc(home + '#/' + cc) + '">' + esc(name) + ' in full: map, prices, markets →</a>');
-    }); });
-
-    whenNear(land, function () { getJson(BASE + 'data/earlier/' + cc + '.json').then(function (list) {
-      var hits = earlierOnThis(list, headline, dek, country, location.pathname);
+    // Earlier on this story, for a page with no "Related coverage" of its own.
+    if (related && !related.querySelector('.thread')) whenNear(related, function () { getJson(BASE + 'data/earlier/' + cc + '.json').then(function (list) {
+      var shown = Array.prototype.map.call(related.querySelectorAll('li a'), function (a) { return a.pathname; });
+      var hits = earlierOnThis(list, headline, dek, country, location.pathname).filter(function (e) { return shown.indexOf(e.u) < 0; });
       if (!hits.length) return;
-      var box = land.querySelector('.asj-kit-earlier');
+      var box = document.createElement('div');
+      box.className = 'asj-kit asj-kit-earlier';
       box.innerHTML = '<h2 class="section-label">Earlier on this story</h2><ul>' + hits.map(function (e) {
         var day = dayLabel(e.d);
-        return '<li>' + (day ? '<time datetime="' + esc(e.d) + '">' + esc(day) + '</time>' : '') + '<a href="' + esc(e.u) + '">' + esc(e.h) + '</a></li>';
+        return '<li><a href="' + esc(e.u) + '">' + (day ? '<time datetime="' + esc(e.d) + '">' + esc(day) + '</time>' : '') + esc(e.h) + '</a></li>';
       }).join('') + '</ul>';
-      box.hidden = false;
+      related.insertBefore(box, related.querySelector(':scope > p'));
     }).catch(function () {}); });
   }
 
@@ -948,6 +932,7 @@
     bigNumber: bigNumber,
     findPlace: findPlace,
     earlierOnThis: earlierOnThis,
+    mountFollow: mountFollow,
     initStaticStory: initStaticStory
   };
 

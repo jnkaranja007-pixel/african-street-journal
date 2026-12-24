@@ -47,6 +47,10 @@
   if (lang === 'en') btn.title = 'A tall picture of this story, for WhatsApp Status';
   var wa = bar.querySelector('.share-wa');
   bar.insertBefore(btn, wa ? wa.nextSibling : bar.firstChild);
+  // One row on a phone (24 Dec 2026): WhatsApp, this and Copy link. The phone's share
+  // sheet and the X and Telegram links made it two or three.
+  var more = bar.querySelector('.share-native');
+  if (more) more.style.display = 'none';
 
   function text(el) { return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
   // The story's share card (its own, or its country's). Same origin, so the canvas can be
@@ -231,10 +235,23 @@
    kit (locator map, the figure from Signals, follow button, earlier stories). The
    number below is the kit's version; raise it when story-kit.js changes. */
 (function () {
-  if (window.ASJ_STORY_KIT || !document.querySelector('article.story')) return;
+  // A translated story's page carries no kit. One built before 24 Dec 2026 is put in the
+  // order the builder now writes: sources, one row to share, the translation question.
+  var story = document.querySelector('article.story');
+  if (window.ASJ_STORY_KIT && story) {
+    var row = story.querySelector('.share-after'), src = story.querySelector('.src'), ask = story.querySelector('.asj-fb');
+    if (row && src && (row.compareDocumentPosition(src) & 4)) {
+      var head = src.previousElementSibling;
+      if (head && head.matches('h2.section-label')) story.insertBefore(head, row);
+      story.insertBefore(src, row);
+      Array.prototype.forEach.call(row.querySelectorAll('.share-label,.share a:not(.share-wa)'), function (el) { el.remove(); });
+      if (ask) story.insertBefore(ask, row.nextSibling);
+    }
+  }
+  if (window.ASJ_STORY_KIT || !story) return;
   var me = document.currentScript, src = (me && me.src) || '';
   var s = document.createElement('script');
-  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=179';
+  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=180';
   s.async = true;
   document.head.appendChild(s);
 }());

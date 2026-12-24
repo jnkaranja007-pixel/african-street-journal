@@ -67,7 +67,7 @@ Two themes, light by default (since 11 Nov 2026). Colours are CSS variables on `
 ## Spacing and touch
 
 - Every link or button a reader taps is at least 44px tall, and a main action is 48px or
-  more (the WhatsApp and Ask buttons at the end of a story are 52px). Text links inside a
+  more (Follow and the WhatsApp channel at the end of a story). Text links inside a
   sentence are the exception.
 - A page has a 20px side margin on phones and never scrolls sideways.
 - One main action per block. Say what is behind it ("Ask the desk about this story", not
@@ -76,7 +76,8 @@ Two themes, light by default (since 11 Nov 2026). Colours are CSS variables on `
 ## Motion
 
 - Motion explains something: the map assembling, the lead country breathing three times,
-  Ask's steps ticking off as the desk works, market movers counting up to their figure.
+  Ask's steps ticking off as the desk works. A figure never counts up: until it stops it is
+  a wrong number (market movers did, until 24 Dec 2026).
 - It always stops: no endless loops except the city strip, which pauses on touch. The
   phone's top-stories card moves on by itself for one round, then rests on the first
   story; any touch or keyboard focus stops it at once.
@@ -97,18 +98,44 @@ Two themes, light by default (since 11 Nov 2026). Colours are CSS variables on `
 ## The footer
 
 Every generated page ends with the same footer (`$footerHtml` in the builder): the name set
-large, the promise, follow buttons (WhatsApp first), the 55 countries by region, and the
-pages about the paper. The WhatsApp button at the end of a story reads its address from
-that footer.
+large, the promise, follow buttons (WhatsApp first), the 55 countries folded into five
+regions, and the pages about the paper. The countries are listed there and nowhere else on
+the page. The WhatsApp button at the end of a story reads its address from that footer.
+
+## The top bar
+
+The same on every page (24 Dec 2026): the name, then the sections, then the language. From
+800px the sections are named in the bar (Markets, Week ahead, Countries) beside About; on a
+phone one button, "Menu", holds everything in two groups: "Read" (Markets, Week ahead,
+Topics, All countries) and "The paper" (About, Contact, Corrections, Privacy, then the
+paper's accounts). No icons without words, and one text size and baseline across the bar.
+On narrow phones the name shrinks so that Menu and the longest language name still fit at
+320px. `info-panel.js` gives pages built before then the same bar.
+
+## The story page and the country page
+
+A story reads in one order wherever it is opened (24 Dec 2026): headline, standfirst,
+byline naming every outlet, the text, Why it matters, the map card, Sources, one row to
+share (WhatsApp, Copy link, and the phone's own share or status picture), Related coverage,
+three more stories from the country, and last one box to follow it. Nothing that asks the
+reader for something stands between the story and the next one.
+
+There is one design for each, in two places: the story's own page (`article.story` in
+`static-pages.css`) and the story screen in the app (`.story-reader-*` in `styles.css`);
+the country's page (`.cc-head`, `.cc-tabs`, `.cc-row`) and the country in the app
+(`.cv-*`). Change the two together. `story-kit.js` and `share.js` put older kept pages in
+the same order.
 
 ## Changing language
 
-There is one place to change language on every page: the globe button in the masthead,
-just before About. On the front page app.js draws it and switches the page in place; on
-every other page the builders write it into the HTML (`scripts/lang-menu.ps1`), so it
-works with no script, and each language links to this page's translation when there is
-one. On a phone it shows the language code ("EN", "SW"). Do not add language links to
-the About menu or the footer again; the owner asked for a single place (Dec 2026). A
+There is one place to change language on every page: the button in the masthead, last in
+the bar, which says the language by name ("English", "Kiswahili") at every width, with no
+globe and no code (24 Dec 2026). Its list has two groups: the editions that cover all of
+Africa, and those that carry their region's news, with the countries they cover. On the
+front page app.js draws it and switches the page in place; on every other page the
+builders write it into the HTML (`scripts/lang-menu.ps1`), so it works with no script, and
+each language links to this page's translation when there is one. Do not add language links
+to the menu or the footer again; the owner asked for a single place (Dec 2026). A
 story's own "Soma kwa Kiswahili" line under its opening is an offer of that story, not a
 second switcher, and stays.
 
@@ -179,4 +206,10 @@ central bank decisions, budgets, court dates, deadlines (`scripts/week-ahead.ps1
 Every line is a sentence from one of our stories of the last 30 days and links it, so
 every date has a named source; we add no dates of our own. The end of a range ("runs
 until 10 December") is left out, a bare weekday counts only in a line that plainly looks
-ahead, and a story that a later report says was postponed or called off drops off.
+ahead, and a story that a later report says was postponed or called off drops off. So does a
+date in another century ("24 December 1986") or the date of the report itself.
+
+The page opens on one day, with a button for each day and a list of countries to choose from
+(24 Dec 2026; it was 27 phone screens of every day at once). Each entry leads with the line
+that says what is coming, and names the story it is from underneath. Without a script every
+day shows and the buttons jump to it.
