@@ -4,6 +4,8 @@ name: Photo library
 # has a picture (owner, 24 Dec 2026). Once a day, away from the edition: 09:20 UTC, after
 # Google's free allowance starts again at 08:00. The model that looks at the photos (Gemma)
 # is used by nothing else here. It costs nothing, and the edition never waits for it.
+# The countries are shared out over five jobs side by side: the free model is slow.
+# Then any story of today's edition that the night run left without a picture gets one.
 on:
   schedule:
     - cron: '20 9 * * *'
@@ -20,7 +22,7 @@ on:
   # Building it for the first time, on its own branch.
   push:
     branches: ['feature/picture-every-story']
-    paths: ['scripts/build-photo-library.ps1', '.github/workflows/photo-library.yml']
+    paths: ['.github/workflows/photo-library.yml']
 
 permissions:
   contents: write
@@ -30,12 +32,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  library:
+  look:
     runs-on: ubuntu-latest
     timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        share: ['1/5', '2/5', '3/5', '4/5', '5/5']
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+
+      - name: List
+        shell: pwsh
+        timeout-minutes: 45
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SHARE: ${{ matrix.share }}
+        run: |
+          "SLUG=$($env:SHARE[0])" >> $env:GITHUB_ENV
+          ./scripts/build-photo-library.ps1 -Share $env:SHARE -MaxMinutes 40 -PauseMs 400 -List "$env:RUNNER_TEMP/list" -Cache "$env:RUNNER_TEMP/cache" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
+
+      - name: Hand over the lists
+        uses: actions/upload-artifact@v6
+        with:
+          name: photo-list-${{ env.SLUG }}
+          path: ${{ runner.temp }}/list
+          retention-days: 7
 
       - name: Collect and look
         shell: pwsh
@@ -43,36 +66,100 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PHOTO_TRACE: '1'
+          SHARE: ${{ matrix.share }}
           ONLY: ${{ github.event.inputs.only }}
           MINUTES: ${{ github.event.inputs.minutes || '60' }}
-        run: ./scripts/build-photo-library.ps1 -Only "$env:ONLY" -MaxMinutes ([int]$env:MINUTES) -Review "$env:RUNNER_TEMP/library.html" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'out'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          "SLUG=$($env:SHARE[0])" >> $env:GITHUB_ENV
+          ./scripts/build-photo-library.ps1 -Only "$env:ONLY" -Share $env:SHARE -MaxMinutes ([int]$env:MINUTES) -PauseMs 500 -Cache "$env:RUNNER_TEMP/cache" -Review "$out/page-$($env:SHARE[0]).html" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
 
-      - name: Keep the page of pictures
+      # Only the countries this job looked at.
+      - name: Gather what it kept
+        if: always()
+        shell: pwsh
+        run: |
+          foreach ($f in @(git status --porcelain --untracked-files=all -- data/photo-library)) { Copy-Item $f.Substring(3) (Join-Path $env:RUNNER_TEMP 'out') }
+          exit 0
+
+      - name: Hand it over
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: photo-library
-          path: |
-            ${{ runner.temp }}/library.html
-            data/photo-library
+          name: photo-library-${{ env.SLUG }}
+          path: ${{ runner.temp }}/out
+          if-no-files-found: ignore
           retention-days: 7
 
-      # Only the library's own folder, on the branch this ran on. If the desk published
-      # meanwhile, its commit goes first and this one is put on top.
+  save:
+    needs: look
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Collect the five shares
+        uses: actions/download-artifact@v5
+        with:
+          pattern: photo-library-*
+          path: ${{ runner.temp }}/shares
+          merge-multiple: true
+
+      - name: Put them in the library
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force data/photo-library | Out-Null
+          $new = @(Get-ChildItem (Join-Path $env:RUNNER_TEMP 'shares') -Filter '*.json' -ErrorAction SilentlyContinue)
+          foreach ($f in $new) { $null = [IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json -ErrorAction Stop; Copy-Item $f.FullName data/photo-library/ -Force }
+          Write-Host "$($new.Count) countries have new photos."
+          exit 0
+
+      - name: Fill in today's edition
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 25
+        shell: pwsh
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          ./scripts/find-story-photos.ps1 -MaxMinutes 8 -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
+          git diff --quiet -- data/story-photos.json
+          if ($LASTEXITCODE -eq 0) { Write-Host 'Every story had its picture already.'; exit 0 }
+          # The story pages carry their own copy of the picture.
+          ./scripts/build-static-pages.ps1
+          if ($LASTEXITCODE -eq 0) { ./scripts/test-static-pages.ps1 }
+          if ($LASTEXITCODE -eq 0) { 'PAGES=1' >> $env:GITHUB_ENV }
+          exit 0
+
+      # Only the pictures' own files and the pages that carry them, on the branch this ran on.
+      # If the desk published meanwhile, its commit goes first and this one is put on top.
       - name: Save the library
         shell: pwsh
         run: |
           git config user.name 'asj-news-bot'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           git add --all -- data/photo-library
+          if ($env:GITHUB_REF_NAME -eq 'main') { git add -- data/story-photos.json data/story-photos-used.json }
+          if ($env:PAGES) { . ./scripts/edition-files.ps1; Add-EditionFiles }
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { Write-Host 'No new photos.'; exit 0 }
-          git commit -m 'Photo library: new photos looked at'
+          git commit -q -m 'Photo library: new photos looked at, every story has its picture'
           for ($i = 1; $i -le 5; $i++) {
             git push origin "HEAD:$env:GITHUB_REF_NAME"
             if ($LASTEXITCODE -eq 0) { exit 0 }
             Start-Sleep -Seconds (5 * $i)
             git pull --rebase origin $env:GITHUB_REF_NAME
+            if ($LASTEXITCODE -eq 0) { continue }
+            # Main moved under the pages: they are made again every night, the photos are not.
+            git rebase --abort
+            $mine = (git rev-parse HEAD).Trim()
+            git fetch origin $env:GITHUB_REF_NAME
+            git reset -q --hard FETCH_HEAD
+            git checkout $mine -- data/photo-library
+            git commit -q -m 'Photo library: new photos looked at'
           }
           Write-Host '::error::The new photos could not be saved.'
           exit 1
