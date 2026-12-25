@@ -559,6 +559,7 @@ function Test-Picks($List, [string]$Step) {
         Start-Sleep -Milliseconds 4500
       }
       foreach ($s in $b) {
+        if (-not $fault[$s.id] -and (Test-Gone $s.pick.url)) { $fault[$s.id] = 'too heavy for a phone, or gone' }
         if (-not $fault[$s.id]) { continue }
         Write-Host ("[eyes] no: {0} | {1} | {2} | {3}" -f $s.headline, $s.pick.subject, $fault[$s.id], $shows[$s.id])
         $kept.Remove($s.id); $s.pick = $null; $again.Add($s)
@@ -615,13 +616,15 @@ function Get-LibraryBar($Photo, [string]$Text, [bool]$Sad, [bool]$Grave) {
   if ($Grave -and -not @($Photo.tags | Where-Object { $_ -in 'court', 'police', 'government', 'city' }).Count) { return 'not beside abuse' }
   return ''
 }
-# Taken off Wikimedia since it went into the library? Only a plain "not there" counts: a
+# Taken off Wikimedia since it went into the library, or far too heavy for a phone? A photo of
+# Harare weighed 569 KB at an inch wide, most of it data nobody sees; of 242 others at full
+# width none was over 408 KB (25 Dec 2026). Only a plain "not there" counts: a
 # slow or busy answer does not cost a story its picture. After three of those in a row it
 # stops asking: 240 photos at 15 seconds each would cost the night its time.
 $script:mute = 0
 function Test-Gone([string]$Url) {
   if ($script:mute -ge 3) { return $false }
-  try { $null = Invoke-WebRequest -Uri $Url -Method Head -UserAgent $Agent -UseBasicParsing -TimeoutSec 15; $script:mute = 0; return $false }
+  try { $r = Invoke-WebRequest -Uri $Url -Method Head -UserAgent $Agent -UseBasicParsing -TimeoutSec 15; $script:mute = 0; return ([long](@($r.Headers['Content-Length'])[0]) -gt 480000) }
   catch { $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch { }; if ($code -eq 404 -or $code -eq 410) { $script:mute = 0; return $true }; $script:mute++; return $false }
 }
 # How well its tags and words suit the story. Under 20 it says nothing about it.
@@ -728,7 +731,7 @@ function Use-Library($List, [bool]$Strong) {
       if ($s.pick -or $inEdition.ContainsKey($p.mark)) { continue }
       $twin = Get-Twin $p.source
       if ($twin -and $twins.ContainsKey($twin) -and -not $o.twin) { continue }
-      if (Test-Gone $p.url) { $inEdition[$p.mark] = $true; Write-Host "[photos] gone from Wikimedia: $($p.source)"; continue }
+      if (Test-Gone $p.url) { $inEdition[$p.mark] = $true; Write-Host "[photos] gone from Wikimedia, or too heavy: $($p.source)"; continue }
       if ($usedAt.ContainsKey($p.mark)) { $script:back++ }
       $inEdition[$p.mark] = $true; $usedAt[$p.mark] = $true; $twins[$twin] = $true
       $ledger[$today] = @($ledger[$today]) + @($p.mark) | Where-Object { $_ }

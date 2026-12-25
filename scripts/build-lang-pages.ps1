@@ -525,7 +525,7 @@ function Get-LangPhoto($r) {
   $m = $photoFigure.Match($enHtml)
   if (-not $m.Success) { return '' }
   $cls = $m.Groups[1].Value; $src = $m.Groups[2].Value; $cap = $m.Groups[6].Value
-  $img = "<img src=""$src"" width=""$($m.Groups[3].Value)"" height=""$($m.Groups[4].Value)"" alt=""{ALT}"" loading=""lazy"" decoding=""async""$(if ($src -match '^https://(?:upload|thumb)\.wikimedia\.org/') { ' onerror="this.parentNode.remove()"' })>"
+  $img = "<img src=""$src"" width=""$($m.Groups[3].Value)"" height=""$($m.Groups[4].Value)"" alt=""{ALT}"" loading=""lazy"" decoding=""async""$(if ($src -match '^https://(?:upload|thumb)\.wikimedia\.org/') { ' ' + $script:PICTURE_AGAIN })>"
   $mm = [regex]::Match($src, '/photos/map-([a-z]{2})\.jpg$')
   if ($mm.Success) {
     $place = Esc (Get-CountryName $mm.Groups[1].Value)

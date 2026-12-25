@@ -748,7 +748,7 @@ function Get-RowPhotoHtml($Brief, [string]$Url, [bool]$Lead) {
   $sizes = if ($Lead) { '(max-width:720px) 94vw, 176px' } else { '(max-width:720px) 112px, 176px' }
   $cls = 'cc-photo' + $(if ($p.shape -eq 'portrait') { ' is-portrait' } elseif ($Lead) { ' is-lead' })
   # The story's own page has the caption, the photographer and the licence.
-  return "<a class=""$cls"" href=""$Url"" tabindex=""-1"" aria-hidden=""true""><img src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w, $(& $at 960) 960w"" sizes=""$sizes"" alt="""" title=""$(Esc ('Photo: ' + $p.credit))"" decoding=""async""$(if (-not $Lead) { ' loading="lazy"' }) onerror=""this.parentNode.remove()""></a>`n"
+  return "<a class=""$cls"" href=""$Url"" tabindex=""-1"" aria-hidden=""true""><img src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w, $(& $at 960) 960w"" sizes=""$sizes"" alt="""" title=""$(Esc ('Photo: ' + $p.credit))"" decoding=""async""$(if (-not $Lead) { ' loading="lazy"' }) $($script:PICTURE_AGAIN)></a>`n"
 }
 foreach ($prop in $byCountry.PSObject.Properties) {
   $code = $prop.Name
@@ -1294,7 +1294,7 @@ function Get-StoryPhotoHtml($Photo) {
     # A photo taken down at Wikimedia leaves no broken picture behind.
     $cls = if ($Photo.shape -eq 'portrait') { 'photo photo--person' } else { 'photo' }
     $high = [int][Math]::Round(960 * [double]$Photo.h / [Math]::Max(1.0, [double]$Photo.w))
-    return "<figure class=""$cls""><img src=""$(Esc $Photo.url)"" width=""960"" height=""$high"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"" onerror=""this.parentNode.remove()"">" +
+    return "<figure class=""$cls""><img src=""$(Esc $Photo.url)"" width=""960"" height=""$high"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"" $($script:PICTURE_AGAIN)>" +
       "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject), $($Photo.year). $by</figcaption></figure>"
   }
   if ($Photo.shape -eq 'portrait') {

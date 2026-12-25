@@ -231,6 +231,10 @@ Test-That 'after the hour no model is asked' ($null -eq (Invoke-Google @('a', 'b
 $script:askUntil = [datetime]::UtcNow.AddSeconds(20)
 Test-That 'nor waited for' ($null -eq (Invoke-Google @('a', 'b') 'x' @() 'k') -and $script:calls -eq 2 -and $watch.Elapsed.TotalSeconds -lt 10)
 $script:askUntil = [datetime]::MaxValue
+function Invoke-WebRequest { param($Uri) return [pscustomobject]@{ Headers = @{ 'Content-Length' = $(if ($Uri -match 'heavy') { '688000' } else { [string[]]@('171000') }) } } }
+$script:mute = 0
+Test-That 'a photo too heavy for a phone is left out' ((Test-Gone 'https://example.org/heavy') -and -not (Test-Gone 'https://example.org/light'))
+function Invoke-WebRequest { $script:calls++; throw 'The operation has timed out. Please retry in 40s.' }
 $script:calls = 0; $script:mute = 0
 $gone = @(1..20 | Where-Object { Test-Gone "https://example.org/$_" })
 Test-That 'a silent Wikimedia is asked three times, not 240' ($script:calls -eq 3 -and -not $gone.Count)

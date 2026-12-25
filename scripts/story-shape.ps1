@@ -511,6 +511,12 @@ function Repair-LineCase([string]$Line, [string]$Reference) {
   return -join $chars
 }
 
+# --- a picture that does not come -------------------------------------------------------
+# Asked for twice more, after two and four seconds, before its place closes: on a weak
+# connection, or when Wikimedia is busy for a moment, one miss is not the end (25 Dec 2026;
+# pictureAgain in app.js does the same). No angle brackets: pages are searched for "<img".
+$script:PICTURE_AGAIN = 'onerror="var i=this;if(i.n==2)i.parentNode.remove();else{i.n=i.n?2:1;setTimeout(function(){if(i.srcset)i.srcset=i.srcset;i.src=i.src},i.n*2000)}"'
+
 # --- the small picture beside a headline in a list -----------------------------------
 # Read off the story's own page, so a list shows the picture the story has (24 Dec 2026:
 # the language editions and Topics listed 60 stories without one). Stories from before then
@@ -524,7 +530,7 @@ function Get-ListPhotoHtml([string]$PageHtml, $Seen) {
   $cls = if ($m.Groups[1].Value -match 'photo--(?:person|portrait|tall)') { 'cc-photo is-portrait' } else { 'cc-photo' }
   $at = { param($w) $m.Groups[2].Value + $w + 'px-' + $m.Groups[3].Value }
   $src = if ($m.Groups[4].Success) { "src=""$($m.Groups[4].Value)""" } else { "src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w"" sizes=""(max-width:720px) 112px, 176px""" }
-  return "<span class=""$cls""><img $src alt="""" loading=""lazy"" decoding=""async"" onerror=""this.parentNode.remove()""></span>"
+  return "<span class=""$cls""><img $src alt="""" loading=""lazy"" decoding=""async"" $($script:PICTURE_AGAIN)></span>"
 }
 
 # Country names, capitals and cities of 250,000+ (COUNTRY_INFO in app.js and
