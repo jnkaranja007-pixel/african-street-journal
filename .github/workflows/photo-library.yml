@@ -19,10 +19,6 @@ on:
         description: 'Time to work, minutes'
         required: false
         default: '60'
-  # Building it for the first time, on its own branch.
-  push:
-    branches: ['feature/picture-every-story']
-    paths: ['.github/workflows/photo-library.yml']
 
 permissions:
   contents: write
@@ -43,23 +39,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
-      - name: List
-        shell: pwsh
-        timeout-minutes: 45
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SHARE: ${{ matrix.share }}
-        run: |
-          "SLUG=$($env:SHARE[0])" >> $env:GITHUB_ENV
-          ./scripts/build-photo-library.ps1 -Share $env:SHARE -MaxMinutes 40 -PauseMs 400 -List "$env:RUNNER_TEMP/list" -Cache "$env:RUNNER_TEMP/cache" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
-
-      - name: Hand over the lists
-        uses: actions/upload-artifact@v6
-        with:
-          name: photo-list-${{ env.SLUG }}
-          path: ${{ runner.temp }}/list
-          retention-days: 7
-
       - name: Collect and look
         shell: pwsh
         timeout-minutes: 140
@@ -73,7 +52,7 @@ jobs:
           $out = Join-Path $env:RUNNER_TEMP 'out'
           New-Item -ItemType Directory -Force $out | Out-Null
           "SLUG=$($env:SHARE[0])" >> $env:GITHUB_ENV
-          ./scripts/build-photo-library.ps1 -Only "$env:ONLY" -Share $env:SHARE -MaxMinutes ([int]$env:MINUTES) -PauseMs 500 -Cache "$env:RUNNER_TEMP/cache" -Review "$out/page-$($env:SHARE[0]).html" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
+          ./scripts/build-photo-library.ps1 -Only "$env:ONLY" -Share $env:SHARE -MaxMinutes ([int]$env:MINUTES) -PauseMs 500 -Review "$out/page-$($env:SHARE[0]).html" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
 
       # Only the countries this job looked at.
       - name: Gather what it kept
@@ -126,9 +105,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           ./scripts/find-story-photos.ps1 -MaxMinutes 8 -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
-          git diff --quiet -- data/story-photos.json
-          if ($LASTEXITCODE -eq 0) { Write-Host 'Every story had its picture already.'; exit 0 }
           # The story pages carry their own copy of the picture.
+          $late = ./scripts/count-late-photos.ps1
+          if (-not $late) { Write-Host 'Every story and every page had its picture already.'; exit 0 }
+          Write-Host "$late stories have a picture their page does not show yet."
           ./scripts/build-static-pages.ps1
           if ($LASTEXITCODE -eq 0) { ./scripts/test-static-pages.ps1 }
           if ($LASTEXITCODE -eq 0) { 'PAGES=1' >> $env:GITHUB_ENV }

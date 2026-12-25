@@ -1,104 +1,54 @@
 name: Photo trial
 
-# TEMPORARY, on this branch only: unpacks seed.b64 (the files of this branch in one piece),
-# commits them, then runs the picture search on today's live stories and publishes nothing.
+# Runs the story photo search and its photo editor on today's stories, from scratch, and
+# publishes nothing: the choices come out as one page of pictures under "Artifacts", and the
+# log says what the editor turned down and why (24 Dec 2026). For trying out a change to
+# scripts/find-story-photos.ps1 before the daily run uses it.
 on:
-  push:
-    branches: ['feature/picture-every-story']
-    paths: ['seed.b64', '.github/workflows/photo-trial.yml']
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Countries, two-letter codes with commas (default: all 55)'
+        required: false
+        default: ''
+      minutes:
+        description: 'Time for the search, minutes'
+        required: false
+        default: '14'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: asj-photo-trial
   cancel-in-progress: true
 
 jobs:
-  unpack:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      go: ${{ steps.do.outputs.go }}
-    steps:
-      - uses: actions/checkout@v5
-      - id: do
-        run: |
-          if [ ! -f seed.b64 ]; then echo "go=no" >> "$GITHUB_OUTPUT"; exit 0; fi
-          mkdir -p "$RUNNER_TEMP/seed"
-          base64 -d seed.b64 | tar xz -C "$RUNNER_TEMP/seed"
-          (cd "$RUNNER_TEMP/seed" && find . -type f | sort | head -120)
-          if [ -d "$RUNNER_TEMP/seed/repo" ]; then cp -r "$RUNNER_TEMP/seed/repo/." .; fi
-          git rm -q seed.b64
-          git config user.name 'asj-news-bot'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add --all
-          git commit -q -m "$(cat "$RUNNER_TEMP/seed/message.txt")"
-          git push origin "HEAD:$GITHUB_REF_NAME"
-          echo "go=yes" >> "$GITHUB_OUTPUT"
-          mkdir -p "$RUNNER_TEMP/seed/extra"
-      - if: steps.do.outputs.go == 'yes'
-        uses: actions/upload-artifact@v6
-        with:
-          name: extra
-          path: ${{ runner.temp }}/seed/extra
-          if-no-files-found: ignore
-
-  faces:
-    needs: unpack
-    if: needs.unpack.outputs.go == 'yes'
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.ref_name }}
-      - uses: actions/download-artifact@v5
-        with:
-          pattern: extra
-          path: ${{ runner.temp }}
-          merge-multiple: true
-      - shell: pwsh
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          $t = $env:RUNNER_TEMP
-          if (-not (Test-Path "$t/zz-face-trial.ps1")) { exit 0 }
-          & "$t/zz-face-trial.ps1" -Tools ./scripts/photo-tools.ps1 -Judged "$t/judged.json" -Out "$t/faces.json"
-      - uses: actions/upload-artifact@v6
-        with:
-          name: faces
-          path: ${{ runner.temp }}/faces.json
-          if-no-files-found: ignore
-
   trial:
-    needs: unpack
-    if: needs.unpack.outputs.go == 'yes'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.ref_name }}
+      - name: Checkout
+        uses: actions/checkout@v5
+
       - name: Search and look
         shell: pwsh
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          ONLY: ${{ github.event.inputs.only }}
+          MINUTES: ${{ github.event.inputs.minutes || '14' }}
         run: |
           $try = Join-Path $env:RUNNER_TEMP 'trial'
           New-Item -ItemType Directory -Force "$try/data" | Out-Null
-          Copy-Item data/story-photos-never.txt "$try/data/"
-          Copy-Item data/photo-library "$try/data/" -Recurse
-          Invoke-WebRequest "https://raw.githubusercontent.com/$env:GITHUB_REPOSITORY/main/data/briefs-state.json" -OutFile "$try/data/briefs-state.json"
-          ./scripts/find-story-photos.ps1 -Root $try -MaxMinutes 14 -Review "$try/photos.html" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
-      - uses: actions/upload-artifact@v6
-        if: always()
+          Copy-Item data/briefs-state.json, data/story-photos-never.txt "$try/data/"
+          if (Test-Path data/photo-library) { Copy-Item data/photo-library "$try/data/" -Recurse }
+          ./scripts/find-story-photos.ps1 -Root $try -Only "$env:ONLY" -MaxMinutes ([int]$env:MINUTES) -Review "$try/photos.html" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
+
+      - name: Keep the page of pictures
+        uses: actions/upload-artifact@v6
         with:
           name: photo-trial
           path: |
             ${{ runner.temp }}/trial/photos.html
             ${{ runner.temp }}/trial/data/story-photos.json
-            ${{ runner.temp }}/trial/data/story-photos-used.json
-          if-no-files-found: ignore
           retention-days: 7

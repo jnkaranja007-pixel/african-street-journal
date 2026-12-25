@@ -58,7 +58,8 @@ jobs:
     runs-on: windows-latest
     # 120, not 90: the standards editor adds up to 30 minutes (EditorBudgetMinutes in
     # scripts/write-briefs.ps1) to a run that took 55 on 17 Nov 2026.
-    timeout-minutes: 120
+    # 150 since 25 Dec 2026: the run took 78, and on a slow night the photos take 27 more.
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -324,6 +325,15 @@ jobs:
           # to is left out, unless the story names what it shows.
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: ./scripts/find-story-photos.ps1 -MaxMinutes 14 -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
+
+      # Whatever happened above, no story goes without: the library fills what is left, in
+      # about two minutes and without a model. Nothing left, nothing done.
+      - name: No story without a photo
+        if: steps.guard.outputs.stale == 'true'
+        continue-on-error: true
+        timeout-minutes: 8
+        shell: pwsh
+        run: ./scripts/find-story-photos.ps1 -MaxMinutes 1 -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
 
       - name: Rebuild crawlable pages and sitemap
         if: steps.guard.outputs.stale == 'true'
