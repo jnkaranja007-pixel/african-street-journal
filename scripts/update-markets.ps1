@@ -55,6 +55,8 @@ $outPath = if ($OutFile) { $OutFile } else { Join-Path $root 'data\markets.json'
 $Inv = [Globalization.CultureInfo]::InvariantCulture
 $now = if ($NowUtc) { [datetime]::Parse($NowUtc, $Inv, [Globalization.DateTimeStyles]'AssumeUniversal,AdjustToUniversal') } else { [datetime]::UtcNow }
 $UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
+# The exchanges' own sites are told who is asking; Blantyre's refuses the one above (403).
+$UaOwn = 'Mozilla/5.0 (compatible; ASJ-markets/1.0; +https://africanstreetjournal.com)'
 # AFX drops GitHub runner traffic, so the listings were refreshed from the owner's PC.
 # With ASJ_AFX_RELAY set (a repository variable; tools/afx-relay is the Worker), the
 # runner fetches the same pages through Cloudflare instead. Unset: AFX directly.
@@ -81,7 +83,7 @@ $EXCHANGES = @(
 # Names the exchanges leave out, and Harare's ISINs (see the note in the file).
 $NAMES = [IO.File]::ReadAllText((Join-Path $root 'data\market-names.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
 
-function Get-Page([string]$url, [string]$post, [string]$fixture) {
+function Get-Page([string]$url, [string]$post, [string]$fixture, [string]$agent = $UA) {
   if ($FixtureDir) {
     $file = Join-Path $FixtureDir $fixture
     if (-not (Test-Path -LiteralPath $file)) { throw "no saved page $fixture" }
@@ -96,7 +98,7 @@ function Get-Page([string]$url, [string]$post, [string]$fixture) {
   for ($attempt = 1; $attempt -le $Retries; $attempt++) {
     try {
       $req = [Net.HttpWebRequest]::Create($url)
-      $req.UserAgent = $UA
+      $req.UserAgent = $agent
       $req.Timeout = $TimeoutSec * 1000
       $req.ReadWriteTimeout = $TimeoutSec * 1000
       $req.AllowAutoRedirect = $true
@@ -325,7 +327,7 @@ foreach ($ex in $EXCHANGES) {
   $own = $OFFICIAL[$ex.slug]
   if ($own) {
     try {
-      $read = & $own.read (Get-Page $own.url $own.post "$($ex.slug).txt")
+      $read = & $own.read (Get-Page $own.url $own.post "$($ex.slug).txt" $UaOwn)
       $why = Test-Listing $read.rows $read.asOf $own.min $old $true
       if ($why) { Write-Host ("  {0,-6} own site not used: {1}" -f $ex.slug, $why) -ForegroundColor DarkYellow }
       else { $got = $read; $source = $own.page; $from = 'own site' }

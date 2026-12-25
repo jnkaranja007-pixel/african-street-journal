@@ -115,7 +115,8 @@ function JsonEsc($s) {
   # For values going inside the JSON-LD block. '<' is escaped as \u003c so a headline
   # containing markup cannot close the script element early.
   if ($null -eq $s) { return '' }
-  ([string]$s).Replace('\','\\').Replace('"','\"').Replace("`r",' ').Replace("`n",' ').Replace('<','\u003c')
+  # Any control character (a tab, say) makes the whole block unreadable, so all become spaces.
+  ([string]$s).Replace('\','\\').Replace('"','\"').Replace('<','\u003c') -replace '[\x00-\x1F]', ' '
 }
 
 $css = @'

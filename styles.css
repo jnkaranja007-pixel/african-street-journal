@@ -1486,7 +1486,8 @@ main{position:relative}
 @media (max-width:720px){
   #cv-panel-signals .cv-panel-head{position:static!important;padding:12px 0!important}
   #cv-panel-signals .cv-audience-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  #cv-panel-signals .cv-audience-tab{padding:0 6px!important;min-height:44px!important}
+  /* Long names (Hausa "Mazauna ƙasashen waje") take two lines; on one they ran off the screen. */
+  #cv-panel-signals .cv-audience-tab{min-width:0;padding:4px 6px!important;min-height:44px!important;white-space:normal;overflow-wrap:break-word;line-height:1.15!important}
   #cv-panel-signals .cv-cal-months,#cv-panel-signals .cv-cal-row{grid-template-columns:84px repeat(12,minmax(0,1fr))!important;gap:2px!important}
   #cv-panel-signals .cv-cal-months u{font-size:11px!important}
   #cv-panel-signals .cv-infra-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -2383,14 +2384,16 @@ a.ask-story{text-decoration:none}
 @media (max-width:720px){
   #country-view{overflow-x:hidden}
   #country-view .cv-header,#country-view .cv-dots,#cv-panel-signals .cv-sig-tabs,#story-reader .story-reader-head{transition:transform 260ms cubic-bezier(.2,.7,.2,1)}
-  #country-view.bars-away .cv-header:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
-  #country-view.bars-away .cv-dots:not(:has(:focus-visible)),#country-view.bars-away .cv-sig-tabs{transform:translate3d(0,calc(-1px * var(--bars,110)),0)}
+  #country-view.bars-away .cv-header:not(:has(:focus-visible)),.by-touch #country-view.bars-away .cv-header{transform:translate3d(0,-102%,0)}
+  #country-view.bars-away .cv-dots:not(:has(:focus-visible)),.by-touch #country-view.bars-away .cv-dots,#country-view.bars-away .cv-sig-tabs{transform:translate3d(0,calc(-1px * var(--bars,110)),0)}
   #country-view.bars-away .cv-dots{pointer-events:none}
+  /* Focus the page put on Back itself (a shared link) draws no ring for a finger. */
+  .by-touch #back-btn:focus-visible,.by-touch #story-reader-back:focus-visible{outline:none!important;color:var(--text-muted);border-color:var(--rule)}
   .cv-panel.is-peek{display:flex;position:absolute;inset-inline:0;top:0}
   #cv-panel-signals .cv-glance.is-peek,#cv-panel-signals .cv-info-grid>.is-peek{position:absolute!important;left:0;right:0;width:auto!important}
   #story-reader .story-reader-head{position:absolute;inset:0 0 auto;z-index:3}
   #story-reader .story-reader-scroll,#story-reader .story-reader-peek{padding-top:59px}
-  #story-reader.bars-away .story-reader-head:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
+  #story-reader.bars-away .story-reader-head:not(:has(:focus-visible)),.by-touch #story-reader.bars-away .story-reader-head{transform:translate3d(0,-102%,0)}
   #story-reader.open{animation:story-sheet 320ms cubic-bezier(.2,.8,.2,1) backwards}
   #story-reader.is-leaving{display:flex;pointer-events:none;animation:story-leave 230ms cubic-bezier(.4,0,.8,.4) both}
   #story-reader.is-pulled{border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35)}

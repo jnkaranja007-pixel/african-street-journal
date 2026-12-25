@@ -16,7 +16,7 @@ on:
       - 'feed.xsl'
       - 'markets/**'
       - 'data/**'
-      - 'tools/stress/**'
+      - 'tools/**'
   pull_request:
     paths:
       - '.github/workflows/**'
@@ -28,7 +28,7 @@ on:
       - 'feed.xsl'
       - 'markets/**'
       - 'data/**'
-      - 'tools/stress/**'
+      - 'tools/**'
   workflow_dispatch: {}
 
 permissions:

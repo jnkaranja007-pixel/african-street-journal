@@ -3441,6 +3441,17 @@ dots.forEach(dot => dot.addEventListener('click', () => {
    Only transforms move, so nothing is laid out again while the finger is down. */
 const calmMotion = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+/* Is a finger or a keyboard moving through the page? A country or story opened from a shared
+   link gets its focus on Back from the page itself, and browsers show that as if a key had
+   been used: a thick ring round Back, and bars that never stepped aside. On a touch screen
+   the reader is touching until a key says otherwise. */
+{
+  const byTouch = on => document.documentElement.classList.toggle('by-touch', on);
+  byTouch(window.matchMedia('(pointer:coarse)').matches);
+  addEventListener('pointerdown', event => byTouch(event.pointerType === 'touch'), { capture:true, passive:true });
+  addEventListener('keydown', event => { if (/^(Tab|Arrow|Home|End|Page|Enter$| $|Escape)/.test(event.key)) byTouch(false); }, { capture:true, passive:true });
+}
+
 function barsStepAside(scroller, host, from, measure) {
   let last = 0, run = 0;
   const away = on => {

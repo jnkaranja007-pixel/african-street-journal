@@ -21,7 +21,7 @@ $parseErrors = $null
 $writerAst = [Management.Automation.Language.Parser]::ParseInput($writerSource, [ref]$parseTokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'writer could not be parsed for grounding tests' }
 $groundingDefinitions = New-Object System.Collections.Generic.List[string]
-foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-OverdueFutureDates')) {
+foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-OverdueFutureDates','Test-BrokenCharacters')) {
   $definition = $writerAst.FindAll({
     param($node)
     $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName
@@ -545,5 +545,14 @@ foreach ($ok in @(@('370,000 people', 'Angola tem 370 mil pessoas com VIH'), @('
 if (-not @(Get-UngroundedNumbers '370 million people' 'Angola tem 370 mil pessoas').Count) { throw '370 mil grounded 370 million' }
 Write-Host 'PASS a Portuguese thousand grounds its English figure, never a million'
 
-Write-Host '[story-contract] OK - 44 checks'
+# An accent written as LaTeX reaches us as a tab and "ext{": the draft goes back.
+foreach ($broken in @("F`text{`n}nifoot", "Antalya, T`text$([char]0xFC) rkiye", 'F\text{e}nifoot', "a$([char]0xFFFD)b", "a$([char]7)b")) {
+  if (-not (Test-BrokenCharacters $broken)) { throw "broken characters passed: $broken" }
+}
+foreach ($fine in @("F$([char]0xE9)nifoot in T$([char]0xFC)rkiye", "One.`nTwo.", 'Next text: extra time', 'costs $5 {sic}')) {
+  if (Test-BrokenCharacters $fine) { throw "plain text refused: $fine" }
+}
+Write-Host 'PASS an accent lost to LaTeX sends the draft back'
+
+Write-Host '[story-contract] OK - 45 checks'
 exit 0

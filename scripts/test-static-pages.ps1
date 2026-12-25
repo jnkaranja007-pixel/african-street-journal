@@ -82,6 +82,14 @@ $pages = @(Get-ChildItem -Path $root -Directory |
   ForEach-Object { Join-Path $_.FullName 'index.html' } |
   Where-Object { Test-Path $_ })
 
+# The data block search engines read must stay valid JSON whatever a story holds.
+$ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'build-static-pages.ps1'), [ref]$null, [ref]$null)
+$def = $ast.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'JsonEsc' }, $true) | Select-Object -First 1
+Invoke-Expression $def.Extent.Text
+$odd = "a`tb`nc`"d\e<f$([char]7)g"
+$back = $null; try { $back = ('{"x":"' + (JsonEsc $odd) + '"}' | ConvertFrom-Json).x } catch { }
+Check 'a tab, a quote, a backslash and < survive the data block' ($back -eq "a b c`"d\e<f g") "got '$back'"
+
 if ($UnitOnly) {
   Write-Host '  SKIP  built pages (-UnitOnly: checked after the build step)' -ForegroundColor Yellow
 } elseif ($pages.Count -eq 0) {
