@@ -3838,6 +3838,126 @@ function askTerms(folded) {
     .filter(w => w.length >= 2 && !ASK_STOP.has(w));
 }
 
+// Search (24 Dec 2026). A story and a query are both cut to bare words with a space at each
+// end, so "ruto" finds the start of a word and not the middle of one, and Cote d'Ivoire is
+// found with or without its accent and apostrophe.
+function searchWords(text) {
+  return ' ' + foldForSearch(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+}
+// What readers type for a country besides its name. Capitals and cities are not here: a
+// search for Nairobi wants Nairobi, not every story from Kenya.
+const SEARCH_NAMES = {
+  cd: ['drc', 'rdc', 'dr congo', 'd r congo', 'congo kinshasa', 'democratic republic of congo', 'democratic republic of the congo'],
+  cg: ['congo brazzaville', 'republic of congo', 'republic of the congo'], ci: ['ivory coast', 'cote divoire', 'cote d ivoire'],
+  cv: ['cape verde', 'cabo verde'], sz: ['swaziland', 'eswatini'], st: ['sao tome'], za: ['mzansi', 'rsa'],
+  cf: ['central african republic'], eh: ['western sahara', 'sahrawi'], gm: ['the gambia', 'gambia'], mr: ['mauritanie', 'mauritania']
+};
+let searchCountryNames = null;
+function countryNamesForSearch() {
+  if (!searchCountryNames) {
+    searchCountryNames = Object.entries(COUNTRY_INFO).flatMap(([code, info]) =>
+      [...new Set([info.name, LANG && LANG.countries && LANG.countries[code], ...(SEARCH_NAMES[code] || [])]
+        .filter(Boolean).map(n => searchWords(n).trim()))].filter(n => n.length >= 3).map(n => ({ code, n }))
+    ).sort((a, b) => b.n.length - a.n.length);
+  }
+  return searchCountryNames;
+}
+// "/#/kenya" and "/#/KE" both mean Kenya. Anything else is no country at all.
+function countryFromRoute(part) {
+  let raw = String(part || '');
+  try { raw = decodeURIComponent(raw); } catch {}
+  const code = raw.trim().toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(COUNTRY_INFO, code)) return code;
+  const name = searchWords(raw).trim();
+  return (name && countryNamesForSearch().find(x => x.n === name)?.code) || '';
+}
+// items: { hay, head, code } made with searchWords(). Every word has to be in the story, a
+// country counting as its own stories and those that name it. The phrase as typed comes
+// first, then headlines. When no story holds every word, the nearest ones: a rare word
+// (maize) weighs more than one half the paper uses (price).
+function searchStories(items, query, exact) {
+  const q = searchWords(query).trim();
+  if (!q) return { items, loose: false };
+  let rest = ' ' + q + ' ';
+  const places = [];
+  for (const { code, n } of countryNamesForSearch()) {
+    const at = rest.indexOf(' ' + n + ' ');
+    if (at < 0) continue;
+    rest = rest.slice(0, at) + ' ' + rest.slice(at + n.length + 1);
+    let place = places.find(x => x.code === code);
+    if (!place) places.push(place = { code, names: countryNamesForSearch().filter(x => x.code === code).map(x => ' ' + x.n + ' ') });
+  }
+  let terms = askTerms(rest);
+  if (!terms.length && !places.length) terms = q.split(' ');
+  const forms = w => w.length > 4 && w.endsWith('ies') ? [w, w.slice(0, -3) + 'y'] : w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? [w, w.slice(0, -1)] : [w];
+  const run = lead => {
+    const words = terms.map(w => forms(w).map(f => lead + f));
+    const has = (text, w) => w.some(f => text.includes(f));
+    const near = [];
+    const hits = [];
+    const seen = words.map(() => 0);
+    for (const it of items) {
+      const inPlace = places.map(x => it.code === x.code || x.names.some(n => it.hay.includes(n)));
+      const inText = words.map((w, i) => { const ok = has(it.hay, w); if (ok) seen[i]++; return ok; });
+      if (inPlace.every(Boolean) && inText.every(Boolean)) {
+        const rank = (terms.length > 1 && it.hay.includes(lead + q) ? 4 : 0) + (words.length && words.every(w => has(it.head, w)) ? 2 : 0) + (places.length && places.every(x => x.code === it.code) ? 1 : 0);
+        hits.push({ it, rank });
+      } else if (inPlace.some(Boolean) || inText.some(Boolean)) near.push({ it, inPlace, inText });
+    }
+    return { hits, near, seen };
+  };
+  // A word inside a word only when nothing starts with it (Arabic and Zulu put "the" and
+  // "in" at the front of the word).
+  let found = run(' ');
+  if (!found.hits.length) { const inside = run(''); if (inside.hits.length || !found.near.length) found = inside; }
+  if (found.hits.length) return { items: found.hits.sort((a, b) => b.rank - a.rank).map(x => x.it), loose: false };
+  if (exact || terms.length + places.length < 2) return { items: [], loose: false };
+  const weight = found.seen.map(n => n ? Math.log(1 + items.length / n) : 0);
+  const near = found.near.map(x => ({ it: x.it, w: x.inText.reduce((a, ok, i) => a + (ok ? weight[i] : 0), 0) + x.inPlace.filter(Boolean).length * 2 }));
+  const best = Math.max(0, ...near.map(x => x.w));
+  return { items: near.filter(x => x.w >= best * 0.75).sort((a, b) => b.w - a.w).map(x => x.it), loose: true };
+}
+
+// Stories from past editions, one small file a week (data/search/<monday>.json, written with
+// the story pages by build-static-pages.ps1; weeks.json lists them, newest first). Nothing
+// is fetched until a reader searches, or opens a link to a story that has left the edition.
+const OLDER = { weeks: null, next: 0, rows: [], busy: null };
+function olderJson(name) {
+  return fetch('data/search/' + name + '.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')), { credentials: 'same-origin' })
+    // Not there at all is an empty list; a busy server is a failure to try again.
+    .then(r => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(new Error(String(r.status)))))
+    .then(x => (Array.isArray(x) ? x : []));
+}
+function loadOlderStories(weeks) {
+  if (OLDER.busy) return OLDER.busy;
+  const list = OLDER.weeks ? Promise.resolve(OLDER.weeks) : olderJson('weeks').then(w => (OLDER.weeks = w.filter(x => /^\d{4}-\d\d-\d\d$/.test(x))));
+  OLDER.busy = list.then(all => Promise.all(all.slice(OLDER.next, OLDER.next + weeks).map(olderJson))).then(files => {
+    for (const file of files) {
+      const rows = file.filter(r => Array.isArray(r) && Object.prototype.hasOwnProperty.call(COUNTRY_INFO, r[0]) && r[1] && /^[a-z0-9-]+$/.test(String(r[2])));
+      for (const [code, title, slug, date, type] of rows) {
+        const info = COUNTRY_INFO[code];
+        const head = searchWords(title);
+        OLDER.rows.push({ code, cc: info.cc, country: info.name, title: String(title), slug, url: '/' + code + '/' + slug + '/', date: String(date || ''), type: String(type || 'News'), head, hay: head + searchWords(info.name + ' ' + (type || '')).slice(1) });
+      }
+    }
+    OLDER.next += files.length;
+  }).finally(() => { OLDER.busy = null; });
+  return OLDER.busy;
+}
+const olderLeft = () => !OLDER.weeks || OLDER.next < OLDER.weeks.length;
+
+// One line at the foot of the screen, gone after a few seconds.
+function asjNote(text) {
+  document.querySelector('.asj-note')?.remove();
+  const note = document.createElement('p');
+  note.className = 'asj-note';
+  note.setAttribute('role', 'status');
+  document.body.appendChild(note);
+  // Filled a moment later: a screen reader announces a change, not a box that arrives full.
+  setTimeout(() => { note.textContent = text; note.classList.add('on'); }, 60);
+  setTimeout(() => note.remove(), 9000);
+}
+
 function storySearchHaystack(story, context) {
   const sources = Array.isArray(story?.sources)
     ? story.sources.map(s => (s && (s.name || s.url)) || '').join(' ')
@@ -5091,21 +5211,21 @@ function renderAlmanacFromGis(countryId, info) {
           '<div class="cv-mkt-pop">' + formatCompactPop(p.pop) + '</div>' +
         '</div>'
       ).join('')
-    : '<div class="cv-empty">No city population figures on file.</div>';
+    : '<div class="cv-empty">' + (factsIn(countryId) ? 'No city population figures on file.' : NOT_YET + '.') + '</div>';
 
   // Ports and airports: World Port Index and OurAirports, nothing inferred.
   const infra = document.getElementById('cv-infra');
   const ports = countryPorts(countryId);
   const airports = countryAirports(countryId);
   const list = (title, items, line, empty) =>
-    '<div class="cv-route-group"><div class="cv-route-title">' + title + ' <b>' + items.length + '</b></div>' +
+    '<div class="cv-route-group"><div class="cv-route-title">' + title + (factsIn(countryId) ? ' <b>' + items.length + '</b>' : '') + '</div>' +
       (items.length ? '<ul class="cv-route-list">' + items.map(line).join('') + '</ul>' : '<p class="cv-route-empty">' + empty + '</p>') +
     '</div>';
   infra.innerHTML =
     list('Seaports', ports, p => '<li><span>' + escapeHtml(p.name) + '</span><small>' + escapeHtml(p.size || '') + (p.size ? ' harbour' : '') + '</small></li>',
-      LANDLOCKED.has(countryId) ? 'Landlocked: no seaport.' : 'None in the World Port Index.') +
+      LANDLOCKED.has(countryId) ? 'Landlocked: no seaport.' : factsIn(countryId) ? 'None in the World Port Index.' : NOT_YET + '.') +
     list('Airports with scheduled flights', airports, a => '<li><span>' + escapeHtml(a.name) + (a.iata ? ' (' + escapeHtml(a.iata) + ')' : '') + '</span><small>' + escapeHtml(a.city || '') + '</small></li>',
-      'None listed in OurAirports.') +
+      factsIn(countryId) ? 'None listed in OurAirports.' : NOT_YET + '.') +
     railSummaryHtml(countryId) +
     '<div class="cv-fact-source">NGA World Port Index · OurAirports · OpenStreetMap</div>';
 
@@ -5188,10 +5308,10 @@ function renderGlance(countryId) {
   // airport's own town (Lumbadzi for Lilongwe, Plaine Magnien for Mauritius).
   const portItem = port
     ? { key: 'Main seaport', value: (/\(([^)]+)\)/.exec(port.name) || [])[1] || port.name, sub: (port.size ? port.size.toLowerCase() + ' harbour' : 'Seaport') + (portCount > 1 ? ' · ' + portCount + ' in all' : '') }
-    : { key: 'Main seaport', value: LANDLOCKED.has(countryId) ? 'Landlocked' : '—', sub: LANDLOCKED.has(countryId) ? 'No coast' : 'None listed' };
+    : { key: 'Main seaport', value: LANDLOCKED.has(countryId) ? 'Landlocked' : '—', sub: LANDLOCKED.has(countryId) ? 'No coast' : factsIn(countryId) ? 'None listed' : NOT_YET };
   const airportItem = airport
     ? { key: 'Main airport', value: airport.name.replace(/\s+Airport$/i, ''), sub: (airport.city || '') + (airport.iata ? ' (' + airport.iata + ')' : '') }
-    : { key: 'Main airport', value: '—', sub: 'No scheduled flights listed' };
+    : { key: 'Main airport', value: '—', sub: factsIn(countryId) ? 'No scheduled flights listed' : NOT_YET };
 
   // The figures follow the reader's lens (the For Farmers / Investors / Diaspora tabs
   // above), and each opens a section of that same lens. Until Nov 2026 it was one mixed
@@ -5465,10 +5585,11 @@ function renderFarmerKpis(countryId) {
   // included the neighbours' (Kenya's 17 took in Lake Tanganyika).
   const farm = countryFacts(countryId)?.farm;
   const topExport = (farm?.items || [])[0];
+  const ready = factsIn(countryId);
   setKpiCells([
     { key: 'Weather · Live', value: '—', sub: 'Fetching station data', explain: 'Live weather is fetched for the capital or closest mapped reference point.' },
-    { key: 'Seaports', value: String(ports.length), sub: ports.length ? 'incl. ' + ports[0].name : (LANDLOCKED.has(countryId) ? 'Landlocked' : 'None listed'), explain: 'Ports in the NGA World Port Index, offshore oil terminals excluded.' },
-    { key: 'Airports', value: String(airports.length), sub: airports.length ? 'With scheduled flights' : 'None listed', explain: 'Airports with scheduled passenger service, from OurAirports.' },
+    { key: 'Seaports', value: ready || LANDLOCKED.has(countryId) ? String(ports.length) : '—', sub: ports.length ? 'incl. ' + ports[0].name : (LANDLOCKED.has(countryId) ? 'Landlocked' : ready ? 'None listed' : NOT_YET), explain: 'Ports in the NGA World Port Index, offshore oil terminals excluded.' },
+    { key: 'Airports', value: ready ? String(airports.length) : '—', sub: airports.length ? 'With scheduled flights' : ready ? 'None listed' : NOT_YET, explain: 'Airports with scheduled passenger service, from OurAirports.' },
     { key: 'Top farm export', value: topExport ? topExport.label : '—', sub: topExport ? formatFactValue('usd', topExport.usd) + ' a year' : 'Not published', explain: 'Largest crop or livestock export by value, FAOSTAT, 2022–24 average.' }
   ]);
 }
@@ -5639,6 +5760,12 @@ function factCheckLinksHtml(countryId) {
 // Ports and airports from the facts file, the capital's airport first.
 // 30 km of tolerance: outlines are simplified, so real coastal ports sit a few km
 // "offshore", and small islands (Corisco, Equatorial Guinea) are not in the outline.
+// Ports, airports, cities and food prices come in a file of their own, one per country. On
+// a weak connection the page is drawn before it: that is "not loaded yet", never "none"
+// (Tanzania showed 0 seaports, 24 Dec 2026).
+const NOT_YET = 'Not loaded yet';
+function factsIn(countryId) { return Array.isArray(countryFacts(countryId)?.ports); }
+
 function countryPorts(countryId) {
   return (countryFacts(countryId)?.ports || []).filter(p => p && p.name && insideCountry(countryId, p.lon, p.lat, 30));
 }
@@ -7715,7 +7842,8 @@ canvas.addEventListener('click', (e) => {
           lensScore:lensData.score,
           storyKey,
           // Folded once here so search is a substring test, not a rebuild per keystroke.
-          haystack: storySearchHaystack(b, { country: info.name }),
+          hay: searchWords(storySearchHaystack(b, { country: info.name })),
+          head: searchWords(b.headline || ''),
           story: b
         });
       });
@@ -7746,7 +7874,7 @@ canvas.addEventListener('click', (e) => {
     topicSelect.innerHTML = TOPICS.filter(t => t === 'All' || c[t] > 0).map(t =>
       // "All topics" carries no count: the line under the filters already says how many
       // stories there are, and on a phone the count pushed the label out of its box.
-      '<option value="' + t + '">' + (t === 'All' ? 'All topics' : (t === 'News' ? 'Other' : t) + ' (' + c[t] + ')') + '</option>'
+      '<option value="' + t + '">' + (t === 'All' ? mapLabel('All topics') : (t === 'News' ? 'Other' : (LANG && LANG.topics && LANG.topics[t]) || t) + ' (' + c[t] + ')') + '</option>'
     ).join('');
     topicSelect.value = TOPICS.includes(activeTopic) && (activeTopic === 'All' || c[activeTopic] > 0) ? activeTopic : 'All';
   }
@@ -7770,26 +7898,18 @@ canvas.addEventListener('click', (e) => {
     return storyLensData(it.story, activeStoryLens).score >= LENS_RELEVANCE_FLOOR;
   }
 
+  // True when no story held every word and the list is the nearest ones.
+  let searchLoose = false;
   function filtered(){
-    const q = foldForSearch(query);
+    searchLoose = false;
     const lensAll = activeStoryLens === 'general';
-    if (activeTopic === 'All' && !q && lensAll) return INDEX;
-    // A question asked from the front page's Ask box ("what is happening with maize in
-    // Kenya?") never appears word for word in a story, so when the whole phrase matches
-    // nothing, every remaining word must (30 Nov 2026).
-    const terms = askTerms(q);
-    const phraseHits = q ? INDEX.some(it => it.haystack.includes(q)) : true;
+    if (activeTopic === 'All' && !query.trim() && lensAll) return INDEX;
     const pool = INDEX.filter(it => (activeTopic === 'All' || it.type === activeTopic) && (lensAll || lensQualifies(it)));
-    if (!q) return pool;
-    // haystack is folded once when the index is built, not rebuilt on every keystroke
-    // across 250 stories.
-    if (phraseHits) return pool.filter(it => it.haystack.includes(q));
-    const all = pool.filter(it => terms.length > 0 && terms.every(t => it.haystack.includes(t)));
-    if (all.length || terms.length < 2) return all;
-    // No story holds every word ("maize" and "Kenya" on a day Kenya filed nothing on
-    // maize): the closest stories, most words first, so a question is never a dead end.
-    return pool.map(it => ({ it, n: terms.filter(t => it.haystack.includes(t)).length }))
-      .filter(x => x.n > 0).sort((a, b) => b.n - a.n).map(x => x.it);
+    if (!query.trim()) return pool;
+    // hay is folded once when the index is built, not rebuilt on every keystroke.
+    const found = searchStories(pool, query);
+    searchLoose = found.loose;
+    return found.items;
   }
   function wireSnapshot(items){
     const topByCountry = {};
@@ -7865,7 +7985,10 @@ canvas.addEventListener('click', (e) => {
     const lensWho = { farmers:'farmers', investors:'investors', diaspora:'the diaspora' }[activeStoryLens] || lens;
     let text;
     if (q) {
-      text = n + ' ' + noun + ' matching \u201c' + q + '\u201d' + (activeTopic !== 'All' ? ' in ' + activeTopic : '');
+      const said = '\u201c' + (q.length > 60 ? q.slice(0, 60) + '\u2026' : q) + '\u201d' + (activeTopic !== 'All' ? ' in ' + activeTopic : '');
+      text = !n ? 'Nothing in ' + (editionDate ? 'this' : 'today\u2019s') + ' edition matches ' + said
+        : searchLoose ? 'No story has all of ' + said + '. The closest ' + n + ':'
+        : n + ' ' + noun + ' matching ' + said;
     } else if (lens) {
       text = n + ' of ' + s.stories + ' stories affect ' + lensWho +
         (activeTopic !== 'All' ? ' in ' + activeTopic : '') + ' today';
@@ -8188,8 +8311,10 @@ canvas.addEventListener('click', (e) => {
       const emptyCopy = (activeStoryLens !== 'general' && !query.trim())
         ? 'Nothing in today\'s edition affects ' + escapeHtml({ farmers:'farmers', investors:'investors', diaspora:'the diaspora' }[activeStoryLens] || lensName.toLowerCase()) + (activeTopic !== 'All' ? ' under ' + escapeHtml(activeTopic) : '') +
           '. Switch to All readers for the full edition.'
-        : 'No headlines match your search.';
-      resultsEl.innerHTML = '<div class="wire-empty">' + emptyCopy + '</div>';
+        : '';
+      // A search that finds nothing today says so in the line above, and looks further back.
+      resultsEl.innerHTML = (emptyCopy ? '<div class="wire-empty">' + emptyCopy + '</div>' : '') + '<div id="wire-older"></div>';
+      renderOlder();
       return;
     }
     const frontPage = (activeTopic==='All' && !query.trim());
@@ -8211,7 +8336,43 @@ canvas.addEventListener('click', (e) => {
       '<div class="wire-list">' + visible.map(itemMarkup).join('') + '</div>' +
       loadMoreMarkup(list.length, visible.length) +
       // Mount point for the sign-up, after the reader has had the front page.
-      (frontPage ? '<div id="wire-signup"></div>' : '');
+      (frontPage ? '<div id="wire-signup"></div>' : '<div id="wire-older"></div>');
+    renderOlder();
+  }
+  // Under today's results: the same search over the editions before it. The last four weeks
+  // load by themselves once the reader stops typing; further back is a tap. In data-saver
+  // mode everything is a tap.
+  let olderShown = 12, olderTimer = 0, olderFailed = false;
+  const olderWanted = () => query.trim().length >= 2 && !editionDate && activeStoryLens === 'general';
+  function olderMarkup(it){
+    return '<a class="wire-item" href="' + escapeHtml(it.url) + '">' + wireFlagMarkup(it.cc) +
+      '<div class="wire-item-body"><div class="wire-item-kicker"><span class="wire-item-country">' + escapeHtml(it.country) + '</span>' + topicKicker(it.type) + '</div>' +
+      '<div class="wire-item-title"' + (LANG ? ' lang="en"' : '') + '>' + escapeHtml(it.title) + '</div>' +
+      (it.date ? '<div class="wire-item-meta">' + escapeHtml(formatShortDate(it.date + 'T12:00:00Z')) + '</div>' : '') + '</div></a>';
+  }
+  function renderOlder(){
+    const el = document.getElementById('wire-older');
+    if (!el) return;
+    if (!olderWanted()) { el.innerHTML = ''; return; }
+    const pool = activeTopic === 'All' ? OLDER.rows : OLDER.rows.filter(it => it.type === activeTopic);
+    const list = OLDER.next ? searchStories(pool, query, true).items : [];
+    const more = list.length > olderShown;
+    const button = (what, label) => '<div class="wire-load-wrap"><button class="wire-load-more" type="button" data-wire-older="' + what + '">' + label + '</button></div>';
+    if (OLDER.weeks && !OLDER.weeks.length) { el.innerHTML = ''; return; }
+    el.innerHTML = '<h3 class="wire-older-head">Earlier stories</h3>' +
+      '<div class="wire-list">' + list.slice(0, olderShown).map(olderMarkup).join('') + '</div>' +
+      (OLDER.busy ? '<p class="wire-older-note" role="status">Searching earlier editions\u2026</p>'
+        : olderFailed ? '<p class="wire-older-note" role="status">Earlier stories did not load.</p>' + button('back', 'Try again')
+        : more ? button('more', 'Load more')
+        : olderLeft() ? (OLDER.next && !list.length ? '<p class="wire-older-note" role="status">Nothing in the last few weeks.</p>' : '') + button('back', 'Search further back')
+        : !list.length ? '<p class="wire-older-note" role="status">No earlier story matches.</p>' : '');
+  }
+  function searchBack(weeks){
+    olderFailed = false;
+    const loading = loadOlderStories(weeks).catch(() => { olderFailed = true; });
+    renderOlder();
+    // After loadOlderStories has marked itself done.
+    loading.then(() => setTimeout(renderOlder, 0));
   }
   function openWire(topic, opts = {}){
     editionDate = null; editionBriefs = null; populateEditions();
@@ -8386,7 +8547,9 @@ canvas.addEventListener('click', (e) => {
     resultsEl.scrollTop = 0;
   });
   searchInput.addEventListener('input', ()=>{
-    query = searchInput.value; visibleCount = 60; renderResults(); resultsEl.scrollTop = 0;
+    query = searchInput.value; visibleCount = 60; olderShown = 12; renderResults(); resultsEl.scrollTop = 0;
+    clearTimeout(olderTimer);
+    if (!OLDER.next && !window.ASJ_SAVE_DATA && olderWanted() && query.trim().length >= 3) olderTimer = setTimeout(() => { if (olderWanted() && !OLDER.next) searchBack(4); }, 450);
     // Data saver skips the prose download; a reader who searches has asked for it, and
     // without it search sees only headlines and deks. The index rebuilds on arrival.
     if (window.ASJ_SAVE_DATA && query.trim().length >= 3 && window.ASJ_LOAD_FULL) window.ASJ_LOAD_FULL();
@@ -8400,12 +8563,28 @@ canvas.addEventListener('click', (e) => {
       resultsEl.scrollTop = scrollTop;
       return;
     }
+    const older = event.target.closest('[data-wire-older]');
+    if (older) {
+      if (older.dataset.wireOlder === 'more') { olderShown += 30; renderOlder(); }
+      else searchBack(OLDER.next ? 6 : 4);
+      return;
+    }
     const storyButton = event.target.closest('[data-story-key]');
     if (storyButton) openRegisteredStory(storyButton.dataset.storyKey, storyButton);
   });
   document.addEventListener('keydown', e=>{
     if (e.key==='Escape' && view.classList.contains('open') && !storyReader?.classList.contains('open')) closeWire();
   });
+  // Words inside a <select> are not reached by the page's translator.
+  if (LANG && lensSelect) for (const o of lensSelect.options) o.textContent = mapLabel(o.textContent.trim());
+  if (LANG && LANG.app && LANG.app['Search stories\u2026']) searchInput.placeholder = LANG.app['Search stories\u2026'];
+  // "Search" in the menu. The caret goes in the box inside the tap, so a phone's keyboard opens.
+  document.querySelectorAll('[data-menu-search]').forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    const menu = event.currentTarget.closest('details');
+    if (menu) menu.open = false;
+    openWire('All', { focusSearch: true });
+  }));
   const n = Object.values(AI_BRIEFS||{}).reduce((a,arr)=>a+arr.length,0);
   entryCounts.forEach(el => { el.textContent = n ? (n+' stories') : 'ASJ Wire'; });
 })();
@@ -9419,13 +9598,23 @@ function applyRoute() {
   try {
     const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
     const wireView = document.getElementById('wire-view');
+    // An address with no such country in it used to leave the last country on the screen
+    // ("#/xx"), and "#/constructor" opened a broken one: it is the front page.
+    const place = parts.length ? countryFromRoute(parts[0]) : '';
+    if (parts.length && !place && parts[0].toLowerCase() !== 'wire') {
+      parts.length = 0;
+      history.replaceState(history.state, '', location.pathname + location.search);
+    } else if (parts.length) {
+      parts[0] = place || 'wire';
+      if (parts[1]) parts[1] = parts[1].toLowerCase();
+    }
     if (!parts.length) {
       if (wireView?.classList.contains('open') && window.__wireClose) window.__wireClose();
       if (countryView.classList.contains('open')) closeCountry();
     } else if (parts[0] === 'wire') {
       if (countryView.classList.contains('open')) closeCountry();
       if (window.__wireOpen && wireView && !wireView.classList.contains('open')) window.__wireOpen('All');
-    } else if (COUNTRY_INFO[parts[0]]) {
+    } else {
       if (wireView?.classList.contains('open') && window.__wireClose) window.__wireClose();
       const routeKey = parts[1] || '';
       const audience = ROUTE_AUDIENCES.includes(routeKey) ? routeKey : '';
@@ -9453,6 +9642,19 @@ if (directStoryId) {
     // chat app, or by a browser restoring tabs at launch. The story then sat closed
     // until the reader happened to focus it. Opening a story is not an animation.
     setTimeout(() => openStoryReader(directStory.story, directStory.context, document.body), 0);
+  } else {
+    // A link to a story that has left the edition opened the front page without a word
+    // (24 Dec 2026). Its own page is kept 90 days and ends with the first six letters of the
+    // story's id: go there, and say so when even that has gone.
+    const tail = /^id:([0-9a-z]{6})/.exec(directStoryId);
+    const gone = () => asjNote('That story is no longer on the site. Here is today\u2019s edition.');
+    const look = () => loadOlderStories(4).then(() => new Promise(done => setTimeout(done, 0))).then(() => {
+      const kept = OLDER.rows.find(row => row.slug.endsWith('-' + tail[1]));
+      if (kept) location.replace(kept.url);
+      else if (olderLeft()) return look();
+      else gone();
+    });
+    if (tail) look().catch(gone); else gone();
   }
 }
 

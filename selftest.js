@@ -309,6 +309,21 @@ async function runSelfTest() {
     add('signals: on phones every section has a tab, and a tab shows that section alone', !wrong.length, wrong.join(', '));
   }
   {
+    // Search, addresses and shorthand (24 Dec 2026): "ruto" found nothing, "50m" became 50, and
+    // "#/constructor" opened a broken country.
+    {
+      const odd = [];
+      const route = { ke: 'ke', KE: 'ke', kenya: 'ke', 'C%C3%B4te%20d%27Ivoire': 'ci', xx: '', constructor: '', ['__proto__']: '', '%E0%A4%A': '', '<b>': '' };
+      for (const [typed, want] of Object.entries(route)) if (countryFromRoute(typed) !== want) odd.push('route ' + typed);
+      for (const [code, info] of Object.entries(COUNTRY_INFO)) if (countryFromRoute(info.name) !== code) odd.push('route ' + info.name);
+      const sample = [['cd', 'DR Congo opens a mine'], ['ci', 'Cocoa price rises'], ['ke', 'Ruto signs the maize bill'], ['ng', 'Rutometer firm lists'], ['ne', 'Uranium sale'], ['za', 'Farmer wins'], ['zm', 'Price of fuel falls']]
+        .map(([code, title]) => ({ code, head: searchWords(title), hay: searchWords(title + ' ' + COUNTRY_INFO[code].name) }));
+      const finds = { drc: 'cd', 'cote divoire': 'ci', "C\u00f4te d'Ivoire": 'ci', 'ruto maize': 'ke', ruto: 'ke,ng', niger: 'ne', farmers: 'za', 'price of maize': 'ke', kenya: 'ke', zzz: '' };
+      for (const [q, want] of Object.entries(finds)) { const got = searchStories(sample, q).items.map(x => x.code).join(); if (got !== want) odd.push(q + ' found ' + (got || 'nothing')); }
+      const short = window.ASJ_CONVERTER?.shorthand;
+      if (short) for (const [typed, want] of [['50m', '50000000'], ['1.5k', '1500'], ['2 bn', '2000000000'], ['3 million', '3000000'], ['1,250.5 m', '1250500000'], ['KSh 50m', '50000000'], ['3 million naira', '3000000'], ['5000 KES', ''], ['50', ''], ['m', ''], ['', '']]) if (short(typed) !== want) odd.push(typed + ' became ' + short(typed));
+      add('search, country addresses and 50m do what a reader means', !odd.length, odd.join('; '));
+    }
     // The converter: both ways, any pair, commas while typing, African countries first.
     const kit = window.ASJ_CONVERTER, host = document.createElement('div'), wrong = [];
     const kept = localStorage.getItem('asj:convert'), keptOld = localStorage.getItem('asj:send-amount');
