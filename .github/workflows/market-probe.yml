@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      # The new scripts/update-markets.ps1 from the fix branch, for real, on a runner.
+      # The new scripts/update-markets.ps1 from the fix branch, for real, on a runner (second try).
       # permissions: contents: read, and no commit step, so nothing can be published.
       - uses: actions/checkout@v5
         with:
