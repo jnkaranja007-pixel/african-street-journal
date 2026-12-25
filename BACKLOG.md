@@ -85,12 +85,12 @@ The night shift does those requests first. Plain words are fine, for example
 - Allow africanstreetjournal.com, ask.africanstreetjournal.com and
   productionresultssa0.blob.core.windows.net (run artifacts) and download.pytorch.org in the cloud environment's
   network settings (live sweep, Ask test, link checks and artifact reads are blocked).
-- OpenRouter: credit was topped up on 24 Dec and that day's edition published (d91166a92). The API
-  key's own $10 monthly cap had only $1.41 left, about 4 days: raise or remove it at
-  openrouter.ai/settings/keys or editions stop around 28 Dec (issue #15).
-- Market listings stuck since 11 Dec (issue #16): AFX blocks GitHub and Cloudflare, so only the
-  PC task "ASJ markets refresh" (scripts/refresh-markets-desktop.ps1, 18:30) updates them.
-  It has not run since 11 Dec: turn the PC on or check the task.
+- OpenRouter: the API key's own $10 monthly cap had $1.02 left on 25 Dec (about $0.39 an
+  edition, so two more): raise or remove it at openrouter.ai/settings/keys or editions stop
+  around 28 Dec (issue #15).
+- Market listings (issue #16): AFX blocks GitHub and Cloudflare, so only the PC task
+  "ASJ markets refresh" (scripts/refresh-markets-desktop.ps1, 18:30) updates them. The owner
+  uploaded fresh listings on 24 Dec (ce82f21fc, dated 22-24 Dec); keep the PC task running.
 - Blocked jobs, waiting on the network item above (they also need the outlet sites allowed):
   - Dead source links: check outlet links on the last 7 days of stories (at most 300 URLs,
     10-second timeout), list the worst outlets, report only.
