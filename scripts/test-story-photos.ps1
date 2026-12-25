@@ -22,7 +22,7 @@ foreach ($st in $parsed) {
   if ($st -is [Management.Automation.Language.AssignmentStatementAst] -and $want -contains ([string]$st.Left.Extent.Text).TrimStart('$')) { . ([scriptblock]::Create($st.Extent.Text)) }
 }
 $usedAt = @{}; $takenLook = @{}
-$script:spent = @{}; $script:answered = @{}; $script:busy = @{}
+$script:spent = @{}; $script:answered = @{}; $script:busy = @{}; $script:askUntil = [datetime]::MaxValue
 foreach ($w in $want) { Test-That "the rule `$$w is still there" ($null -ne (Get-Variable $w -ValueOnly -ErrorAction SilentlyContinue)) }
 
 function Get-First([string]$Headline) {
@@ -61,6 +61,17 @@ Test-That 'no party beside a tragedy' ((Measure-Photo (New-Photo 'Street festiva
 Test-That 'training people is not a railway' ((Get-First 'Ivory Coast trains nearly 80 young people') -notmatch '^Rail')
 Test-That 'a commuter train is' ((Get-First 'Commuter train returns to Durban') -match '^Rail')
 Test-That 'a railway is' ((Get-First 'Railway to the coast opens') -match '^Rail')
+# A photo turned down by its file name stays out, whatever letters are in that name: every
+# photo in the library, from its name back to its address.
+$lost = New-Object System.Collections.Generic.List[string]
+foreach ($f in Get-ChildItem (Join-Path (Split-Path $PSScriptRoot -Parent) 'data/photo-library') -Filter '*.json') {
+  foreach ($p in ([IO.File]::ReadAllText($f.FullName, $utf8) | ConvertFrom-Json).photos) { if ($p -and (Get-FilePage ([Uri]::UnescapeDataString(([string]$p.source -replace '^.*?File:', '')))) -cne [string]$p.source) { $lost.Add([string]$p.source) } }
+}
+Test-That "a file name leads to its photo ($($lost.Count) do not: $($lost | Select-Object -First 3))" ($lost.Count -eq 0)
+# And 242 pairings looked at on 25 Dec 2026: pineapples beside flats, a building site beside baboons.
+foreach ($c in @(@('Savanna Rise markets Kampala apartments with 20% deposits', '^Construction'), @('Abuja traders cut onion prices as markets fill', '^Markets'), @('Baboons leave Nech Sar park to raid homes and food in Arba Minch', '^National parks'), @('Zimbabwe leaves highest-burden drug-resistant TB list', '^Hospitals'), @('Tunisian judo loses Anis Lounifi, its first world champion', '^Athletics'), @('Senegal starts work on Mbacke courthouse with 12-month deadline', '^Courthouses'), @('Guinean plumber seeks larger contracts', '^Construction'), @('Sierra Leone charcoal trade cuts trees', '^National parks'), @('Business operator prays for Guinea in Mecca', '^Churches'), @('Narcotics commission publishes fees for permits', '^Police'), @('Eswatini records second-highest Junior Certificate pass rate', '^Schools'), @('Egypt''s junior squash players take four titles', '^Athletics'), @('Minister squashes talk of a reshuffle', '^Government'))) {
+  Test-That "what '$($c[0])' is about" ((Get-First $c[0]) -match $c[1])
+}
 Test-That 'a mineral lick is not a mine' ((Get-First 'Massingir uses mineral salt blocks to supplement livestock') -match '^Livestock')
 Test-That 'any building will not do for politics' (-not @($subjects | Where-Object { $_.cats -match '(^|\|)(Buildings|Streets|Rivers|Landscapes|People|Children|Money) \{' -and $_.cats -notmatch '^(Roads|Road transport|Water)' }).Count)
 Test-That 'no child beside a story' ((Measure-Photo (New-Photo 'Enfants a la ferme' -Direct $true) $none $bank $false $false $true '') -lt 0)
@@ -137,7 +148,7 @@ Test-That 'one it said nothing about is not let through' ($seenFaces[1] -ne '')
 function Get-Faced($People, $Face, $Young) { return Get-FaceFault ([pscustomobject]@{ n = 1; people = $People; face = $Face; young = $Young }) }
 Test-That 'a crowd far off is fine' ((Get-Faced 50 2 0) -eq '')
 Test-That 'nobody there is fine' ((Get-Faced 0 0 0) -eq '')
-Test-That 'a face near enough to know is not' ((Get-Faced 1 12 0) -eq 'a face')
+Test-That 'a face near enough to know is not' ((Get-Faced 1 12 0) -eq 'a face' -and (Get-Faced 3 4 0) -eq 'a face')
 Test-That 'a child nearer still is not' ((Get-Faced 3 6 6) -eq 'a young face')
 Test-That 'a percent sign is still a number' ((Get-Faced '1' '12%' '0%') -eq 'a face')
 Test-That 'half an answer is no answer' ((Get-FaceFault ([pscustomobject]@{ n = 1; people = 2 })) -like 'no answer*')
@@ -187,12 +198,44 @@ $lib.photos.Add((New-Kept)); [void]$lib.no.Add('0123456789')
 Write-Library $tmp 'td' $lib
 $back = Read-Library $tmp 'td'
 Test-That 'the library reads back as written' ($back.photos.Count -eq 1 -and $back.photos[0].from -eq 'Markets in Chad' -and $back.photos[0].mark -eq (Get-Mark $back.photos[0].source) -and $back.no.Contains('0123456789') -and @($back.photos[0].tags)[0] -eq 'market')
+foreach ($c in @(@('2024 photographs of Cape Verde', 'Cape Verde'), @('2026 from plane in Egypt', 'Egypt from the air'), @('Aerial photographs of Morocco', 'Morocco from the air'), @('Wiki Loves Africa 2026 in Nigeria', 'Nigeria'), @('WikiForHumanRights 2025 au Gabon', 'Gabon'), @('2017 in aviation in Malawi', 'Aviation in Malawi'), @('2024 at Harare International Airport', 'Harare International Airport'), @('December 2025 in Egypt', 'Egypt'), @('Markets in Chad', 'Markets in Chad'), @('2017 elections in Liberia', '2017 elections in Liberia'), @('Victoria (Seychelles)', 'Victoria'), @('Quality images of Ghana', 'Ghana'))) {
+  Test-That "the caption for '$($c[0])'" ((Get-Caption $c[0]) -ceq $c[1])
+}
+Test-That 'two shots of one market are near copies' ((Get-Twin 'https://commons.wikimedia.org/wiki/File:Accra_Market_12.jpg') -and (Get-Twin 'https://commons.wikimedia.org/wiki/File:Accra_Market_12.jpg') -eq (Get-Twin 'https://commons.wikimedia.org/wiki/File:Accra_market_(7).JPG'))
+Test-That 'accents and escapes do not hide a near copy' ((Get-Twin 'https://commons.wikimedia.org/wiki/File:March%C3%A9_de_B%C3%A8_1.jpg') -eq (Get-Twin "https://commons.wikimedia.org/wiki/File:March$([char]0xE9)_de_B$([char]0xE8)_2.jpg"))
+Test-That 'a name of digits alone has no near copy' (-not (Get-Twin 'https://commons.wikimedia.org/wiki/File:IMG_20250101_1201.jpg'))
 Test-That 'one photo to a line' (@([IO.File]::ReadAllLines((Get-LibraryPath $tmp 'td'))).Count -eq 3)
 Remove-Item $tmp -Recurse -Force
 foreach ($file in @(Get-ChildItem (Join-Path $Root 'data/photo-library') -Filter '*.json' -ErrorAction SilentlyContinue)) {
   $bad = @((Read-Library $Root $file.BaseName).photos | Where-Object { [string]$_.url -notmatch '^https://(?:upload|thumb)\.wikimedia\.org/\S+/960px-' -or [string]$_.source -notmatch '^https://commons\.wikimedia\.org/' -or -not $freeLicence.IsMatch([string]$_.license) -or -not $_.credit -or [int]$_.year -lt 2012 })
   Test-That "library $($file.BaseName): free, credited, recent ($($bad.Count) are not)" ($bad.Count -eq 0)
 }
+
+# One collection, one story of a country a day.
+$fromToday = @{ 'gw|Government buildings in Bissau' = 'a' }
+$palaces = @((New-Photo 'Palacio do Governo Bissau' -From 'Government buildings in Bissau'), (New-Photo 'Porto de Bissau' -From 'Port of Bissau'))
+Test-That 'a second story looks elsewhere' ((@(Get-Unshown $palaces ([pscustomobject]@{ cc = 'gw'; id = 'b' })) | ForEach-Object { $_.from }) -join '|' -eq 'Port of Bissau')
+Test-That 'the first may choose again' (@(Get-Unshown $palaces ([pscustomobject]@{ cc = 'gw'; id = 'a' })).Count -eq 2)
+Test-That 'another country is free to' (@(Get-Unshown $palaces ([pscustomobject]@{ cc = 'sn'; id = 'b' })).Count -eq 2)
+Test-That 'nothing stays nothing' (@(Get-Unshown @() ([pscustomobject]@{ cc = 'sn'; id = 'b' })).Count -eq 0)
+
+# Slow services never cost a story its picture (25 Dec 2026): nobody waits for a model past
+# the hour set, and three slow answers from Wikimedia end the questions.
+$script:calls = 0
+$was = Get-Command Invoke-WebRequest -CommandType Function -ErrorAction SilentlyContinue
+function Invoke-WebRequest { $script:calls++; throw 'The operation has timed out. Please retry in 40s.' }
+$script:spent = @{}; $script:busy = @{}
+$watch = [Diagnostics.Stopwatch]::StartNew()
+$script:askUntil = [datetime]::UtcNow.AddSeconds(-1)
+Test-That 'after the hour no model is asked' ($null -eq (Invoke-Google @('a', 'b') 'x' @() 'k') -and $script:calls -eq 0)
+$script:askUntil = [datetime]::UtcNow.AddSeconds(20)
+Test-That 'nor waited for' ($null -eq (Invoke-Google @('a', 'b') 'x' @() 'k') -and $script:calls -eq 2 -and $watch.Elapsed.TotalSeconds -lt 10)
+$script:askUntil = [datetime]::MaxValue
+$script:calls = 0; $script:mute = 0
+$gone = @(1..20 | Where-Object { Test-Gone "https://example.org/$_" })
+Test-That 'a silent Wikimedia is asked three times, not 240' ($script:calls -eq 3 -and -not $gone.Count)
+Remove-Item function:Invoke-WebRequest
+if ($was) { Set-Item function:Invoke-WebRequest $was.ScriptBlock }
 
 # The list itself.
 $path = Join-Path $Root 'data/story-photos.json'

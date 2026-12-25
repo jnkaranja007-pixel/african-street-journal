@@ -53,6 +53,18 @@ Check 'unparseable yields empty' ((Get-IsoDay 'not a date') -eq '') 'expected em
 $us = Get-IsoDay '08/28/2026 17:56:13'
 Check 'a US-format stamp is rejected, not passed through' ($us -eq '') "got '$us'"
 
+Write-Host '[static-pages] pictures in a list'
+$seen = New-Object 'System.Collections.Generic.HashSet[string]'
+$fig = { param($src) "<figure class=""photo""><img src=""$src"" width=""960"" height=""540"" alt=""x"">" }
+$own = & $fig 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Lumley.jpg/960px-Lumley.jpg'
+$old = & $fig 'https://africanstreetjournal.com/photos/na-windhoek.jpg'
+$got = Get-ListPhotoHtml $own $seen
+Check 'a story''s own photo shows small' ($got.Contains('/330px-Lumley.jpg 330w') -and -not $got.Contains('960px')) $got
+Check 'never twice in a list' ((Get-ListPhotoHtml $own $seen) -eq '') 'shown again'
+$got = Get-ListPhotoHtml $old $seen
+Check 'an older shared photo shows once' ($got.Contains('src="https://africanstreetjournal.com/photos/na-windhoek.jpg"') -and (Get-ListPhotoHtml $old $seen) -eq '') $got
+Check 'a map never does' ((Get-ListPhotoHtml (& $fig 'https://africanstreetjournal.com/photos/map-na.jpg') $seen) -eq '') 'a map in a list'
+
 Write-Host '[static-pages] published artefacts'
 
 # Two-letter folders are countries, except the language editions (fr/ is the "path" of

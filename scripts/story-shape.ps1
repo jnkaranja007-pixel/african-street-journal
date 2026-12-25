@@ -513,16 +513,18 @@ function Repair-LineCase([string]$Line, [string]$Reference) {
 
 # --- the small picture beside a headline in a list -----------------------------------
 # Read off the story's own page, so a list shows the picture the story has (24 Dec 2026:
-# the language editions and Topics listed 60 stories without one). Maps and the album's
-# general pictures stay out: they would come back every few lines. Never one picture twice
-# in a list ($Seen). The story's page has the caption, the photographer and the licence.
-$script:LIST_PHOTO = [regex]'<figure class="(photo[^"]*)"><img src="(https://(?:upload|thumb)\.wikimedia\.org/[^"]+/)960px-([^"]+)"'
+# the language editions and Topics listed 60 stories without one). Stories from before then
+# share the paper's older photos ("photos/ke-parliament.jpg"): each shows once in a list, at
+# its newest story, and a map never does. Never one picture twice in a list ($Seen). The
+# story's page has the caption, the photographer and the licence.
+$script:LIST_PHOTO = [regex]'<figure class="(photo[^"]*)"><img src="(?:(https://(?:upload|thumb)\.wikimedia\.org/[^"]+/)960px-([^"]+)|(https?://[^/"]+/photos/(?!map-)[^"]+\.jpg))"'
 function Get-ListPhotoHtml([string]$PageHtml, $Seen) {
   $m = $script:LIST_PHOTO.Match($PageHtml)
-  if (-not $m.Success -or -not $Seen.Add($m.Groups[2].Value)) { return '' }
+  if (-not $m.Success -or -not $Seen.Add($m.Groups[2].Value + $m.Groups[4].Value)) { return '' }
   $cls = if ($m.Groups[1].Value -match 'photo--(?:person|portrait|tall)') { 'cc-photo is-portrait' } else { 'cc-photo' }
   $at = { param($w) $m.Groups[2].Value + $w + 'px-' + $m.Groups[3].Value }
-  return "<span class=""$cls""><img src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w"" sizes=""(max-width:720px) 112px, 176px"" alt="""" loading=""lazy"" decoding=""async"" onerror=""this.parentNode.remove()""></span>"
+  $src = if ($m.Groups[4].Success) { "src=""$($m.Groups[4].Value)""" } else { "src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w"" sizes=""(max-width:720px) 112px, 176px""" }
+  return "<span class=""$cls""><img $src alt="""" loading=""lazy"" decoding=""async"" onerror=""this.parentNode.remove()""></span>"
 }
 
 # Country names, capitals and cities of 250,000+ (COUNTRY_INFO in app.js and

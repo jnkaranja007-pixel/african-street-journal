@@ -137,6 +137,14 @@ foreach ($w in 'Africa', 'African', 'Africans', 'Congo', 'DRC', 'DR Congo', 'Swa
 
 $sha1 = [Security.Cryptography.SHA1]::Create()
 function Get-Mark([string]$Source) { return ([BitConverter]::ToString($sha1.ComputeHash($utf8.GetBytes($Source))) -replace '-', '').Substring(0, 10).ToLowerInvariant() }
+# "Market_12.jpg" and "Market_13.jpg" by one photographer are nearly the same picture: the name
+# without its numbers is what they share. Too short a name says nothing.
+function Get-Twin([string]$Source) {
+  $n = [Uri]::UnescapeDataString(($Source -replace '^.*?File:', '')) -replace '\.\w+$', ''
+  $n = ($n.ToLowerInvariant() -replace '[^\p{L}]', '')
+  if ($n.Length -lt 5) { return '' }
+  return $n
+}
 
 # A story about harm shows the place or the institution, never a face or a party.
 $harm = [regex]'(?i)\b(blaze\w*|fires?|burn(s|ed|t)?|inferno|homeless|evict\w*|kill\w*|dead|death\w*|dies|died|attack\w*|bomb\w*|crash\w*|collaps\w*|shot|shoot\w*|gunm[ae]n|murder\w*|massacre\w*|kidnap\w*|abduct\w*|rape\w*|sexual\w*|injur\w*|wound\w*|drown\w*|funeral\w*|bur(y|ied|ial)|mourn\w*|victims?|missing|sink\w*|capsiz\w*|robber\w*|tortur\w*|execut(ed|ions?)|famine|suicide|terror\w*|stroke|cancer|hospitali[sz]ed|illness|coma|coli|contaminat\w*|poison\w*)\b'
@@ -202,15 +210,20 @@ function Read-Photos($Answer) {
 $script:spent = @{}
 $script:answered = @{}
 $script:busy = @{}
+# After this moment nobody waits for a model any more. One slow answer after another could
+# otherwise use up the night's time before the library has filled the gaps.
+$script:askUntil = [datetime]::MaxValue
 function Invoke-Google([string[]]$Models, [string]$System, $Parts, [string]$Key) {
   # A busy model gives way to the next at once; only when all are busy does it wait.
   for ($round = 1; $round -le 4; $round++) {
     $rest = 0
     foreach ($model in $Models) {
       if ($script:spent.ContainsKey($model)) { continue }
+      $left = ($script:askUntil - [datetime]::UtcNow).TotalSeconds
+      if ($left -lt 5) { return $null }
       $body = @{ model = $model; temperature = 0; messages = @(@{ role = 'system'; content = $System }, @{ role = 'user'; content = @($Parts) }) } | ConvertTo-Json -Depth 8 -Compress
       try {
-        $r = Invoke-WebRequest -Uri 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' -Method Post -Headers @{ Authorization = "Bearer $Key" } -ContentType 'application/json; charset=utf-8' -Body $utf8.GetBytes($body) -TimeoutSec 100 -UseBasicParsing
+        $r = Invoke-WebRequest -Uri 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' -Method Post -Headers @{ Authorization = "Bearer $Key" } -ContentType 'application/json; charset=utf-8' -Body $utf8.GetBytes($body) -TimeoutSec ([int][Math]::Min(100.0, $left)) -UseBasicParsing
         $text = [string](($(if ($r.RawContentStream) { $utf8.GetString($r.RawContentStream.ToArray()) } else { [string]$r.Content }) | ConvertFrom-Json).choices[0].message.content)
         $m = [regex]::Match($text, '(?s)\{.*\}')
         if ($m.Success) { try { $script:answered[$model] = 1 + [int]$script:answered[$model]; return ($m.Value | ConvertFrom-Json) } catch { } }
@@ -227,7 +240,10 @@ function Invoke-Google([string[]]$Models, [string]$System, $Parts, [string]$Key)
       }
     }
     if (-not @($Models | Where-Object { -not $script:spent.ContainsKey($_) }).Count) { return $null }
-    if ($rest -and $round -lt 4) { Start-Sleep -Seconds $rest }
+    if ($rest -and $round -lt 4) {
+      if ([datetime]::UtcNow.AddSeconds($rest + 5) -gt $script:askUntil) { return $null }
+      Start-Sleep -Seconds $rest
+    }
   }
   return $null
 }
@@ -250,12 +266,14 @@ You check pictures for people before a newspaper prints them. For each number lo
 - young: the same for the biggest face of anybody who looks younger than eighteen. 0 if there is none.
 Answer with JSON only: {"photos":[{"n":1,"people":3,"face":6,"young":0}]}
 '@
-# What is wrong with it, or nothing. No answer is a no.
+# What is wrong with it, or nothing. No answer is a no. Tried on 152 photos judged by eye
+# (25 Dec 2026): from 4 percent up it caught all 19 faces and turned down 15 of 113 good
+# photos; from 8 up it missed two and still turned down 12.
 function Get-FaceFault($Look) {
   $size = @{}
   foreach ($n in 'people', 'face', 'young') { $x = 0.0; if (-not [double]::TryParse(([string]$Look.$n).Trim(' %'.ToCharArray()), [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$x)) { return "no answer on $n" }; $size[$n] = $x }
-  if ($size.young -ge 5) { return 'a young face' }
-  if ($size.face -ge 8) { return 'a face' }
+  if ($size.young -ge 4) { return 'a young face' }
+  if ($size.face -ge 4) { return 'a face' }
   return ''
 }
 # For each address in turn, what is wrong with the people in it, or nothing.
@@ -287,6 +305,21 @@ function Read-Library([string]$Root, [string]$Cc) {
   foreach ($p in @($o.photos)) { if ($p) { $p | Add-Member mark (Get-Mark ([string]$p.source)) -Force; $lib.photos.Add($p) } }
   foreach ($m in @($o.no)) { if ($m) { [void]$lib.no.Add([string]$m) } }
   return $lib
+}
+# Photos turned down by eye, one file name to a line in data/story-photos-never.txt: never
+# shown, and never taken into the library again.
+function Get-NeverMarks([string]$Root) {
+  $path = Join-Path $Root 'data/story-photos-never.txt'
+  $marks = @{}
+  if (Test-Path $path) { foreach ($l in [IO.File]::ReadAllLines($path, $utf8)) { $l = $l.Trim(); if ($l -and $l[0] -ne '#') { $marks[(Get-Mark (Get-FilePage $l))] = $true } } }
+  return $marks
+}
+# A file name as Wikimedia writes its address: an accent is a code there ("%C3%A9"), a comma or
+# a bracket is not. Until 25 Dec 2026 a name with an accent in the list above did nothing.
+function Get-FilePage([string]$Name) {
+  $n = [Uri]::EscapeDataString(($Name.Trim() -replace ' ', '_')) -replace "'", '%27'
+  foreach ($c in ';', '@', '$', '!', '*', '(', ')', ',', '/', '~', ':') { $n = $n.Replace(('%{0:X2}' -f [int][char]$c), $c) }
+  return 'https://commons.wikimedia.org/wiki/File:' + $n
 }
 # One photo to a line, so a day's change reads as one.
 function Write-Library([string]$Root, [string]$Cc, $Library) {

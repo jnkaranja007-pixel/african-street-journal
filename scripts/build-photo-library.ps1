@@ -152,6 +152,7 @@ $desks = foreach ($cc in ($land.Keys | Sort-Object)) {
   [pscustomobject]@{ cc = $cc; lib = $lib; fresh = @($lib.photos | Where-Object { -not $sinceUsed.ContainsKey($_.mark) }).Count; line = $null; at = 0; looked = 0; told = 0; new = 0; done = $false }
 }
 $desks = @($desks)
+$neverUse = Get-NeverMarks $Root
 $why = @{}
 if ($List) {
   New-Item -ItemType Directory -Force -Path $List | Out-Null
@@ -159,6 +160,7 @@ if ($List) {
     $known = New-Object System.Collections.Generic.HashSet[string]
     foreach ($p in $d.lib.photos) { [void]$known.Add($p.mark) }
     foreach ($m in $d.lib.no) { [void]$known.Add($m) }
+    foreach ($m in $neverUse.Keys) { [void]$known.Add($m) }
     $walk = Get-Candidates $d.cc $d.lib.reach $known
     Write-Host ("[library] {0}: {1} to look at, {2} collections read, {3:N1} min" -f $d.cc, @($walk.photos).Count, $walk.read, $clock.Elapsed.TotalMinutes)
     [IO.File]::WriteAllText((Join-Path $List "$($d.cc).json"), (ConvertTo-Json @($walk.photos | Select-Object -First 200) -Depth 4 -Compress), $utf8)
@@ -173,6 +175,7 @@ foreach ($goal in @(30, 60, $Want | Sort-Object -Unique)) {
         $known = New-Object System.Collections.Generic.HashSet[string]
         foreach ($p in $d.lib.photos) { [void]$known.Add($p.mark) }
         foreach ($m in $d.lib.no) { [void]$known.Add($m) }
+        foreach ($m in $neverUse.Keys) { [void]$known.Add($m) }
         $walk = Get-Candidates $d.cc $d.lib.reach $known
         $d.line = @($walk.photos); $d.at = 0
         # Little left in what it read: next time it reads further.
