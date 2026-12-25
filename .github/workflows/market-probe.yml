@@ -1,0 +1,21 @@
+name: Market source trial
+# A trial on the test/market-sources branch only: which exchange sites answer a GitHub
+# runner with company prices. It reads public pages and publishes nothing.
+on:
+  push:
+    branches: ['test/market-sources']
+    paths: ['tools/market-probe/**', '.github/workflows/market-probe.yml']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/market-probe
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node tools/market-probe/probe.mjs
