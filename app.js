@@ -2995,8 +2995,29 @@ function updateLayerStatus() {
   const active = Object.values(mapLayers).filter(Boolean).length;
   // The pills already show what is on; "7 active overlays" said nothing more.
   if (layerStatus) layerStatus.textContent = active ? '' : 'All layers off';
+  updateAtlasLegend(activeCountryMap?.countryId);
+}
+// The legend names only what this country's map shows: no Seaport for Chad, no Railway for
+// Rwanda. Until the map's data is here every layer that is on keeps its line.
+let atlasLegendKey = '';
+function updateAtlasLegend(countryId) {
+  const gis = countryId ? COUNTRY_GIS[countryId] : null;
+  const key = [countryId, !!gis, !!(countryId && countryFacts(countryId)), JSON.stringify(mapLayers)].join('|');
+  if (key === atlasLegendKey) return;
+  atlasLegendKey = key;
+  const infra = gis ? atlasInfraForCountry(countryId).filter(i => Number.isFinite(i.lon) && Number.isFinite(i.lat)) : [];
+  const points = gis ? atlasFeaturePoints(countryId) : [];
+  const shown = gis && {
+    capital: atlasPlaces(countryId).some(p => p.capital),
+    water: !!(gis.rivers?.length || gis.lakes?.length || points.some(p => p.kind === 'water')),
+    landmark: points.some(p => p.kind !== 'water' && p.kind !== 'city'),
+    seaport: infra.some(i => i.kind !== 'airport'),
+    airport: infra.some(i => i.kind === 'airport'),
+    road: !!(gis.roads?.major?.length || gis.roads?.secondary?.length),
+    rail: !!countryRail(countryId)?.lines?.length
+  };
   document.querySelectorAll('[data-legend-layer]').forEach(item => {
-    item.hidden = !mapLayers[item.dataset.legendLayer];
+    item.hidden = !mapLayers[item.dataset.legendLayer] || !!(shown && !shown[item.dataset.legend]);
   });
 }
 updateLayerStatus();
@@ -6199,13 +6220,19 @@ function syncMobileAtlasStage(countryId, mapPath, isFullscreen) {
     stage.style.removeProperty('--atlas-mobile-height');
     return;
   }
-  const bounds = mapViewBounds(countryId, mapPath.bbox, atlasUsesIslandFocus(countryId, mapPath.bbox, false));
-  const width = stage.getBoundingClientRect().width || countryMapCanvas.getBoundingClientRect().width || window.innerWidth - 48;
-  const aspect = bounds.width / Math.max(0.001, bounds.height);
-  const framedAspect = Math.max(0.74, Math.min(1.08, aspect));
-  const maxHeight = Math.min(460, window.innerHeight * 0.62);
-  const height = Math.round(Math.max(320, Math.min(maxHeight, width / framedAspect)));
-  stage.style.setProperty('--atlas-mobile-height', height + 'px');
+  // On a phone the Atlas is one page: the name, the tabs, the map and its legend, with
+  // nothing to scroll to (owner, 24 Dec 2026). The map takes what the rest leaves of the
+  // screen, measured as if the country file above were folded. A very small screen keeps a
+  // map that can be read, and scrolls a little.
+  const page = document.getElementById('country-view'), body = stage.closest('.cv-body');
+  const file = document.getElementById('cv-file-content');
+  if (!page || !body) return;
+  const box = stage.getBoundingClientRect();
+  const opened = file ? file.getBoundingClientRect().height : 0;
+  const above = box.top - page.getBoundingClientRect().top + page.scrollTop - opened;
+  const below = body.getBoundingClientRect().bottom - box.bottom;
+  const tallest = Math.round((box.width || window.innerWidth - 24) * 1.35);
+  stage.style.setProperty('--atlas-mobile-height', 'clamp(200px, calc(100svh - ' + Math.ceil(above + below) + 'px), ' + tallest + 'px)');
 }
 
 function drawCountryMap(countryId, countryPath) {
@@ -6222,8 +6249,9 @@ function drawCountryMap(countryId, countryPath) {
     ? { shape: new Path2D(detail.d), bbox: detail.bbox }
     : countryPath;
   if (!mapPath) return;
-  if (holdAtlasForRelief(countryId)) return;
+  updateAtlasLegend(countryId);
   syncMobileAtlasStage(countryId, mapPath, isFs);
+  if (holdAtlasForRelief(countryId)) return;
   const rect = countryMapCanvas.getBoundingClientRect();
   const baseDpr = Math.min(2, window.devicePixelRatio || 1);
   // The embedded map is physically small, so the same DPR puts far fewer device pixels on the
@@ -6635,9 +6663,10 @@ function drawSmartLabel(text, x, y, color, placed, width, height, anchor = 'righ
   const margin = 10;
 
   // Capital labels are orientation anchors: drawn whatever is in the way, in the first
-  // free slot if there is one, else pinned to the first slot.
+  // free slot if there is one, a step further out if not (Dakar, among a lake, a port and
+  // an airport), else pinned to the first slot.
   if (force) {
-    const free = order.find(([dx, dy]) => {
+    const free = [...order, [9, 27], [9, -27], [-9, 27], [-9, -27], [9, 40], [9, -40]].find(([dx, dy]) => {
       const left = dx >= 0 ? x + dx : x + dx - labelWidth;
       const top = y + dy - labelHeight / 2;
       const box = { left: left - 3, top: top - 2, right: left + labelWidth + 3, bottom: top + labelHeight + 2 };
@@ -6740,6 +6769,12 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
     return { left: x - 6, top: y - 6, right: x + 6, bottom: y + 6, marker: true };
   });
   placedLabels.push(...markerBoxes);
+  // The lakes' and mountains' dots too: Lake Chad's lay on N'Djamena airport's "NDJ".
+  if (mapLayers.places) for (const l of atlasFeaturePoints(countryId)) {
+    if (l.kind === 'city' || !Number.isFinite(l.lon) || !Number.isFinite(l.lat)) continue;
+    const [x, y] = project(l.lon, l.lat);
+    placedLabels.push({ left: x - 6, top: y - 6, right: x + 6, bottom: y + 6, reserved: true });
+  }
   const labelledPlaces = new Set();
   const capitalPlace = places.find(p => p.capital);
   const capitalXY = capitalPlace && project(capitalPlace.lon, capitalPlace.lat);
@@ -7283,7 +7318,7 @@ function renderIndexLine(countryId) {
   return '<div class="cv-index-line' + (stale ? ' is-stale' : '') + '">' +
     '<span class="cv-index-name">' + escapeHtml(r.name) + '</span> ' +
     '<b class="cv-index-level">' + escapeHtml(r.level.toLocaleString('en-US', { maximumFractionDigits: 2 })) + '</b> ' +
-    (pct == null ? '<span class="cv-index-chg">flat / n.a.</span>' : '<span class="cv-index-chg' + cls + '">' + (pct > 0 ? '+' : '') + pct.toFixed(2) + '%</span>') +
+    (pct == null ? '' : '<span class="cv-index-chg' + cls + '">' + (pct > 0 ? '+' : '') + pct.toFixed(2) + '%</span>') +
     '<span class="cv-index-asof">' + (stale ? 'Stale · ' : '') + 'as of ' + escapeHtml(formatMarketDate(r.date)) + ' · ' + escapeHtml(r.source || window.ASJ_INDICES.source || '') + '</span>' +
   '</div>';
 }
@@ -7391,11 +7426,10 @@ function renderInvestorMarkets(countryId) {
         const wp = (r.w / W * 100), hp = (r.h / H * 100);
         const big = (r.w / W > 0.16 && r.h / H > 0.18);
         const fs = Math.max(8, Math.min(20, Math.round(Math.min(r.w / W * 70, r.h / H * 52))));
-        const sign = r.change > 0 ? '+' : '';
-        const title = r.t + ' ' + sign + r.change + '%';
+        const title = r.t + ' ' + (r.change > 0 ? '+' : '') + r.change + '%';
         return '<button class="cv-heat-tile" type="button" data-tkr="' + escapeHtml(r.t) + '" data-name="' + escapeHtml(r.name) + '" data-chg="' + r.change + '" data-rank="' + r.rank + '" data-total="' + r.total + '" style="left:' + (r.x / W * 100) + '%;top:' + (r.y / H * 100) + '%;width:' + wp + '%;height:' + hp + '%;background:' + (isLive ? heatColor(r.change) : 'rgb(28,66,42)') + '" title="' + escapeHtml(title) + '">' +
           '<span class="cv-heat-tkr" style="font-size:' + fs + 'px">' + escapeHtml(r.t) + '</span>' +
-          (isLive && big ? '<span class="cv-heat-chg">' + sign + r.change.toFixed(1) + '%</span>' : '') +
+          (isLive && big ? '<span class="cv-heat-chg">' + signedPct(r.change) + '</span>' : '') +
         '</button>';
       }).join('') +
     '</div>' +
@@ -7406,7 +7440,6 @@ function renderInvestorMarkets(countryId) {
     const tile = e.target.closest('.cv-heat-tile'); if (!tile) return;
     const detail = document.getElementById('cv-heat-detail'); if (!detail) return;
     const tkr = tile.dataset.tkr, name = tile.dataset.name, chg = Number(tile.dataset.chg);
-    const sign = chg > 0 ? '+' : '';
     const cls = chg > 0.06 ? 'up' : chg < -0.06 ? 'down' : '';
     const issuer = issuerForCountry(countryId, tkr);
     const destination = issuer?.url || profile.url || '';
@@ -7417,12 +7450,18 @@ function renderInvestorMarkets(countryId) {
     detail.innerHTML =
       '<div class="cv-hd-main"><span class="cv-hd-tkr">' + escapeHtml(tkr) + '</span>' +
         (name ? '<span class="cv-hd-name">' + escapeHtml(name) + '</span>' : '') +
-        (isLive ? '<span class="cv-hd-chg ' + cls + '">' + sign + chg.toFixed(1) + '%</span>' : '') + '</div>' +
+        (isLive ? '<span class="cv-hd-chg ' + cls + '">' + signedPct(chg) + '</span>' : '') + '</div>' +
       '<div class="cv-hd-meta">#' + tile.dataset.rank + ' of ' + tile.dataset.total + ' by size of move on ' + escapeHtml(profile.exchange) + ', ' + escapeHtml(formatMarketDate(m.asOf)) +
         destinationLink + '</div>';
     detail.hidden = false;
     wrap.querySelectorAll('.cv-heat-tile').forEach(t => t.classList.toggle('sel', t === tile));
   };
+}
+
+// "+1.2%", "-0.5%"; a move that rounds to nothing is "0.0%", never "-0.0%".
+function signedPct(value) {
+  const text = value.toFixed(1);
+  return (Number(text) === 0 ? '0.0' : (value > 0 ? '+' : '') + text) + '%';
 }
 
 const CCY_NAME = {

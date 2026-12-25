@@ -182,8 +182,10 @@ app never see the button.
 
 The owner's words: "unique pictures for every story", in all 55 countries, recent, free, and
 good enough to feel like a news source. `scripts/find-story-photos.ps1` runs each morning
-before the pages are built and writes `data/story-photos.json`; no model and no money.
+before the pages are built and writes `data/story-photos.json`; no money.
 
+- **Every story has one, today's and every day's** (owner, 24 Dec 2026). What the story names
+  comes first, then its subject, then the paper's own library (below).
 - It never searches by keyword. It finds what a story names (a person, a company, an office)
   on Wikipedia, then takes the newest unused good photo from that subject's own collection on
   Wikimedia Commons. Without one, a photo of the story's subject in its own country
@@ -202,13 +204,27 @@ before the pages are built and writes `data/story-photos.json`; no model and no 
   story names what it shows. "Photo trial" on the Actions page runs the whole search and
   publishes nothing; its page of pictures is under Artifacts. To take a photo off by hand, add its file name to
   `data/story-photos-never.txt`.
-- **No photo beats a wrong one.** A story without a good match keeps the album picture below.
+- **A plain view beats a wrong picture.** Where nothing suits a story, it gets a view of its
+  country, never another subject. An obituary without a photo of the one who died does too.
+- **The library** (`data/photo-library/<country>.json`): free, recent photos of each country's
+  markets, courts, ports, clinics, farms and streets, every one looked at before it goes in.
+  Out: children, faces a friend would know, group photos, handshakes, signs, blur. The first
+  stock was chosen by eye on 24 Dec 2026; `photo-library.yml` tops it up once a day with a
+  free model that nothing else here uses. 130 a country lasts longer than the 45 days before
+  a photo may come back. Beside harm: no people, nothing cheerful, no leisure.
 - In a country's list the first story's photo runs across a phone and the others sit beside
   the headline, an inch wide. The text keeps its size.
 - The pictures come from Wikimedia's own servers, which allow it; 250 a day saved here would
   outgrow the site in months. One that is taken down leaves no gap.
 - `scripts/test-story-photos.ps1` holds the mistakes made on the way (tear gas beside a
   business survey, a school race beside a stroke).
+
+## The Atlas on a phone (24 Dec 2026)
+
+One page, nothing to scroll: name, tabs, a slim bar, the map, its legend. The map takes what
+the rest leaves of the screen (`syncMobileAtlasStage`). The legend is under the map and names
+only what that country's map shows: no Seaport for Chad (`updateAtlasLegend`). Fullscreen is
+in the bar, not on the country. All 55 were measured on eight phones and languages.
 
 ## How it moves on a phone (24 Dec 2026)
 

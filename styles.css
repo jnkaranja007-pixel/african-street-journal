@@ -502,9 +502,10 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 @media (hover:none) and (pointer:coarse){#cv-map-zoom-in,#cv-map-zoom-out{display:none}}
 .cv-map-legend{display:flex;gap:18px;padding:8px 14px;border-top:1px solid var(--rule);font:10px/1 var(--mono);letter-spacing:0.16em;color:var(--text-dim);text-transform:uppercase;flex-wrap:wrap;background:rgba(0,0,0,0.3);flex-shrink:0}
 .cv-map-legend span{display:inline-flex;align-items:center;gap:7px}
+.cv-map-legend span[hidden]{display:none}
 .cv-map-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--green);flex-shrink:0}
 .cv-map-legend .water i{background:#4aa3c7}
-.cv-map-legend .mountain i{background:#d7d1c8;border-radius:1px}
+.cv-map-legend .mountain i{background:#e7eadf;box-shadow:0 0 0 1.2px #111}
 .cv-map-legend .city i{background:#66bb6a}
 .cv-map-legend .story i{background:#fff;box-shadow:0 0 0 1.5px #66bb6a}
 .cv-map-legend .infra i{background:#c9a44a;border-radius:1px;transform:rotate(45deg)}
@@ -512,7 +513,6 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 :root[data-theme="light"] .cv-map-wrap{border-color:var(--rule);background:var(--surface)}
 :root[data-theme="light"] .cv-map-toolbar{background:linear-gradient(90deg,rgba(46,125,50,.07),rgba(46,125,50,.02))}
 :root[data-theme="light"] .cv-map-legend{background:var(--surface);color:var(--text-muted)}
-:root[data-theme="light"] .cv-map-legend .mountain i{background:#8f887d}
 :root[data-theme="light"] .cv-map-legend .water i{background:#2f86ab}
 :root[data-theme="light"] .cv-map-legend .infra i{background:#a8822a}
 :root[data-theme="light"] .cv-map-legend .infra.airport i{background:#3f86d6}
@@ -954,20 +954,25 @@ a.wire-item{text-decoration:none;color:inherit}
   body[data-panel="1"] .cv-info-grid>div::before{margin:-16px 0 13px -14px}
   body[data-panel="1"] .cv-sectors{grid-template-columns:1fr}
 
-  #cv-panel-atlas .cv-panel-head .meta{display:none}
-  #cv-panel-atlas .cv-panel-body{padding:10px!important;overflow:visible}
+  /* One page on a phone: tabs, a slim bar, the map, its legend (syncMobileAtlasStage). */
+  #cv-panel-atlas .cv-panel-head{display:none}
+  #cv-panel-atlas .cv-panel-body{padding:0!important;overflow:visible}
+  body[data-panel="2"] .cv-body{padding-bottom:10px}
   #cv-panel-atlas{min-height:0}
   #cv-panel-atlas .cv-map-wrap{height:auto;min-height:0;overflow:visible;flex:0 0 auto}
-  #cv-panel-atlas .cv-map-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px 8px}
+  #cv-panel-atlas .cv-map-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:3px 12px;padding-inline-end:58px}
+  /* The header's arrows already go to the next country; fullscreen has only these. */
+  #cv-panel-atlas #cv-map-prev,#cv-panel-atlas #cv-map-next{display:none}
   #cv-panel-atlas .cv-map-title{min-width:0}
   #cv-panel-atlas .cv-map-title b,#cv-panel-atlas .cv-map-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #cv-panel-atlas .cv-layers{flex-wrap:nowrap;gap:4px}
   #cv-panel-atlas .cv-layer-menu summary{min-height:44px;padding:0 9px}
   #cv-panel-atlas .cv-map-stage{height:var(--atlas-mobile-height,clamp(320px,52svh,460px));min-height:0;flex:0 0 auto}
   #cv-panel-atlas .cv-country-map{width:100%;height:100%;min-height:0;aspect-ratio:auto;flex:1}
-  #cv-panel-atlas .cv-map-fs{left:8px;right:auto}
-  #cv-panel-atlas .cv-map-zoom{left:8px;right:auto}
-  #cv-panel-atlas .cv-map-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;padding:10px 12px;font-size:8px;letter-spacing:.1em}
+  /* In the bar, not on the map: it lay over the corner of the country. */
+  #cv-panel-atlas .cv-map-fs{top:-48px;left:auto;right:auto;inset-inline-end:8px;background:none;border-color:transparent;font-size:18px}
+  #cv-panel-atlas .cv-map-zoom{top:8px;left:8px;right:auto}
+  #cv-panel-atlas .cv-map-legend{gap:9px 14px;padding:10px 12px;font-size:13px!important}
 }
 
 /* Remaining sub-44px controls, by their real selectors. Measured on a phone, not
