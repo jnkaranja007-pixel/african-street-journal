@@ -510,6 +510,17 @@ function Select-Best($Photos, $Story, $StoryWords, $HelpWords, [bool]$Sad, [bool
   if (-not $best) { return $null }
   return [pscustomobject]@{ photo = $best; score = $top }
 }
+# A photo that stands for a subject comes from a general collection ("Roads in Kenya",
+# "Police of Uganda"). One institution's own ("Busitema University" below "Universities in
+# Uganda") only when the story names it: it came up beside Makerere's (24 Dec 2026).
+function Select-General($Photos, [string]$Place, [string]$Text) {
+  $of = '\bof (the )?' + [regex]::Escape(((Get-Folded $Place) -replace '^the ', '')) + '\b'
+  $t = (Get-Folded $Text).ToLowerInvariant()
+  return @($Photos | Where-Object {
+      $f = (Get-Folded $_.from) -replace '\s*\([^)]*\)$', ''
+      $f -match '\S in \S' -or $f -match $of -or $t.Contains(($f -replace ',.*$', '').ToLowerInvariant())
+    })
+}
 # Collections named for an idea hold all sorts; a photo there has to say what it shows.
 $loose = '^(Economy|Government of|Politics|Companies|Culture|Law|Education|Health|Healthcare|Health care|Medicine|Industry|Energy|Technology|Information technology|Internet|Trade|Commerce|Retail|Foreign relations|Religion|Money|Labor|Housing|Tourism|Transport|Climate|Conservation|People|Women|Art|Music)\b'
 function Get-Pool([string]$Place, $Subject, [bool]$City) {
@@ -557,6 +568,7 @@ foreach ($s in $List) {
   # An obituary shows the person it is about.
   $obituary = $s.headline -match '\b(dies|has died|dead)\b.*\b(aged?|at) \d{2,3}\b' -and $text -notmatch '(?i)\b(kill|shot|shoot|murder|attack|crash|bomb|stabb)'
   $storyWords = Get-Words $text
+  $whole = $text + ' ' + $s.body
   foreach ($w in (Get-Words ($land[$s.cc].name + ' ' + $land[$s.cc].people))) { [void]$storyWords.Remove($w) }
   $about = @($s.about | Where-Object { -not $sad -or $calm.IsMatch($_.cats) })
   # Without a photo of the one who died there is none.
@@ -590,7 +602,7 @@ foreach ($s in $List) {
       foreach ($a in ($about | Select-Object -First 2)) {
         $key = "$t|$($a.cats)"
         if (-not $pools.ContainsKey($key)) { $pools[$key] = Get-Pool $t $a $true }
-        $got = Select-Best $pools[$key] $s $storyWords ($a.help -split ' ') $sad $false $true
+        $got = Select-Best (Select-General $pools[$key] $t $whole) $s $storyWords ($a.help -split ' ') $sad $false $true
         if ($got -and (-not $choice -or $got.score -gt $choice.score)) { $choice = $got; $why = "town: $t" }
       }
     }
@@ -600,7 +612,7 @@ foreach ($s in $List) {
     if ($choice) { break }
     $key = "$($s.cc)|$($a.cats)"
     if (-not $pools.ContainsKey($key)) { $pools[$key] = Get-Pool $land[$s.cc].name $a $false }
-    $got = Select-Best $pools[$key] $s $storyWords ($a.help -split ' ') $sad $false $true
+    $got = Select-Best (Select-General $pools[$key] $land[$s.cc].name $whole) $s $storyWords ($a.help -split ' ') $sad $false $true
     if ($got -and $got.score -ge 24) { $choice = $got; $why = 'subject: ' + ($a.cats -split '\|')[0].Replace('{0}', '').Replace('{1}', '').Trim() }
   }
   # The town itself, last; never beside children hurt or abused.
@@ -645,11 +657,13 @@ Answer ok=false when any of these is true:
 - the photo shows something else than the caption, or has nothing to do with the story: a careful reader must see at once why it is there. A power station beside shop queues, a river beside a power cut, a farm beside butchers, a harbour beside an ambassador are all false;
 - it shows a named organisation, school, park, club or company other than the one in the story;
 - a child is recognisable in it, or it is a museum piece, a banknote, a drawing, a satellite image, or old or black-and-white;
-- a reader could take a person in it for someone in the story, and the caption does not name that person; on crime, abuse, death, illness or scandal this holds for any recognisable face;
+- anyone's face can be recognised in it and the caption does not name that person. Only a crowd, spectators, or people small, far off or turned away are fine; on crime, abuse, death, illness or scandal not even those;
 - it is blurred, very dark, crooked, badly cropped, or mostly a sign, a wall, a screen or empty ground;
 - its mood is wrong: cheerful beside harm, or insulting to the people in the story.
-Otherwise ok=true. Say why in at most eight words. Answer with JSON only: {"photos":[{"n":1,"ok":true,"why":"..."}]}
+Otherwise ok=true. First say what the photo shows, in at most eight words. Then give fit, from 1 to 5: 5 = it shows the very person, place or body in the story; 4 = it plainly shows the story's subject in that country; 3 = a loose link a reader would have to guess; 2 or 1 = none. Then ok, and why in at most eight words. Be strict: a newspaper prints no photo rather than a loose one. Answer with JSON only: {"photos":[{"n":1,"shows":"...","fit":4,"ok":true,"why":"..."}]}
 '@
+# Its yes counts from a fit of 4: on 24 Dec 2026 a plain yes let one weak photo in four through.
+function Test-Yes($Verdict) { return $Verdict.ok -ne $false -and ($null -eq $Verdict.fit -or [int]$Verdict.fit -ge 4) }
 function Get-Verdicts($Batch, [string]$Key) {
   $parts = New-Object System.Collections.Generic.List[object]
   $n = 0
@@ -689,7 +703,7 @@ for ($round = 1; $round -le 3 -and $eyeKey -and $look.Count -and $clock.Elapsed.
       if ($at -lt 0 -or $at -ge $b.Count) { continue }
       $seen++
       $b[$at] | Add-Member seen $b[$at].pick.source -Force
-      if ($v.ok -eq $false) { Write-Host ("[eyes] no: {0} | {1} | {2}" -f $b[$at].headline, $b[$at].pick.subject, $v.why); $kept.Remove($b[$at].id); $b[$at].pick = $null; $again.Add($b[$at]) }
+      if (-not (Test-Yes $v)) { Write-Host ("[eyes] no: {0} | {1} | fit {2} | {3}" -f $b[$at].headline, $b[$at].pick.subject, $v.fit, $v.why); $kept.Remove($b[$at].id); $b[$at].pick = $null; $again.Add($b[$at]) }
     }
     Start-Sleep -Milliseconds 4500
   }

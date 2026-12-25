@@ -70,6 +70,13 @@ Test-That 'a named face comes alone' ((Measure-Photo (New-Photo 'Vladimir_Putin_
 Test-That 'also in French' ((Measure-Photo (New-Photo 'Tanguy_en_compagnie_du_Prof_Touadera') $none $none $false $true $false 'Touadera') -lt 0)
 Test-That 'the IMF is its building' ($seat.IsMatch('International_Monetary_Fund_(IMF)_Building') -and -not $seat.IsMatch('PBBM_strengthens_partnership_with_World_Food_Programme'))
 Test-That 'a town is a view of it' ($cityView.IsMatch('Skyline of Juba') -and -not $cityView.IsMatch('Rain_5'))
+# One institution's own collection only for a story that names it.
+$mix = @('Busitema University', 'Universities in Uganda', 'Police of Uganda', 'Augrabies Falls National Park', 'Markets in Kigali', 'Ivorian police contingent of MONUSCO', 'Tubman Center of African Culture, Robertsport' | ForEach-Object { New-Photo 'x' -From $_ })
+Test-That 'another university is left out' ((@(Select-General $mix 'Uganda' 'Makerere to issue electronic transcripts') | ForEach-Object { $_.from }) -join '|' -eq 'Universities in Uganda|Police of Uganda|Markets in Kigali')
+Test-That 'the one in the story is not' (@(Select-General $mix 'Uganda' 'Busitema University opens a campus').Count -eq 4)
+Test-That 'a loose fit is a no' (-not (Test-Yes ([pscustomobject]@{ ok = $true; fit = 3 })))
+Test-That 'a good fit is a yes' (Test-Yes ([pscustomobject]@{ ok = $true; fit = 4 }))
+Test-That 'a no stays a no' (-not (Test-Yes ([pscustomobject]@{ ok = $false; fit = 5 })))
 # Nobody a story does not name (24 Dec 2026).
 Test-That 'no lawyer beside an abuse case' ((Measure-Photo (New-Photo 'Dr.M.Mahran' -Direct $true -From 'Lawyers from Egypt') $none $none $true $false $false '') -lt 0)
 Test-That 'no ministers on an obituary' ((Measure-Photo (New-Photo 'UK Minister meets Cabinet Secretary at the Ministry of Interior' -Direct $true) $none $none $true $false $false '') -lt 0)
