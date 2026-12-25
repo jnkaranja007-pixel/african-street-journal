@@ -559,6 +559,15 @@ if ($eyeKey) {
   if ($blind.Count) { Write-Host ("::warning::[eyes] {0} photos were never looked at and are left out" -f $blind.Count) }
 }
 
+# Saved after every country, so a run stopped at its time limit keeps what it found. One
+# story to a line, so a day's change reads as one.
+function Save-Photos {
+  $lines = foreach ($k in $kept.Keys) { (ConvertTo-Json $k) + ':' + ($kept[$k] | ConvertTo-Json -Depth 4 -Compress) }
+  [IO.File]::WriteAllText($outPath, "{`n" + (@($lines) -join ",`n") + "`n}`n", $utf8)
+  $days = foreach ($d in $ledger.Keys) { (ConvertTo-Json $d) + ':[' + ((@($ledger[$d]) | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']' }
+  [IO.File]::WriteAllText($usedPath, "{`n" + (@($days) -join ",`n") + "`n}`n", $utf8)
+}
+
 # What today's edition already shows: the photos found above and those kept from yesterday.
 $inEdition = @{}
 foreach ($k in $kept.Keys) { $inEdition[(Get-Mark ([string]$kept[$k].source))] = $true }
@@ -592,6 +601,12 @@ function Get-LibraryBar($Photo, [string]$Text, [bool]$Sad, [bool]$Grave) {
   if ($Grave -and -not @($Photo.tags | Where-Object { $_ -in 'court', 'police', 'government', 'city' }).Count) { return 'not beside abuse' }
   return ''
 }
+# Taken off Wikimedia since it went into the library? Only a plain "not there" counts: a
+# slow or busy answer does not cost a story its picture.
+function Test-Gone([string]$Url) {
+  try { $null = Invoke-WebRequest -Uri $Url -Method Head -UserAgent $Agent -UseBasicParsing -TimeoutSec 15; return $false }
+  catch { $code = 0; try { $code = [int]$_.Exception.Response.StatusCode } catch { }; return ($code -eq 404 -or $code -eq 410) }
+}
 # How well its tags and words suit the story. Under 20 it says nothing about it.
 function Measure-Library($Photo, [string[]]$Tags, $StoryWords) {
   $score = 0
@@ -617,6 +632,7 @@ Answer with JSON only: {"stories":[{"story":1,"photos":[{"photo":17,"fit":4},{"p
 '@
 $bareStories = @($todo | Where-Object { -not $_.pick })
 $fromLibrary = 0; $plainViews = 0; $cameBack = 0
+Save-Photos
 foreach ($g in @($bareStories | Group-Object cc)) {
   $cc = $g.Name
   $all = @((Read-Library $Root $cc).photos | Where-Object { -not $neverUse.ContainsKey($_.mark) -and -not $inEdition.ContainsKey($_.mark) })
@@ -667,9 +683,16 @@ foreach ($g in @($bareStories | Group-Object cc)) {
     # Last of all, whatever may stand beside it.
     foreach ($r in @($s.rated | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = -1000 + $r.score + $(if (@($r.photo.tags | Where-Object { $plainTags -contains $_ }).Count) { 300 } else { 0 }); why = 'library, last' }) }
   }
+  # Where the rules leave a story none of the unused ones, those shown longest ago.
+  foreach ($s in @($g.Group | Where-Object { -not $_.rated.Count })) {
+    $text = $s.headline + ' ' + $s.dek + ' ' + $s.body
+    $back = 0
+    foreach ($p in @($all | Where-Object { $usedAt.ContainsKey($_.mark) -and -not (Get-LibraryBar $_ $text $s.sad $s.bad) } | Sort-Object { [string]$usedOn[$_.mark] } | Select-Object -First 12)) { $back++; $offers.Add([pscustomobject]@{ story = $s; photo = $p; score = -2000 - $back; why = 'library, seen before' }) }
+  }
   foreach ($o in @($offers | Sort-Object { -$_.score })) {
     $s = $o.story; $p = $o.photo
     if ($s.pick -or $inEdition.ContainsKey($p.mark)) { continue }
+    if (Test-Gone $p.url) { $inEdition[$p.mark] = $true; Write-Host "[photos] gone from Wikimedia: $($p.source)"; continue }
     if ($usedAt.ContainsKey($p.mark)) { $cameBack++ }
     $inEdition[$p.mark] = $true; $usedAt[$p.mark] = $true
     $ledger[$today] = @($ledger[$today]) + @($p.mark) | Where-Object { $_ }
@@ -678,16 +701,13 @@ foreach ($g in @($bareStories | Group-Object cc)) {
     $kept[$s.id] = $s.pick
     $fromLibrary++; if ($o.score -lt 0) { $plainViews++ }
   }
+  Save-Photos
 }
 Write-Host ("[photos] {0} stories had none of their own; the library gave {1}, of which {2} only a view of the country and {3} seen before" -f $bareStories.Count, $fromLibrary, $plainViews, $cameBack)
 $still = @($stories | Where-Object { -not $kept.Contains($_.id) })
 if ($still.Count) { Write-Host ("::warning::[photos] {0} stories have no picture: {1}" -f $still.Count, (($still | Select-Object -First 12 | ForEach-Object { "$($_.cc) $($_.headline)" }) -join ' / ')) }
 
-# One story to a line, so a day's change reads as one.
-$lines = foreach ($k in $kept.Keys) { (ConvertTo-Json $k) + ':' + ($kept[$k] | ConvertTo-Json -Depth 4 -Compress) }
-[IO.File]::WriteAllText($outPath, "{`n" + (@($lines) -join ",`n") + "`n}`n", $utf8)
-$days = foreach ($d in $ledger.Keys) { (ConvertTo-Json $d) + ':[' + ((@($ledger[$d]) | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']' }
-[IO.File]::WriteAllText($usedPath, "{`n" + (@($days) -join ",`n") + "`n}`n", $utf8)
+Save-Photos
 $found = @($stories | Where-Object { $kept.Contains($_.id) }).Count
 Write-Host ("[photos] {0} of {1} stories have their own photo; {2} new today, {3} requests, {4:N1} min" -f $found, $stories.Count, @($todo | Where-Object { $_.pick }).Count, $script:asked, $clock.Elapsed.TotalMinutes)
 if ($script:refused -ge 4) { Write-Host '[photos] Wikimedia stopped answering; the library filled in for the rest.' -ForegroundColor Yellow }

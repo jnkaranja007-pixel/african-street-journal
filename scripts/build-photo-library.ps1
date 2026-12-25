@@ -25,6 +25,10 @@
 param(
   [string]$Root = '',
   [string]$Only = '',
+  # "2/5": the second of five equal shares of the countries, for runs side by side.
+  [string]$Share = '',
+  # Only list what it would look at, one file per country in this folder, for a person to judge.
+  [string]$List = '',
   [string]$Cache = '',
   [string]$Review = '',
   [double]$MaxMinutes = 40,
@@ -142,13 +146,29 @@ if (Test-Path $usedPath) {
   foreach ($d in ([IO.File]::ReadAllText($usedPath, $utf8) | ConvertFrom-Json).PSObject.Properties) { if ($d.Name -ge $limit) { foreach ($m in $d.Value) { $sinceUsed[$m] = $true } } }
 }
 $wanted = @($Only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$slice = [regex]::Match($Share, '^(\d+)/(\d+)$')
+$turn = -1
 $desks = foreach ($cc in ($land.Keys | Sort-Object)) {
+  $turn++
+  if ($slice.Success -and $turn % [int]$slice.Groups[2].Value -ne [int]$slice.Groups[1].Value - 1) { continue }
   if ($wanted.Count -and $wanted -notcontains $cc) { continue }
   $lib = Read-Library $Root $cc
-  [pscustomobject]@{ cc = $cc; lib = $lib; fresh = @($lib.photos | Where-Object { -not $sinceUsed.ContainsKey($_.mark) }).Count; line = $null; at = 0; looked = 0; new = 0; done = $false }
+  [pscustomobject]@{ cc = $cc; lib = $lib; fresh = @($lib.photos | Where-Object { -not $sinceUsed.ContainsKey($_.mark) }).Count; line = $null; at = 0; looked = 0; told = 0; new = 0; done = $false }
 }
 $desks = @($desks)
 $why = @{}
+if ($List) {
+  New-Item -ItemType Directory -Force -Path $List | Out-Null
+  foreach ($d in $desks) {
+    $known = New-Object System.Collections.Generic.HashSet[string]
+    foreach ($p in $d.lib.photos) { [void]$known.Add($p.mark) }
+    foreach ($m in $d.lib.no) { [void]$known.Add($m) }
+    $walk = Get-Candidates $d.cc $d.lib.reach $known
+    Write-Host ("[library] {0}: {1} to look at, {2} collections read, {3:N1} min" -f $d.cc, @($walk.photos).Count, $walk.read, $clock.Elapsed.TotalMinutes)
+    [IO.File]::WriteAllText((Join-Path $List "$($d.cc).json"), (ConvertTo-Json @($walk.photos | Select-Object -First 200) -Depth 4 -Compress), $utf8)
+  }
+  exit 0
+}
 # Every country to 30 first, then to 60, then to what is wanted: a run cut short is fair to all.
 foreach ($goal in @(30, 60, $Want | Sort-Object -Unique)) {
   foreach ($d in @($desks | Sort-Object fresh, cc)) {
@@ -191,11 +211,13 @@ foreach ($goal in @(30, 60, $Want | Sort-Object -Unique)) {
       }
       Write-Library $Root $d.cc $d.lib
     }
+    if ($d.looked -gt $d.told) { $d.told = $d.looked; Write-Host ("[library] {0:N0} min, to {1}: {2} has {3} unused, {4} of {5} looked at kept" -f $clock.Elapsed.TotalMinutes, $goal, $d.cc, $d.fresh, $d.new, $d.looked) }
   }
 }
 foreach ($d in @($desks | Sort-Object fresh, cc)) { Write-Host ("[library] {0}: {1} unused photos ({2} in all), {3} new, {4} looked at" -f $d.cc, $d.fresh, $d.lib.photos.Count, $d.new, $d.looked) }
 foreach ($k in ($why.Keys | Sort-Object { -$why[$_] })) { Write-Host ("[library] left out {0}: {1}" -f $why[$k], $k) }
 Write-Host ("[library] {0} looked at, {1} kept, {2} requests to Wikimedia, {3:N1} min" -f (($desks | Measure-Object looked -Sum).Sum), (($desks | Measure-Object new -Sum).Sum), $script:asked, $clock.Elapsed.TotalMinutes)
+foreach ($m in $lookers) { Write-Host ("[library] {0}: {1} answers, {2} times busy or refusing" -f $m, [int]$script:answered[$m], [int]$script:busy[$m]) }
 $thin = @($desks | Where-Object { $_.fresh -lt 20 })
 if ($thin.Count) { Write-Host ("::warning::[library] fewer than 20 unused photos: {0}" -f (($thin | ForEach-Object { "$($_.cc) $($_.fresh)" }) -join ', ')) }
 

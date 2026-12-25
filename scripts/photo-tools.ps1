@@ -200,24 +200,34 @@ function Read-Photos($Answer) {
 # --- A free Google model, asked with text and pictures ----------------------------------------
 # Returns what it says, or nothing. A model whose day is used up is not asked again this run.
 $script:spent = @{}
+$script:answered = @{}
+$script:busy = @{}
 function Invoke-Google([string[]]$Models, [string]$System, $Parts, [string]$Key) {
-  foreach ($model in $Models) {
-    for ($try = 1; $try -le 4 -and -not $script:spent.ContainsKey($model); $try++) {
+  # A busy model gives way to the next at once; only when all are busy does it wait.
+  for ($round = 1; $round -le 4; $round++) {
+    $rest = 0
+    foreach ($model in $Models) {
+      if ($script:spent.ContainsKey($model)) { continue }
       $body = @{ model = $model; temperature = 0; messages = @(@{ role = 'system'; content = $System }, @{ role = 'user'; content = @($Parts) }) } | ConvertTo-Json -Depth 8 -Compress
       try {
-        $r = Invoke-WebRequest -Uri 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' -Method Post -Headers @{ Authorization = "Bearer $Key" } -ContentType 'application/json; charset=utf-8' -Body $utf8.GetBytes($body) -TimeoutSec 180 -UseBasicParsing
+        $r = Invoke-WebRequest -Uri 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' -Method Post -Headers @{ Authorization = "Bearer $Key" } -ContentType 'application/json; charset=utf-8' -Body $utf8.GetBytes($body) -TimeoutSec 100 -UseBasicParsing
         $text = [string](($(if ($r.RawContentStream) { $utf8.GetString($r.RawContentStream.ToArray()) } else { [string]$r.Content }) | ConvertFrom-Json).choices[0].message.content)
         $m = [regex]::Match($text, '(?s)\{.*\}')
-        if ($m.Success) { try { return ($m.Value | ConvertFrom-Json) } catch { } }
+        if ($m.Success) { try { $script:answered[$model] = 1 + [int]$script:answered[$model]; return ($m.Value | ConvertFrom-Json) } catch { } }
       } catch {
         $say = [string]$_.ErrorDetails.Message + ' ' + $_.Exception.Message
-        if ($env:PHOTO_TRACE) { Write-Host "[google] $model try ${try}: $(($say -replace '\s+', ' ').Substring(0, [Math]::Min(300, ($say -replace '\s+', ' ').Length)))" -ForegroundColor DarkGray }
-        if ($say -match '(?i)per ?day|not found|not support|invalid|40[0134]\b') { $script:spent[$model] = $true; Write-Host "[google] $model gives no more answers today"; break }
+        $script:busy[$model] = 1 + [int]$script:busy[$model]
+        if ($env:PHOTO_TRACE) { Write-Host "[google] $model round ${round}: $(($say -replace '\s+', ' ').Substring(0, [Math]::Min(300, ($say -replace '\s+', ' ').Length)))" -ForegroundColor DarkGray }
+        # One picture it cannot read is that request's fault, not the model's.
+        if ($say -match '(?i)invalid.{0,40}(image|argument)|process input image') { continue }
+        if ($say -match '(?i)per ?day|not found|not support|invalid|40[0134]\b') { $script:spent[$model] = $true; Write-Host "[google] $model gives no more answers today"; continue }
         # It says how long to wait: "Please retry in 27.4s".
         $wait = [regex]::Match($say, '(?i)retry in (\d+)')
-        Start-Sleep -Seconds $(if ($wait.Success) { [Math]::Min(65, [int]$wait.Groups[1].Value + 2) } else { 8 * $try })
+        $rest = [Math]::Max($rest, $(if ($wait.Success) { [Math]::Min(65, [int]$wait.Groups[1].Value + 2) } else { 6 * $round }))
       }
     }
+    if (-not @($Models | Where-Object { -not $script:spent.ContainsKey($_) }).Count) { return $null }
+    if ($rest -and $round -lt 4) { Start-Sleep -Seconds $rest }
   }
   return $null
 }
