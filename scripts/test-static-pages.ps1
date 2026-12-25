@@ -203,6 +203,28 @@ if ($UnitOnly) {
   }
   Check "all $($pages.Count) earlier-story lists parse and link to pages that exist" ($badLists.Count -eq 0) (($badLists | Select-Object -First 5) -join ', ')
 
+  # The search box's lists (data/search): every week named in weeks.json is there and no
+  # other, every row is five fields, and its address is a page that exists.
+  $weeksPath = Join-Path $root 'data\search\weeks.json'
+  if (Test-Path $weeksPath) {
+    $badWeeks = New-Object System.Collections.Generic.List[string]
+    $searchRows = 0
+    $named = @([IO.File]::ReadAllText($weeksPath, [Text.Encoding]::UTF8) | ConvertFrom-Json | ForEach-Object { $_ })
+    $files = @(Get-ChildItem -Path (Split-Path $weeksPath -Parent) -Filter '*.json' | Where-Object { $_.BaseName -ne 'weeks' } | ForEach-Object { $_.BaseName })
+    foreach ($d in @(Compare-Object @($named) @($files))) { $badWeeks.Add("$($d.InputObject) is not in both") }
+    foreach ($wk in $files) {
+      try {
+        # Inside an object, so a list of one row reads the same on PowerShell 5.1 and 7.
+        foreach ($row in ('{"rows":' + [IO.File]::ReadAllText((Join-Path (Split-Path $weeksPath -Parent) "$wk.json"), [Text.Encoding]::UTF8) + '}' | ConvertFrom-Json).rows) {
+          $searchRows++
+          if (@($row).Count -ne 5 -or [string]$row[0] -notmatch '^[a-z]{2}$' -or [string]$row[2] -notmatch '^[a-z0-9-]+$' -or -not [string]$row[1] -or
+              -not (Test-Path (Join-Path $root ([string]$row[0] + '\' + [string]$row[2] + '\index.html')))) { $badWeeks.Add("$wk $($row[0])/$($row[2])") }
+        }
+      } catch { $badWeeks.Add("$wk is not JSON") }
+    }
+    Check "the search box's $searchRows earlier stories in $($files.Count) weeks all have a page" ($badWeeks.Count -eq 0) (($badWeeks | Select-Object -First 5) -join ', ')
+  }
+
   # A story page that names its own share image (each country's lead) must have it: a
   # missing og:image is a link preview with no picture at all.
   $noShare = New-Object System.Collections.Generic.List[string]

@@ -59,7 +59,7 @@ if (-not $StateFile) { $StateFile = Join-Path $root 'data\briefs-state.json' }
 if (-not $OutFile) { $OutFile = Join-Path $root "data\briefs-$Lang.json" }
 # -Model or ASJ_TRANSLATE_MODEL (comma-separated) goes first; the rest stay behind it.
 $firstChoice = if ($Model) { $Model } elseif ($env:ASJ_TRANSLATE_MODEL) { $env:ASJ_TRANSLATE_MODEL } else { '' }
-$FREE_GOOGLE = 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite'
+$FREE_GOOGLE = 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'
 $FREE_OPENROUTER = 'z-ai/glm-5.3:free'
 $GOOGLE_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
 $OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions'

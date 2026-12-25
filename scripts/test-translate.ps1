@@ -90,9 +90,9 @@ try {
   $r = Start-Case @{ 'gemini-3.5-flash-lite' = 'drops' }
   Test-That 'a story that loses its figure is asked of another model' ($r.Count -eq 9 -and @($r | Where-Object { $_.model -eq 'gemini-3.5-flash-lite' }).Count -eq 0)
 
-  $all = @{}; foreach ($m in 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-2.5-flash-lite') { $all[$m] = 'spent' }
+  $all = @{}; foreach ($m in 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash') { $all[$m] = 'spent' }
   $r = Start-Case $all
-  Test-That 'every model used up: it stops at once and keeps the file' ($r.Count -eq 0 -and $global:asked.Count -eq 5)
+  Test-That 'every model used up: it stops at once and keeps the file' ($r.Count -eq 0 -and $global:asked.Count -eq 4)
   $r = Start-Case $all 'fr' 'test'
   Test-That 'then the free Chinese model does French' ($r.Count -eq 9 -and @($r | Where-Object { $_.model -ne 'z-ai/glm-5.3:free' }).Count -eq 0)
   [void](Start-Case $all 'ha' 'test')

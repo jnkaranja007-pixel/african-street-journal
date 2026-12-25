@@ -379,7 +379,7 @@ html[dir=rtl] .masthead .asj-info--right{margin-left:0;margin-right:auto;padding
 @media (max-width:520px){.story-head .meta a.meta-cc{display:inline-flex}.story-head .meta span.meta-cc{display:inline;white-space:pre}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=183" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=184" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -856,7 +856,7 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1553,7 +1553,7 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1687,6 +1687,45 @@ $askJson = ConvertTo-Json -InputObject $askArchive.ToArray() -Depth 3 -Compress
 [IO.File]::WriteAllText((Join-Path $root 'data\ask-archive.json'), $askJson, (New-Object Text.UTF8Encoding($false)))
 Write-Host "[static] ask archive: $($askArchive.Count) earlier stories" -ForegroundColor DarkGray
 
+# Every kept story, for the search box (loadOlderStories in app.js; 24 Dec 2026: a search for
+# "ruto" found nothing on a day he was not in the edition, with 20 stories on him on the
+# site). One file per week, named for its Monday: country, headline, address, day, topic.
+# weeks.json lists them, newest first. The page loads the last four weeks when a reader
+# searches and the rest on a tap, so a week has to stay small: no deks in here.
+$searchDir = Join-Path $root 'data\search'
+New-Item -ItemType Directory -Force -Path $searchDir | Out-Null
+$searchWeeks = @{}
+foreach ($p in $pagesOnDisk) {
+  if (-not $p.headline -or $p.superseded -or -not $p.dated -or $p.when -lt $storyCutoff -or $storyKept.ContainsKey("$($p.code)/$($p.slug)")) { continue }
+  $day = $p.when.Date
+  $monday = $day.AddDays(-(([int]$day.DayOfWeek + 6) % 7)).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+  if (-not $searchWeeks.ContainsKey($monday)) { $searchWeeks[$monday] = New-Object System.Collections.Generic.List[object] }
+  $searchWeeks[$monday].Add([pscustomobject]@{ key = $day.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) + " $($p.code)/$($p.slug)"
+                                               row = [object[]]@([string]$p.code, [string]$p.headline, [string]$p.slug, $day.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture), [string]$p.topic) })
+}
+$searchCount = 0
+foreach ($wk in $searchWeeks.Keys) {
+  # Ordinal, newest first, so PowerShell 5.1 and 7 write the same file and an unchanged week
+  # is an unchanged file.
+  $byKey = @{}
+  foreach ($x in $searchWeeks[$wk]) { $byKey[$x.key] = $x.row }
+  $keys = [string[]]@($byKey.Keys)
+  [Array]::Sort($keys, [StringComparer]::Ordinal)
+  [Array]::Reverse($keys)
+  $rows = New-Object System.Collections.Generic.List[object]
+  foreach ($k in $keys) { $rows.Add($byKey[$k]) }
+  $searchCount += $rows.Count
+  [IO.File]::WriteAllText((Join-Path $searchDir "$wk.json"), (ConvertTo-Json -InputObject $rows.ToArray() -Depth 3 -Compress), (New-Object Text.UTF8Encoding($false)))
+}
+foreach ($f in @(Get-ChildItem -Path $searchDir -Filter '*.json')) {
+  if ($f.BaseName -ne 'weeks' -and -not $searchWeeks.ContainsKey($f.BaseName)) { [IO.File]::Delete($f.FullName) }
+}
+$weekNames = [string[]]@($searchWeeks.Keys)
+[Array]::Sort($weekNames, [StringComparer]::Ordinal)
+[Array]::Reverse($weekNames)
+[IO.File]::WriteAllText((Join-Path $searchDir 'weeks.json'), (ConvertTo-Json -InputObject $weekNames -Compress), (New-Object Text.UTF8Encoding($false)))
+Write-Host "[static] search: $searchCount earlier stories in $($weekNames.Count) weeks" -ForegroundColor DarkGray
+
 
 # --- trust pages ---------------------------------------------------------------
 # About, Privacy, Contact, Corrections. Added 20 Oct 2026: a news site with none of
@@ -1794,7 +1833,7 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1870,7 +1909,7 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1905,7 +1944,7 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2017,7 +2056,7 @@ $waHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2106,7 +2145,7 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
@@ -2175,7 +2214,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=183">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

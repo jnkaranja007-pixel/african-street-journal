@@ -42,6 +42,14 @@
     if (dot < 0) return whole;
     return (whole || '0') + '.' + s.slice(dot + 1).replace(/\./g, '').slice(0, 6);
   }
+  // "50m" is fifty million and "1.5k" fifteen hundred, however it is written: 50 m, 50mn,
+  // 2bn, KSh 3 million. The letter has to be a word of its own, so "5000 KES" stays five thousand.
+  function shorthand(text) {
+    var m = /^\D*(\d[\d.,\s]*)(k|m|mn|mil|mln|million|millions|b|bn|bln|billion|billions|thousand)(?:\s.*)?$/i.exec(String(text == null ? '' : text));
+    if (!m) return '';
+    var n = parseFloat(plain(m[1])) * { k: 1e3, t: 1e3, m: 1e6, b: 1e9 }[m[2].charAt(0).toLowerCase()];
+    return n > 0 && n < 1e15 ? plain(String(+n.toFixed(6))) : '';
+  }
   function commas(digits) {
     var p = digits.split('.');
     return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p.length > 1 ? '.' + p[1] : '');
@@ -166,9 +174,11 @@
         if ((event.data === ',' || event.data === '\u066b') && at > 0 && raw.indexOf('.') < 0) raw = raw.slice(0, at - 1) + '.' + raw.slice(at);
         var before = plain(raw.slice(0, at) + '').length;
         // "50." has its point kept by plain(); a leading zero it adds moves the caret by one.
-        state.side = k; state.n = plain(raw);
+        var whole = shorthand(raw);
+        state.side = k; state.n = whole || plain(raw);
         draw(); save();
         var text = input.value, pos = 0;
+        if (whole) before = text.length;
         while (before > 0 && pos < text.length) { if (text[pos] !== ',') before--; pos++; }
         if (document.activeElement === input) try { input.setSelectionRange(pos, pos); } catch (e) { /* not a text caret */ }
       });
@@ -199,5 +209,5 @@
     return { el: el, local: opt.local, update: function () { var v = state.v.join(); options(); settle(); if (v !== state.v.join()) save(); draw(); } };
   }
 
-  window.ASJ_CONVERTER = { mount: mount, plain: plain, commas: commas, amount: amount, convert: convert, currencies: CCY, africa: africa.length };
+  window.ASJ_CONVERTER = { mount: mount, plain: plain, shorthand: shorthand, commas: commas, amount: amount, convert: convert, currencies: CCY, africa: africa.length };
 }());
