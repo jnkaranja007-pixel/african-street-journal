@@ -74,7 +74,7 @@ function asjAnalytics() {
   }
 }
 </script>
-<script src="data/analytics-config.js?v=184" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
+<script src="data/analytics-config.js?v=185" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <!-- Data saver: with Save-Data on, or on 3G and slower, the decorative headline font
      (~60-90 KB on a first visit) is not fetched at all; headlines use Georgia. The same
      test sets window.ASJ_SAVE_DATA in app.js. -->
@@ -114,11 +114,14 @@ function asjAnalytics() {
 <!-- The reader's language (app.js langPicker): ?lang= in the address wins and is kept;
      otherwise the one kept from last time. Decided here, in the head, so its file starts
      downloading alongside app.js instead of after it (it is written in before app.js below). -->
-<script>(function(){var l='',q=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);try{l=localStorage.getItem('asj-lang')||''}catch(e){}if(q){l=q[1]==='en'?'':q[1];try{if(l)localStorage.setItem('asj-lang',l);else localStorage.removeItem('asj-lang')}catch(e){}}if(!/^(fr|pt|sw|ar|am|ha|so|zu)$/.test(l))return;window.ASJ_LANG_CODE=l;document.documentElement.lang=l;var p=document.createElement('link');p.rel='preload';p.as='script';p.href='data/lang-'+l+'.js?v=184';document.head.appendChild(p)}());</script>
-<link rel="preload" href="app.js?v=184" as="script">
-<link rel="preload" href="data/app-core.js?v=184" as="script">
-<link rel="preload" href="data/briefs.js?v=184" as="script">
-<link rel="stylesheet" href="styles.css?v=184">
+<script>(function(){var l='',q=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);try{l=localStorage.getItem('asj-lang')||''}catch(e){}if(q){l=q[1]==='en'?'':q[1];try{if(l)localStorage.setItem('asj-lang',l);else localStorage.removeItem('asj-lang')}catch(e){}}if(!/^(fr|pt|sw|ar|am|ha|so|zu)$/.test(l))return;window.ASJ_LANG_CODE=l;document.documentElement.lang=l;var p=document.createElement('link');p.rel='preload';p.as='script';p.href='data/lang-'+l+'.js?v=185';document.head.appendChild(p)}());</script>
+<link rel="preload" href="app.js?v=185" as="script">
+<link rel="preload" href="data/app-core.js?v=185" as="script">
+<link rel="preload" href="data/briefs.js?v=185" as="script">
+<!-- The styles, the menu, the converter and the story extras: asked for once more when they
+     do not come (25 Dec 2026; the same line is in story-shape.ps1 for the plain pages). -->
+<script>addEventListener('error',function(e){var t=e.target,u=String(t&&(t.src||t.href)||''),s;if(u.indexOf(location.origin+'/')||t.dataset.again)return;u+=(u.indexOf('?')<0?'?':'&')+'again=1';if(t.tagName==='SCRIPT'&&t.defer){s=document.createElement('script');s.async=false;s.src=u}else if(t.tagName==='LINK'&&t.rel==='stylesheet'){s=t.cloneNode();s.href=u}else return;s.dataset.again=1;document.head.appendChild(s)},true)</script>
+<link rel="stylesheet" href="styles.css?v=185">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="/feed.xml">
 </head>
 <body>
@@ -402,13 +405,13 @@ function asjAnalytics() {
                 </div>
               </div>
               <div class="cv-map-legend">
-                <span class="city" data-legend-layer="places"><i></i>Capital</span>
-                <span class="water" data-legend-layer="water"><i></i>Rivers &amp; lakes</span>
-                <span class="mountain" data-legend-layer="places"><i></i>Landmark</span>
-                <span class="infra" data-legend-layer="infra"><i></i>Seaport</span>
-                <span class="infra airport" data-legend-layer="infra"><i></i>Airport</span>
-                <span class="road" data-legend-layer="roads"><i></i>Main road</span>
-                <span class="rail" data-legend-layer="rail"><i></i>Railway</span>
+                <span class="city" data-legend-layer="places" data-legend="capital"><i></i>Capital</span>
+                <span class="water" data-legend-layer="water" data-legend="water"><i></i>Rivers &amp; lakes</span>
+                <span class="mountain" data-legend-layer="places" data-legend="landmark"><i></i>Landmark</span>
+                <span class="infra" data-legend-layer="infra" data-legend="seaport"><i></i>Seaport</span>
+                <span class="infra airport" data-legend-layer="infra" data-legend="airport"><i></i>Airport</span>
+                <span class="road" data-legend-layer="roads" data-legend="road"><i></i>Main road</span>
+                <span class="rail" data-legend-layer="rail" data-legend="rail"><i></i>Railway</span>
               </div>
             </div>
           </div>
@@ -517,26 +520,32 @@ function asjAnalytics() {
 
 <div class="asj-install" id="asj-install" role="region" aria-label="Add to home screen" hidden></div>
 
-<script src="data/app-core.js?v=184"></script>
+<script src="data/app-core.js?v=185"></script>
+<!-- The map, the stories and the app get a second try each: on a weak connection one lost
+     file used to leave the page empty until it was opened again (25 Dec 2026). -->
+<script>if(!window.UNITED_AFRICA_DATA)document.write('<script src="data/app-core.js?v=185&amp;again=1"><'+'/script>');</script>
 <!-- One version for every asset. The deferred half is fetched by app.js rather than a
      script tag, so it needs the number too or a code change ships with stale prose. -->
 <script>window.ASJ_ASSET_VERSION='177';</script>
-<script src="data/country-facts.js?v=184" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
-<script src="data/indices.js?v=184" onerror="window.ASJ_INDICES=null"></script>
-<script src="data/briefs.js?v=184" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
-<script src="data/archive/index.js?v=184" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
-<script src="data/supabase-config.js?v=184" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
-<script src="data/newsletter-config.js?v=184" onerror="window.ASJ_NEWSLETTER=null"></script>
-<script src="data/social-config.js?v=184" onerror="window.ASJ_SOCIAL=null"></script>
+<script src="data/country-facts.js?v=185" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
+<script src="data/indices.js?v=185" onerror="window.ASJ_INDICES=null"></script>
+<script src="data/briefs.js?v=185" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
+<script>[['briefs','UNITED_AFRICA_BRIEFS'],['country-facts','ASJ_COUNTRY_FACTS'],['indices','ASJ_INDICES']].forEach(function(f){if(!window[f[1]])document.write('<script src="data/'+f[0]+'.js?v=185&amp;again=1" onerror="window.'+f[1]+'=null"><'+'/script>')});</script>
+<script src="data/archive/index.js?v=185" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
+<script src="data/supabase-config.js?v=185" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
+<script src="data/newsletter-config.js?v=185" onerror="window.ASJ_NEWSLETTER=null"></script>
+<script src="data/social-config.js?v=185" onerror="window.ASJ_SOCIAL=null"></script>
 <!-- The language file (scripts/build-lang-data.ps1), chosen in the head, runs before
      app.js, so the page draws in that language from the start. -->
-<script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=184"><'+'/script>');</script>
+<script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=185"><'+'/script>');</script>
+<script>if(window.ASJ_LANG_CODE&&!window.ASJ_LANG)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=185&amp;again=1"><'+'/script>');</script>
 
-<script src="app.js?v=184"></script>
-<script src="story-kit.js?v=184" defer></script>
-<script src="converter.js?v=184" defer></script>
-<script src="fx-trend.js?v=184" defer></script>
-<script src="country-sidebar.js?v=184" defer></script>
-<script src="/info-panel.js?v=184" defer></script>
+<script src="app.js?v=185" onerror="window.ASJ_APP_LOST=1"></script>
+<script>if(window.ASJ_APP_LOST)document.write('<script src="app.js?v=185&amp;again=1"><'+'/script>');</script>
+<script src="story-kit.js?v=185" defer></script>
+<script src="converter.js?v=185" defer></script>
+<script src="fx-trend.js?v=185" defer></script>
+<script src="country-sidebar.js?v=185" defer></script>
+<script src="/info-panel.js?v=185" defer></script>
 </body>
 </html>

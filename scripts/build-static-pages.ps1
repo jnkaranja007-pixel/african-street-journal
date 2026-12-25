@@ -82,6 +82,18 @@ if (-not $edition) { Write-Host '[static] cannot read the published edition' -Fo
 $byCountry = $edition.byCountry
 $dates = $edition.dates
 
+# The paper's headline font, in the head of every page here (24 Dec 2026: Topics, Week ahead,
+# About and the rest had none, so the paper's own name changed letters between pages). Not
+# the text-only edition: it promises small data.
+$headFont = @'
+<!-- Headline font, non-blocking (display=swap: Georgia first, Playfair when it arrives).
+     Data saver: with Save-Data on, or on 3G and slower, it is not fetched at all (~60-90 KB
+     on a first visit), the same rule as the app. -->
+<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
+'@
+$headFont = $script:FILE_AGAIN + "`n" + $headFont
+
 function Esc($s) {
   if ($null -eq $s) { return '' }
   ([string]$s).Replace('&','&amp;').Replace('<','&lt;').Replace('>','&gt;').Replace('"','&quot;')
@@ -297,13 +309,18 @@ article.cc-row{padding:16px 0 18px;display:flow-root}
 .cc-photo.is-portrait{width:104px;height:130px}
 .cc-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 32%}
 .asj-lite .cc-photo{display:none}
+/* The same picture beside a headline in a list: Topics and the language editions. */
+.page .related ul{padding-left:0}
+.related li a:has(.cc-photo){display:flow-root}
+.related .cc-photo{width:132px;height:88px;margin:2px 0 4px 20px}.related .cc-photo.is-portrait{width:84px;height:104px}
+[dir="rtl"] .cc-photo{float:left;margin-left:0;margin-right:20px}
 article.cc-row .kicker{margin:0 0 5px;font:500 14px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
 article.cc-row .kicker b{font-weight:500;color:var(--c-66bb6a)}
 article.cc-row h2{margin:0;font-size:20px!important;line-height:1.35!important}
 article.cc-row h2 a{display:block}
 article.cc-row .dek{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--c-b4aea6)}
 @media (max-width:720px){.cc-tabs{gap:0}.cc-tabs a{flex:1 1 0;justify-content:center}}
-@media (max-width:720px){.cc-photo{width:112px;height:84px;margin:3px 0 8px 14px;border-radius:10px}.cc-photo.is-portrait{width:84px;height:104px}.cc-photo.is-lead{float:none;width:100%;height:auto;aspect-ratio:16/9;margin:0 0 12px;border-radius:12px}}
+@media (max-width:720px){.cc-photo,.related .cc-photo{width:112px;height:84px;margin:3px 0 8px 14px;border-radius:10px}[dir="rtl"] .cc-photo{margin:3px 14px 8px 0}.cc-photo.is-portrait{width:84px;height:104px}.cc-photo.is-lead{float:none;width:100%;height:auto;aspect-ratio:16/9;margin:0 0 12px;border-radius:12px}}
 @media (max-width:520px){article.cc-row h2{font-size:18px!important}.cc-head img{width:52px}}
 /* 30 Nov 2026: smaller story headline and standfirst on phones, so a long headline leaves room for the opening sentence on the first screen. */
 @media (max-width:520px){.story-head h1{font-size:26px!important;line-height:1.16!important;margin:10px 0!important}.story-head .dek{font-size:17px!important;line-height:1.45!important}.story-head .byline{font-size:15px!important;line-height:1.5!important}}
@@ -379,7 +396,7 @@ html[dir=rtl] .masthead .asj-info--right{margin-left:0;margin-right:auto;padding
 @media (max-width:520px){.story-head .meta a.meta-cc{display:inline-flex}.story-head .meta span.meta-cc{display:inline;white-space:pre}}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=184" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=185" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -732,7 +749,7 @@ function Get-RowPhotoHtml($Brief, [string]$Url, [bool]$Lead) {
   $sizes = if ($Lead) { '(max-width:720px) 94vw, 176px' } else { '(max-width:720px) 112px, 176px' }
   $cls = 'cc-photo' + $(if ($p.shape -eq 'portrait') { ' is-portrait' } elseif ($Lead) { ' is-lead' })
   # The story's own page has the caption, the photographer and the licence.
-  return "<a class=""$cls"" href=""$Url"" tabindex=""-1"" aria-hidden=""true""><img src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w, $(& $at 960) 960w"" sizes=""$sizes"" alt="""" title=""$(Esc ('Photo: ' + $p.credit))"" decoding=""async""$(if (-not $Lead) { ' loading="lazy"' }) onerror=""this.parentNode.remove()""></a>`n"
+  return "<a class=""$cls"" href=""$Url"" tabindex=""-1"" aria-hidden=""true""><img src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w, $(& $at 960) 960w"" sizes=""$sizes"" alt="""" title=""$(Esc ('Photo: ' + $p.credit))"" decoding=""async""$(if (-not $Lead) { ' loading="lazy"' }) $($script:PICTURE_AGAIN)></a>`n"
 }
 foreach ($prop in $byCountry.PSObject.Properties) {
   $code = $prop.Name
@@ -841,11 +858,7 @@ $(Get-LangAlternates $canonical)
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<!-- Headline font, non-blocking (display=swap: Georgia first, Playfair when it arrives).
-     Data saver: with Save-Data on, or on 3G and slower, it is not fetched at all (~60-90 KB
-     on a first visit), the same rule as the app. -->
-<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
+$headFont
 <meta property="og:site_name" content="The African Street Journal">
 <meta property="og:title" content="$(Esc $name) news and country file">
 <meta property="og:description" content="$(Esc $desc)">
@@ -856,7 +869,7 @@ $analytics
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1282,7 +1295,7 @@ function Get-StoryPhotoHtml($Photo) {
     # A photo taken down at Wikimedia leaves no broken picture behind.
     $cls = if ($Photo.shape -eq 'portrait') { 'photo photo--person' } else { 'photo' }
     $high = [int][Math]::Round(960 * [double]$Photo.h / [Math]::Max(1.0, [double]$Photo.w))
-    return "<figure class=""$cls""><img src=""$(Esc $Photo.url)"" width=""960"" height=""$high"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"" onerror=""this.parentNode.remove()"">" +
+    return "<figure class=""$cls""><img src=""$(Esc $Photo.url)"" width=""960"" height=""$high"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"" $($script:PICTURE_AGAIN)>" +
       "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject), $($Photo.year). $by</figcaption></figure>"
   }
   if ($Photo.shape -eq 'portrait') {
@@ -1533,11 +1546,7 @@ $(Get-LangAlternates $storyCanonical)
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $photoHead
 $analytics
-<!-- Headline font, non-blocking (display=swap: Georgia first, Playfair when it arrives).
-     Data saver: with Save-Data on, or on 3G and slower, it is not fetched at all (~60-90 KB
-     on a first visit), the same rule as the app. -->
-<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
+$headFont
 <meta property="og:site_name" content="The African Street Journal">
 <meta property="og:type" content="article">
 <meta property="og:title" content="$(Esc $b.headline)">
@@ -1553,7 +1562,7 @@ $analytics
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1833,7 +1842,8 @@ foreach ($slug in $trustPages.Keys) {
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
+$headFont
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1879,9 +1889,12 @@ foreach ($ts in $topicOrder) {
   $tList = @(Select-DistinctStories @($topicEntries | Where-Object { $_.ts -eq $ts } |
     Sort-Object -Property @{ Expression = { if ($_.when) { $_.when } else { [datetime]::MinValue } }; Descending = $true }) 60)
   if (-not $tList.Count) { continue }
+  $tSeen = New-Object 'System.Collections.Generic.HashSet[string]'
   $tItems = ($tList | ForEach-Object {
     $day = if ($_.when) { $_.when.ToString('d MMM yyyy', [Globalization.CultureInfo]::InvariantCulture) } else { '' }
-    "<li><a href=""$BaseUrl/$($_.code)/$($_.slug)/""><span class=""rel-topic"">$(Esc $_.country)$(if ($day) { ' &middot; ' + $day })</span>$(Esc $_.headline)</a></li>"
+    $tPage = Join-Path (Join-Path (Join-Path $root $_.code) $_.slug) 'index.html'
+    $tPhoto = if (Test-Path $tPage) { Get-ListPhotoHtml ([IO.File]::ReadAllText($tPage, [Text.Encoding]::UTF8)) $tSeen } else { '' }
+    "<li><a href=""$BaseUrl/$($_.code)/$($_.slug)/"">$tPhoto<span class=""rel-topic"">$(Esc $_.country)$(if ($day) { ' &middot; ' + $day })</span>$(Esc $_.headline)</a></li>"
   }) -join ''
   $tOthers = ($topicOrder | Where-Object { $_ -ne $ts } | ForEach-Object { "<li><a href=""$BaseUrl/topics/$_/"">$(Esc $topicPages[$_])</a></li>" }) -join ''
   $tDesc = "The latest $tName stories from across Africa, every one written from named, linked sources. Updated with each edition of The African Street Journal."
@@ -1894,6 +1907,7 @@ foreach ($ts in $topicOrder) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="max-image-preview:large">
 <title>$(Esc $tName) news from across Africa | The African Street Journal</title>
+$photoHeadScript
 <meta name="description" content="$(Esc $tDesc)">
 <link rel="canonical" href="$tUrl">
 <meta name="theme-color" content="#131313">
@@ -1909,7 +1923,8 @@ foreach ($ts in $topicOrder) {
 <script type="application/ld+json">$tLd</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
+$headFont
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1928,7 +1943,10 @@ $footerHtml
   New-Item -ItemType Directory -Force -Path $tDir | Out-Null
   [IO.File]::WriteAllText((Join-Path $tDir 'index.html'), $tHtml, (New-Object Text.UTF8Encoding($false)))
   $urls.Add($tUrl)
-  [void]$topicIndex.Append("<li><a href=""$tUrl""><span class=""rel-topic"">$($tList.Count) stories</span>$(Esc $tName)</a></li>")
+  # The newest headline under each subject. "60 stories" stood on every line (24 Dec 2026).
+  $tTop = [string]$tList[0].headline
+  if ((Get-FoldedText $tTop).IndexOf((Get-FoldedText ([string]$tList[0].country)), [StringComparison]::OrdinalIgnoreCase) -lt 0) { $tTop = "$($tList[0].country): $tTop" }
+  [void]$topicIndex.Append("<li><a href=""$tUrl"">$(Esc $tName)<span class=""wa-line"">$(Esc $tTop)</span></a></li>")
 }
 $tiUrl = "$BaseUrl/topics/"
 $tiHtml = @"
@@ -1944,7 +1962,8 @@ $tiHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
+$headFont
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1996,11 +2015,10 @@ foreach ($g in @($waEntries | Group-Object -Property day | Sort-Object Name)) {
   foreach ($e in $ordered) {
     $tag = Esc ([string]$e.country)
     if ($e.kind) { $tag = "$tag <span class=""wa-kind"">$(Esc $e.kind)</span>" }
-    # What is coming leads. The headline of the story it came from is often about something
-    # that has already happened, so it goes underneath, as the source of the line.
-    $main = if ($e.line) { $e.line } else { $e.headline }
-    $from = if ($e.line) { "<span class=""wa-line"">From: $(Esc $e.headline)</span>" } else { '' }
-    [void]$waBody.Append("<li data-cc=""$($e.code)"" data-country=""$(Esc ([string]$e.country))""><span class=""wa-tag"">$tag</span><a href=""$($e.url)"">$(Esc $main)$from</a></li>")
+    # The headline, then the line that says what is set for the day. Until 24 Dec 2026 the
+    # line led, and "The sides are due to meet on Sunday." says nothing before the headline.
+    $line = if ($e.line) { "<span class=""wa-line"">$(Esc $e.line)</span>" } else { '' }
+    [void]$waBody.Append("<li data-cc=""$($e.code)"" data-country=""$(Esc ([string]$e.country))""><span class=""wa-tag"">$tag</span><a href=""$($e.url)"">$(Esc $e.headline)$line</a></li>")
   }
   [void]$waBody.Append('</ul></section>')
 }
@@ -2056,7 +2074,8 @@ $waHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
+$headFont
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2145,11 +2164,12 @@ $digestHtml = @"
 <title>Today's posts | The African Street Journal</title>
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
+$headFont
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
-<style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:#1b1b1b;color:#ece8e1;border:1px solid #333;border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
-.dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid #3a3a3a;background:#222;color:#f3efe8;text-decoration:none;cursor:pointer}
-.dg-actions a:hover,.dg-actions button:hover{border-color:#5fbf6a}details{border-top:1px solid #262626;padding:10px 0}summary{cursor:pointer;font:600 16px system-ui,sans-serif}</style>
+<style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
+.dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
+.dg-actions a:hover,.dg-actions button:hover{border-color:var(--c-66bb6a)}details{border-top:1px solid var(--c-1f1f1f);padding:10px 0}summary{cursor:pointer;font:600 16px system-ui,sans-serif}</style>
 </head>
 <body>
 <div class="wrap page">
@@ -2214,7 +2234,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

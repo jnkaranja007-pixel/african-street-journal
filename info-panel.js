@@ -461,7 +461,7 @@
     '.asj-fb-opts button[aria-pressed="true"]{border-color:' + GREEN + ';color:' + GREEN + ';box-shadow:inset 0 0 0 1px ' + GREEN + '}' +
     '.asj-fb label{display:block;margin:0 0 6px;color:' + MUTED + ';font:400 14px/1.4 ' + SANS + '}' +
     '.asj-fb textarea{display:block;width:100%;box-sizing:border-box;min-height:72px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid ' + RULE + ';background:' + SURFACE + ';color:' + INK + ';font:16px/1.5 ' + SANS + ';resize:vertical}' +
-    '.asj-fb .asj-fb-send{background:' + GREEN + ';border-color:' + GREEN + ';color:#0c0c0c;font-weight:600}' +
+    '.asj-fb .asj-fb-send{background:' + GREEN + ';border-color:' + GREEN + ';color:var(--c-0c0c0c,#0c0c0c);font-weight:600}' +
     '.asj-fb .asj-fb-send[disabled]{opacity:.45;cursor:default}' +
     '.asj-fb button:focus-visible,.asj-fb textarea:focus-visible{outline:2px solid ' + GREEN + ';outline-offset:2px}' +
     '.asj-fb-status{margin:10px 0 0;color:' + GREEN + ';font:400 14px/1.4 ' + SANS + '}';

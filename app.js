@@ -530,7 +530,7 @@ const COUNTRY_INFO = {
   ug: { name: 'Uganda',                   region: 'East Africa',     capital: 'Kampala',        pop: 49600000,  gr: 0.030, cc: 'ug' },
   tz: { name: 'Tanzania',                 region: 'East Africa',     capital: 'Dodoma',         pop: 67400000,  gr: 0.029, cc: 'tz' },
   tn: { name: 'Tunisia',                  region: 'North Africa',    capital: 'Tunis',          pop: 12500000,  gr: 0.008, cc: 'tn' },
-  tg: { name: 'Togo',                     region: 'West Africa',     capital: 'Lome',           pop: 9300000,   gr: 0.023, cc: 'tg' },
+  tg: { name: 'Togo',                     region: 'West Africa',     capital: 'Lomé',           pop: 9300000,   gr: 0.023, cc: 'tg' },
   td: { name: 'Chad',                     region: 'Central Africa',  capital: "N'Djamena",      pop: 18500000,  gr: 0.030, cc: 'td' },
   sz: { name: 'Eswatini',                 region: 'Southern Africa', capital: 'Mbabane',        pop: 1200000,   gr: 0.008, cc: 'sz' },
   sl: { name: 'Sierra Leone',             region: 'West Africa',     capital: 'Freetown',       pop: 8800000,   gr: 0.020, cc: 'sl' },
@@ -565,15 +565,15 @@ const COUNTRY_INFO = {
   dj: { name: 'Djibouti',                 region: 'East Africa',     capital: 'Djibouti City',  pop: 1100000,   gr: 0.013, cc: 'dj' },
   cg: { name: 'Republic of Congo',        region: 'Central Africa',  capital: 'Brazzaville',    pop: 6200000,   gr: 0.024, cc: 'cg' },
   cd: { name: 'DR Congo',                 region: 'Central Africa',  capital: 'Kinshasa',       pop: 105000000, gr: 0.031, cc: 'cd' },
-  cm: { name: 'Cameroon',                 region: 'Central Africa',  capital: 'Yaounde',        pop: 29300000,  gr: 0.025, cc: 'cm' },
-  ci: { name: "Cote d'Ivoire",            region: 'West Africa',     capital: 'Yamoussoukro',   pop: 29400000,  gr: 0.024, cc: 'ci' },
+  cm: { name: 'Cameroon',                 region: 'Central Africa',  capital: 'Yaoundé',        pop: 29300000,  gr: 0.025, cc: 'cm' },
+  ci: { name: "Côte d'Ivoire",            region: 'West Africa',     capital: 'Yamoussoukro',   pop: 29400000,  gr: 0.024, cc: 'ci' },
   cf: { name: 'Central African Republic', region: 'Central Africa',  capital: 'Bangui',         pop: 5600000,   gr: 0.018, cc: 'cf' },
   bw: { name: 'Botswana',                 region: 'Southern Africa', capital: 'Gaborone',       pop: 2600000,   gr: 0.015, cc: 'bw' },
   bf: { name: 'Burkina Faso',             region: 'West Africa',     capital: 'Ouagadougou',    pop: 23000000,  gr: 0.025, cc: 'bf' },
   bj: { name: 'Benin',                    region: 'West Africa',     capital: 'Porto-Novo',     pop: 13700000,  gr: 0.026, cc: 'bj' },
   bi: { name: 'Burundi',                  region: 'East Africa',     capital: 'Gitega',         pop: 13600000,  gr: 0.027, cc: 'bi' },
   ao: { name: 'Angola',                   region: 'Southern Africa', capital: 'Luanda',         pop: 37000000,  gr: 0.031, cc: 'ao' },
-  st: { name: 'Sao Tome and Principe',    region: 'Central Africa',  capital: 'Sao Tome',       pop: 240000,    gr: 0.019, cc: 'st' },
+  st: { name: 'São Tomé and Príncipe',    region: 'Central Africa',  capital: 'São Tomé',       pop: 240000,    gr: 0.019, cc: 'st' },
   km: { name: 'Comoros',                  region: 'East Africa',     capital: 'Moroni',         pop: 870000,    gr: 0.018, cc: 'km' },
   mu: { name: 'Mauritius',                region: 'East Africa',     capital: 'Port Louis',     pop: 1260000,   gr: 0.001, cc: 'mu' },
   sc: { name: 'Seychelles',               region: 'East Africa',     capital: 'Victoria',       pop: 120000,    gr: 0.006, cc: 'sc' }
@@ -2995,8 +2995,29 @@ function updateLayerStatus() {
   const active = Object.values(mapLayers).filter(Boolean).length;
   // The pills already show what is on; "7 active overlays" said nothing more.
   if (layerStatus) layerStatus.textContent = active ? '' : 'All layers off';
+  updateAtlasLegend(activeCountryMap?.countryId);
+}
+// The legend names only what this country's map shows: no Seaport for Chad, no Railway for
+// Rwanda. Until the map's data is here every layer that is on keeps its line.
+let atlasLegendKey = '';
+function updateAtlasLegend(countryId) {
+  const gis = countryId ? COUNTRY_GIS[countryId] : null;
+  const key = [countryId, !!gis, !!(countryId && countryFacts(countryId)), JSON.stringify(mapLayers)].join('|');
+  if (key === atlasLegendKey) return;
+  atlasLegendKey = key;
+  const infra = gis ? atlasInfraForCountry(countryId).filter(i => Number.isFinite(i.lon) && Number.isFinite(i.lat)) : [];
+  const points = gis ? atlasFeaturePoints(countryId) : [];
+  const shown = gis && {
+    capital: atlasPlaces(countryId).some(p => p.capital),
+    water: !!(gis.rivers?.length || gis.lakes?.length || points.some(p => p.kind === 'water')),
+    landmark: points.some(p => p.kind !== 'water' && p.kind !== 'city'),
+    seaport: infra.some(i => i.kind !== 'airport'),
+    airport: infra.some(i => i.kind === 'airport'),
+    road: !!(gis.roads?.major?.length || gis.roads?.secondary?.length),
+    rail: !!countryRail(countryId)?.lines?.length
+  };
   document.querySelectorAll('[data-legend-layer]').forEach(item => {
-    item.hidden = !mapLayers[item.dataset.legendLayer];
+    item.hidden = !mapLayers[item.dataset.legendLayer] || !!(shown && !shown[item.dataset.legend]);
   });
 }
 updateLayerStatus();
@@ -3844,6 +3865,12 @@ function askTerms(folded) {
 function searchWords(text) {
   return ' ' + foldForSearch(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
 }
+// What a story is searched by. "M-Pesa" is also typed "mpesa": words joined by a hyphen
+// count as one word too.
+function searchHay(text) {
+  const joined = foldForSearch(text).match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu);
+  return searchWords(text) + (joined ? joined.map(w => w.replace(/-/g, '')).join(' ') + ' ' : '');
+}
 // What readers type for a country besides its name. Capitals and cities are not here: a
 // search for Nairobi wants Nairobi, not every story from Kenya.
 const SEARCH_NAMES = {
@@ -3918,6 +3945,52 @@ function searchStories(items, query, exact) {
   return { items: near.filter(x => x.w >= best * 0.75).sort((a, b) => b.w - a.w).map(x => x.it), loose: true };
 }
 
+// How many letters are wrong, missing, extra or swapped between two words; most + 1 when
+// it is more than that.
+function lettersApart(a, b, most) {
+  let before = null, last = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (before && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+    }
+    if (Math.min(...row) > most) return most + 1;
+    before = last; last = row;
+  }
+  return last[b.length];
+}
+// A search that finds nothing may be a slip of the finger: "inflasion", "Mombassa". The
+// nearest word the paper itself prints, for the reader to take or leave (24 Dec 2026). Only
+// a word no story has, of five letters or more, and only one that then finds something.
+let paperWords = { items: null, count: null };
+function nearestSpelling(items, query) {
+  if (paperWords.items !== items) {
+    const count = new Map();
+    for (const it of items) for (const w of new Set(it.hay.split(' '))) if (w.length > 3) count.set(w, (count.get(w) || 0) + 1);
+    for (const { n } of countryNamesForSearch()) for (const w of n.split(' ')) if (w.length > 3) count.set(w, (count.get(w) || 0) + 2);
+    paperWords = { items, count };
+  }
+  const { count } = paperWords;
+  let changed = false;
+  const words = searchWords(query).trim().split(' ').map(w => {
+    if (w.length < 5 || w.length > 20) return w;
+    const most = w.length > 7 ? 2 : 1;
+    let best = '', off = most + 1, times = 0;
+    for (const [x, n] of count) {
+      if (x.startsWith(w)) return w;
+      if (n < 2 || x[0] !== w[0] || Math.abs(x.length - w.length) > most) continue;
+      const d = lettersApart(w, x, most);
+      if (d < off || (d === off && d <= most && n > times)) { best = x; off = d; times = n; }
+    }
+    if (!best) return w;
+    changed = true;
+    return best;
+  });
+  const better = changed ? words.join(' ') : '';
+  return better && searchStories(items, better, true).items.length ? better : '';
+}
+
 // Stories from past editions, one small file a week (data/search/<monday>.json, written with
 // the story pages by build-static-pages.ps1; weeks.json lists them, newest first). Nothing
 // is fetched until a reader searches, or opens a link to a story that has left the edition.
@@ -3936,7 +4009,7 @@ function loadOlderStories(weeks) {
       const rows = file.filter(r => Array.isArray(r) && Object.prototype.hasOwnProperty.call(COUNTRY_INFO, r[0]) && r[1] && /^[a-z0-9-]+$/.test(String(r[2])));
       for (const [code, title, slug, date, type] of rows) {
         const info = COUNTRY_INFO[code];
-        const head = searchWords(title);
+        const head = searchHay(title);
         OLDER.rows.push({ code, cc: info.cc, country: info.name, title: String(title), slug, url: '/' + code + '/' + slug + '/', date: String(date || ''), type: String(type || 'News'), head, hay: head + searchWords(info.name + ' ' + (type || '')).slice(1) });
       }
     }
@@ -4274,6 +4347,19 @@ function mountReaderFollow(story, context) {
 // looks the same wherever it is read. Not on Save-Data or a slow connection, and not once
 // the reader has scrolled, so nothing moves under their eyes.
 // The story's own photo comes from the day's list instead, so it is there in every language.
+// A picture that does not come is asked for twice more, after 1.5 and 6 seconds: on a weak
+// connection, or when Wikimedia is busy for a moment, one miss is not the end (25 Dec 2026).
+function pictureAgain(img) {
+  const tries = Number(img.dataset.tries || 0);
+  if (tries >= 2) return false;
+  img.dataset.tries = tries + 1;
+  setTimeout(() => {
+    if (!img.isConnected) return;
+    if (img.srcset) img.srcset = img.srcset;
+    img.src = img.src;
+  }, tries ? 6000 : 1500);
+  return true;
+}
 function ownPhotoFigure(id) {
   const photo = STORY_PHOTOS.byId?.[id];
   if (!photo || !/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(String(photo.url || ''))) return null;
@@ -4284,22 +4370,36 @@ function ownPhotoFigure(id) {
   const what = !LANG || person ? ' <bdi>' + escapeHtml(photo.subject || '') + (photo.year ? ', ' + escapeHtml(photo.year) : '') + '</bdi>.' : '';
   const figure = document.createElement('figure');
   figure.className = 'photo photo--own' + (person ? ' photo--person' : '');
-  figure.innerHTML = '<img src="' + escapeHtml(photo.url) + '" width="960" height="' + Math.round(960 * (Number(photo.h) || 540) / Math.max(1, Number(photo.w) || 960)) + '" alt="' + escapeHtml(photo.subject || '') + '" decoding="async">' +
+  figure.innerHTML = '<img src="' + escapeHtml(photoNet() === 'small' ? photo.url.replace(/\/960px-/, '/500px-') : photo.url) + '" width="960" height="' + Math.round(960 * (Number(photo.h) || 540) / Math.max(1, Number(photo.w) || 960)) + '" alt="' + escapeHtml(photo.subject || '') + '" decoding="async">' +
     '<figcaption><span class="photo-kind">' + escapeHtml(mapLabel('File photo')) + '</span>' + what + (LANG ? ' ' : ' Photo: ') +
     '<bdi>' + link(photo.source, photo.credit || 'Wikimedia Commons') + ', ' + link(photo.licenseUrl, photo.license || '') + '</bdi>' + (LANG ? ' \u00b7 ' : ', via ') + 'Wikimedia Commons</figcaption>';
   const img = figure.querySelector('img');
   if (!img.complete) img.classList.add('is-coming');
   img.addEventListener('load', () => img.classList.remove('is-coming'), { once:true });
-  img.addEventListener('error', () => figure.remove(), { once:true });
+  img.addEventListener('error', () => { if (!pictureAgain(img)) figure.remove(); });
   return figure;
+}
+
+// The open story gets its photo when the day's list comes after it, unless it is already
+// being read. Until 25 Dec 2026 a shared link in another language never got one.
+function showReaderPhoto() {
+  if (!storyReader.classList.contains('open') || storyReader.querySelector('.story-reader-scroll')?.scrollTop > 40) return;
+  const copy = document.getElementById('story-reader-copy');
+  if (!copy || copy.querySelector('.photo:not(.photo--hold)')) return;
+  const figure = ownPhotoFigure(activeReaderRecord?.story?.articleId);
+  if (!figure) return;
+  copy.querySelector('.photo--hold')?.remove();
+  copy.children[0]?.after(figure);
 }
 
 function fetchStoryExtras(story, countryCode, clientId) {
   const thread = document.getElementById('story-reader-thread');
   document.querySelectorAll('#story-reader-copy .photo').forEach(el => el.remove());
   if (thread) { thread.hidden = true; thread.replaceChildren(); }
-  const ownPhoto = window.ASJ_SAVE_DATA ? null : ownPhotoFigure(story?.articleId);
+  const ownPhoto = photoNet() === 'none' ? null : ownPhotoFigure(story?.articleId);
   if (ownPhoto) document.getElementById('story-reader-copy').children[0]?.after(ownPhoto);
+  // Opened before the day's list of photos came (a shared link): showReaderPhoto adds it.
+  else loadStoryPhotos();
   if (LANG || window.ASJ_SAVE_DATA || !story?.slug || !/^[a-z]{2}$/.test(String(countryCode || ''))) return;
   // The photo's place, held in grey, so the text does not jump when it comes.
   const hold = document.createElement('div');
@@ -4831,15 +4931,27 @@ document.addEventListener('keydown', event => {
   requestCloseStoryReader();
 }, true);
 
+// How much of a photo this connection gets. Many phones in Africa report 3G all day: they
+// get the small files (about 25 KB each); Save-Data and 2G get none (25 Dec 2026).
+function photoNet() {
+  const conn = navigator.connection;
+  if (!conn) return 'full';
+  if (conn.saveData || /2g$/.test(String(conn.effectiveType || ''))) return 'none';
+  return conn.effectiveType === '3g' ? 'small' : 'full';
+}
 // Each story's own photo (scripts/find-story-photos.ps1, daily), by article id. Loaded once,
-// when the page is idle or a country opens, and never on Save-Data or a slow connection.
+// when the page is idle or a story opens, and never on Save-Data or 2G.
 const STORY_PHOTOS = { byId:null, loading:null };
 function loadStoryPhotos() {
-  if (STORY_PHOTOS.byId || STORY_PHOTOS.loading || window.ASJ_SAVE_DATA) return;
+  if (STORY_PHOTOS.byId || STORY_PHOTOS.loading || photoNet() === 'none') return;
   STORY_PHOTOS.loading = fetch('data/story-photos.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')))
-    .then(response => response.ok ? response.json() : {})
-    .then(found => { STORY_PHOTOS.byId = found || {}; showRowPhotos(); })
-    .catch(() => { STORY_PHOTOS.loading = null; });
+    .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
+    .then(found => { STORY_PHOTOS.byId = found || {}; showRowPhotos(); showReaderPhoto(); })
+    .catch(() => {
+      STORY_PHOTOS.loading = null;
+      STORY_PHOTOS.tries = (STORY_PHOTOS.tries || 0) + 1;
+      if (STORY_PHOTOS.tries < 3) setTimeout(loadStoryPhotos, STORY_PHOTOS.tries * 2000);
+    });
 }
 // A list on screen before its photos came gets them now, unless it is already being read.
 function showRowPhotos() {
@@ -4859,11 +4971,11 @@ function rowPhotoHtml(id, lead) {
   const sizes = lead ? '(max-width:720px) 94vw, 176px' : '(max-width:720px) 112px, 176px';
   // The full caption, with who took it and its licence, is on the story itself.
   return '<span class="cv-row-photo' + (photo.shape === 'portrait' ? ' is-portrait' : '') + '">' +
-    '<img src="' + at(330) + '" srcset="' + at(330) + ' 330w, ' + at(500) + ' 500w, ' + at(960) + ' 960w" sizes="' + sizes + '" alt="' + escapeHtml(photo.subject || '') + '" title="' + escapeHtml('Photo: ' + (photo.credit || 'Wikimedia Commons')) + '" decoding="async"></span>';
+    '<img ' + (photoNet() === 'small' ? 'loading="lazy" src="' + at(lead ? 500 : 330) + '"' : 'src="' + at(330) + '" srcset="' + at(330) + ' 330w, ' + at(500) + ' 500w, ' + at(960) + ' 960w" sizes="' + sizes + '"') + ' alt="' + escapeHtml(photo.subject || '') + '" title="' + escapeHtml('Photo: ' + (photo.credit || 'Wikimedia Commons')) + '" decoding="async"></span>';
 }
 document.addEventListener('error', event => {
   const slot = event.target?.closest?.('.cv-row-photo');
-  if (!slot) return;
+  if (!slot || pictureAgain(event.target)) return;
   slot.closest('.cv-news-row')?.classList.remove('has-photo');
   slot.remove();
 }, true);
@@ -6009,7 +6121,8 @@ function countryBriefText(countryId) {
 function countryFocusPoint(countryId, info) {
   const gis = COUNTRY_GIS[countryId] || { places: [] };
   const capitalName = normalizeName(info.capital);
-  return gis.places.find(place => normalizeName(place.name) === capitalName) ||
+  const seat = gis.places.find(place => normalizeName(place.name) === capitalName);
+  return (seat && { ...seat, name: info.capital }) ||
     gis.places.find(place => place.capital) ||
     gis.places[0] ||
     { name: info.capital, lat: 0, lon: 20 };
@@ -6070,7 +6183,7 @@ async function loadCountryUtility(countryId, info) {
 function aiStoriesForCountry(countryId) {
   const info = COUNTRY_INFO[countryId];
   const gis = COUNTRY_GIS[countryId] || { places: [] };
-  const capital = (gis.places || []).find(p => /capital/i.test(p.rank || '') || p.name === info?.capital) || (gis.places || [])[0];
+  const capital = (gis.places || []).find(p => /capital/i.test(p.rank || '') || normalizeName(p.name) === normalizeName(info?.capital)) || (gis.places || [])[0];
   const items = (AI_BRIEFS[countryId] || []).filter(item => item && item.headline);
   const generatedDate = AI_BRIEFS_AT ? String(AI_BRIEFS_AT).slice(0, 10) : '';
   return items.map((item, index) => {
@@ -6172,7 +6285,9 @@ function atlasPlaces(countryId) {
   const isCapital = place => { const key = normalizeName(place.name); return key === capital || key + 'city' === capital; };
   const places = (COUNTRY_GIS[countryId]?.places || []).filter(place => insideCountry(countryId, place.lon, place.lat, 5));
   if (!capital || !places.some(isCapital)) return places;
-  return places.map(place => isCapital(place) === !!place.capital ? place : { ...place, capital: isCapital(place) });
+  // The capital is spelled as in the heading: "N'Djamena", "Yaoundé".
+  const spelled = place => normalizeName(place.name) === capital ? COUNTRY_INFO[countryId].capital : place.name;
+  return places.map(place => isCapital(place) ? { ...place, name: spelled(place), capital: true } : place.capital ? { ...place, capital: false } : place);
 }
 
 // The towns the Atlas adds when zoomed in (data/country-towns.json: Natural Earth's other
@@ -6199,13 +6314,19 @@ function syncMobileAtlasStage(countryId, mapPath, isFullscreen) {
     stage.style.removeProperty('--atlas-mobile-height');
     return;
   }
-  const bounds = mapViewBounds(countryId, mapPath.bbox, atlasUsesIslandFocus(countryId, mapPath.bbox, false));
-  const width = stage.getBoundingClientRect().width || countryMapCanvas.getBoundingClientRect().width || window.innerWidth - 48;
-  const aspect = bounds.width / Math.max(0.001, bounds.height);
-  const framedAspect = Math.max(0.74, Math.min(1.08, aspect));
-  const maxHeight = Math.min(460, window.innerHeight * 0.62);
-  const height = Math.round(Math.max(320, Math.min(maxHeight, width / framedAspect)));
-  stage.style.setProperty('--atlas-mobile-height', height + 'px');
+  // On a phone the Atlas is one page: the name, the tabs, the map and its legend, with
+  // nothing to scroll to (owner, 24 Dec 2026). The map takes what the rest leaves of the
+  // screen, measured as if the country file above were folded. A very small screen keeps a
+  // map that can be read, and scrolls a little.
+  const page = document.getElementById('country-view'), body = stage.closest('.cv-body');
+  const file = document.getElementById('cv-file-content');
+  if (!page || !body) return;
+  const box = stage.getBoundingClientRect();
+  const opened = file ? file.getBoundingClientRect().height : 0;
+  const above = box.top - page.getBoundingClientRect().top + page.scrollTop - opened;
+  const below = body.getBoundingClientRect().bottom - box.bottom;
+  const tallest = Math.round((box.width || window.innerWidth - 24) * 1.35);
+  stage.style.setProperty('--atlas-mobile-height', 'clamp(200px, calc(100svh - ' + Math.ceil(above + below) + 'px), ' + tallest + 'px)');
 }
 
 function drawCountryMap(countryId, countryPath) {
@@ -6222,8 +6343,9 @@ function drawCountryMap(countryId, countryPath) {
     ? { shape: new Path2D(detail.d), bbox: detail.bbox }
     : countryPath;
   if (!mapPath) return;
-  if (holdAtlasForRelief(countryId)) return;
+  updateAtlasLegend(countryId);
   syncMobileAtlasStage(countryId, mapPath, isFs);
+  if (holdAtlasForRelief(countryId)) return;
   const rect = countryMapCanvas.getBoundingClientRect();
   const baseDpr = Math.min(2, window.devicePixelRatio || 1);
   // The embedded map is physically small, so the same DPR puts far fewer device pixels on the
@@ -6635,9 +6757,10 @@ function drawSmartLabel(text, x, y, color, placed, width, height, anchor = 'righ
   const margin = 10;
 
   // Capital labels are orientation anchors: drawn whatever is in the way, in the first
-  // free slot if there is one, else pinned to the first slot.
+  // free slot if there is one, a step further out if not (Dakar, among a lake, a port and
+  // an airport), else pinned to the first slot.
   if (force) {
-    const free = order.find(([dx, dy]) => {
+    const free = [...order, [9, 27], [9, -27], [-9, 27], [-9, -27], [9, 40], [9, -40]].find(([dx, dy]) => {
       const left = dx >= 0 ? x + dx : x + dx - labelWidth;
       const top = y + dy - labelHeight / 2;
       const box = { left: left - 3, top: top - 2, right: left + labelWidth + 3, bottom: top + labelHeight + 2 };
@@ -6740,6 +6863,12 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
     return { left: x - 6, top: y - 6, right: x + 6, bottom: y + 6, marker: true };
   });
   placedLabels.push(...markerBoxes);
+  // The lakes' and mountains' dots too: Lake Chad's lay on N'Djamena airport's "NDJ".
+  if (mapLayers.places) for (const l of atlasFeaturePoints(countryId)) {
+    if (l.kind === 'city' || !Number.isFinite(l.lon) || !Number.isFinite(l.lat)) continue;
+    const [x, y] = project(l.lon, l.lat);
+    placedLabels.push({ left: x - 6, top: y - 6, right: x + 6, bottom: y + 6, reserved: true });
+  }
   const labelledPlaces = new Set();
   const capitalPlace = places.find(p => p.capital);
   const capitalXY = capitalPlace && project(capitalPlace.lon, capitalPlace.lat);
@@ -6988,7 +7117,7 @@ function trimReliefImages() {
 const reliefReady = img => !!img && img.__ready && img.naturalWidth > 0;
 // The index is 3 KB: fetched once the page is idle, so the first country opened goes
 // straight to its image.
-if (!window.ASJ_SAVE_DATA) (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => { loadReliefIndex(); loadStoryPhotos(); });
+(window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => { if (!window.ASJ_SAVE_DATA) loadReliefIndex(); loadStoryPhotos(); });
 
 // Start the relief downloads when a country opens, not when the Atlas is first drawn.
 // The Atlas used to ask for the index, wait, ask for the image, wait, and redraw: the map
@@ -7283,7 +7412,7 @@ function renderIndexLine(countryId) {
   return '<div class="cv-index-line' + (stale ? ' is-stale' : '') + '">' +
     '<span class="cv-index-name">' + escapeHtml(r.name) + '</span> ' +
     '<b class="cv-index-level">' + escapeHtml(r.level.toLocaleString('en-US', { maximumFractionDigits: 2 })) + '</b> ' +
-    (pct == null ? '<span class="cv-index-chg">flat / n.a.</span>' : '<span class="cv-index-chg' + cls + '">' + (pct > 0 ? '+' : '') + pct.toFixed(2) + '%</span>') +
+    (pct == null ? '' : '<span class="cv-index-chg' + cls + '">' + (pct > 0 ? '+' : '') + pct.toFixed(2) + '%</span>') +
     '<span class="cv-index-asof">' + (stale ? 'Stale · ' : '') + 'as of ' + escapeHtml(formatMarketDate(r.date)) + ' · ' + escapeHtml(r.source || window.ASJ_INDICES.source || '') + '</span>' +
   '</div>';
 }
@@ -7391,11 +7520,10 @@ function renderInvestorMarkets(countryId) {
         const wp = (r.w / W * 100), hp = (r.h / H * 100);
         const big = (r.w / W > 0.16 && r.h / H > 0.18);
         const fs = Math.max(8, Math.min(20, Math.round(Math.min(r.w / W * 70, r.h / H * 52))));
-        const sign = r.change > 0 ? '+' : '';
-        const title = r.t + ' ' + sign + r.change + '%';
+        const title = r.t + ' ' + (r.change > 0 ? '+' : '') + r.change + '%';
         return '<button class="cv-heat-tile" type="button" data-tkr="' + escapeHtml(r.t) + '" data-name="' + escapeHtml(r.name) + '" data-chg="' + r.change + '" data-rank="' + r.rank + '" data-total="' + r.total + '" style="left:' + (r.x / W * 100) + '%;top:' + (r.y / H * 100) + '%;width:' + wp + '%;height:' + hp + '%;background:' + (isLive ? heatColor(r.change) : 'rgb(28,66,42)') + '" title="' + escapeHtml(title) + '">' +
           '<span class="cv-heat-tkr" style="font-size:' + fs + 'px">' + escapeHtml(r.t) + '</span>' +
-          (isLive && big ? '<span class="cv-heat-chg">' + sign + r.change.toFixed(1) + '%</span>' : '') +
+          (isLive && big ? '<span class="cv-heat-chg">' + signedPct(r.change) + '</span>' : '') +
         '</button>';
       }).join('') +
     '</div>' +
@@ -7406,7 +7534,6 @@ function renderInvestorMarkets(countryId) {
     const tile = e.target.closest('.cv-heat-tile'); if (!tile) return;
     const detail = document.getElementById('cv-heat-detail'); if (!detail) return;
     const tkr = tile.dataset.tkr, name = tile.dataset.name, chg = Number(tile.dataset.chg);
-    const sign = chg > 0 ? '+' : '';
     const cls = chg > 0.06 ? 'up' : chg < -0.06 ? 'down' : '';
     const issuer = issuerForCountry(countryId, tkr);
     const destination = issuer?.url || profile.url || '';
@@ -7417,12 +7544,18 @@ function renderInvestorMarkets(countryId) {
     detail.innerHTML =
       '<div class="cv-hd-main"><span class="cv-hd-tkr">' + escapeHtml(tkr) + '</span>' +
         (name ? '<span class="cv-hd-name">' + escapeHtml(name) + '</span>' : '') +
-        (isLive ? '<span class="cv-hd-chg ' + cls + '">' + sign + chg.toFixed(1) + '%</span>' : '') + '</div>' +
+        (isLive ? '<span class="cv-hd-chg ' + cls + '">' + signedPct(chg) + '</span>' : '') + '</div>' +
       '<div class="cv-hd-meta">#' + tile.dataset.rank + ' of ' + tile.dataset.total + ' by size of move on ' + escapeHtml(profile.exchange) + ', ' + escapeHtml(formatMarketDate(m.asOf)) +
         destinationLink + '</div>';
     detail.hidden = false;
     wrap.querySelectorAll('.cv-heat-tile').forEach(t => t.classList.toggle('sel', t === tile));
   };
+}
+
+// "+1.2%", "-0.5%"; a move that rounds to nothing is "0.0%", never "-0.0%".
+function signedPct(value) {
+  const text = value.toFixed(1);
+  return (Number(text) === 0 ? '0.0' : (value > 0 ? '+' : '') + text) + '%';
 }
 
 const CCY_NAME = {
@@ -7842,8 +7975,8 @@ canvas.addEventListener('click', (e) => {
           lensScore:lensData.score,
           storyKey,
           // Folded once here so search is a substring test, not a rebuild per keystroke.
-          hay: searchWords(storySearchHaystack(b, { country: info.name })),
-          head: searchWords(b.headline || ''),
+          hay: searchHay(storySearchHaystack(b, { country: info.name })),
+          head: searchHay(b.headline || ''),
           story: b
         });
       });
@@ -8298,6 +8431,13 @@ canvas.addEventListener('click', (e) => {
     return '<div class="wire-load-wrap"><button class="wire-load-more" type="button" data-wire-load-more>Load more <span>' +
       Math.min(60, total - shown) + '</span></button></div>';
   }
+  // "Did you mean “inflation”?" under a search that found nothing, or not every word.
+  function spellingMarkup(found){
+    if (!query.trim() || (found && !searchLoose)) return '';
+    // "Kenya", not "kenya".
+    const better = nearestSpelling(INDEX, query).split(' ').map(w => countryNamesForSearch().some(x => x.n === w) ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
+    return better ? '<div class="wire-spelling"><button type="button" data-wire-spelling="' + escapeHtml(better) + '">Did you mean \u201c' + escapeHtml(better) + '\u201d?</button></div>' : '';
+  }
   function renderResults(){
     if (!INDEX.length){ activeWireStoryKeys = []; updateResultCount([]); resultsEl.innerHTML = '<div class="wire-empty">No edition has been published yet.</div>'; return; }
     const items = filtered();
@@ -8313,7 +8453,7 @@ canvas.addEventListener('click', (e) => {
           '. Switch to All readers for the full edition.'
         : '';
       // A search that finds nothing today says so in the line above, and looks further back.
-      resultsEl.innerHTML = (emptyCopy ? '<div class="wire-empty">' + emptyCopy + '</div>' : '') + '<div id="wire-older"></div>';
+      resultsEl.innerHTML = (emptyCopy ? '<div class="wire-empty">' + emptyCopy + '</div>' : '') + spellingMarkup(false) + '<div id="wire-older"></div>';
       renderOlder();
       return;
     }
@@ -8331,6 +8471,7 @@ canvas.addEventListener('click', (e) => {
     // six, a "What changed" box and THEN the list - four layouts to read through before
     // the paper settled into one. The six best stories are simply the top of the list.
     resultsEl.innerHTML =
+      spellingMarkup(true) +
       (hero ? heroMarkup(hero) : '') +
       (frontPage ? movementMarkup(items) : '') +
       '<div class="wire-list">' + visible.map(itemMarkup).join('') + '</div>' +
@@ -8356,6 +8497,8 @@ canvas.addEventListener('click', (e) => {
     if (!olderWanted()) { el.innerHTML = ''; return; }
     const pool = activeTopic === 'All' ? OLDER.rows : OLDER.rows.filter(it => it.type === activeTopic);
     const list = OLDER.next ? searchStories(pool, query, true).items : [];
+    // The word is right after all: earlier stories have it.
+    if (list.length) document.querySelector('.wire-spelling')?.remove();
     const more = list.length > olderShown;
     const button = (what, label) => '<div class="wire-load-wrap"><button class="wire-load-more" type="button" data-wire-older="' + what + '">' + label + '</button></div>';
     if (OLDER.weeks && !OLDER.weeks.length) { el.innerHTML = ''; return; }
@@ -8561,6 +8704,13 @@ canvas.addEventListener('click', (e) => {
       visibleCount += 60;
       renderResults();
       resultsEl.scrollTop = scrollTop;
+      return;
+    }
+    const spelling = event.target.closest('[data-wire-spelling]');
+    if (spelling) {
+      searchInput.value = spelling.dataset.wireSpelling;
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      resultsEl.scrollTop = 0;
       return;
     }
     const older = event.target.closest('[data-wire-older]');
@@ -8872,12 +9022,16 @@ function loadCountryData(countryId) {
   // The map chunk and the country's facts (ports, airports, cities, food prices, crop
   // months: data/facts/<cc>.js, merged into ASJ_COUNTRY_FACTS) load side by side. A
   // missing facts file is not fatal: those panels say "not on file", the map still draws.
-  const loadScript = (src, mark) => new Promise(done => {
+  // One that does not come is asked for once more.
+  const loadScript = (src, mark, again = true) => new Promise(done => {
     const s = document.createElement('script');
     s.src = src;
     s.dataset[mark] = countryId;
     s.onload = () => done(true);
-    s.onerror = () => done(false);
+    s.onerror = () => {
+      s.remove();
+      if (again) setTimeout(() => loadScript(src, mark, false).then(done), 1500); else done(false);
+    };
     document.head.appendChild(s);
   });
   const factsLoaded = countryFacts(countryId)?.ports

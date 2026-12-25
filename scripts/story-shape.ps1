@@ -511,6 +511,35 @@ function Repair-LineCase([string]$Line, [string]$Reference) {
   return -join $chars
 }
 
+# --- a picture that does not come -------------------------------------------------------
+# Asked for twice more, after two and four seconds, before its place closes: on a weak
+# connection, or when Wikimedia is busy for a moment, one miss is not the end (25 Dec 2026;
+# pictureAgain in app.js does the same). No angle brackets: pages are searched for "<img".
+$script:PICTURE_AGAIN = 'onerror="var i=this;if(i.n==2)i.parentNode.remove();else{i.n=i.n?2:1;setTimeout(function(){if(i.srcset)i.srcset=i.srcset;i.src=i.src},i.n*2000)}"'
+
+# --- the page's own files --------------------------------------------------------------
+# The styles, the menu and the share buttons are asked for once more when they do not come.
+# In the head, before them; the same line is in index.html.
+$script:FILE_AGAIN = @'
+<script>addEventListener('error',function(e){var t=e.target,u=String(t&&(t.src||t.href)||''),s;if(u.indexOf(location.origin+'/')||t.dataset.again)return;u+=(u.indexOf('?')<0?'?':'&')+'again=1';if(t.tagName==='SCRIPT'&&t.defer){s=document.createElement('script');s.async=false;s.src=u}else if(t.tagName==='LINK'&&t.rel==='stylesheet'){s=t.cloneNode();s.href=u}else return;s.dataset.again=1;document.head.appendChild(s)},true)</script>
+'@
+
+# --- the small picture beside a headline in a list -----------------------------------
+# Read off the story's own page, so a list shows the picture the story has (24 Dec 2026:
+# the language editions and Topics listed 60 stories without one). Stories from before then
+# share the paper's older photos ("photos/ke-parliament.jpg"): each shows once in a list, at
+# its newest story, and a map never does. Never one picture twice in a list ($Seen). The
+# story's page has the caption, the photographer and the licence.
+$script:LIST_PHOTO = [regex]'<figure class="(photo[^"]*)"><img src="(?:(https://(?:upload|thumb)\.wikimedia\.org/[^"]+/)960px-([^"]+)|(https?://[^/"]+/photos/(?!map-)[^"]+\.jpg))"'
+function Get-ListPhotoHtml([string]$PageHtml, $Seen) {
+  $m = $script:LIST_PHOTO.Match($PageHtml)
+  if (-not $m.Success -or -not $Seen.Add($m.Groups[2].Value + $m.Groups[4].Value)) { return '' }
+  $cls = if ($m.Groups[1].Value -match 'photo--(?:person|portrait|tall)') { 'cc-photo is-portrait' } else { 'cc-photo' }
+  $at = { param($w) $m.Groups[2].Value + $w + 'px-' + $m.Groups[3].Value }
+  $src = if ($m.Groups[4].Success) { "src=""$($m.Groups[4].Value)""" } else { "src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w"" sizes=""(max-width:720px) 112px, 176px""" }
+  return "<span class=""$cls""><img $src alt="""" loading=""lazy"" decoding=""async"" $($script:PICTURE_AGAIN)></span>"
+}
+
 # Country names, capitals and cities of 250,000+ (COUNTRY_INFO in app.js and
 # data/city-populations.json), written as names mid-sentence, as a fallback reference: a
 # story that only ever says "Sudanese" still capitalises "sudan" in its headline. A town
@@ -533,6 +562,11 @@ function Get-PlaceNameReference([string]$Root) {
     foreach ($p in $cities.countries.PSObject.Properties) {
       foreach ($c in @($p.Value)) { if ([double]$c.pop -ge 250000) { $names.Add([string]$c.name) } }
     }
+  }
+  # Reporters write "Lome" as often as the app's own accented spelling: both are names.
+  foreach ($n in $names.ToArray()) {
+    $plain = [regex]::Replace($n.Normalize([Text.NormalizationForm]::FormD), '\p{Mn}+', '')
+    if ($plain -cne $n) { $names.Add($plain) }
   }
   $script:PLACE_NAME_REFERENCE = 'in ' + ($names -join ', in ')
   return $script:PLACE_NAME_REFERENCE

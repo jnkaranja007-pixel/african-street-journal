@@ -292,7 +292,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 /* Country File — the honest no-briefs-yet desk briefing */
 .cv-deskfile{padding-bottom:8px}
 .cv-df-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:13px 16px;border-bottom:1px solid rgba(var(--ink-rgb),0.06);align-items:baseline}
-.cv-df-tag{font:700 9px/1.5 var(--mono);letter-spacing:0.14em;color:var(--green);text-transform:uppercase}
+.cv-df-tag{font:700 11px/1.5 var(--mono);letter-spacing:0.14em;color:var(--green);text-transform:uppercase}
 .cv-df-row p{margin:0;font:400 14px/1.55 var(--sans);color:var(--text-muted)}
 .cv-df-row p b{color:var(--text);font-weight:600}
 .cv-df-note{padding:14px 16px 6px;font:700 9px/1.6 var(--mono);letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase}
@@ -467,7 +467,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .cv-layer-menu summary::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.8}
 .cv-layer-menu[open] summary{background:rgba(76,175,80,0.15)}
 .cv-layer-menu-list{position:absolute;top:calc(100% + 8px);right:0;min-width:180px;z-index:9;border:1px solid rgba(76,175,80,0.28);background:rgba(15,17,15,0.96);box-shadow:0 20px 42px rgba(0,0,0,0.45);padding:6px;display:flex;flex-direction:column;gap:4px}
-.cv-layer-menu-list::before{content:"FILTER";font:700 8px/1 var(--mono);letter-spacing:.18em;color:rgba(var(--ink-rgb),.32);text-transform:uppercase;padding:4px 4px 6px}
+.cv-layer-menu summary,.cv-layer-menu-list .cv-layer-pill{font-size:14px!important}
 .cv-layer-menu-list .cv-layer-pill{width:100%;justify-content:flex-start;border-radius:4px;padding:9px 10px}
 .cv-layer-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(var(--ink-rgb),0.11);border-radius:999px;background:rgba(var(--hi-rgb),0.018);font:700 9px/1 var(--mono);letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;cursor:pointer;transition:all 150ms;user-select:none}
 .cv-layer-pill:hover{color:var(--text);border-color:rgba(var(--ink-rgb),0.28);background:rgba(var(--hi-rgb),0.045)}
@@ -502,9 +502,10 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 @media (hover:none) and (pointer:coarse){#cv-map-zoom-in,#cv-map-zoom-out{display:none}}
 .cv-map-legend{display:flex;gap:18px;padding:8px 14px;border-top:1px solid var(--rule);font:10px/1 var(--mono);letter-spacing:0.16em;color:var(--text-dim);text-transform:uppercase;flex-wrap:wrap;background:rgba(0,0,0,0.3);flex-shrink:0}
 .cv-map-legend span{display:inline-flex;align-items:center;gap:7px}
+.cv-map-legend span[hidden]{display:none}
 .cv-map-legend i{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--green);flex-shrink:0}
 .cv-map-legend .water i{background:#4aa3c7}
-.cv-map-legend .mountain i{background:#d7d1c8;border-radius:1px}
+.cv-map-legend .mountain i{background:#e7eadf;box-shadow:0 0 0 1.2px #111}
 .cv-map-legend .city i{background:#66bb6a}
 .cv-map-legend .story i{background:#fff;box-shadow:0 0 0 1.5px #66bb6a}
 .cv-map-legend .infra i{background:#c9a44a;border-radius:1px;transform:rotate(45deg)}
@@ -512,7 +513,6 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 :root[data-theme="light"] .cv-map-wrap{border-color:var(--rule);background:var(--surface)}
 :root[data-theme="light"] .cv-map-toolbar{background:linear-gradient(90deg,rgba(46,125,50,.07),rgba(46,125,50,.02))}
 :root[data-theme="light"] .cv-map-legend{background:var(--surface);color:var(--text-muted)}
-:root[data-theme="light"] .cv-map-legend .mountain i{background:#8f887d}
 :root[data-theme="light"] .cv-map-legend .water i{background:#2f86ab}
 :root[data-theme="light"] .cv-map-legend .infra i{background:#a8822a}
 :root[data-theme="light"] .cv-map-legend .infra.airport i{background:#3f86d6}
@@ -781,11 +781,13 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .wire-item-body{min-width:0;overflow-wrap:anywhere}
 a.wire-item{text-decoration:none;color:inherit}
 .wire-older-head{margin:0;padding:22px 22px 10px;border-bottom:1px solid var(--rule);font:700 18px/1.2 var(--serif);color:var(--text)}
+.wire-spelling{padding:14px 22px 0}
+.wire-spelling button{min-height:44px;padding:0;border:0;background:none;color:var(--green);font:600 16px/1.4 var(--sans);text-align:start;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .wire-older-note{margin:0;padding:16px 22px;font:400 14px/1.5 var(--sans);color:var(--text-muted)}
 .wire-summary{overflow-wrap:anywhere}
 .asj-note{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:9999;width:max-content;max-width:min(440px,calc(100vw - 32px));margin:0;padding:12px 18px;border-radius:10px;background:var(--text);color:var(--bg);font:500 14px/1.45 var(--sans);text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.28);opacity:0;transform:translate(-50%,8px);transition:opacity .2s,transform .2s}
 .asj-note.on{opacity:1;transform:translate(-50%,0)}
-@media (max-width:720px){.wire-older-head{padding:20px 16px 8px}.wire-older-note{padding:14px 16px}}
+@media (max-width:720px){.wire-spelling{padding:10px 16px 0}.wire-older-head{padding:20px 16px 8px}.wire-older-note{padding:14px 16px}}
 @media (prefers-reduced-motion:reduce){.asj-note{transition:none}}
 .wire-item-kicker{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font:700 10px/1 var(--mono);letter-spacing:0.07em;text-transform:uppercase;margin-bottom:7px}
 .wire-item-topic{color:var(--green-bright)}
@@ -954,20 +956,25 @@ a.wire-item{text-decoration:none;color:inherit}
   body[data-panel="1"] .cv-info-grid>div::before{margin:-16px 0 13px -14px}
   body[data-panel="1"] .cv-sectors{grid-template-columns:1fr}
 
-  #cv-panel-atlas .cv-panel-head .meta{display:none}
-  #cv-panel-atlas .cv-panel-body{padding:10px!important;overflow:visible}
+  /* One page on a phone: tabs, a slim bar, the map, its legend (syncMobileAtlasStage). */
+  #cv-panel-atlas .cv-panel-head{display:none}
+  #cv-panel-atlas .cv-panel-body{padding:0!important;overflow:visible}
+  body[data-panel="2"] .cv-body{padding-bottom:10px}
   #cv-panel-atlas{min-height:0}
   #cv-panel-atlas .cv-map-wrap{height:auto;min-height:0;overflow:visible;flex:0 0 auto}
-  #cv-panel-atlas .cv-map-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:7px 8px}
+  #cv-panel-atlas .cv-map-toolbar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:3px 12px;padding-inline-end:58px}
+  /* The header's arrows already go to the next country; fullscreen has only these. */
+  #cv-panel-atlas #cv-map-prev,#cv-panel-atlas #cv-map-next{display:none}
   #cv-panel-atlas .cv-map-title{min-width:0}
   #cv-panel-atlas .cv-map-title b,#cv-panel-atlas .cv-map-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #cv-panel-atlas .cv-layers{flex-wrap:nowrap;gap:4px}
   #cv-panel-atlas .cv-layer-menu summary{min-height:44px;padding:0 9px}
   #cv-panel-atlas .cv-map-stage{height:var(--atlas-mobile-height,clamp(320px,52svh,460px));min-height:0;flex:0 0 auto}
   #cv-panel-atlas .cv-country-map{width:100%;height:100%;min-height:0;aspect-ratio:auto;flex:1}
-  #cv-panel-atlas .cv-map-fs{left:8px;right:auto}
-  #cv-panel-atlas .cv-map-zoom{left:8px;right:auto}
-  #cv-panel-atlas .cv-map-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;padding:10px 12px;font-size:8px;letter-spacing:.1em}
+  /* In the bar, not on the map: it lay over the corner of the country. */
+  #cv-panel-atlas .cv-map-fs{top:-48px;left:auto;right:auto;inset-inline-end:8px;background:none;border-color:transparent;font-size:18px}
+  #cv-panel-atlas .cv-map-zoom{top:8px;left:8px;right:auto}
+  #cv-panel-atlas .cv-map-legend{gap:9px 14px;padding:10px 12px;font-size:13px!important}
 }
 
 /* Remaining sub-44px controls, by their real selectors. Measured on a phone, not

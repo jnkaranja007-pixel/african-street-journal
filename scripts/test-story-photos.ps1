@@ -15,13 +15,14 @@ $failed = 0; $checks = 0
 function Test-That([string]$What, [bool]$Ok) { $script:checks++; if (-not $Ok) { $script:failed++; Write-Host "FAIL $What" -ForegroundColor Red } }
 
 # The rules and the functions, without running the search.
-$tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'find-story-photos.ps1'), [ref]$null, [ref]$null)
-$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'fromSpace', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays'
-foreach ($st in $tree.EndBlock.Statements) {
+$parsed = foreach ($f in 'photo-tools.ps1', 'find-story-photos.ps1', 'build-photo-library.ps1') { ([Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $f), [ref]$null, [ref]$null)).EndBlock.Statements }
+$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'fromSpace', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays', 'photoTags', 'plainTags', 'skipCollection', 'skipTitle', 'looksFor', 'faceEyes', 'faceSays'
+foreach ($st in $parsed) {
   if ($st -is [Management.Automation.Language.FunctionDefinitionAst]) { . ([scriptblock]::Create($st.Extent.Text)); continue }
   if ($st -is [Management.Automation.Language.AssignmentStatementAst] -and $want -contains ([string]$st.Left.Extent.Text).TrimStart('$')) { . ([scriptblock]::Create($st.Extent.Text)) }
 }
 $usedAt = @{}; $takenLook = @{}
+$script:spent = @{}; $script:answered = @{}; $script:busy = @{}; $script:askUntil = [datetime]::MaxValue
 foreach ($w in $want) { Test-That "the rule `$$w is still there" ($null -ne (Get-Variable $w -ValueOnly -ErrorAction SilentlyContinue)) }
 
 function Get-First([string]$Headline) {
@@ -60,6 +61,17 @@ Test-That 'no party beside a tragedy' ((Measure-Photo (New-Photo 'Street festiva
 Test-That 'training people is not a railway' ((Get-First 'Ivory Coast trains nearly 80 young people') -notmatch '^Rail')
 Test-That 'a commuter train is' ((Get-First 'Commuter train returns to Durban') -match '^Rail')
 Test-That 'a railway is' ((Get-First 'Railway to the coast opens') -match '^Rail')
+# A photo turned down by its file name stays out, whatever letters are in that name: every
+# photo in the library, from its name back to its address.
+$lost = New-Object System.Collections.Generic.List[string]
+foreach ($f in Get-ChildItem (Join-Path (Split-Path $PSScriptRoot -Parent) 'data/photo-library') -Filter '*.json') {
+  foreach ($p in ([IO.File]::ReadAllText($f.FullName, $utf8) | ConvertFrom-Json).photos) { if ($p -and (Get-FilePage ([Uri]::UnescapeDataString(([string]$p.source -replace '^.*?File:', '')))) -cne [string]$p.source) { $lost.Add([string]$p.source) } }
+}
+Test-That "a file name leads to its photo ($($lost.Count) do not: $($lost | Select-Object -First 3))" ($lost.Count -eq 0)
+# And 242 pairings looked at on 25 Dec 2026: pineapples beside flats, a building site beside baboons.
+foreach ($c in @(@('Savanna Rise markets Kampala apartments with 20% deposits', '^Construction'), @('Abuja traders cut onion prices as markets fill', '^Markets'), @('Baboons leave Nech Sar park to raid homes and food in Arba Minch', '^National parks'), @('Zimbabwe leaves highest-burden drug-resistant TB list', '^Hospitals'), @('Tunisian judo loses Anis Lounifi, its first world champion', '^Athletics'), @('Senegal starts work on Mbacke courthouse with 12-month deadline', '^Courthouses'), @('Guinean plumber seeks larger contracts', '^Construction'), @('Sierra Leone charcoal trade cuts trees', '^National parks'), @('Business operator prays for Guinea in Mecca', '^Churches'), @('Narcotics commission publishes fees for permits', '^Police'), @('Eswatini records second-highest Junior Certificate pass rate', '^Schools'), @('Egypt''s junior squash players take four titles', '^Athletics'), @('Minister squashes talk of a reshuffle', '^Government'))) {
+  Test-That "what '$($c[0])' is about" ((Get-First $c[0]) -match $c[1])
+}
 Test-That 'a mineral lick is not a mine' ((Get-First 'Massingir uses mineral salt blocks to supplement livestock') -match '^Livestock')
 Test-That 'any building will not do for politics' (-not @($subjects | Where-Object { $_.cats -match '(^|\|)(Buildings|Streets|Rivers|Landscapes|People|Children|Money) \{' -and $_.cats -notmatch '^(Roads|Road transport|Water)' }).Count)
 Test-That 'no child beside a story' ((Measure-Photo (New-Photo 'Enfants a la ferme' -Direct $true) $none $bank $false $false $true '') -lt 0)
@@ -109,7 +121,7 @@ foreach ($t in 'CC BY-NC 2.0', 'CC BY-ND 4.0', 'Fair use', 'All rights reserved'
 
 # The photo editor: a model that is used up gives way to the next, and an answer with words
 # around its JSON is still read.
-$script:eye = 0; $Agent = 'test'; $askedEyes = New-Object System.Collections.Generic.List[string]; $sawPictures = 0
+$Agent = 'test'; $askedEyes = New-Object System.Collections.Generic.List[string]; $sawPictures = 0
 function Start-Sleep { }
 function Invoke-WebRequest {
   param($Uri, $Method, $Headers, $ContentType, $Body, $TimeoutSec, $UserAgent, [switch]$UseBasicParsing)
@@ -118,14 +130,116 @@ function Invoke-WebRequest {
   $askedEyes.Add([string]$q.model)
   $script:sawPictures = @($q.messages[1].content | Where-Object { $_.type -eq 'image_url' }).Count
   if ($q.model -eq $eyes[0]) { throw 'HTTP 429: requests per day limit exceeded' }
+  if ($faceEyes -contains $q.model -and [string]$q.messages[0].content -eq $faceSays) { return [pscustomobject]@{ RawContentStream = $null; Content = '{"choices":[{"message":{"content":"{\"photos\":[{\"n\":3,\"people\":2,\"face\":21,\"young\":0},{\"n\":1,\"people\":4,\"face\":3,\"young\":0}]}"}}]}' } }
   return [pscustomobject]@{ RawContentStream = $null; Content = '{"choices":[{"message":{"content":"Here: {\"photos\":[{\"n\":1,\"ok\":true,\"why\":\"fits\"},{\"n\":2,\"ok\":false,\"why\":\"blurred\"}]}"}}]}' }
 }
 $two = @(1..2 | ForEach-Object { [pscustomobject]@{ headline = 'A bank opens'; dek = 'In Nyeri.'; pick = [pscustomobject]@{ url = 'https://thumb.wikimedia.org/x/960px-a.jpg'; subject = 'Banks of Kenya'; year = 2024 } } })
 $v = @(Get-Verdicts $two 'key')
+$looked = $askedEyes.Count; $firstLook = $sawPictures
+$seenFaces = Get-FaceFaults @('https://thumb.wikimedia.org/x/960px-a.jpg', 'https://thumb.wikimedia.org/x/960px-b.jpg', 'https://thumb.wikimedia.org/x/960px-c.jpg') 'key'
 Remove-Item function:Start-Sleep, function:Invoke-WebRequest
-Test-That 'the photo editor sees both pictures' ($sawPictures -eq 2)
-Test-That 'a used-up model gives way to the next' ($askedEyes.Count -eq 2 -and $askedEyes[1] -eq $eyes[1])
+Test-That 'the photo editor sees both pictures' ($firstLook -eq 2)
+Test-That 'a used-up model gives way to the next' ($looked -eq 2 -and $askedEyes[1] -eq $eyes[1])
 Test-That 'its no is read as a no' ($v.Count -eq 2 -and $v[0].ok -eq $true -and $v[1].ok -eq $false)
+# Where people can be seen, another model looks for faces alone (24 Dec 2026).
+Test-That 'the second look is by another model' ($faceEyes -notcontains $eyes[0] -and $askedEyes[$looked] -eq $faceEyes[0])
+Test-That 'each photo gets its own answer' ($seenFaces.Count -eq 3 -and $seenFaces[0] -eq '' -and $seenFaces[2] -eq 'a face')
+Test-That 'one it said nothing about is not let through' ($seenFaces[1] -ne '')
+function Get-Faced($People, $Face, $Young) { return Get-FaceFault ([pscustomobject]@{ n = 1; people = $People; face = $Face; young = $Young }) }
+Test-That 'a crowd far off is fine' ((Get-Faced 50 2 0) -eq '')
+Test-That 'nobody there is fine' ((Get-Faced 0 0 0) -eq '')
+Test-That 'a face near enough to know is not' ((Get-Faced 1 12 0) -eq 'a face' -and (Get-Faced 3 4 0) -eq 'a face')
+Test-That 'a child nearer still is not' ((Get-Faced 3 6 6) -eq 'a young face')
+Test-That 'a percent sign is still a number' ((Get-Faced '1' '12%' '0%') -eq 'a face')
+Test-That 'half an answer is no answer' ((Get-FaceFault ([pscustomobject]@{ n = 1; people = 2 })) -like 'no answer*')
+
+# The paper's own library: every story gets a picture (owner, 24 Dec 2026).
+$tagged = @($subjects | ForEach-Object { $_.tags -split ' ' })
+Test-That 'every subject says what shows it' (@($subjects | Where-Object { -not $_.tags }).Count -eq 0 -and @($tagged | Where-Object { $photoTags -notcontains $_ }).Count -eq 0)
+Test-That 'the model gets the same list of tags' ($looksFor.Contains('market, shops, farming') -and -not $looksFor.Contains('{tags}'))
+function New-Kept([hashtable]$Is = @{}) {
+  $v = @{ shows = 'Stalls under trees'; tags = @('market'); people = $false; mood = 'neutral'; name = ''; score = 4; from = 'Markets in Chad'; year = 2024; source = 'https://commons.wikimedia.org/wiki/File:Saar_market.jpg' }
+  foreach ($k in $Is.Keys) { $v[$k] = $Is[$k] }
+  return [pscustomobject]$v
+}
+Test-That 'a market may stand beside prices' ((Get-LibraryBar (New-Kept) 'Food prices rise' $false $false) -eq '')
+Test-That 'nobody beside harm' ((Get-LibraryBar (New-Kept @{ people = $true }) 'Bus crash kills 12' $true $false) -ne '')
+Test-That 'nothing cheerful beside harm' ((Get-LibraryBar (New-Kept @{ mood = 'cheerful' }) 'Bus crash kills 12' $true $false) -ne '')
+Test-That 'no stadium beside harm' ((Get-LibraryBar (New-Kept @{ tags = @('sport') }) 'Bus crash kills 12' $true $false) -ne '')
+Test-That 'nothing grim beside ordinary news' ((Get-LibraryBar (New-Kept @{ mood = 'grim' }) 'Food prices rise' $false $false) -ne '')
+Test-That 'one bank only beside its own story' ((Get-LibraryBar (New-Kept @{ name = 'Equity Bank' }) 'Central bank holds rates' $false $false) -ne '' -and (Get-LibraryBar (New-Kept @{ name = 'Equity Bank' }) 'Equity Bank opens in Goma' $false $false) -eq '')
+Test-That 'beside abuse a court or a town, not a school' ((Get-LibraryBar (New-Kept @{ tags = @('school') }) 'Men jailed for abuse' $true $true) -ne '' -and (Get-LibraryBar (New-Kept @{ tags = @('court') }) 'Men jailed for abuse' $true $true) -eq '')
+$noWords = Get-Words ''
+Test-That 'the right subject beats the wrong one' ((Measure-Library (New-Kept) @('market', 'shops') $noWords) -gt (Measure-Library (New-Kept @{ tags = @('sport') }) @('market', 'shops') $noWords))
+Test-That 'one picked by eye goes first' ((Measure-Library (New-Kept @{ eye = $true }) @('market') $noWords) -gt (Measure-Library (New-Kept) @('market') $noWords))
+Test-That 'the right subject is plain from its first tag' ((Measure-Library (New-Kept) @('market', 'shops') $noWords) -ge 52 -and (Measure-Library (New-Kept @{ from = 'Chad' }) @('court', 'market') $noWords) -lt 58)
+Test-That 'a wrong subject scores nothing' ((Measure-Library (New-Kept @{ tags = @('sport'); from = 'Stadiums in Chad'; shows = 'An empty stand' }) @('market') $noWords) -lt 20)
+Test-That 'the place in the story counts' ((Measure-Library (New-Kept @{ from = 'Moundou' }) @('market') (Get-Words 'Moundou traders')) -gt (Measure-Library (New-Kept) @('market') (Get-Words 'Moundou traders')))
+Test-That 'a caption is what the photo shows' ((Get-Caption 'Markets in Chad') -eq 'Markets in Chad' -and (Get-Caption '2025 in the Gambia') -eq 'The Gambia' -and (Get-Caption 'Quality images of Kenya') -eq 'Kenya' -and (Get-Caption 'August 2023 in Kenya') -eq 'Kenya')
+function New-Seen([hashtable]$Is = @{}) {
+  $v = @{ shows = 'x'; kind = 'photo'; child = $false; face = $false; people = $true; poor = $false; mood = 'neutral'; name = ''; tags = @('market'); score = 4 }
+  foreach ($k in $Is.Keys) { $v[$k] = $Is[$k] }
+  return [pscustomobject]$v
+}
+Test-That 'a good photo goes into the library' ((Get-LibraryFault (New-Seen)) -eq '')
+foreach ($k in 'child', 'face', 'poor') { Test-That "not with $k" ((Get-LibraryFault (New-Seen @{ $k = $true })) -eq $k) }
+foreach ($k in 'map', 'object', 'satellite') { Test-That "no $k in the library" ((Get-LibraryFault (New-Seen @{ kind = $k })) -like 'not a photo*') }
+Test-That 'nothing dull in the library' ((Get-LibraryFault (New-Seen @{ score = 2 })) -eq 'score 2')
+Test-That 'nothing without a known tag' ((Get-LibraryFault (New-Seen @{ tags = @('nonsense') })) -eq 'no tag')
+Test-That 'half an answer keeps it out' ((Get-LibraryFault ([pscustomobject]@{ n = 1; score = 5 })) -like 'no answer*')
+foreach ($t in 'Women of Chad', 'Maps of Kenya', 'History of Mali', '1987 in Togo', 'Museums in Cairo', 'Eritrea at the 2020 Summer Olympics', 'People of Lagos') { Test-That "not walked: $t" $skipCollection.IsMatch($t) }
+foreach ($t in 'Markets in Chad', '2025 in Togo', 'Port of Lome', 'Streets in Juba', 'Transport in Mali') { Test-That "walked: $t" (-not $skipCollection.IsMatch($t)) }
+foreach ($t in 'Chad children', 'Meeting with the minister', 'Mask of the Dan') { Test-That "title left out: $t" $skipTitle.IsMatch($t) }
+foreach ($t in 'Port de Lome', 'Kenyan market', 'Ministry of Finance Kampala') { Test-That "title fine: $t" (-not $skipTitle.IsMatch($t)) }
+# Written and read back, one photo to a line.
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ('asj-lib-' + [guid]::NewGuid().ToString('N'))
+$lib = Read-Library $tmp 'td'
+$lib.photos.Add((New-Kept)); [void]$lib.no.Add('0123456789')
+Write-Library $tmp 'td' $lib
+$back = Read-Library $tmp 'td'
+Test-That 'the library reads back as written' ($back.photos.Count -eq 1 -and $back.photos[0].from -eq 'Markets in Chad' -and $back.photos[0].mark -eq (Get-Mark $back.photos[0].source) -and $back.no.Contains('0123456789') -and @($back.photos[0].tags)[0] -eq 'market')
+foreach ($c in @(@('2024 photographs of Cape Verde', 'Cape Verde'), @('2026 from plane in Egypt', 'Egypt from the air'), @('Aerial photographs of Morocco', 'Morocco from the air'), @('Wiki Loves Africa 2026 in Nigeria', 'Nigeria'), @('WikiForHumanRights 2025 au Gabon', 'Gabon'), @('2017 in aviation in Malawi', 'Aviation in Malawi'), @('2024 at Harare International Airport', 'Harare International Airport'), @('December 2025 in Egypt', 'Egypt'), @('Markets in Chad', 'Markets in Chad'), @('2017 elections in Liberia', '2017 elections in Liberia'), @('Victoria (Seychelles)', 'Victoria'), @('Quality images of Ghana', 'Ghana'))) {
+  Test-That "the caption for '$($c[0])'" ((Get-Caption $c[0]) -ceq $c[1])
+}
+Test-That 'two shots of one market are near copies' ((Get-Twin 'https://commons.wikimedia.org/wiki/File:Accra_Market_12.jpg') -and (Get-Twin 'https://commons.wikimedia.org/wiki/File:Accra_Market_12.jpg') -eq (Get-Twin 'https://commons.wikimedia.org/wiki/File:Accra_market_(7).JPG'))
+Test-That 'accents and escapes do not hide a near copy' ((Get-Twin 'https://commons.wikimedia.org/wiki/File:March%C3%A9_de_B%C3%A8_1.jpg') -eq (Get-Twin "https://commons.wikimedia.org/wiki/File:March$([char]0xE9)_de_B$([char]0xE8)_2.jpg"))
+Test-That 'a name of digits alone has no near copy' (-not (Get-Twin 'https://commons.wikimedia.org/wiki/File:IMG_20250101_1201.jpg'))
+Test-That 'one photo to a line' (@([IO.File]::ReadAllLines((Get-LibraryPath $tmp 'td'))).Count -eq 3)
+Remove-Item $tmp -Recurse -Force
+foreach ($file in @(Get-ChildItem (Join-Path $Root 'data/photo-library') -Filter '*.json' -ErrorAction SilentlyContinue)) {
+  $bad = @((Read-Library $Root $file.BaseName).photos | Where-Object { [string]$_.url -notmatch '^https://(?:upload|thumb)\.wikimedia\.org/\S+/960px-' -or [string]$_.source -notmatch '^https://commons\.wikimedia\.org/' -or -not $freeLicence.IsMatch([string]$_.license) -or -not $_.credit -or [int]$_.year -lt 2012 })
+  Test-That "library $($file.BaseName): free, credited, recent ($($bad.Count) are not)" ($bad.Count -eq 0)
+}
+
+# One collection, one story of a country a day.
+$fromToday = @{ 'gw|Government buildings in Bissau' = 'a' }
+$palaces = @((New-Photo 'Palacio do Governo Bissau' -From 'Government buildings in Bissau'), (New-Photo 'Porto de Bissau' -From 'Port of Bissau'))
+Test-That 'a second story looks elsewhere' ((@(Get-Unshown $palaces ([pscustomobject]@{ cc = 'gw'; id = 'b' })) | ForEach-Object { $_.from }) -join '|' -eq 'Port of Bissau')
+Test-That 'the first may choose again' (@(Get-Unshown $palaces ([pscustomobject]@{ cc = 'gw'; id = 'a' })).Count -eq 2)
+Test-That 'another country is free to' (@(Get-Unshown $palaces ([pscustomobject]@{ cc = 'sn'; id = 'b' })).Count -eq 2)
+Test-That 'nothing stays nothing' (@(Get-Unshown @() ([pscustomobject]@{ cc = 'sn'; id = 'b' })).Count -eq 0)
+
+# Slow services never cost a story its picture (25 Dec 2026): nobody waits for a model past
+# the hour set, and three slow answers from Wikimedia end the questions.
+$script:calls = 0
+$was = Get-Command Invoke-WebRequest -CommandType Function -ErrorAction SilentlyContinue
+function Invoke-WebRequest { $script:calls++; throw 'The operation has timed out. Please retry in 40s.' }
+$script:spent = @{}; $script:busy = @{}
+$watch = [Diagnostics.Stopwatch]::StartNew()
+$script:askUntil = [datetime]::UtcNow.AddSeconds(-1)
+Test-That 'after the hour no model is asked' ($null -eq (Invoke-Google @('a', 'b') 'x' @() 'k') -and $script:calls -eq 0)
+$script:askUntil = [datetime]::UtcNow.AddSeconds(20)
+Test-That 'nor waited for' ($null -eq (Invoke-Google @('a', 'b') 'x' @() 'k') -and $script:calls -eq 2 -and $watch.Elapsed.TotalSeconds -lt 10)
+$script:askUntil = [datetime]::MaxValue
+function Invoke-WebRequest { param($Uri) return [pscustomobject]@{ Headers = @{ 'Content-Length' = $(if ($Uri -match 'heavy') { '688000' } else { [string[]]@('171000') }) } } }
+$script:mute = 0
+Test-That 'a photo too heavy for a phone is left out' ((Test-Gone 'https://example.org/heavy') -and -not (Test-Gone 'https://example.org/light'))
+function Invoke-WebRequest { $script:calls++; throw 'The operation has timed out. Please retry in 40s.' }
+$script:calls = 0; $script:mute = 0
+$gone = @(1..20 | Where-Object { Test-Gone "https://example.org/$_" })
+Test-That 'a silent Wikimedia is asked three times, not 240' ($script:calls -eq 3 -and -not $gone.Count)
+Remove-Item function:Invoke-WebRequest
+if ($was) { Set-Item function:Invoke-WebRequest $was.ScriptBlock }
 
 # The list itself.
 $path = Join-Path $Root 'data/story-photos.json'

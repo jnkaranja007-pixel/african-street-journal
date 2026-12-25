@@ -41,6 +41,7 @@ jobs:
           $try = Join-Path $env:RUNNER_TEMP 'trial'
           New-Item -ItemType Directory -Force "$try/data" | Out-Null
           Copy-Item data/briefs-state.json, data/story-photos-never.txt "$try/data/"
+          if (Test-Path data/photo-library) { Copy-Item data/photo-library "$try/data/" -Recurse }
           ./scripts/find-story-photos.ps1 -Root $try -Only "$env:ONLY" -MaxMinutes ([int]$env:MINUTES) -Review "$try/photos.html" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
 
       - name: Keep the page of pictures

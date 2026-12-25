@@ -136,7 +136,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=184" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=185" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -174,6 +174,7 @@ function Get-FeedbackBox([string]$url, [string]$enUrl, [string]$headline) {
 }
 
 $headCommon = @"
+$($script:FILE_AGAIN)
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <script>
@@ -188,7 +189,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=184">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
@@ -525,7 +526,7 @@ function Get-LangPhoto($r) {
   $m = $photoFigure.Match($enHtml)
   if (-not $m.Success) { return '' }
   $cls = $m.Groups[1].Value; $src = $m.Groups[2].Value; $cap = $m.Groups[6].Value
-  $img = "<img src=""$src"" width=""$($m.Groups[3].Value)"" height=""$($m.Groups[4].Value)"" alt=""{ALT}"" loading=""lazy"" decoding=""async""$(if ($src -match '^https://(?:upload|thumb)\.wikimedia\.org/') { ' onerror="this.parentNode.remove()"' })>"
+  $img = "<img src=""$src"" width=""$($m.Groups[3].Value)"" height=""$($m.Groups[4].Value)"" alt=""{ALT}"" loading=""lazy"" decoding=""async""$(if ($src -match '^https://(?:upload|thumb)\.wikimedia\.org/') { ' ' + $script:PICTURE_AGAIN })>"
   $mm = [regex]::Match($src, '/photos/map-([a-z]{2})\.jpg$')
   if ($mm.Success) {
     $place = Esc (Get-CountryName $mm.Groups[1].Value)
@@ -695,6 +696,7 @@ if ($relFixed) { Write-Host "[lang] $Lang : fixed links to taken-down or moved s
 # entries), and they need their picture as much.
 $figRe = [regex]'\n?<figure class="photo[^"]*">.*?</figure>'
 $picFixed = 0
+$listHtml = @{}   # "ke/slug" -> the story's figure, for the lists below (Get-ListPhotoHtml)
 $onDisk = @(Get-ChildItem -Path $langRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^[a-z]{2}$' } |
   ForEach-Object { $cc = $_.Name; Get-ChildItem -Path $_.FullName -Directory | ForEach-Object { [pscustomobject]@{ code = $cc; slug = $_.Name } } })
 foreach ($r in $onDisk) {
@@ -707,6 +709,7 @@ foreach ($r in $onDisk) {
   if ($sh -lt 0) { continue }
   $head = $text.IndexOf('</header>', $sh)
   if ($head -lt 0) { continue }
+  $listHtml["$($r.code)/$($r.slug)"] = $figRe.Match($text, $sh).Value
   # A picture placed inside the header (an earlier version of this pass) is moved too.
   $text0 = $text
   $inHead = $figRe.Match($text, $sh, $head - $sh)
@@ -719,6 +722,7 @@ foreach ($r in $onDisk) {
   if ($fig -ge 0 -and $lead -ge 0 -and $fig -gt $lead) { continue }
   $photo = Get-LangPhoto $r
   if (-not $photo) { continue }
+  $listHtml["$($r.code)/$($r.slug)"] = $photo
   $body = $text.Substring($head)
   $body = $figRe.Replace($body, '', 1)
   $at = $body.IndexOf('</p>')
@@ -747,6 +751,7 @@ function Get-ListPage([string]$title, [string]$dek, [string]$url, [string]$enUrl
 <link rel="alternate" hreflang="$Lang" href="$url">
 <link rel="alternate" hreflang="x-default" href="$enUrl">
 $headCommon
+$photoLite
 <meta property="og:site_name" content="The African Street Journal">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="$($i18n.ogLocale)">
@@ -770,9 +775,11 @@ $bodyHtml
 "@
 }
 function Get-StoryList($items, [switch]$CountryLabel) {
+  $seen = New-Object 'System.Collections.Generic.HashSet[string]'
   $li = foreach ($r in $items) {
     $label = if ($CountryLabel) { Get-CountryName $r.code } else { Get-Topic $r.topic }
-    "<li><a href=""$BaseUrl/$seg/$($r.code)/$($r.slug)/""><span class=""rel-topic"">$(Esc $label) &middot; $(Esc (Format-Day $r.published))</span>$(Esc $r.headline)</a></li>"
+    $pic = Get-ListPhotoHtml ([string]$listHtml["$($r.code)/$($r.slug)"]) $seen
+    "<li><a href=""$BaseUrl/$seg/$($r.code)/$($r.slug)/"">$pic<span class=""rel-topic"">$(Esc $label) &middot; $(Esc (Format-Day $r.published))</span>$(Esc $r.headline)</a></li>"
   }
   return "<nav class=""related""><ul>$($li -join '')</ul></nav>"
 }
