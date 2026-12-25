@@ -12,10 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
+      # The new scripts/update-markets.ps1 from the fix branch, for real, on a runner.
+      # permissions: contents: read, and no commit step, so nothing can be published.
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: tools/market-probe
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      - run: node tools/market-probe/probe.mjs
+          ref: fix/full-test-dec25
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            data/markets.json
+            data/market-names.json
+          sparse-checkout-cone-mode: false
+      - run: ./scripts/update-markets.ps1
+        shell: pwsh
+      - run: |
+          $m = Get-Content data/markets.json -Raw | ConvertFrom-Json
+          foreach ($p in $m.PSObject.Properties) { Write-Host "RESULT $($p.Name) $(([datetime]$p.Value.asOf).ToString('yyyy-MM-dd')) $($p.Value.sourceUrl) $(($p.Value.companies | Select-Object -First 5 | ForEach-Object { "$($_.t) $($_.cap) $($_.change)%" }) -join ' | ')" }
+        shell: pwsh
