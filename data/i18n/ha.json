@@ -120,6 +120,7 @@
     "{n} story matching {s}": "Labari {n} kan {s}",
     "Nothing in today’s edition matches {s}": "Babu komai a bugun yau kan {s}",
     "No story has all of {s}. The closest {n}:": "Babu labarin da ke da duk kalmomin {s}. Mafi kusa: {n}",
+    "Did you mean {s}?": "Kana nufin {s}?",
     "That story is no longer on the site. Here is today’s edition.": "Wannan labarin ba ya kan shafin yanzu. Ga bugun yau.",
     "Earlier stories did not load.": "Labaran baya ba su buɗe ba.",
     "Try again": "Sake gwadawa",

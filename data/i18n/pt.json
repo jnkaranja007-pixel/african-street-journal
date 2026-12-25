@@ -126,6 +126,7 @@
     "{n} story matching {s}": "{n} notícia para {s}",
     "Nothing in today’s edition matches {s}": "Nada na edição de hoje para {s}",
     "No story has all of {s}. The closest {n}:": "Nenhuma notícia tem todas as palavras de {s}. As mais próximas: {n}",
+    "Did you mean {s}?": "Quis dizer {s}?",
     "That story is no longer on the site. Here is today’s edition.": "Essa notícia já não está no site. Eis a edição de hoje.",
     "Earlier stories did not load.": "Não foi possível carregar as notícias anteriores.",
     "Try again": "Tentar de novo",

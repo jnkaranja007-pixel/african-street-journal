@@ -695,6 +695,7 @@ if ($relFixed) { Write-Host "[lang] $Lang : fixed links to taken-down or moved s
 # entries), and they need their picture as much.
 $figRe = [regex]'\n?<figure class="photo[^"]*">.*?</figure>'
 $picFixed = 0
+$listHtml = @{}   # "ke/slug" -> the story's figure, for the lists below (Get-ListPhotoHtml)
 $onDisk = @(Get-ChildItem -Path $langRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^[a-z]{2}$' } |
   ForEach-Object { $cc = $_.Name; Get-ChildItem -Path $_.FullName -Directory | ForEach-Object { [pscustomobject]@{ code = $cc; slug = $_.Name } } })
 foreach ($r in $onDisk) {
@@ -707,6 +708,7 @@ foreach ($r in $onDisk) {
   if ($sh -lt 0) { continue }
   $head = $text.IndexOf('</header>', $sh)
   if ($head -lt 0) { continue }
+  $listHtml["$($r.code)/$($r.slug)"] = $figRe.Match($text, $sh).Value
   # A picture placed inside the header (an earlier version of this pass) is moved too.
   $text0 = $text
   $inHead = $figRe.Match($text, $sh, $head - $sh)
@@ -719,6 +721,7 @@ foreach ($r in $onDisk) {
   if ($fig -ge 0 -and $lead -ge 0 -and $fig -gt $lead) { continue }
   $photo = Get-LangPhoto $r
   if (-not $photo) { continue }
+  $listHtml["$($r.code)/$($r.slug)"] = $photo
   $body = $text.Substring($head)
   $body = $figRe.Replace($body, '', 1)
   $at = $body.IndexOf('</p>')
@@ -747,6 +750,7 @@ function Get-ListPage([string]$title, [string]$dek, [string]$url, [string]$enUrl
 <link rel="alternate" hreflang="$Lang" href="$url">
 <link rel="alternate" hreflang="x-default" href="$enUrl">
 $headCommon
+$photoLite
 <meta property="og:site_name" content="The African Street Journal">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="$($i18n.ogLocale)">
@@ -770,9 +774,11 @@ $bodyHtml
 "@
 }
 function Get-StoryList($items, [switch]$CountryLabel) {
+  $seen = New-Object 'System.Collections.Generic.HashSet[string]'
   $li = foreach ($r in $items) {
     $label = if ($CountryLabel) { Get-CountryName $r.code } else { Get-Topic $r.topic }
-    "<li><a href=""$BaseUrl/$seg/$($r.code)/$($r.slug)/""><span class=""rel-topic"">$(Esc $label) &middot; $(Esc (Format-Day $r.published))</span>$(Esc $r.headline)</a></li>"
+    $pic = Get-ListPhotoHtml ([string]$listHtml["$($r.code)/$($r.slug)"]) $seen
+    "<li><a href=""$BaseUrl/$seg/$($r.code)/$($r.slug)/"">$pic<span class=""rel-topic"">$(Esc $label) &middot; $(Esc (Format-Day $r.published))</span>$(Esc $r.headline)</a></li>"
   }
   return "<nav class=""related""><ul>$($li -join '')</ul></nav>"
 }

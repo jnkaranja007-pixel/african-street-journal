@@ -126,6 +126,7 @@
     "{n} story matching {s}": "Habari {n} kuhusu {s}",
     "Nothing in today’s edition matches {s}": "Hakuna katika toleo la leo kuhusu {s}",
     "No story has all of {s}. The closest {n}:": "Hakuna habari yenye maneno yote ya {s}. Zilizo karibu: {n}",
+    "Did you mean {s}?": "Ulimaanisha {s}?",
     "That story is no longer on the site. Here is today’s edition.": "Habari hiyo haipo tena kwenye tovuti. Hili ni toleo la leo.",
     "Earlier stories did not load.": "Habari za awali hazikupakiwa.",
     "Try again": "Jaribu tena",

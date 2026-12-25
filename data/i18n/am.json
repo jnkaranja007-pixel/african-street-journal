@@ -122,6 +122,7 @@
     "{n} story matching {s}": "{n} ዜና ስለ {s}",
     "Nothing in today’s edition matches {s}": "በዛሬው እትም ስለ {s} ምንም የለም",
     "No story has all of {s}. The closest {n}:": "ሁሉንም የ{s} ቃላት የያዘ ዜና የለም። ቅርብ የሆኑት፦ {n}",
+    "Did you mean {s}?": "{s} ማለትዎ ነው?",
     "That story is no longer on the site. Here is today’s edition.": "ያ ዜና ከእንግዲህ በድረ ገጹ ላይ የለም። የዛሬው እትም ይኸው።",
     "Earlier stories did not load.": "ቀደም ያሉ ዜናዎች አልተጫኑም።",
     "Try again": "እንደገና ሞክር",

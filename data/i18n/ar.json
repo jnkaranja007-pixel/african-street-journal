@@ -120,6 +120,7 @@
     "{n} story matching {s}": "خبر واحد ({n}) عن {s}",
     "Nothing in today’s edition matches {s}": "لا شيء في عدد اليوم عن {s}",
     "No story has all of {s}. The closest {n}:": "لا يوجد خبر يضم كل كلمات {s}. الأقرب: {n}",
+    "Did you mean {s}?": "هل تقصد {s}؟",
     "That story is no longer on the site. Here is today’s edition.": "لم يعد هذا الخبر على الموقع. إليك عدد اليوم.",
     "Earlier stories did not load.": "تعذّر تحميل الأخبار السابقة.",
     "Try again": "أعد المحاولة",

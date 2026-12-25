@@ -511,6 +511,20 @@ function Repair-LineCase([string]$Line, [string]$Reference) {
   return -join $chars
 }
 
+# --- the small picture beside a headline in a list -----------------------------------
+# Read off the story's own page, so a list shows the picture the story has (24 Dec 2026:
+# the language editions and Topics listed 60 stories without one). Maps and the album's
+# general pictures stay out: they would come back every few lines. Never one picture twice
+# in a list ($Seen). The story's page has the caption, the photographer and the licence.
+$script:LIST_PHOTO = [regex]'<figure class="(photo[^"]*)"><img src="(https://(?:upload|thumb)\.wikimedia\.org/[^"]+/)960px-([^"]+)"'
+function Get-ListPhotoHtml([string]$PageHtml, $Seen) {
+  $m = $script:LIST_PHOTO.Match($PageHtml)
+  if (-not $m.Success -or -not $Seen.Add($m.Groups[2].Value)) { return '' }
+  $cls = if ($m.Groups[1].Value -match 'photo--(?:person|portrait|tall)') { 'cc-photo is-portrait' } else { 'cc-photo' }
+  $at = { param($w) $m.Groups[2].Value + $w + 'px-' + $m.Groups[3].Value }
+  return "<span class=""$cls""><img src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w"" sizes=""(max-width:720px) 112px, 176px"" alt="""" loading=""lazy"" decoding=""async"" onerror=""this.parentNode.remove()""></span>"
+}
+
 # Country names, capitals and cities of 250,000+ (COUNTRY_INFO in app.js and
 # data/city-populations.json), written as names mid-sentence, as a fallback reference: a
 # story that only ever says "Sudanese" still capitalises "sudan" in its headline. A town
@@ -533,6 +547,11 @@ function Get-PlaceNameReference([string]$Root) {
     foreach ($p in $cities.countries.PSObject.Properties) {
       foreach ($c in @($p.Value)) { if ([double]$c.pop -ge 250000) { $names.Add([string]$c.name) } }
     }
+  }
+  # Reporters write "Lome" as often as the app's own accented spelling: both are names.
+  foreach ($n in $names.ToArray()) {
+    $plain = [regex]::Replace($n.Normalize([Text.NormalizationForm]::FormD), '\p{Mn}+', '')
+    if ($plain -cne $n) { $names.Add($plain) }
   }
   $script:PLACE_NAME_REFERENCE = 'in ' + ($names -join ', in ')
   return $script:PLACE_NAME_REFERENCE

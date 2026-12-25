@@ -530,7 +530,7 @@ const COUNTRY_INFO = {
   ug: { name: 'Uganda',                   region: 'East Africa',     capital: 'Kampala',        pop: 49600000,  gr: 0.030, cc: 'ug' },
   tz: { name: 'Tanzania',                 region: 'East Africa',     capital: 'Dodoma',         pop: 67400000,  gr: 0.029, cc: 'tz' },
   tn: { name: 'Tunisia',                  region: 'North Africa',    capital: 'Tunis',          pop: 12500000,  gr: 0.008, cc: 'tn' },
-  tg: { name: 'Togo',                     region: 'West Africa',     capital: 'Lome',           pop: 9300000,   gr: 0.023, cc: 'tg' },
+  tg: { name: 'Togo',                     region: 'West Africa',     capital: 'Lomé',           pop: 9300000,   gr: 0.023, cc: 'tg' },
   td: { name: 'Chad',                     region: 'Central Africa',  capital: "N'Djamena",      pop: 18500000,  gr: 0.030, cc: 'td' },
   sz: { name: 'Eswatini',                 region: 'Southern Africa', capital: 'Mbabane',        pop: 1200000,   gr: 0.008, cc: 'sz' },
   sl: { name: 'Sierra Leone',             region: 'West Africa',     capital: 'Freetown',       pop: 8800000,   gr: 0.020, cc: 'sl' },
@@ -565,15 +565,15 @@ const COUNTRY_INFO = {
   dj: { name: 'Djibouti',                 region: 'East Africa',     capital: 'Djibouti City',  pop: 1100000,   gr: 0.013, cc: 'dj' },
   cg: { name: 'Republic of Congo',        region: 'Central Africa',  capital: 'Brazzaville',    pop: 6200000,   gr: 0.024, cc: 'cg' },
   cd: { name: 'DR Congo',                 region: 'Central Africa',  capital: 'Kinshasa',       pop: 105000000, gr: 0.031, cc: 'cd' },
-  cm: { name: 'Cameroon',                 region: 'Central Africa',  capital: 'Yaounde',        pop: 29300000,  gr: 0.025, cc: 'cm' },
-  ci: { name: "Cote d'Ivoire",            region: 'West Africa',     capital: 'Yamoussoukro',   pop: 29400000,  gr: 0.024, cc: 'ci' },
+  cm: { name: 'Cameroon',                 region: 'Central Africa',  capital: 'Yaoundé',        pop: 29300000,  gr: 0.025, cc: 'cm' },
+  ci: { name: "Côte d'Ivoire",            region: 'West Africa',     capital: 'Yamoussoukro',   pop: 29400000,  gr: 0.024, cc: 'ci' },
   cf: { name: 'Central African Republic', region: 'Central Africa',  capital: 'Bangui',         pop: 5600000,   gr: 0.018, cc: 'cf' },
   bw: { name: 'Botswana',                 region: 'Southern Africa', capital: 'Gaborone',       pop: 2600000,   gr: 0.015, cc: 'bw' },
   bf: { name: 'Burkina Faso',             region: 'West Africa',     capital: 'Ouagadougou',    pop: 23000000,  gr: 0.025, cc: 'bf' },
   bj: { name: 'Benin',                    region: 'West Africa',     capital: 'Porto-Novo',     pop: 13700000,  gr: 0.026, cc: 'bj' },
   bi: { name: 'Burundi',                  region: 'East Africa',     capital: 'Gitega',         pop: 13600000,  gr: 0.027, cc: 'bi' },
   ao: { name: 'Angola',                   region: 'Southern Africa', capital: 'Luanda',         pop: 37000000,  gr: 0.031, cc: 'ao' },
-  st: { name: 'Sao Tome and Principe',    region: 'Central Africa',  capital: 'Sao Tome',       pop: 240000,    gr: 0.019, cc: 'st' },
+  st: { name: 'São Tomé and Príncipe',    region: 'Central Africa',  capital: 'São Tomé',       pop: 240000,    gr: 0.019, cc: 'st' },
   km: { name: 'Comoros',                  region: 'East Africa',     capital: 'Moroni',         pop: 870000,    gr: 0.018, cc: 'km' },
   mu: { name: 'Mauritius',                region: 'East Africa',     capital: 'Port Louis',     pop: 1260000,   gr: 0.001, cc: 'mu' },
   sc: { name: 'Seychelles',               region: 'East Africa',     capital: 'Victoria',       pop: 120000,    gr: 0.006, cc: 'sc' }
@@ -3865,6 +3865,12 @@ function askTerms(folded) {
 function searchWords(text) {
   return ' ' + foldForSearch(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
 }
+// What a story is searched by. "M-Pesa" is also typed "mpesa": words joined by a hyphen
+// count as one word too.
+function searchHay(text) {
+  const joined = foldForSearch(text).match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu);
+  return searchWords(text) + (joined ? joined.map(w => w.replace(/-/g, '')).join(' ') + ' ' : '');
+}
 // What readers type for a country besides its name. Capitals and cities are not here: a
 // search for Nairobi wants Nairobi, not every story from Kenya.
 const SEARCH_NAMES = {
@@ -3939,6 +3945,52 @@ function searchStories(items, query, exact) {
   return { items: near.filter(x => x.w >= best * 0.75).sort((a, b) => b.w - a.w).map(x => x.it), loose: true };
 }
 
+// How many letters are wrong, missing, extra or swapped between two words; most + 1 when
+// it is more than that.
+function lettersApart(a, b, most) {
+  let before = null, last = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(last[j] + 1, row[j - 1] + 1, last[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (before && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], before[j - 2] + 1);
+    }
+    if (Math.min(...row) > most) return most + 1;
+    before = last; last = row;
+  }
+  return last[b.length];
+}
+// A search that finds nothing may be a slip of the finger: "inflasion", "Mombassa". The
+// nearest word the paper itself prints, for the reader to take or leave (24 Dec 2026). Only
+// a word no story has, of five letters or more, and only one that then finds something.
+let paperWords = { items: null, count: null };
+function nearestSpelling(items, query) {
+  if (paperWords.items !== items) {
+    const count = new Map();
+    for (const it of items) for (const w of new Set(it.hay.split(' '))) if (w.length > 3) count.set(w, (count.get(w) || 0) + 1);
+    for (const { n } of countryNamesForSearch()) for (const w of n.split(' ')) if (w.length > 3) count.set(w, (count.get(w) || 0) + 2);
+    paperWords = { items, count };
+  }
+  const { count } = paperWords;
+  let changed = false;
+  const words = searchWords(query).trim().split(' ').map(w => {
+    if (w.length < 5 || w.length > 20) return w;
+    const most = w.length > 7 ? 2 : 1;
+    let best = '', off = most + 1, times = 0;
+    for (const [x, n] of count) {
+      if (x.startsWith(w)) return w;
+      if (n < 2 || x[0] !== w[0] || Math.abs(x.length - w.length) > most) continue;
+      const d = lettersApart(w, x, most);
+      if (d < off || (d === off && d <= most && n > times)) { best = x; off = d; times = n; }
+    }
+    if (!best) return w;
+    changed = true;
+    return best;
+  });
+  const better = changed ? words.join(' ') : '';
+  return better && searchStories(items, better, true).items.length ? better : '';
+}
+
 // Stories from past editions, one small file a week (data/search/<monday>.json, written with
 // the story pages by build-static-pages.ps1; weeks.json lists them, newest first). Nothing
 // is fetched until a reader searches, or opens a link to a story that has left the edition.
@@ -3957,7 +4009,7 @@ function loadOlderStories(weeks) {
       const rows = file.filter(r => Array.isArray(r) && Object.prototype.hasOwnProperty.call(COUNTRY_INFO, r[0]) && r[1] && /^[a-z0-9-]+$/.test(String(r[2])));
       for (const [code, title, slug, date, type] of rows) {
         const info = COUNTRY_INFO[code];
-        const head = searchWords(title);
+        const head = searchHay(title);
         OLDER.rows.push({ code, cc: info.cc, country: info.name, title: String(title), slug, url: '/' + code + '/' + slug + '/', date: String(date || ''), type: String(type || 'News'), head, hay: head + searchWords(info.name + ' ' + (type || '')).slice(1) });
       }
     }
@@ -6030,7 +6082,8 @@ function countryBriefText(countryId) {
 function countryFocusPoint(countryId, info) {
   const gis = COUNTRY_GIS[countryId] || { places: [] };
   const capitalName = normalizeName(info.capital);
-  return gis.places.find(place => normalizeName(place.name) === capitalName) ||
+  const seat = gis.places.find(place => normalizeName(place.name) === capitalName);
+  return (seat && { ...seat, name: info.capital }) ||
     gis.places.find(place => place.capital) ||
     gis.places[0] ||
     { name: info.capital, lat: 0, lon: 20 };
@@ -6091,7 +6144,7 @@ async function loadCountryUtility(countryId, info) {
 function aiStoriesForCountry(countryId) {
   const info = COUNTRY_INFO[countryId];
   const gis = COUNTRY_GIS[countryId] || { places: [] };
-  const capital = (gis.places || []).find(p => /capital/i.test(p.rank || '') || p.name === info?.capital) || (gis.places || [])[0];
+  const capital = (gis.places || []).find(p => /capital/i.test(p.rank || '') || normalizeName(p.name) === normalizeName(info?.capital)) || (gis.places || [])[0];
   const items = (AI_BRIEFS[countryId] || []).filter(item => item && item.headline);
   const generatedDate = AI_BRIEFS_AT ? String(AI_BRIEFS_AT).slice(0, 10) : '';
   return items.map((item, index) => {
@@ -6193,7 +6246,9 @@ function atlasPlaces(countryId) {
   const isCapital = place => { const key = normalizeName(place.name); return key === capital || key + 'city' === capital; };
   const places = (COUNTRY_GIS[countryId]?.places || []).filter(place => insideCountry(countryId, place.lon, place.lat, 5));
   if (!capital || !places.some(isCapital)) return places;
-  return places.map(place => isCapital(place) === !!place.capital ? place : { ...place, capital: isCapital(place) });
+  // The capital is spelled as in the heading: "N'Djamena", "Yaoundé".
+  const spelled = place => normalizeName(place.name) === capital ? COUNTRY_INFO[countryId].capital : place.name;
+  return places.map(place => isCapital(place) ? { ...place, name: spelled(place), capital: true } : place.capital ? { ...place, capital: false } : place);
 }
 
 // The towns the Atlas adds when zoomed in (data/country-towns.json: Natural Earth's other
@@ -7881,8 +7936,8 @@ canvas.addEventListener('click', (e) => {
           lensScore:lensData.score,
           storyKey,
           // Folded once here so search is a substring test, not a rebuild per keystroke.
-          hay: searchWords(storySearchHaystack(b, { country: info.name })),
-          head: searchWords(b.headline || ''),
+          hay: searchHay(storySearchHaystack(b, { country: info.name })),
+          head: searchHay(b.headline || ''),
           story: b
         });
       });
@@ -8337,6 +8392,13 @@ canvas.addEventListener('click', (e) => {
     return '<div class="wire-load-wrap"><button class="wire-load-more" type="button" data-wire-load-more>Load more <span>' +
       Math.min(60, total - shown) + '</span></button></div>';
   }
+  // "Did you mean “inflation”?" under a search that found nothing, or not every word.
+  function spellingMarkup(found){
+    if (!query.trim() || (found && !searchLoose)) return '';
+    // "Kenya", not "kenya".
+    const better = nearestSpelling(INDEX, query).split(' ').map(w => countryNamesForSearch().some(x => x.n === w) ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
+    return better ? '<div class="wire-spelling"><button type="button" data-wire-spelling="' + escapeHtml(better) + '">Did you mean \u201c' + escapeHtml(better) + '\u201d?</button></div>' : '';
+  }
   function renderResults(){
     if (!INDEX.length){ activeWireStoryKeys = []; updateResultCount([]); resultsEl.innerHTML = '<div class="wire-empty">No edition has been published yet.</div>'; return; }
     const items = filtered();
@@ -8352,7 +8414,7 @@ canvas.addEventListener('click', (e) => {
           '. Switch to All readers for the full edition.'
         : '';
       // A search that finds nothing today says so in the line above, and looks further back.
-      resultsEl.innerHTML = (emptyCopy ? '<div class="wire-empty">' + emptyCopy + '</div>' : '') + '<div id="wire-older"></div>';
+      resultsEl.innerHTML = (emptyCopy ? '<div class="wire-empty">' + emptyCopy + '</div>' : '') + spellingMarkup(false) + '<div id="wire-older"></div>';
       renderOlder();
       return;
     }
@@ -8370,6 +8432,7 @@ canvas.addEventListener('click', (e) => {
     // six, a "What changed" box and THEN the list - four layouts to read through before
     // the paper settled into one. The six best stories are simply the top of the list.
     resultsEl.innerHTML =
+      spellingMarkup(true) +
       (hero ? heroMarkup(hero) : '') +
       (frontPage ? movementMarkup(items) : '') +
       '<div class="wire-list">' + visible.map(itemMarkup).join('') + '</div>' +
@@ -8395,6 +8458,8 @@ canvas.addEventListener('click', (e) => {
     if (!olderWanted()) { el.innerHTML = ''; return; }
     const pool = activeTopic === 'All' ? OLDER.rows : OLDER.rows.filter(it => it.type === activeTopic);
     const list = OLDER.next ? searchStories(pool, query, true).items : [];
+    // The word is right after all: earlier stories have it.
+    if (list.length) document.querySelector('.wire-spelling')?.remove();
     const more = list.length > olderShown;
     const button = (what, label) => '<div class="wire-load-wrap"><button class="wire-load-more" type="button" data-wire-older="' + what + '">' + label + '</button></div>';
     if (OLDER.weeks && !OLDER.weeks.length) { el.innerHTML = ''; return; }
@@ -8600,6 +8665,13 @@ canvas.addEventListener('click', (e) => {
       visibleCount += 60;
       renderResults();
       resultsEl.scrollTop = scrollTop;
+      return;
+    }
+    const spelling = event.target.closest('[data-wire-spelling]');
+    if (spelling) {
+      searchInput.value = spelling.dataset.wireSpelling;
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      resultsEl.scrollTop = 0;
       return;
     }
     const older = event.target.closest('[data-wire-older]');

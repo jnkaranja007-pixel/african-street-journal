@@ -113,7 +113,7 @@ ng|Q1033|Nigeria|Nigerian
 rw|Q1037|Rwanda|Rwandan
 st|Q1039|S{a}o Tom{e} and Pr{i}ncipe|Santomean
 sn|Q1041|Senegal|Senegalese
-sc|Q1042|the Seychelles|Seychellois
+sc|Q1042|Seychelles|Seychellois
 sl|Q1044|Sierra Leone|Sierra Leonean
 so|Q1045|Somalia|Somali
 za|Q258|South Africa|South African
@@ -230,6 +230,48 @@ function Invoke-Google([string[]]$Models, [string]$System, $Parts, [string]$Key)
     if ($rest -and $round -lt 4) { Start-Sleep -Seconds $rest }
   }
   return $null
+}
+
+# One picture, small, as the models get it. Nothing when it does not come.
+function Get-Picture([string]$Url) {
+  for ($try = 1; $try -le 3; $try++) {
+    try { $r = Invoke-WebRequest -Uri ($Url -replace '/960px-', '/500px-') -UserAgent $Agent -UseBasicParsing -TimeoutSec 30; if ($r.RawContentStream) { return , $r.RawContentStream.ToArray() }; return , [byte[]]$r.Content } catch { Start-Sleep -Seconds (3 * $try) }
+  }
+  return $null
+}
+# Faces are what a model that is asked ten things at once misses most: 22 of the 155 photos
+# live on 24 Dec 2026 showed a stranger's. So where people can be seen, a second model looks
+# again, for nothing but them.
+$faceEyes = 'gemma-4-31b-it', 'gemma-4-26b-a4b-it'
+$faceSays = @'
+You check pictures for people before a newspaper prints them. For each number look at every person in the picture, at the edges and in the background too, and answer:
+- people: how many people can be seen, 0 if none. More than 50 is 50.
+- face: the height of the biggest face that is turned to the camera or seen from the side, with the eyes or the mouth visible, as a whole-number percentage of the height of the picture. 0 if there is none, or if everybody is turned away, covered or too far off.
+- young: the same for the biggest face of anybody who looks younger than eighteen. 0 if there is none.
+Answer with JSON only: {"photos":[{"n":1,"people":3,"face":6,"young":0}]}
+'@
+# What is wrong with it, or nothing. No answer is a no.
+function Get-FaceFault($Look) {
+  $size = @{}
+  foreach ($n in 'people', 'face', 'young') { $x = 0.0; if (-not [double]::TryParse(([string]$Look.$n).Trim(' %'.ToCharArray()), [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$x)) { return "no answer on $n" }; $size[$n] = $x }
+  if ($size.young -ge 5) { return 'a young face' }
+  if ($size.face -ge 8) { return 'a face' }
+  return ''
+}
+# For each address in turn, what is wrong with the people in it, or nothing.
+function Get-FaceFaults([string[]]$Urls, [string]$Key) {
+  $faults = @($Urls | ForEach-Object { 'nobody looked for faces' })
+  $parts = New-Object System.Collections.Generic.List[object]
+  $n = 0
+  foreach ($u in $Urls) {
+    $n++
+    $bytes = Get-Picture $u
+    $parts.Add(@{ type = 'text'; text = "Number $n." })
+    if ($bytes) { $parts.Add(@{ type = 'image_url'; image_url = @{ url = 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes) } }) } else { $parts.Add(@{ type = 'text'; text = '(no picture came: leave this number out)' }) }
+  }
+  $answer = Invoke-Google $faceEyes $faceSays $parts.ToArray() $Key
+  foreach ($v in @($answer.photos)) { $i = [int]$v.n - 1; if ($v -and $i -ge 0 -and $i -lt $faults.Count) { $faults[$i] = Get-FaceFault $v } }
+  return , $faults
 }
 
 # --- The paper's own library of photos, one file per country ------------------------------------

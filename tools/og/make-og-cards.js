@@ -11,7 +11,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'data/app-core.js'), 'utf8'),
 const countries = sandbox.window.UNITED_AFRICA_DATA.countries;
 const appSrc = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const info = {};
-for (const m of appSrc.matchAll(/^\s+([a-z]{2}): \{ name: (?:'([^']+)'|"([^"]+)"),\s+region: '([^']+)'/gm)) info[m[1]] = { name: (m[2] || m[3]).replace("Cote d'Ivoire", "C&ocirc;te d&rsquo;Ivoire"), region: m[4] };
+for (const m of appSrc.matchAll(/^\s+([a-z]{2}): \{ name: (?:'([^']+)'|"([^"]+)"),\s+region: '([^']+)'/gm)) info[m[1]] = { name: (m[2] || m[3]).replace(/C[o\u00f4]te d'Ivoire/, "C&ocirc;te d&rsquo;Ivoire"), region: m[4] };
 const font = fs.readFileSync(path.join(root, 'fonts/playfair-700.woff2')).toString('base64');
 (async () => {
   const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', args: ['--no-sandbox'] });

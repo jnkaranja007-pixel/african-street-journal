@@ -12,8 +12,10 @@
      Chad", "N'Djamena") and the smaller ones below them. No keyword search: that was too busy
      to answer two times in three on 24 Dec 2026, and "Kenya" also finds people of that name.
   2. A free Google model looks at every photo once and says what is on it. Children, faces a
-     friend would know, blurred or empty pictures and drawings are left out for good.
-  3. What is kept says what it shows, who took it and under which licence.
+     friend would know, blurred or empty pictures and drawings are left out for good. Where
+     people can be seen, a second look is for their faces alone.
+  3. What is kept says what it shows, who took it and under which licence. The first photos of
+     every country were picked by eye (24 Dec 2026); they carry "eye" and are taken first.
 
   It runs once a day (photo-library.yml), starts with the country that has the fewest unused
   photos, and stops at its time limit. Nothing is paid for: it uses a Google model (Gemma)
@@ -43,7 +45,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 $clock = [Diagnostics.Stopwatch]::StartNew()
 . (Join-Path $PSScriptRoot 'photo-tools.ps1')
 $key = ([string]$env:GEMINI_API_KEY).Trim()
-if (-not $key) { Write-Host '[library] no GEMINI_API_KEY: nobody to look at the photos, nothing done.'; exit 0 }
+if (-not $key -and -not $List) { Write-Host '[library] no GEMINI_API_KEY: nobody to look at the photos, nothing done.'; exit 0 }
 
 $capital = @{ dz = 'Algiers'; ao = 'Luanda'; bj = 'Cotonou'; bw = 'Gaborone'; bf = 'Ouagadougou'; bi = 'Bujumbura'; cv = 'Praia'; cm = 'Yaound{e}'; cf = 'Bangui'; td = "N'Djamena"; km = 'Moroni'; cg = 'Brazzaville'; cd = 'Kinshasa'; ci = 'Abidjan'; dj = 'Djibouti City'; eg = 'Cairo'; gq = 'Malabo'; er = 'Asmara'; sz = 'Mbabane'; et = 'Addis Ababa'; ga = 'Libreville'; gm = 'Banjul'; gh = 'Accra'; gn = 'Conakry'; gw = 'Bissau'; ke = 'Nairobi'; ls = 'Maseru'; lr = 'Monrovia'; ly = 'Tripoli, Libya'; mg = 'Antananarivo'; mw = 'Lilongwe'; ml = 'Bamako'; mr = 'Nouakchott'; mu = 'Port Louis'; ma = 'Casablanca'; mz = 'Maputo'; na = 'Windhoek'; ne = 'Niamey'; ng = 'Lagos'; rw = 'Kigali'; st = 'S{a}o Tom{e}'; sn = 'Dakar'; sc = 'Victoria, Seychelles'; sl = 'Freetown'; so = 'Mogadishu'; za = 'Johannesburg'; ss = 'Juba'; sd = 'Khartoum'; tz = 'Dar es Salaam'; tg = 'Lom{e}'; tn = 'Tunis'; ug = 'Kampala'; eh = 'El Aai{u}n'; zm = 'Lusaka'; zw = 'Harare' }
 $seedsIn = 'Agriculture|Airports|Banks|Bridges|Buildings|Cities|Construction|Courthouses|Dams|Education|Elections|Energy|Farming|Fishing|Forests|Government buildings|Health|Health care|Hospitals|Industry|Infrastructure|Markets|Mining|National parks|Police|Ports and harbours|Power stations|Protected areas|Rail transport|Retail|Roads|Schools|Shops|Solar power|Sports|Stadiums|Streets|Telecommunications|Tourism|Trade|Transport|Universities and colleges|Villages|Water supply|Water transport' -split '\|'
@@ -131,12 +133,6 @@ function Get-LibraryFault($Look) {
   if (-not @($Look.tags | Where-Object { $photoTags -contains $_ }).Count) { return 'no tag' }
   return ''
 }
-function Get-Picture([string]$Url) {
-  for ($try = 1; $try -le 3; $try++) {
-    try { $r = Invoke-WebRequest -Uri ($Url -replace '/960px-', '/500px-') -UserAgent $Agent -UseBasicParsing -TimeoutSec 30; if ($r.RawContentStream) { return , $r.RawContentStream.ToArray() }; return , [byte[]]$r.Content } catch { Start-Sleep -Seconds (3 * $try) }
-  }
-  return $null
-}
 
 # --- The run --------------------------------------------------------------------------------------
 $sinceUsed = @{}
@@ -195,12 +191,17 @@ foreach ($goal in @(30, 60, $Want | Sort-Object -Unique)) {
       }
       $answer = Invoke-Google $lookers $looksFor $parts.ToArray() $key
       if (-not $answer) { if (@($lookers | Where-Object { -not $script:spent.ContainsKey($_) }).Count) { continue }; $MaxMinutes = 0; break }
+      # Where people can be seen, a second look for faces alone.
+      $people = @(foreach ($v in @($answer.photos)) { $i = [int]$v.n - 1; if ($i -ge 0 -and $i -lt $batch.Count -and ([string]$v.people) -ne 'false' -and -not (Get-LibraryFault $v)) { $i } })
+      $faces = @{}
+      if ($people.Count) { $f = Get-FaceFaults @($people | ForEach-Object { $batch[$_].thumb }) $key; for ($j = 0; $j -lt $people.Count; $j++) { $faces[$people[$j]] = $f[$j] } }
       foreach ($v in @($answer.photos)) {
         $i = [int]$v.n - 1
         if ($i -lt 0 -or $i -ge $batch.Count) { continue }
         $x = $batch[$i]; $d.looked++
         $fault = Get-LibraryFault $v
-        if ($fault) { $why[$fault] = 1 + [int]$why[$fault]; if ($fault -notlike 'no answer*' -and $fault -notlike '*none') { [void]$d.lib.no.Add($x.mark) }; continue }
+        if (-not $fault) { $fault = [string]$faces[$i] }
+        if ($fault) { $why[$fault] = 1 + [int]$why[$fault]; if ($fault -notlike 'no answer*' -and $fault -notlike 'nobody looked*' -and $fault -notlike '*none') { [void]$d.lib.no.Add($x.mark) }; continue }
         $credit = $x.credit -replace '\s*\((talk|contribs)\)', ''
         if (-not $credit) { $credit = 'Wikimedia Commons' } elseif ($credit.Length -gt 60) { $credit = $credit.Substring(0, 57).Trim() + '...' }
         $d.lib.photos.Add([pscustomobject][ordered]@{

@@ -126,6 +126,7 @@
     "{n} story matching {s}": "{n} article pour {s}",
     "Nothing in today’s edition matches {s}": "Rien dans l’édition du jour pour {s}",
     "No story has all of {s}. The closest {n}:": "Aucun article ne contient tous les mots de {s}. Les plus proches : {n}",
+    "Did you mean {s}?": "Vouliez-vous dire {s} ?",
     "That story is no longer on the site. Here is today’s edition.": "Cet article n’est plus sur le site. Voici l’édition du jour.",
     "Earlier stories did not load.": "Les articles précédents n’ont pas pu être chargés.",
     "Try again": "Réessayer",

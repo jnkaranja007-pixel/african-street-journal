@@ -120,6 +120,7 @@
     "{n} story matching {s}": "{n} war oo ku saabsan {s}",
     "Nothing in today’s edition matches {s}": "Waxba kuma jiraan daabacaadda maanta oo ku saabsan {s}",
     "No story has all of {s}. The closest {n}:": "Ma jiro war leh dhammaan erayada {s}. Kuwa ugu dhow: {n}",
+    "Did you mean {s}?": "Ma waxaad ula jeedday {s}?",
     "That story is no longer on the site. Here is today’s edition.": "Warkaasi kuma sii jiro bogga. Waa kan daabacaadda maanta.",
     "Earlier stories did not load.": "Wararkii hore ma soo dhicin.",
     "Try again": "Isku day mar kale",

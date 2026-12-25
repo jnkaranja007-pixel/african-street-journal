@@ -120,6 +120,7 @@
     "{n} story matching {s}": "Indaba engu-{n} ngo-{s}",
     "Nothing in today’s edition matches {s}": "Akukho kushicilelo lwanamuhla ngo-{s}",
     "No story has all of {s}. The closest {n}:": "Ayikho indaba enawo wonke amagama athi {s}. Eziseduze: {n}",
+    "Did you mean {s}?": "Ingabe uqonde {s}?",
     "That story is no longer on the site. Here is today’s edition.": "Leyo ndaba ayisekho kuwebhusayithi. Nalu ushicilelo lwanamuhla.",
     "Earlier stories did not load.": "Izindaba zangaphambili azilayishekanga.",
     "Try again": "Zama futhi",

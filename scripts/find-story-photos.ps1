@@ -14,10 +14,14 @@
      from another country is dropped unless the headline itself is about it.
   2. Each subject has its own photo collection on Wikimedia Commons, sorted by hand by its
      volunteers. The newest good photo in it that has not been used is taken.
-  3. A story whose names have no photos gets one of its subject in its own country, from
-     collections such as "Roads in Kenya" or "Hospitals in Ghana".
-  4. Nothing fitting: the best unused photo of the country's own library, which a model has
-     looked at beforehand (build-photo-library.ps1). So every story has a picture.
+  3. Then the paper's own library (data/photo-library), when it has a photo that plainly shows
+     the story's subject. Its photos were looked at beforehand, the first ones by eye.
+  4. Then a search for the subject in its own country, in collections such as "Roads in Kenya".
+  5. Nothing fitting: the best the library has left, a view of the country if need be. So every
+     story has a picture.
+  What 2 and 4 find is looked at by one free Google model, and where people can be seen by a
+  second one, for faces alone. What nobody looked at is not used, but for the portrait of a
+  person the story names.
 
   A photo is used once in 45 days. Free licences only, always credited; nothing taken
   before 2012, nothing small, no maps, logos, documents or meet-up snapshots. A story about
@@ -381,7 +385,9 @@ foreach ($s in $todo) {
 [void](Get-Existing @($need))
 $pools = @{}
 $facesToday = @{}
-function Set-Picks($List) {
+# Step 'named': the person or body the story names, or its subject in the town it names. Step
+# 'general': its subject anywhere in the country, or a view of the town.
+function Set-Picks($List, [string]$Step) {
 foreach ($s in $List) {
   $text = $s.headline + ' ' + $s.dek
   $sad = $harm.IsMatch($text)
@@ -407,6 +413,7 @@ foreach ($s in $List) {
     # A town, a district or a province: it says where, not what.
     $place = -not $n.person -and ($facts[$n.q].peopled -or @($facts[$n.q].is | Where-Object { $_ -in 'Q515', 'Q1549591', 'Q5119', 'Q486972', 'Q3957', 'Q532', 'Q7930989', 'Q1093829', 'Q15284', 'Q200250', 'Q174844', 'Q1637706', 'Q702492', 'Q56061', 'Q10864048', 'Q3917124', 'Q134390', 'Q123705', 'Q188509' }).Count -gt 0)
     if ($place) { if ($n.inHead -or $n.inDek) { $towns.Add($n.album) }; continue }
+    if ($Step -ne 'named') { continue }
     # A face already in today's edition gives way to the story's subject, when that has a photo.
     if ($n.person -and $facesToday.ContainsKey($n.q) -and $about.Count) { continue }
     $album = Get-Collection $n.album
@@ -417,7 +424,7 @@ foreach ($s in $List) {
     if (-not $choice -or $worth -gt $choice.score) { $choice = [pscustomobject]@{ photo = $got.photo; score = $worth }; $why = 'named'; $shown = $n.name; $person = $n.person; $face = $(if ($n.person) { $n.q } else { '' }) }
   }
   # A town the story names, showing the story's subject there ("Roads in Mombasa").
-  if (-not $choice) {
+  if (-not $choice -and $Step -eq 'named') {
     foreach ($t in ($towns | Select-Object -First 2)) {
       foreach ($a in ($about | Select-Object -First 2)) {
         $key = "$t|$($a.cats)"
@@ -427,6 +434,7 @@ foreach ($s in $List) {
       }
     }
   }
+  if (-not $choice -and $Step -eq 'named') { continue }
   # The story's subject anywhere in its country.
   foreach ($a in ($about | Select-Object -First 3)) {
     if ($choice) { break }
@@ -463,16 +471,14 @@ foreach ($s in $List) {
   $kept[$s.id] = $s.pick
 }
 }
-Set-Picks $todo
 
-# --- 4. A second pair of eyes ----------------------------------------------------------------
+# --- 4. The photo editor -----------------------------------------------------------------------
 # Words cannot say whether a photo is blurred, or shows a wall. A free Google model that sees
 # looks at each choice as a photo editor would; what it turns down is chosen again, twice at
-# most, and a story whose photos all fail has none. On 24 Dec 2026, 286 choices were judged by
-# eye: half of those made from the subject alone ("Government buildings in Kenya") were wrong,
-# so with a key one that no model got to look at is dropped. Without a key all stand.
+# most. On 24 Dec 2026, 286 choices were judged by eye: half of those made from the subject
+# alone ("Government buildings in Kenya") were wrong. Of the 155 it let through that day, 22
+# showed a stranger's face: so a second model looks for those (Get-FaceFaults, photo-tools.ps1).
 $eyes = @('gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemma-4-31b-it')
-$script:eye = 0
 $editorSays = @'
 You are the photo editor of a serious daily newspaper. For each number you get a headline, its summary, a caption and one picture. It is a file photo: it does not claim to show the event, but it must suit the story. Look at the picture itself, never only at the caption, and judge each number alone. Answer all of these for every number:
 - shows: what can be seen in the picture, in at most ten words.
@@ -509,54 +515,53 @@ function Get-Verdicts($Batch, [string]$Key) {
   $n = 0
   foreach ($s in $Batch) {
     $n++
-    $small = $s.pick.url -replace '/960px-', '/500px-'
-    try { $r = Invoke-WebRequest -Uri $small -UserAgent $Agent -UseBasicParsing -TimeoutSec 30; $bytes = if ($r.RawContentStream) { $r.RawContentStream.ToArray() } else { [byte[]]$r.Content } } catch { $bytes = $null }
+    $bytes = Get-Picture $s.pick.url
     $parts.Add(@{ type = 'text'; text = "Number $n. Headline: $($s.headline) Summary: $($s.dek) Caption: File photo: $($s.pick.subject), $($s.pick.year)" })
     if ($bytes) { $parts.Add(@{ type = 'image_url'; image_url = @{ url = 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes) } }) } else { $parts.Add(@{ type = 'text'; text = '(no picture came; answer kind none)' }) }
   }
-  for ($try = 1; $try -le 6 -and $script:eye -lt $eyes.Count; $try++) {
-    $body = @{ model = $eyes[$script:eye]; temperature = 0; messages = @(@{ role = 'system'; content = $editorSays }, @{ role = 'user'; content = $parts.ToArray() }) } | ConvertTo-Json -Depth 8 -Compress
-    try {
-      $r = Invoke-WebRequest -Uri 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' -Method Post -Headers @{ Authorization = "Bearer $Key" } -ContentType 'application/json; charset=utf-8' -Body $utf8.GetBytes($body) -TimeoutSec 120 -UseBasicParsing
-      $text = [string](($(if ($r.RawContentStream) { $utf8.GetString($r.RawContentStream.ToArray()) } else { [string]$r.Content }) | ConvertFrom-Json).choices[0].message.content)
-      $m = [regex]::Match($text, '(?s)\{.*\}')
-      if ($m.Success) { return @(($m.Value | ConvertFrom-Json).photos) }
-    } catch {
-      $say = [string]$_.ErrorDetails.Message + ' ' + $_.Exception.Message
-      # Its day's allowance is gone, or it takes no pictures: the next model.
-      if ($say -match '(?i)per ?day|not found|not support|invalid|40[0134]') { $script:eye++; continue }
-      Start-Sleep -Seconds ([Math]::Min(45, 8 * $try))
-    }
-  }
-  return @()
+  $answer = Invoke-Google $eyes $editorSays $parts.ToArray() $Key
+  return @($answer.photos | Where-Object { $_ })
 }
 $eyeKey = ([string]$env:GEMINI_API_KEY).Trim()
-$look = @($todo | Where-Object { $_.pick })
-for ($round = 1; $round -le 3 -and $eyeKey -and $look.Count -and $clock.Elapsed.TotalMinutes -lt $MaxMinutes + 8; $round++) {
-  $again = New-Object System.Collections.Generic.List[object]
-  $seen = 0
-  foreach ($b in @(Split-Batch $look 6)) {
-    $b = @($b)
-    $verdicts = @(Get-Verdicts $b $eyeKey)
-    foreach ($v in $verdicts) {
-      $at = [int]$v.n - 1
-      if ($at -lt 0 -or $at -ge $b.Count) { continue }
-      $seen++
-      $b[$at] | Add-Member seen $b[$at].pick.source -Force
-      $fault = Get-Fault $v $b[$at].isPerson $b[$at].harm
-      if ($fault) { Write-Host ("[eyes] no: {0} | {1} | {2} | {3}" -f $b[$at].headline, $b[$at].pick.subject, $fault, $v.shows); $kept.Remove($b[$at].id); $b[$at].pick = $null; $again.Add($b[$at]) }
+# Looks at every choice in the list. One turned down is chosen again, twice at most, and goes
+# when the last is no better. So does what nobody could look at, unless it is the portrait of
+# the person the story names: the library has something for every country.
+function Test-Picks($List, [string]$Step) {
+  $look = @($List | Where-Object { $_.pick })
+  for ($round = 1; $round -le 3 -and $look.Count; $round++) {
+    $again = New-Object System.Collections.Generic.List[object]
+    $seen = 0
+    foreach ($b in @(Split-Batch $look 6)) {
+      $b = @($b)
+      $fault = @{}; $shows = @{}
+      foreach ($s in $b) { $fault[$s.id] = $(if ($s.isPerson) { '' } else { 'nobody looked at it' }) }
+      if ($eyeKey -and $clock.Elapsed.TotalMinutes -lt $MaxMinutes + 8) {
+        $peopled = New-Object System.Collections.Generic.List[object]
+        foreach ($v in @(Get-Verdicts $b $eyeKey)) {
+          $at = [int]$v.n - 1
+          if ($at -lt 0 -or $at -ge $b.Count) { continue }
+          $s = $b[$at]; $seen++
+          $fault[$s.id] = Get-Fault $v $s.isPerson $s.harm
+          $shows[$s.id] = [string]$v.shows
+          if (-not $fault[$s.id] -and -not $s.isPerson -and ([string]$v.people) -ne 'false' -and -not $peopled.Contains($s)) { $peopled.Add($s) }
+        }
+        if ($peopled.Count) {
+          $faces = Get-FaceFaults @($peopled | ForEach-Object { $_.pick.url }) $eyeKey
+          for ($i = 0; $i -lt $peopled.Count; $i++) { $fault[$peopled[$i].id] = $faces[$i] }
+        }
+        Start-Sleep -Milliseconds 4500
+      }
+      foreach ($s in $b) {
+        if (-not $fault[$s.id]) { continue }
+        Write-Host ("[eyes] no: {0} | {1} | {2} | {3}" -f $s.headline, $s.pick.subject, $fault[$s.id], $shows[$s.id])
+        $kept.Remove($s.id); $s.pick = $null; $again.Add($s)
+      }
     }
-    Start-Sleep -Milliseconds 4500
+    Write-Host ("[eyes] {0}, round {1}: {2} of {3} looked at, {4} turned down" -f $Step, $round, $seen, $look.Count, $again.Count)
+    if ($round -ge 3 -or -not $seen) { break }
+    Set-Picks $again $Step
+    $look = @($again | Where-Object { $_.pick })
   }
-  Write-Host ("[eyes] round {0}: {1} looked at, {2} turned down" -f $round, $seen, $again.Count)
-  if ($round -lt 3) { Set-Picks $again }
-  $look = @($again | Where-Object { $_.pick })
-}
-
-if ($eyeKey) {
-  $blind = @($todo | Where-Object { $_.pick -and $_.seen -ne $_.pick.source -and $_.why -match '^(subject|view)' })
-  foreach ($s in $blind) { $kept.Remove($s.id); $s.pick = $null }
-  if ($blind.Count) { Write-Host ("::warning::[eyes] {0} photos were never looked at and are left out" -f $blind.Count) }
 }
 
 # Saved after every country, so a run stopped at its time limit keeps what it found. One
@@ -568,17 +573,13 @@ function Save-Photos {
   [IO.File]::WriteAllText($usedPath, "{`n" + (@($days) -join ",`n") + "`n}`n", $utf8)
 }
 
-# What today's edition already shows: the photos found above and those kept from yesterday.
-$inEdition = @{}
-foreach ($k in $kept.Keys) { $inEdition[(Get-Mark ([string]$kept[$k].source))] = $true }
-
 # --- 5. The paper's own library ----------------------------------------------------------------
-# Every story gets a picture (owner, 24 Dec 2026). Those still without one get the best unused
-# photo of their country's library (build-photo-library.ps1), where every photo has been
-# looked at already and says what it shows. A free Google model reads the stories and the list
-# like a picture desk would; without it the tags decide. The rules below hold for both. When
-# nothing suits, a plain view of the country, never a wrong subject. When a country has used
-# up its library, the photo shown longest ago comes back.
+# Every story gets a picture (owner, 24 Dec 2026). In their country's library
+# (build-photo-library.ps1) every photo has been looked at already and says what it shows. A
+# free Google model reads the stories and the list like a picture desk would; without it the
+# tags decide. The rules below hold for both. When nothing suits, a plain view of the country,
+# never a wrong subject. When a country has used up its library, the photo shown longest ago
+# comes back.
 $plainTags = 'city', 'landscape', 'village', 'coast', 'road'
 # The caption is the collection's name: "Markets in Chad". "2025 in the Gambia" and "Quality
 # images of Kenya" say only where: "The Gambia", "Kenya".
@@ -621,7 +622,7 @@ function Measure-Library($Photo, [string[]]$Tags, $StoryWords) {
   $score += [Math]::Min(27, 9 * $hit)
   if ($score -lt 20) { return $score }
   $age = (Get-Date).Year - [int]$Photo.year
-  return $score + 3 * [int]$Photo.score + $(if ($age -le 3) { 6 } elseif ($age -le 6) { 3 } else { 0 })
+  return $score + 3 * [int]$Photo.score + $(if ($age -le 3) { 6 } elseif ($age -le 6) { 3 } else { 0 }) + $(if ($Photo.eye) { 6 } else { 0 })
 }
 $deskSays = @'
 You are the picture desk of a serious daily newspaper. You get news stories from one country and a numbered list of file photos taken there. A file photo does not claim to show the event; it must suit the story, and no reader may be misled or offended by it.
@@ -630,80 +631,110 @@ For each story give up to four photos, best first, each with a fit:
 A power station beside shop queues, a farm beside butchers, a port beside an ambassador, a school beside a bank are not a fit. If nothing fits, give an empty list.
 Answer with JSON only: {"stories":[{"story":1,"photos":[{"photo":17,"fit":4},{"photo":3,"fit":3}]}]}
 '@
-$bareStories = @($todo | Where-Object { -not $_.pick })
-$fromLibrary = 0; $plainViews = 0; $cameBack = 0
-Save-Photos
-foreach ($g in @($bareStories | Group-Object cc)) {
-  $cc = $g.Name
-  $all = @((Read-Library $Root $cc).photos | Where-Object { -not $neverUse.ContainsKey($_.mark) -and -not $inEdition.ContainsKey($_.mark) })
-  if (-not $all.Count) { continue }
-  $fresh = @($all | Where-Object { -not $usedAt.ContainsKey($_.mark) })
-  # Too few left: those shown longest ago come back, as many as are needed.
-  if ($fresh.Count -lt 3 * $g.Count) { $fresh += @($all | Where-Object { $usedAt.ContainsKey($_.mark) } | Sort-Object { [string]$usedOn[$_.mark] } | Select-Object -First (3 * $g.Count - $fresh.Count + 6)) }
-  $offers = New-Object System.Collections.Generic.List[object]
-  $n = 0
-  foreach ($s in $g.Group) {
-    $n++
-    $text = $s.headline + ' ' + $s.dek
-    $s | Add-Member sad ($harm.IsMatch($text)) -Force
-    $s | Add-Member bad ($grave.IsMatch($text)) -Force
-    $words = Get-Words $text
-    foreach ($w in (Get-Words ($land[$cc].name + ' ' + $land[$cc].people))) { [void]$words.Remove($w) }
-    $tags = @($s.about | ForEach-Object { $_.tags -split ' ' } | Select-Object -Unique)
-    $s | Add-Member rated @($fresh | Where-Object { -not (Get-LibraryBar $_ ($text + ' ' + $s.body) $s.sad $s.bad) } | ForEach-Object { [pscustomobject]@{ photo = $_; score = (Measure-Library $_ $tags $words) } } | Sort-Object { -$_.score }) -Force
-  }
-  # The desk reads at most 90 lines: the best of each story, then the rest.
-  if ($eyeKey -and $clock.Elapsed.TotalMinutes -lt $MaxMinutes + 14) {
-    $list = New-Object System.Collections.Generic.List[object]
-    $listed = @{}
-    for ($i = 0; $i -lt 90 -and $list.Count -lt 90; $i++) { foreach ($s in $g.Group) { if ($i -lt $s.rated.Count) { $p = $s.rated[$i].photo; if (-not $listed.ContainsKey($p.mark)) { $listed[$p.mark] = $true; $list.Add($p) } } } }
-    $ask = "Country: $($land[$cc].name)`n`nStories:`n"
-    $n = 0; foreach ($s in $g.Group) { $n++; $ask += "$n. $($s.headline) $($s.dek)`n" }
-    $ask += "`nPhotos:`n"
-    $n = 0; foreach ($p in $list) { $n++; $ask += "$n. $($p.shows) | $($p.from -replace '_', ' ') | $($p.year)`n" }
-    $answer = Invoke-Google $eyes $deskSays @(@{ type = 'text'; text = $ask }) $eyeKey
-    foreach ($a in @($answer.stories)) {
-      $at = [int]$a.story - 1
-      if ($at -lt 0 -or $at -ge $g.Count) { continue }
-      $rank = 0
-      foreach ($c in @($a.photos)) {
-        $i = [int]$c.photo - 1
-        if ($i -lt 0 -or $i -ge $list.Count -or [int]$c.fit -lt 3) { continue }
+$script:given = 0; $script:plain = 0; $script:back = 0
+# Gives the stories without a picture one from the library. The first time only what plainly
+# shows a story's subject ($Strong); the second time the best there is.
+function Use-Library($List, [bool]$Strong) {
+  foreach ($g in @($List | Where-Object { -not $_.pick } | Group-Object cc)) {
+    $cc = $g.Name
+    $all = @((Read-Library $Root $cc).photos | Where-Object { -not $neverUse.ContainsKey($_.mark) -and -not $inEdition.ContainsKey($_.mark) })
+    if (-not $all.Count) { continue }
+    $fresh = @($all | Where-Object { -not $usedAt.ContainsKey($_.mark) })
+    # Too few left: those shown longest ago come back, as many as are needed.
+    if ($fresh.Count -lt 3 * $g.Count) { $fresh += @($all | Where-Object { $usedAt.ContainsKey($_.mark) } | Sort-Object { [string]$usedOn[$_.mark] } | Select-Object -First (3 * $g.Count - $fresh.Count + 6)) }
+    $offers = New-Object System.Collections.Generic.List[object]
+    foreach ($s in $g.Group) {
+      $text = $s.headline + ' ' + $s.dek
+      $s | Add-Member sad ($harm.IsMatch($text)) -Force
+      $s | Add-Member bad ($grave.IsMatch($text)) -Force
+      $words = Get-Words $text
+      foreach ($w in (Get-Words ($land[$cc].name + ' ' + $land[$cc].people))) { [void]$words.Remove($w) }
+      $tags = @($s.about | ForEach-Object { $_.tags -split ' ' } | Select-Object -Unique)
+      $s | Add-Member rated @($fresh | Where-Object { -not (Get-LibraryBar $_ ($text + ' ' + $s.body) $s.sad $s.bad) } | ForEach-Object { [pscustomobject]@{ photo = $_; score = (Measure-Library $_ $tags $words) } } | Sort-Object { -$_.score }) -Force
+    }
+    # The desk is asked once. It reads at most 90 lines: the best of each story, then the rest.
+    if ($Strong -and $eyeKey -and $clock.Elapsed.TotalMinutes -lt $MaxMinutes + 14) {
+      $list = New-Object System.Collections.Generic.List[object]
+      $listed = @{}
+      for ($i = 0; $i -lt 90 -and $list.Count -lt 90; $i++) { foreach ($s in $g.Group) { if ($i -lt $s.rated.Count) { $p = $s.rated[$i].photo; if (-not $listed.ContainsKey($p.mark)) { $listed[$p.mark] = $true; $list.Add($p) } } } }
+      $ask = "Country: $($land[$cc].name)`n`nStories:`n"
+      $n = 0; foreach ($s in $g.Group) { $n++; $ask += "$n. $($s.headline) $($s.dek)`n" }
+      $ask += "`nPhotos:`n"
+      $n = 0; foreach ($p in $list) { $n++; $ask += "$n. $($p.shows) | $($p.from -replace '_', ' ') | $($p.year)`n" }
+      $answer = Invoke-Google $eyes $deskSays @(@{ type = 'text'; text = $ask }) $eyeKey
+      foreach ($a in @($answer.stories)) {
+        $at = [int]$a.story - 1
+        if (-not $a -or $at -lt 0 -or $at -ge $g.Count) { continue }
         $s = @($g.Group)[$at]
-        if (-not @($s.rated | Where-Object { $_.photo.mark -eq $list[$i].mark }).Count) { continue }
-        $offers.Add([pscustomobject]@{ story = $s; photo = $list[$i]; score = 1000 * [int]$c.fit - 10 * $rank; why = "library, desk $($c.fit)" })
-        $rank++
+        $says = New-Object System.Collections.Generic.List[object]
+        foreach ($c in @($a.photos)) {
+          $i = [int]$c.photo - 1
+          if (-not $c -or $i -lt 0 -or $i -ge $list.Count -or [int]$c.fit -lt 3) { continue }
+          $says.Add([pscustomobject]@{ mark = $list[$i].mark; fit = [int]$c.fit; score = 1000 * [int]$c.fit - 10 * $says.Count })
+        }
+        $s | Add-Member desk $says.ToArray() -Force
+      }
+      Start-Sleep -Milliseconds 4200
+    }
+    foreach ($s in $g.Group) {
+      foreach ($d in @($s.desk)) {
+        if (-not $d -or ($Strong -and $d.fit -lt 4)) { continue }
+        $r = @($s.rated | Where-Object { $_.photo.mark -eq $d.mark })
+        if ($r.Count) { $offers.Add([pscustomobject]@{ story = $s; photo = $r[0].photo; score = $d.score; why = "library, desk $($d.fit)" }) }
+      }
+      # Without a word from the desk the tags decide: its first subject, not a side issue.
+      if ($Strong) {
+        if ($null -eq $s.desk) { foreach ($r in @($s.rated | Where-Object { $_.score -ge 52 } | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = $r.score; why = "library, tags $($r.score)" }) } }
+        continue
+      }
+      foreach ($r in @($s.rated | Where-Object { $_.score -ge 38 } | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = $r.score; why = "library, tags $($r.score)" }) }
+      foreach ($r in @($s.rated | Where-Object { $plainTags -contains @($_.photo.tags)[0] } | Sort-Object { -[int]$_.photo.score }, { -[int]$_.photo.year } | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = -100 + [int]$r.photo.score; why = 'library, a view' }) }
+      # Last of all, whatever may stand beside it.
+      foreach ($r in @($s.rated | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = -1000 + $r.score + $(if (@($r.photo.tags | Where-Object { $plainTags -contains $_ }).Count) { 300 } else { 0 }); why = 'library, last' }) }
+    }
+    # Where the rules leave a story none of the unused ones, those shown longest ago.
+    if (-not $Strong) {
+      foreach ($s in @($g.Group | Where-Object { -not $_.rated.Count })) {
+        $text = $s.headline + ' ' + $s.dek + ' ' + $s.body
+        $back = 0
+        foreach ($p in @($all | Where-Object { $usedAt.ContainsKey($_.mark) -and -not (Get-LibraryBar $_ $text $s.sad $s.bad) } | Sort-Object { [string]$usedOn[$_.mark] } | Select-Object -First 12)) { $back++; $offers.Add([pscustomobject]@{ story = $s; photo = $p; score = -2000 - $back; why = 'library, seen before' }) }
       }
     }
-    Start-Sleep -Milliseconds 4200
+    foreach ($o in @($offers | Sort-Object { -$_.score })) {
+      $s = $o.story; $p = $o.photo
+      if ($s.pick -or $inEdition.ContainsKey($p.mark)) { continue }
+      if (Test-Gone $p.url) { $inEdition[$p.mark] = $true; Write-Host "[photos] gone from Wikimedia: $($p.source)"; continue }
+      if ($usedAt.ContainsKey($p.mark)) { $script:back++ }
+      $inEdition[$p.mark] = $true; $usedAt[$p.mark] = $true
+      $ledger[$today] = @($ledger[$today]) + @($p.mark) | Where-Object { $_ }
+      $s.pick = [pscustomobject][ordered]@{ subject = (Get-Caption $p.from); year = $p.year; credit = $p.credit; license = $p.license; licenseUrl = $p.licenseUrl; source = $p.source; url = $p.url; w = $p.w; h = $p.h; shape = 'wide' }
+      $s | Add-Member why $o.why -Force
+      $kept[$s.id] = $s.pick
+      $script:given++; if ($o.score -lt 0) { $script:plain++ }
+    }
+    Save-Photos
   }
-  foreach ($s in $g.Group) {
-    foreach ($r in @($s.rated | Where-Object { $_.score -ge 38 } | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = $r.score; why = "library, tags $($r.score)" }) }
-    foreach ($r in @($s.rated | Where-Object { $plainTags -contains @($_.photo.tags)[0] } | Sort-Object { -[int]$_.photo.score }, { -[int]$_.photo.year } | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = -100 + [int]$r.photo.score; why = 'library, a view' }) }
-    # Last of all, whatever may stand beside it.
-    foreach ($r in @($s.rated | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = -1000 + $r.score + $(if (@($r.photo.tags | Where-Object { $plainTags -contains $_ }).Count) { 300 } else { 0 }); why = 'library, last' }) }
-  }
-  # Where the rules leave a story none of the unused ones, those shown longest ago.
-  foreach ($s in @($g.Group | Where-Object { -not $_.rated.Count })) {
-    $text = $s.headline + ' ' + $s.dek + ' ' + $s.body
-    $back = 0
-    foreach ($p in @($all | Where-Object { $usedAt.ContainsKey($_.mark) -and -not (Get-LibraryBar $_ $text $s.sad $s.bad) } | Sort-Object { [string]$usedOn[$_.mark] } | Select-Object -First 12)) { $back++; $offers.Add([pscustomobject]@{ story = $s; photo = $p; score = -2000 - $back; why = 'library, seen before' }) }
-  }
-  foreach ($o in @($offers | Sort-Object { -$_.score })) {
-    $s = $o.story; $p = $o.photo
-    if ($s.pick -or $inEdition.ContainsKey($p.mark)) { continue }
-    if (Test-Gone $p.url) { $inEdition[$p.mark] = $true; Write-Host "[photos] gone from Wikimedia: $($p.source)"; continue }
-    if ($usedAt.ContainsKey($p.mark)) { $cameBack++ }
-    $inEdition[$p.mark] = $true; $usedAt[$p.mark] = $true
-    $ledger[$today] = @($ledger[$today]) + @($p.mark) | Where-Object { $_ }
-    $s.pick = [pscustomobject][ordered]@{ subject = (Get-Caption $p.from); year = $p.year; credit = $p.credit; license = $p.license; licenseUrl = $p.licenseUrl; source = $p.source; url = $p.url; w = $p.w; h = $p.h; shape = 'wide' }
-    $s | Add-Member why $o.why -Force
-    $kept[$s.id] = $s.pick
-    $fromLibrary++; if ($o.score -lt 0) { $plainViews++ }
-  }
+}
+
+# --- 6. The run ----------------------------------------------------------------------------------
+Set-Picks $todo 'named'
+Test-Picks $todo 'named'
+$own = @($todo | Where-Object { $_.pick }).Count
+# What today's edition already shows: the photos found above and those kept from yesterday.
+$inEdition = @{}
+foreach ($k in $kept.Keys) { $inEdition[(Get-Mark ([string]$kept[$k].source))] = $true }
+Save-Photos
+Use-Library $todo $true
+# A search for the subject alone needs somebody to look at what it finds.
+$bare = @($todo | Where-Object { -not $_.pick })
+if ($eyeKey -and $bare.Count) {
+  Set-Picks $bare 'general'
+  Test-Picks $bare 'general'
+  foreach ($s in $bare) { if ($s.pick) { $own++; $inEdition[(Get-Mark ([string]$s.pick.source))] = $true } }
   Save-Photos
 }
-Write-Host ("[photos] {0} stories had none of their own; the library gave {1}, of which {2} only a view of the country and {3} seen before" -f $bareStories.Count, $fromLibrary, $plainViews, $cameBack)
+Use-Library $todo $false
+Write-Host ("[photos] {0} photos found for today's stories; the library gave {1}, of which {2} only a view of the country and {3} seen before" -f $own, $script:given, $script:plain, $script:back)
 $still = @($stories | Where-Object { -not $kept.Contains($_.id) })
 if ($still.Count) { Write-Host ("::warning::[photos] {0} stories have no picture: {1}" -f $still.Count, (($still | Select-Object -First 12 | ForEach-Object { "$($_.cc) $($_.headline)" }) -join ' / ')) }
 
