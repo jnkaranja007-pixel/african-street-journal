@@ -7,29 +7,25 @@ const UA = 'Mozilla/5.0 (compatible; ASJ-markets/1.0; +https://africanstreetjour
 const get = (id, url, opt = {}) => ({ id, url, ...opt });
 const cols = ['name', 'description', 'close', 'change', 'change_abs', 'time', 'currency', 'type', 'volume', 'market_cap_basic', 'exchange'];
 const tv = m => get('tv-' + m, 'https://scanner.tradingview.com/' + m + '/scan', { post: JSON.stringify({ columns: cols, range: [0, 600], sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, options: { lang: 'en' } }) });
+const g = markets => JSON.stringify({ markets, columns: cols, range: [0, 700], sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, options: { lang: 'en' } });
 const LIST = [
-  ...['southafrica', 'nigeria', 'kenya', 'egypt', 'morocco', 'tunisia', 'ghana', 'botswana', 'mauritius', 'tanzania', 'uganda', 'zambia', 'zimbabwe', 'namibia', 'ivorycoast'].map(tv),
-  get('tv-robots', 'https://scanner.tradingview.com/robots.txt'),
-  get('ngx-rest', 'https://doclib.ngxgroup.com/REST/api/statistics/equities/?market=&sector=&orderby=&pageSize=400&pageNo=0'),
-  get('ngx-page', 'https://ngxgroup.com/exchange/data/equities-price-list/'),
-  get('nse-stats', 'https://www.nse.co.ke/dataservices/market-statistics/'),
-  get('nse-home', 'https://www.nse.co.ke/'),
-  get('brvm', 'https://www.brvm.org/fr/cours-actions/0'),
-  get('brvm-robots', 'https://www.brvm.org/robots.txt'),
-  get('mansa-ghana', 'https://www.mansamarkets.com/ghana'), get('mansa-zambia', 'https://www.mansamarkets.com/zambia'),
-  get('mansa-home', 'https://www.mansamarkets.com/'), get('mansa-robots', 'https://www.mansamarkets.com/robots.txt'),
-  get('gse-data', 'https://gse.com.gh/trading-and-data/'),
-  get('zse-prices', 'https://ds88jcmqc11je.cloudfront.net/api/fetch/prices?exchange=ZSE'),
-  get('zse-sheet', 'https://ds88jcmqc11je.cloudfront.net/api/fetch/price-sheet?exchange=ZSE'),
-  get('zse-home', 'https://www.zse.co.zw/'), get('zse-sheet-page', 'https://www.zse.co.zw/price-sheet'),
-  get('bse-home', 'https://www.bse.co.bw/'), get('bse-api', 'https://apis.bse.co.bw/api/v1/equities', { post: '' }),
-  get('mse-main', 'https://mse.co.mw/market/mainboard'), get('mse-home', 'https://www.mse.co.mw/'),
-  get('use-delayed', 'https://www.use.or.ug/api/delayed-data'), get('use-home', 'https://www.use.or.ug/'),
-  get('luse', 'https://www.luse.co.zm/'),
-  get('dse-home', 'https://www.dse.co.tz/'), get('dse-api', 'https://api.dse.co.tz/api/market-data?isBond=false'),
-  get('rse', 'https://www.rse.rw/'), get('nsx', 'https://nsx.com.na/'),
-  get('sem', 'https://www.stockexchangeofmauritius.com/products-market-data/equities-board/trading-quotes'),
-  get('afx-p2', 'https://afx.kwayisi.org/ngx/?page=2')
+  // The one TradingView path its robots.txt allows.
+  get('g-za', 'https://scanner.tradingview.com/global/scan', { post: g(['rsa']) }),
+  get('g-ke', 'https://scanner.tradingview.com/global/scan', { post: g(['kenya']) }),
+  get('nse-js', 'https://www.nse.co.ke/wp-content/plugins/deveint_custom/assets/js/nse_prices.js'),
+  get('nse-embed', 'https://nsenairobi.nse.co.ke/ticker/newticker/eembed.js'),
+  get('nse-share', 'https://www.nse.co.ke/share-price/'),
+  get('bse-config', 'https://www.bse.co.bw/bsescripts/config.js'), get('bse-market', 'https://www.bse.co.bw/bsescripts/market.js'),
+  get('bse-watch', 'https://www.bse.co.bw/bsescripts/marketwatch.js'), get('bse-scripts', 'https://www.bse.co.bw/bsescripts/bsescripts.js'),
+  get('bse-scrol', 'https://www.bse.co.bw/bsescripts/scrol.js'), get('bse-chart', 'https://www.bse.co.bw/bsescripts/bsechart.js'),
+  get('ngx-robots', 'https://ngxgroup.com/robots.txt'), get('ngx-doclib-robots', 'https://doclib.ngxgroup.com/robots.txt'),
+  get('nse-robots', 'https://www.nse.co.ke/robots.txt'), get('mse-robots', 'https://www.mse.co.mw/robots.txt'),
+  get('use-robots', 'https://www.use.or.ug/robots.txt'), get('bse-robots', 'https://www.bse.co.bw/robots.txt'), get('bseapi-robots', 'https://apis.bse.co.bw/robots.txt'),
+  get('zse-robots', 'https://www.zse.co.zw/robots.txt'), get('zseapi-robots', 'https://ds88jcmqc11je.cloudfront.net/robots.txt'),
+  get('dse-robots', 'https://www.dse.co.tz/robots.txt'), get('jse-robots', 'https://www.jse.co.za/robots.txt'),
+  get('use-page', 'https://www.use.or.ug/market-data'), get('mansa-ug', 'https://www.mansamarkets.com/uganda'), get('mansa-bw', 'https://www.mansamarkets.com/botswana'),
+  get('mansa-za', 'https://www.mansamarkets.com/south-africa'), get('mansa-ke', 'https://www.mansamarkets.com/kenya'), get('mansa-tz', 'https://www.mansamarkets.com/tanzania'), get('mansa-mu', 'https://www.mansamarkets.com/mauritius'),
+  get('mansa-rw', 'https://www.mansamarkets.com/rwanda'), get('mansa-na', 'https://www.mansamarkets.com/namibia')
 ];
 async function one(t) {
   const init = { headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(25000) };
