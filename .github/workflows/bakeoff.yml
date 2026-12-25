@@ -172,6 +172,42 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # Test branch only: the free model translates every country's first story into each
+  # language, with the same checks as the nightly run. Saved as files, never published.
+  translate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        lang: [fr, pt, ar, sw, ha, am, so, zu]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Translate with the free model only
+        shell: pwsh
+        env:
+          # No Google key here on purpose, so every answer is the free model's.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TLANG: ${{ matrix.lang }}
+        run: |
+          New-Item -ItemType Directory -Force tr | Out-Null
+          $f = 'scripts/translate-briefs.ps1'
+          $t = [IO.File]::ReadAllText((Resolve-Path $f))
+          $n = $t.Replace("-in 'fr', 'pt', 'ar')", "-in 'fr', 'pt', 'ar', 'sw', 'ha', 'am', 'so', 'zu')")
+          if ($n -eq $t) { Write-Host '::error::the language list moved'; exit 1 }
+          [IO.File]::WriteAllText((Resolve-Path $f), $n)
+          ./scripts/translate-briefs.ps1 -Lang $env:TLANG -Max 55 -Minutes 35 -OutFile "$PWD/tr/$($env:TLANG).json" *>&1 | Tee-Object -FilePath "tr/$($env:TLANG).log"
+          exit 0
+      - name: Save the translations
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: tr-${{ matrix.lang }}
+          path: tr/
+          retention-days: 14
+
   summary:
     needs: write
     if: always()
