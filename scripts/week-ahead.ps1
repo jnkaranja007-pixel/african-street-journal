@@ -28,6 +28,11 @@ $script:WeekDayNames = @{ Monday = 1; Tuesday = 2; Wednesday = 3; Thursday = 4; 
 # tried and let in past events ("eased to 236,413 from 236,454 on Wednesday").
 $script:WeekAheadRx = '(?i)\b(will|shall|is to|are to|set to|due to|is due|are due|expected to|scheduled|plans? to)\b'
 $script:WeekHeadAheadRx = '^[^.]*\bto\s+[a-z]+'
+# A line that looks back, for a date that is the story's own day: "died in Belgium on
+# Thursday, 24 December" and "the outlet published the list on 24 December" were listed as
+# events to come (24 Dec 2026). "is closed" and "are held" are about now, so they stay.
+$script:WeekNowRx = [regex]'(?i)\b(?:is|are|be|being)\s+(?:\w+ly\s+)?\w+(?:ed|en|ld)\b'
+$script:WeekPastRx = [regex]'(?i)\b(?:\w{2,}ed|dies|was|were|had|won|held|took|met|began|left|fell|gave|made|went|came|ran|shot|struck|hit|told|sent|rose|found|became|beat|lost|got|saw|kept|brought|signs off)\b'
 # First match wins, so "the Assembly will vote on the finance bill" is a budget.
 $script:WeekKinds = @(
   @{ label = 'Central bank'; rx = '(?i)\b(central bank|reserve bank|monetary policy|policy rate|key rate|repo rate|lending rate|benchmark rate|interest rates?|rate decision|BCEAO|BEAC)\b' },
@@ -85,6 +90,10 @@ function Get-WeekDates([string]$Sentence, [datetime]$Published, [switch]$Headlin
       try { $dt = [datetime]::new($year, $mn, $day) } catch { continue }
       # "15 January" in a December story is next year's.
       if (-not $m.Groups['y'].Success -and $dt -lt $Published.Date.AddDays(-60)) { $dt = $dt.AddYears(1) }
+      if ($dt -eq $Published.Date -and $before -notmatch "(?i)\bfrom\s+$wd$") {
+        $past = $Sentence.Substring(0, $m.Index)
+        if ($past -notmatch $script:WeekAheadRx -and $script:WeekPastRx.IsMatch($script:WeekNowRx.Replace($past, ''))) { continue }
+      }
       $found.Add($dt)
     }
   }

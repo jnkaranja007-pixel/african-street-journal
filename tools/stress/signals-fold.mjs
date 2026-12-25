@@ -86,6 +86,14 @@ function judge(r, tag, index) {
   if (r.next !== following) fail(tag + ': the button at the end says "' + r.next + '", expected "' + following + '"');
 }
 
+// The bars take 260ms to slide back. A slow machine was caught looking mid-slide twice on
+// 24 Dec 2026 (the tabs at 198 on their way to 235), so look once nothing moves. Bars that
+// never come back are still a failure: judge() then finds them in the wrong place.
+async function look(pg, mode) {
+  await pg.waitForFunction(() => !['#country-view .cv-header', '#cv-dots', '#cv-sig-tabs'].some(s => document.querySelector(s)?.getAnimations().length), null, { timeout: 2000 }).catch(() => {});
+  return pg.evaluate(STATE, mode);
+}
+
 async function runDevice(engine, device) {
   if (!pw.devices[device]) return fail('Playwright has no device profile named ' + device);
   const browser = await pw[engine].launch();
@@ -102,7 +110,7 @@ async function runDevice(engine, device) {
     for (const mode of ['farmers', 'investors', 'diaspora']) {
       await pg.locator('.cv-audience-tab[data-audience="' + mode + '"]').tap();
       await pg.waitForTimeout(400);
-      const start = await pg.evaluate(STATE, mode);
+      const start = await look(pg, mode);
       const tag0 = device + ' ' + country + ' ' + mode;
       if (!start.bar || start.sections < 2 || start.tabs.length !== start.sections + 1) { fail(tag0 + ': ' + start.tabs.length + ' tabs for ' + start.sections + ' sections, row shown ' + start.bar); continue; }
       if (new Set(start.tabs).size !== start.tabs.length || start.tabs.some(t => !t)) fail(tag0 + ': tabs need a name each (' + start.tabs.join(', ') + ')');
@@ -111,7 +119,7 @@ async function runDevice(engine, device) {
       for (let i = 0; i < start.sections; i++) {
         await tab(i).tap();
         await pg.waitForTimeout(300);
-        const r = await pg.evaluate(STATE, mode);
+        const r = await look(pg, mode);
         const tag = tag0 + ' "' + start.tabs[i + 1] + '"';
         console.log(tag + ': section ' + JSON.stringify(r.shown) + ', ' + r.height + 'px, heading ' + r.headTop + ' under the row at ' + r.barBottom + ', next "' + r.next + '"');
         judge(r, tag, i);
@@ -119,11 +127,11 @@ async function runDevice(engine, device) {
       // Back to the first, then through all of them with the button at the end.
       await tab(-1).tap();
       await pg.waitForTimeout(300);
-      judge(await pg.evaluate(STATE, mode), tag0 + ' back on the overview', -1);
+      judge(await look(pg, mode), tag0 + ' back on the overview', -1);
       for (let i = 0; i < start.sections; i++) {
         await pg.locator('#cv-sig-next').tap();
         await pg.waitForTimeout(300);
-        judge(await pg.evaluate(STATE, mode), tag0 + ' next button to "' + start.tabs[i + 1] + '"', i);
+        judge(await look(pg, mode), tag0 + ' next button to "' + start.tabs[i + 1] + '"', i);
       }
       await tab(-1).tap();
       await pg.waitForTimeout(200);
@@ -142,7 +150,7 @@ async function runDevice(engine, device) {
         await pg.waitForTimeout(250);
         await pg.locator('#cv-glance [data-glance-target="' + cell.target + '"][data-glance-mode="' + cell.mode + '"]').first().tap();
         await pg.waitForTimeout(400);
-        const r = await pg.evaluate(STATE, cell.mode);
+        const r = await look(pg, cell.mode);
         const want = await pg.evaluate(([target, mode]) => {
           const grid = document.querySelector('.audience-mode.cv-info-grid[data-mode="' + mode + '"]');
           return Array.from(grid.children).filter(el => el.querySelector(':scope > .cv-section-head h4')).findIndex(s => s.contains(document.getElementById(target)));

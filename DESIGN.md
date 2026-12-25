@@ -196,7 +196,7 @@ before the pages are built and writes `data/story-photos.json`; no model and no 
   its name in the title.
 - Judged by eye on 24 Dec 2026, 102 of the first 211 were refused. So: no child beside any
   story; a named person only when alone in the photo; a foreign body (the IMF) only by its own
-  building; never just any building, street or river of the country; a sport story only sport.
+  building; another university, park or bank never stands in for the one in the story; never just any building, street or river of the country; a sport story only sport.
 - A free Google model looks at each choice as a photo editor would and turns down what is
   blurred, unrelated or in the wrong mood. One it could not look at is left out, unless the
   story names what it shows. "Photo trial" on the Actions page runs the whole search and
