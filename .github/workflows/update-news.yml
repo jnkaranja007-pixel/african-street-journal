@@ -310,13 +310,14 @@ jobs:
         shell: pwsh
         run: ./scripts/update-fx-history.ps1
 
-      # Every story its own recent, free photo from Wikimedia Commons (24 Dec 2026). No model
-      # and nothing to pay. It never holds the edition up: it stops at its time limit, and a
-      # story without one keeps a picture from the paper's own album.
+      # Every story its own recent, free photo from Wikimedia Commons (24 Dec 2026), and where
+      # its own person or place has none, the best unused one of the country's photo library
+      # (photo-library.yml). Nothing to pay. It never holds the edition up: it stops at its
+      # time limit.
       - name: Find each story's photo
         if: steps.guard.outputs.stale == 'true'
         continue-on-error: true
-        timeout-minutes: 28
+        timeout-minutes: 34
         shell: pwsh
         env:
           # A free Google model looks at each photo before it is used. One it could not get
