@@ -16,7 +16,7 @@ function Test-That([string]$What, [bool]$Ok) { $script:checks++; if (-not $Ok) {
 
 # The rules and the functions, without running the search.
 $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'find-story-photos.ps1'), [ref]$null, [ref]$null)
-$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays'
+$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'fromSpace', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays'
 foreach ($st in $tree.EndBlock.Statements) {
   if ($st -is [Management.Automation.Language.FunctionDefinitionAst]) { . ([scriptblock]::Create($st.Extent.Text)); continue }
   if ($st -is [Management.Automation.Language.AssignmentStatementAst] -and $want -contains ([string]$st.Left.Extent.Text).TrimStart('$')) { . ([scriptblock]::Create($st.Extent.Text)) }
@@ -74,9 +74,23 @@ Test-That 'a town is a view of it' ($cityView.IsMatch('Skyline of Juba') -and -n
 $mix = @('Busitema University', 'Universities in Uganda', 'Police of Uganda', 'Augrabies Falls National Park', 'Markets in Kigali', 'Ivorian police contingent of MONUSCO', 'Tubman Center of African Culture, Robertsport' | ForEach-Object { New-Photo 'x' -From $_ })
 Test-That 'another university is left out' ((@(Select-General $mix 'Uganda' 'Makerere to issue electronic transcripts') | ForEach-Object { $_.from }) -join '|' -eq 'Universities in Uganda|Police of Uganda|Markets in Kigali')
 Test-That 'the one in the story is not' (@(Select-General $mix 'Uganda' 'Busitema University opens a campus').Count -eq 4)
-Test-That 'a loose fit is a no' (-not (Test-Yes ([pscustomobject]@{ ok = $true; fit = 3 })))
-Test-That 'a good fit is a yes' (Test-Yes ([pscustomobject]@{ ok = $true; fit = 4 }))
-Test-That 'a no stays a no' (-not (Test-Yes ([pscustomobject]@{ ok = $false; fit = 5 })))
+# The photo editor says what it sees, the rules are applied here (24 Dec 2026).
+function New-Look([hashtable]$Is = @{}) {
+  $v = @{ n = 1; shows = 'x'; kind = 'photo'; child = $false; face = $false; people = $true; other = $false; poor = $false; mood = $false; fit = 4 }
+  foreach ($k in $Is.Keys) { $v[$k] = $Is[$k] }
+  return [pscustomobject]$v
+}
+Test-That 'a good photo stays' ((Get-Fault (New-Look)) -eq '')
+Test-That 'a loose fit goes' ((Get-Fault (New-Look @{ fit = 3 })) -eq 'fit 3')
+foreach ($k in 'satellite', 'diagram', 'map', 'none') { Test-That "a $k goes" ((Get-Fault (New-Look @{ kind = $k; fit = 5 })) -like 'not a photo*') }
+foreach ($k in 'child', 'face', 'other', 'poor', 'mood') { Test-That "$k goes" ((Get-Fault (New-Look @{ $k = $true; fit = 5 })) -eq $k) }
+Test-That 'yes and no may come as words' ((Get-Fault (New-Look @{ child = 'false'; fit = '5' })) -eq '' -and (Get-Fault (New-Look @{ child = 'True' })) -eq 'child')
+Test-That 'the named person may be seen' ((Get-Fault (New-Look @{ face = $true; other = $true; fit = 5 }) $true) -eq '')
+Test-That 'a child beside them may not' ((Get-Fault (New-Look @{ child = $true; fit = 5 }) $true) -eq 'child')
+Test-That 'nobody beside harm' ((Get-Fault (New-Look) $false $true) -eq 'people beside harm' -and (Get-Fault (New-Look @{ people = $false }) $false $true) -eq '')
+Test-That 'half an answer is a no' ((Get-Fault ([pscustomobject]@{ n = 1; fit = 5 })) -like 'no answer*')
+Test-That 'nothing from orbit' ($fromSpace.IsMatch('NASA Earth Observatory images by Wanmei Liang') -and -not $fromSpace.IsMatch('Vanessa Nakate') -and -not $fromSpace.IsMatch('Rokaso'))
+Test-That 'no cross-sections' ($notNews.IsMatch('SUEZCANAL SECTION-ar') -and -not $notNews.IsMatch('A section of Mombasa Road'))
 # Nobody a story does not name (24 Dec 2026).
 Test-That 'no lawyer beside an abuse case' ((Measure-Photo (New-Photo 'Dr.M.Mahran' -Direct $true -From 'Lawyers from Egypt') $none $none $true $false $false '') -lt 0)
 Test-That 'no ministers on an obituary' ((Measure-Photo (New-Photo 'UK Minister meets Cabinet Secretary at the Ministry of Interior' -Direct $true) $none $none $true $false $false '') -lt 0)

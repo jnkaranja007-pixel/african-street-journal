@@ -238,7 +238,9 @@ $seat = [regex]'(?i)(building|headquarter|\bHQ\b|\boffices?\b|tower|si[e\u00e8]g
 $cityView = [regex]'(?i)(skyline|view|\bvue|panoram|street|avenue|boulevard|\brue\b|\broad\b|aerial|a[e\u00e9]rien|downtown|centre|center|city|ville|roundabout|rond-point|market|march[e\u00e9])'
 # On a story about harm, nobody at all.
 $anybody = [regex]'(?i)\b(officers?|policem[ae]n|soldiers?|workers?|wom[ae]n|m[ae]n|girls?|boys?|child(ren)?|students?|pupils?|patients?|nurses?|doctors?|farmers?|drivers?|vendors?|crowds?|famil(y|ies)|people)\b'
-$notNews = [regex]'(?i)(\bmaps?\b|logo|\bflag\b|coat of arms|\bseal\b|chart|graph\b|diagram|stamp|banknote|\bcoins?\b|screenshot|document|poster|book ?cover|plaque|\bscan|\bpdf\b|wiki|edit-?a-?thon|meet-?up|workshop|training|hackathon|SICSS|selfie|atelier|formation|open ?data|openstreetmap|\bOSM\b|data editor|conference call|group photo|photo de famille|tournament|foundation stone|targa|lapide|gedenk|inscription|\bsign(board|post)?\b|\bstone\b|\bstaff\b|\bcup\b|birthday|wedding|matric|prefect|my |satellite|copernicus|\bEFFIS|\bESA\b|\bISS0|landsat|sentinel|NASA|astronaut|tomb|grave|cemetery|statue|\bbust\b|painting|drawing|engraving|postcard|specimen|herbarium|\bMHNT|\bmuseum number|infographic|signature|\bmenu\b|\bfood dish|recipe|nude|topless|bikini|model release|passport|certificate|QR|\bicon\b|animation|panorama 360|equirectangular|insect|butterfl|spider|beetle|\bmoth\b|dragonfl|lizard|\bbirds?\b|orchid|flowering|\bsp\.|Panoramio|locator|blank|template)'
+$notNews = [regex]'(?i)(\bmaps?\b|(cross|canal)[- ]?section|logo|\bflag\b|coat of arms|\bseal\b|chart|graph\b|diagram|stamp|banknote|\bcoins?\b|screenshot|document|poster|book ?cover|plaque|\bscan|\bpdf\b|wiki|edit-?a-?thon|meet-?up|workshop|training|hackathon|SICSS|selfie|atelier|formation|open ?data|openstreetmap|\bOSM\b|data editor|conference call|group photo|photo de famille|tournament|foundation stone|targa|lapide|gedenk|inscription|\bsign(board|post)?\b|\bstone\b|\bstaff\b|\bcup\b|birthday|wedding|matric|prefect|my |satellite|copernicus|\bEFFIS|\bESA\b|\bISS0|landsat|sentinel|NASA|astronaut|tomb|grave|cemetery|statue|\bbust\b|painting|drawing|engraving|postcard|specimen|herbarium|\bMHNT|\bmuseum number|infographic|signature|\bmenu\b|\bfood dish|recipe|nude|topless|bikini|model release|passport|certificate|QR|\bicon\b|animation|panorama 360|equirectangular|insect|butterfl|spider|beetle|\bmoth\b|dragonfl|lizard|\bbirds?\b|orchid|flowering|\bsp\.|Panoramio|locator|blank|template)'
+# Photos taken from orbit: no reader knows a flooded river from up there.
+$fromSpace = [regex]'(?i)\b(NASA|ESA|USGS|Landsat|Copernicus|Sentinel|Earth Observatory|Planet Labs|Expedition \d+ crew)\b'
 $notOnHarm = [regex]'(?i)(festival|wedding|party|celebrat|danc|smil|beach|carnival|concert|parade|tourist|resort|safari|child|portrait|selfie|bride|fashion|football|stadium)'
 $freeLicence = [regex]'(?i)^(cc0|cc[ -]by(-sa)?([ -]\d|$)|public domain|pd\b|attribution$)'
 
@@ -262,7 +264,7 @@ function Read-Photos($Answer) {
     if (-not $freeLicence.IsMatch($licence)) { continue }
     $title = $p.title -replace '^File:', '' -replace '\.jpe?g$', ''
     $cats = & $get 'Categories'
-    if ($notNews.IsMatch($title) -or $cats -match '(?i)(wikimedia (user|community|foundation|kenya|nigeria|ghana)|edit-?a-?thon|maps of|logos of|flora of|fauna of|insects|taxa)') { continue }
+    if ($notNews.IsMatch($title) -or $fromSpace.IsMatch((Get-PlainText (& $get 'Artist'))) -or $cats -match '(?i)(wikimedia (user|community|foundation|kenya|nigeria|ghana)|edit-?a-?thon|maps of|logos of|flora of|fauna of|insects|taxa)') { continue }
     $when = [regex]::Match((Get-PlainText (& $get 'DateTimeOriginal')), '\b(19\d\d|20[0-3]\d)\b')
     if (-not $when.Success -or [int]$when.Value -lt 2012 -or [int]$when.Value -gt (Get-Date).Year) { continue }
     $out.Add([pscustomobject]@{
@@ -638,6 +640,8 @@ foreach ($s in $List) {
   if (-not $credit -or $credit.Length -gt 60) { $credit = if ($credit) { $credit.Substring(0, 57).Trim() + '...' } else { 'Wikimedia Commons' } }
   $s.pick = [pscustomobject][ordered]@{ subject = $says; year = $p.year; credit = $credit; license = $p.licence; licenseUrl = $p.licenceUrl; source = $p.source; url = ($p.thumb -replace '\?.*$', ''); w = $p.w; h = $p.h; shape = $(if ($person -and $p.w / $p.h -lt 1.2) { 'portrait' } else { 'wide' }) }
   $s | Add-Member why ($why + ' ' + [int]$choice.score) -Force
+  $s | Add-Member isPerson ([bool]$person) -Force
+  $s | Add-Member harm ([bool]$sad) -Force
   $kept[$s.id] = $s.pick
 }
 }
@@ -652,18 +656,36 @@ Set-Picks $todo
 $eyes = @('gemini-3.1-flash-lite', 'gemini-3.5-flash-lite', 'gemma-4-31b-it')
 $script:eye = 0
 $editorSays = @'
-You are the photo editor of a serious daily newspaper. For each number you get a headline, its summary, the caption and one photo. The photo is a file photo: it does not claim to show the event, but it must suit the story.
-Answer ok=false when any of these is true:
-- the photo shows something else than the caption, or has nothing to do with the story: a careful reader must see at once why it is there. A power station beside shop queues, a river beside a power cut, a farm beside butchers, a harbour beside an ambassador are all false;
-- it shows a named organisation, school, park, club or company other than the one in the story;
-- a child is recognisable in it, or it is a museum piece, a banknote, a drawing, a satellite image, or old or black-and-white;
-- anyone's face can be recognised in it and the caption does not name that person. Only a crowd, spectators, or people small, far off or turned away are fine; on crime, abuse, death, illness or scandal not even those;
-- it is blurred, very dark, crooked, badly cropped, or mostly a sign, a wall, a screen or empty ground;
-- its mood is wrong: cheerful beside harm, or insulting to the people in the story.
-Otherwise ok=true. First say what the photo shows, in at most eight words. Then give fit, from 1 to 5: 5 = it shows the very person, place or body in the story; 4 = it plainly shows the story's subject in that country; 3 = a loose link a reader would have to guess; 2 or 1 = none. Then ok, and why in at most eight words. Be strict: a newspaper prints no photo rather than a loose one. Answer with JSON only: {"photos":[{"n":1,"shows":"...","fit":4,"ok":true,"why":"..."}]}
+You are the photo editor of a serious daily newspaper. For each number you get a headline, its summary, a caption and one picture. It is a file photo: it does not claim to show the event, but it must suit the story. Look at the picture itself, never only at the caption, and judge each number alone. Answer all of these for every number:
+- shows: what can be seen in the picture, in at most ten words.
+- kind: "photo" for an ordinary photograph of a real scene, taken on the ground or from a plane or drone. Otherwise "satellite", "diagram", "map", "drawing", "document", "screen" or "museum piece".
+- child: true if the face of a child or teenager can be seen, also in a classroom or a group.
+- face: true if an adult's face is clear enough that a friend would know who it is. A big crowd, and people far off or turned away, are false.
+- people: true if anybody at all can be seen.
+- other: true if the picture is of one particular organisation, company, bank, school, hospital, park, airport or club that the headline and summary do not name.
+- poor: true if it is blurred, very dark, crooked, badly cropped or black-and-white, or mostly a wall, a sign, plants, sky or empty ground.
+- mood: true if its mood is wrong: cheerful beside harm, a disaster beside ordinary news, or insulting to the people in the story.
+- fit: 5 = it shows the very person, place or body in the story; 4 = it plainly shows the story's subject in that country; 3 = a loose link a reader would have to guess; 2 or 1 = none. A power station beside shop queues, a farm beside butchers, a harbour beside an ambassador are 2.
+Answer with JSON only: {"photos":[{"n":1,"shows":"...","kind":"photo","child":false,"face":false,"people":true,"other":false,"poor":false,"mood":false,"fit":4}]}
 '@
-# Its yes counts from a fit of 4: on 24 Dec 2026 a plain yes let one weak photo in four through.
-function Test-Yes($Verdict) { return $Verdict.ok -ne $false -and ($null -eq $Verdict.fit -or [int]$Verdict.fit -ge 4) }
+# The model says what it sees; the rules are applied here. On 24 Dec 2026 a plain yes or no let
+# one weak photo in four through, and with a score added also a canal diagram, a satellite
+# image and two classrooms of children. An answer that leaves something out is a no.
+# Returns what is wrong with the photo, or nothing.
+function Get-Fault($Verdict, [bool]$Person = $false, [bool]$Harm = $false) {
+  $says = { param($n) ([string]$Verdict.$n).Trim().ToLowerInvariant() }
+  foreach ($n in 'kind', 'child', 'face', 'people', 'other', 'poor', 'mood', 'fit') { if (-not (& $says $n)) { return "no answer on $n" } }
+  if ((& $says 'kind') -ne 'photo') { return 'not a photo: ' + (& $says 'kind') }
+  foreach ($n in 'child', 'poor', 'mood') { if ((& $says $n) -ne 'false') { return $n } }
+  # The named person is meant to be seen; anybody else is not.
+  if (-not $Person) {
+    foreach ($n in 'face', 'other') { if ((& $says $n) -ne 'false') { return $n } }
+    if ($Harm -and (& $says 'people') -ne 'false') { return 'people beside harm' }
+  }
+  $fit = 0
+  if (-not [int]::TryParse((& $says 'fit'), [ref]$fit) -or $fit -lt 4) { return 'fit ' + (& $says 'fit') }
+  return ''
+}
 function Get-Verdicts($Batch, [string]$Key) {
   $parts = New-Object System.Collections.Generic.List[object]
   $n = 0
@@ -672,7 +694,7 @@ function Get-Verdicts($Batch, [string]$Key) {
     $small = $s.pick.url -replace '/960px-', '/500px-'
     try { $r = Invoke-WebRequest -Uri $small -UserAgent $Agent -UseBasicParsing -TimeoutSec 30; $bytes = if ($r.RawContentStream) { $r.RawContentStream.ToArray() } else { [byte[]]$r.Content } } catch { $bytes = $null }
     $parts.Add(@{ type = 'text'; text = "Number $n. Headline: $($s.headline) Summary: $($s.dek) Caption: File photo: $($s.pick.subject), $($s.pick.year)" })
-    if ($bytes) { $parts.Add(@{ type = 'image_url'; image_url = @{ url = 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes) } }) } else { $parts.Add(@{ type = 'text'; text = '(no photo came; answer ok=false)' }) }
+    if ($bytes) { $parts.Add(@{ type = 'image_url'; image_url = @{ url = 'data:image/jpeg;base64,' + [Convert]::ToBase64String($bytes) } }) } else { $parts.Add(@{ type = 'text'; text = '(no picture came; answer kind none)' }) }
   }
   for ($try = 1; $try -le 6 -and $script:eye -lt $eyes.Count; $try++) {
     $body = @{ model = $eyes[$script:eye]; temperature = 0; messages = @(@{ role = 'system'; content = $editorSays }, @{ role = 'user'; content = $parts.ToArray() }) } | ConvertTo-Json -Depth 8 -Compress
@@ -703,7 +725,8 @@ for ($round = 1; $round -le 3 -and $eyeKey -and $look.Count -and $clock.Elapsed.
       if ($at -lt 0 -or $at -ge $b.Count) { continue }
       $seen++
       $b[$at] | Add-Member seen $b[$at].pick.source -Force
-      if (-not (Test-Yes $v)) { Write-Host ("[eyes] no: {0} | {1} | fit {2} | {3}" -f $b[$at].headline, $b[$at].pick.subject, $v.fit, $v.why); $kept.Remove($b[$at].id); $b[$at].pick = $null; $again.Add($b[$at]) }
+      $fault = Get-Fault $v $b[$at].isPerson $b[$at].harm
+      if ($fault) { Write-Host ("[eyes] no: {0} | {1} | {2} | {3}" -f $b[$at].headline, $b[$at].pick.subject, $fault, $v.shows); $kept.Remove($b[$at].id); $b[$at].pick = $null; $again.Add($b[$at]) }
     }
     Start-Sleep -Milliseconds 4500
   }
