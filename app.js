@@ -4347,6 +4347,19 @@ function mountReaderFollow(story, context) {
 // looks the same wherever it is read. Not on Save-Data or a slow connection, and not once
 // the reader has scrolled, so nothing moves under their eyes.
 // The story's own photo comes from the day's list instead, so it is there in every language.
+// A picture that does not come is asked for twice more, after 1.5 and 6 seconds: on a weak
+// connection, or when Wikimedia is busy for a moment, one miss is not the end (25 Dec 2026).
+function pictureAgain(img) {
+  const tries = Number(img.dataset.tries || 0);
+  if (tries >= 2) return false;
+  img.dataset.tries = tries + 1;
+  setTimeout(() => {
+    if (!img.isConnected) return;
+    if (img.srcset) img.srcset = img.srcset;
+    img.src = img.src;
+  }, tries ? 6000 : 1500);
+  return true;
+}
 function ownPhotoFigure(id) {
   const photo = STORY_PHOTOS.byId?.[id];
   if (!photo || !/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(String(photo.url || ''))) return null;
@@ -4363,7 +4376,7 @@ function ownPhotoFigure(id) {
   const img = figure.querySelector('img');
   if (!img.complete) img.classList.add('is-coming');
   img.addEventListener('load', () => img.classList.remove('is-coming'), { once:true });
-  img.addEventListener('error', () => figure.remove(), { once:true });
+  img.addEventListener('error', () => { if (!pictureAgain(img)) figure.remove(); });
   return figure;
 }
 
@@ -4910,9 +4923,13 @@ const STORY_PHOTOS = { byId:null, loading:null };
 function loadStoryPhotos() {
   if (STORY_PHOTOS.byId || STORY_PHOTOS.loading || window.ASJ_SAVE_DATA) return;
   STORY_PHOTOS.loading = fetch('data/story-photos.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')))
-    .then(response => response.ok ? response.json() : {})
+    .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
     .then(found => { STORY_PHOTOS.byId = found || {}; showRowPhotos(); })
-    .catch(() => { STORY_PHOTOS.loading = null; });
+    .catch(() => {
+      STORY_PHOTOS.loading = null;
+      STORY_PHOTOS.tries = (STORY_PHOTOS.tries || 0) + 1;
+      if (STORY_PHOTOS.tries < 3) setTimeout(loadStoryPhotos, STORY_PHOTOS.tries * 2000);
+    });
 }
 // A list on screen before its photos came gets them now, unless it is already being read.
 function showRowPhotos() {
@@ -4936,7 +4953,7 @@ function rowPhotoHtml(id, lead) {
 }
 document.addEventListener('error', event => {
   const slot = event.target?.closest?.('.cv-row-photo');
-  if (!slot) return;
+  if (!slot || pictureAgain(event.target)) return;
   slot.closest('.cv-news-row')?.classList.remove('has-photo');
   slot.remove();
 }, true);
@@ -8983,12 +9000,16 @@ function loadCountryData(countryId) {
   // The map chunk and the country's facts (ports, airports, cities, food prices, crop
   // months: data/facts/<cc>.js, merged into ASJ_COUNTRY_FACTS) load side by side. A
   // missing facts file is not fatal: those panels say "not on file", the map still draws.
-  const loadScript = (src, mark) => new Promise(done => {
+  // One that does not come is asked for once more.
+  const loadScript = (src, mark, again = true) => new Promise(done => {
     const s = document.createElement('script');
     s.src = src;
     s.dataset[mark] = countryId;
     s.onload = () => done(true);
-    s.onerror = () => done(false);
+    s.onerror = () => {
+      s.remove();
+      if (again) setTimeout(() => loadScript(src, mark, false).then(done), 1500); else done(false);
+    };
     document.head.appendChild(s);
   });
   const factsLoaded = countryFacts(countryId)?.ports

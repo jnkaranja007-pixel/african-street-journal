@@ -518,12 +518,16 @@ function asjAnalytics() {
 <div class="asj-install" id="asj-install" role="region" aria-label="Add to home screen" hidden></div>
 
 <script src="data/app-core.js?v=185"></script>
+<!-- The map, the stories and the app get a second try each: on a weak connection one lost
+     file used to leave the page empty until it was opened again (25 Dec 2026). -->
+<script>if(!window.UNITED_AFRICA_DATA)document.write('<script src="data/app-core.js?v=185&amp;again=1"><'+'/script>');</script>
 <!-- One version for every asset. The deferred half is fetched by app.js rather than a
      script tag, so it needs the number too or a code change ships with stale prose. -->
 <script>window.ASJ_ASSET_VERSION='177';</script>
 <script src="data/country-facts.js?v=185" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
 <script src="data/indices.js?v=185" onerror="window.ASJ_INDICES=null"></script>
 <script src="data/briefs.js?v=185" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
+<script>if(!window.UNITED_AFRICA_BRIEFS)document.write('<script src="data/briefs.js?v=185&amp;again=1" onerror="window.UNITED_AFRICA_BRIEFS=null"><'+'/script>');</script>
 <script src="data/archive/index.js?v=185" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
 <script src="data/supabase-config.js?v=185" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
 <script src="data/newsletter-config.js?v=185" onerror="window.ASJ_NEWSLETTER=null"></script>
@@ -532,7 +536,8 @@ function asjAnalytics() {
      app.js, so the page draws in that language from the start. -->
 <script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=185"><'+'/script>');</script>
 
-<script src="app.js?v=185"></script>
+<script src="app.js?v=185" onerror="window.ASJ_APP_LOST=1"></script>
+<script>if(window.ASJ_APP_LOST)document.write('<script src="app.js?v=185&amp;again=1"><'+'/script>');</script>
 <script src="story-kit.js?v=185" defer></script>
 <script src="converter.js?v=185" defer></script>
 <script src="fx-trend.js?v=185" defer></script>

@@ -292,7 +292,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 /* Country File — the honest no-briefs-yet desk briefing */
 .cv-deskfile{padding-bottom:8px}
 .cv-df-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:13px 16px;border-bottom:1px solid rgba(var(--ink-rgb),0.06);align-items:baseline}
-.cv-df-tag{font:700 9px/1.5 var(--mono);letter-spacing:0.14em;color:var(--green);text-transform:uppercase}
+.cv-df-tag{font:700 11px/1.5 var(--mono);letter-spacing:0.14em;color:var(--green);text-transform:uppercase}
 .cv-df-row p{margin:0;font:400 14px/1.55 var(--sans);color:var(--text-muted)}
 .cv-df-row p b{color:var(--text);font-weight:600}
 .cv-df-note{padding:14px 16px 6px;font:700 9px/1.6 var(--mono);letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase}
@@ -467,7 +467,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .cv-layer-menu summary::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.8}
 .cv-layer-menu[open] summary{background:rgba(76,175,80,0.15)}
 .cv-layer-menu-list{position:absolute;top:calc(100% + 8px);right:0;min-width:180px;z-index:9;border:1px solid rgba(76,175,80,0.28);background:rgba(15,17,15,0.96);box-shadow:0 20px 42px rgba(0,0,0,0.45);padding:6px;display:flex;flex-direction:column;gap:4px}
-.cv-layer-menu-list::before{content:"FILTER";font:700 8px/1 var(--mono);letter-spacing:.18em;color:rgba(var(--ink-rgb),.32);text-transform:uppercase;padding:4px 4px 6px}
+.cv-layer-menu summary,.cv-layer-menu-list .cv-layer-pill{font-size:14px!important}
 .cv-layer-menu-list .cv-layer-pill{width:100%;justify-content:flex-start;border-radius:4px;padding:9px 10px}
 .cv-layer-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border:1px solid rgba(var(--ink-rgb),0.11);border-radius:999px;background:rgba(var(--hi-rgb),0.018);font:700 9px/1 var(--mono);letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;cursor:pointer;transition:all 150ms;user-select:none}
 .cv-layer-pill:hover{color:var(--text);border-color:rgba(var(--ink-rgb),0.28);background:rgba(var(--hi-rgb),0.045)}
