@@ -517,6 +517,13 @@ function Repair-LineCase([string]$Line, [string]$Reference) {
 # pictureAgain in app.js does the same). No angle brackets: pages are searched for "<img".
 $script:PICTURE_AGAIN = 'onerror="var i=this;if(i.n==2)i.parentNode.remove();else{i.n=i.n?2:1;setTimeout(function(){if(i.srcset)i.srcset=i.srcset;i.src=i.src},i.n*2000)}"'
 
+# --- the page's own files --------------------------------------------------------------
+# The styles, the menu and the share buttons are asked for once more when they do not come.
+# In the head, before them; the same line is in index.html.
+$script:FILE_AGAIN = @'
+<script>addEventListener('error',function(e){var t=e.target,u=String(t&&(t.src||t.href)||''),s;if(u.indexOf(location.origin+'/')||t.dataset.again)return;u+=(u.indexOf('?')<0?'?':'&')+'again=1';if(t.tagName==='SCRIPT'&&t.defer){s=document.createElement('script');s.async=false;s.src=u}else if(t.tagName==='LINK'&&t.rel==='stylesheet'){s=t.cloneNode();s.href=u}else return;s.dataset.again=1;document.head.appendChild(s)},true)</script>
+'@
+
 # --- the small picture beside a headline in a list -----------------------------------
 # Read off the story's own page, so a list shows the picture the story has (24 Dec 2026:
 # the language editions and Topics listed 60 stories without one). Stories from before then

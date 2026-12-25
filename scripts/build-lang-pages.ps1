@@ -174,6 +174,7 @@ function Get-FeedbackBox([string]$url, [string]$enUrl, [string]$headline) {
 }
 
 $headCommon = @"
+$($script:FILE_AGAIN)
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <script>
