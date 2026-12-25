@@ -9,10 +9,12 @@ const cols = ['name', 'description', 'close', 'change', 'change_abs', 'time', 'c
 const tv = m => get('tv-' + m, 'https://scanner.tradingview.com/' + m + '/scan', { post: JSON.stringify({ columns: cols, range: [0, 600], sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, options: { lang: 'en' } }) });
 const g = markets => JSON.stringify({ markets, columns: cols, range: [0, 700], sort: { sortBy: 'market_cap_basic', sortOrder: 'desc' }, options: { lang: 'en' } });
 const LIST = [
-  get('nse-ticker', 'https://nsenairobi.nse.co.ke/nseticker/api/v1/ticker', { post: '{"nopage":"true","isinno":"KE3000009674"}' }),
-  get('bse-watch-api', 'https://apis.bse.co.bw/api/v1/market-watch', { post: '' }),
-  ...['nigeria', 'zimbabwe', 'malawi', 'brvm', 'ivory-coast', 'cote-divoire', 'west-africa', 'egypt', 'morocco', 'tunisia'].map(c => get('mansa-' + c, 'https://www.mansamarkets.com/' + c)),
-  get('mansa-za2', 'https://www.mansamarkets.com/south-africa?page=2'), get('mansa-terms', 'https://www.mansamarkets.com/terms')
+  // Botswana's own feed, asked the way the exchange's page asks it.
+  get('bse-overview', 'https://apis.bse.co.bw/api/v1/market-overview', { post: 'board=domestic' }),
+  get('bse-overview-f', 'https://apis.bse.co.bw/api/v1/market-overview', { post: 'board=foreign' }),
+  get('bse-ticker', 'https://apis.bse.co.bw/api/v1/ticker', { post: '' }),
+  get('ngx-rest', 'https://doclib.ngxgroup.com/REST/api/statistics/equities/?market=&sector=&orderby=&pageSize=400&pageNo=0'),
+  get('brvm', 'https://www.brvm.org/fr/cours-actions/0')
 ];
 async function one(t) {
   const init = { headers: { 'User-Agent': UA, Accept: '*/*' }, signal: AbortSignal.timeout(25000) };
