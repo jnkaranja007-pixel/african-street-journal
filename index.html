@@ -74,7 +74,7 @@ function asjAnalytics() {
   }
 }
 </script>
-<script src="data/analytics-config.js?v=185" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
+<script src="data/analytics-config.js?v=186" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <!-- Data saver: with Save-Data on, or on 3G and slower, the decorative headline font
      (~60-90 KB on a first visit) is not fetched at all; headlines use Georgia. The same
      test sets window.ASJ_SAVE_DATA in app.js. -->
@@ -114,14 +114,14 @@ function asjAnalytics() {
 <!-- The reader's language (app.js langPicker): ?lang= in the address wins and is kept;
      otherwise the one kept from last time. Decided here, in the head, so its file starts
      downloading alongside app.js instead of after it (it is written in before app.js below). -->
-<script>(function(){var l='',q=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);try{l=localStorage.getItem('asj-lang')||''}catch(e){}if(q){l=q[1]==='en'?'':q[1];try{if(l)localStorage.setItem('asj-lang',l);else localStorage.removeItem('asj-lang')}catch(e){}}if(!/^(fr|pt|sw|ar|am|ha|so|zu)$/.test(l))return;window.ASJ_LANG_CODE=l;document.documentElement.lang=l;var p=document.createElement('link');p.rel='preload';p.as='script';p.href='data/lang-'+l+'.js?v=185';document.head.appendChild(p)}());</script>
-<link rel="preload" href="app.js?v=185" as="script">
-<link rel="preload" href="data/app-core.js?v=185" as="script">
-<link rel="preload" href="data/briefs.js?v=185" as="script">
+<script>(function(){var l='',q=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);try{l=localStorage.getItem('asj-lang')||''}catch(e){}if(q){l=q[1]==='en'?'':q[1];try{if(l)localStorage.setItem('asj-lang',l);else localStorage.removeItem('asj-lang')}catch(e){}}if(!/^(fr|pt|sw|ar|am|ha|so|zu)$/.test(l))return;window.ASJ_LANG_CODE=l;document.documentElement.lang=l;var p=document.createElement('link');p.rel='preload';p.as='script';p.href='data/lang-'+l+'.js?v=186';document.head.appendChild(p)}());</script>
+<link rel="preload" href="app.js?v=186" as="script">
+<link rel="preload" href="data/app-core.js?v=186" as="script">
+<link rel="preload" href="data/briefs.js?v=186" as="script">
 <!-- The styles, the menu, the converter and the story extras: asked for once more when they
      do not come (25 Dec 2026; the same line is in story-shape.ps1 for the plain pages). -->
 <script>addEventListener('error',function(e){var t=e.target,u=String(t&&(t.src||t.href)||''),s;if(u.indexOf(location.origin+'/')||t.dataset.again)return;u+=(u.indexOf('?')<0?'?':'&')+'again=1';if(t.tagName==='SCRIPT'&&t.defer){s=document.createElement('script');s.async=false;s.src=u}else if(t.tagName==='LINK'&&t.rel==='stylesheet'){s=t.cloneNode();s.href=u}else return;s.dataset.again=1;document.head.appendChild(s)},true)</script>
-<link rel="stylesheet" href="styles.css?v=185">
+<link rel="stylesheet" href="styles.css?v=186">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="/feed.xml">
 </head>
 <body>
@@ -207,7 +207,7 @@ function asjAnalytics() {
     </div>
     <div class="cv-nav">
       <button class="cv-nav-btn" id="cv-prev" type="button" aria-label="Previous country"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <span class="cv-pos" id="cv-pos"></span>
+      <button class="cv-pos" id="cv-pos" type="button" aria-label="Find a country" aria-haspopup="dialog"></button>
       <button class="cv-nav-btn" id="cv-next" type="button" aria-label="Next country"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
     </div>
   </div>
@@ -283,6 +283,7 @@ function asjAnalytics() {
           <header class="cv-panel-head">
             <h3>News</h3>
             <div class="cv-news-tools">
+              <div id="cv-listen" hidden></div>
               <button class="cv-utility-btn" id="cv-copy-brief" type="button">Copy headlines</button>
               <span class="meta" id="cv-story-meta"></span>
             </div>
@@ -470,7 +471,7 @@ function asjAnalytics() {
       </div>
     </div>
   </div>
-  <p class="wire-summary" id="wire-trust" aria-live="polite"></p>
+  <div class="wire-sumrow"><p class="wire-summary" id="wire-trust" aria-live="polite"></p><div id="wire-listen" hidden></div></div>
   <div class="wire-result-count" id="wire-result-count" hidden></div>
   <div class="wire-compare-body" id="wire-compare-body" hidden>
     <div class="wire-compare" id="wire-compare" aria-label="Compare countries">
@@ -499,7 +500,7 @@ function asjAnalytics() {
       <h2 id="story-reader-title"></h2>
       <p class="story-reader-dek" id="story-reader-dek"></p>
       <div class="story-reader-meta" id="story-reader-meta"></div>
-      <div id="story-reader-listen" hidden></div>
+      <div class="asj-toolrow"><div id="story-reader-listen" hidden></div><div id="story-reader-tools" hidden></div></div>
       <div class="story-reader-copy" id="story-reader-copy"></div>
       <aside class="story-reader-why" id="story-reader-why"></aside>
       <aside id="story-reader-kit" hidden aria-label="This story at a glance"></aside>
@@ -520,32 +521,51 @@ function asjAnalytics() {
 
 <div class="asj-install" id="asj-install" role="region" aria-label="Add to home screen" hidden></div>
 
-<script src="data/app-core.js?v=185"></script>
+<script src="data/app-core.js?v=186"></script>
 <!-- The map, the stories and the app get a second try each: on a weak connection one lost
      file used to leave the page empty until it was opened again (25 Dec 2026). -->
-<script>if(!window.UNITED_AFRICA_DATA)document.write('<script src="data/app-core.js?v=185&amp;again=1"><'+'/script>');</script>
+<script>if(!window.UNITED_AFRICA_DATA)document.write('<script src="data/app-core.js?v=186&amp;again=1"><'+'/script>');</script>
 <!-- One version for every asset. The deferred half is fetched by app.js rather than a
      script tag, so it needs the number too or a code change ships with stale prose. -->
 <script>window.ASJ_ASSET_VERSION='177';</script>
-<script src="data/country-facts.js?v=185" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
-<script src="data/indices.js?v=185" onerror="window.ASJ_INDICES=null"></script>
-<script src="data/briefs.js?v=185" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
-<script>[['briefs','UNITED_AFRICA_BRIEFS'],['country-facts','ASJ_COUNTRY_FACTS'],['indices','ASJ_INDICES']].forEach(function(f){if(!window[f[1]])document.write('<script src="data/'+f[0]+'.js?v=185&amp;again=1" onerror="window.'+f[1]+'=null"><'+'/script>')});</script>
-<script src="data/archive/index.js?v=185" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
-<script src="data/supabase-config.js?v=185" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
-<script src="data/newsletter-config.js?v=185" onerror="window.ASJ_NEWSLETTER=null"></script>
-<script src="data/social-config.js?v=185" onerror="window.ASJ_SOCIAL=null"></script>
+<script src="data/country-facts.js?v=186" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
+<script src="data/indices.js?v=186" onerror="window.ASJ_INDICES=null"></script>
+<script src="data/briefs.js?v=186" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
+<script>[['briefs','UNITED_AFRICA_BRIEFS'],['country-facts','ASJ_COUNTRY_FACTS'],['indices','ASJ_INDICES']].forEach(function(f){if(!window[f[1]])document.write('<script src="data/'+f[0]+'.js?v=186&amp;again=1" onerror="window.'+f[1]+'=null"><'+'/script>')});</script>
+<script src="data/archive/index.js?v=186" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
+<script src="data/supabase-config.js?v=186" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
+<script src="data/newsletter-config.js?v=186" onerror="window.ASJ_NEWSLETTER=null"></script>
+<script src="data/social-config.js?v=186" onerror="window.ASJ_SOCIAL=null"></script>
 <!-- The language file (scripts/build-lang-data.ps1), chosen in the head, runs before
      app.js, so the page draws in that language from the start. -->
-<script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=185"><'+'/script>');</script>
-<script>if(window.ASJ_LANG_CODE&&!window.ASJ_LANG)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=185&amp;again=1"><'+'/script>');</script>
+<script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=186"><'+'/script>');</script>
+<script>if(window.ASJ_LANG_CODE&&!window.ASJ_LANG)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=186&amp;again=1"><'+'/script>');</script>
 
-<script src="app.js?v=185" onerror="window.ASJ_APP_LOST=1"></script>
-<script>if(window.ASJ_APP_LOST)document.write('<script src="app.js?v=185&amp;again=1"><'+'/script>');</script>
-<script src="story-kit.js?v=185" defer></script>
-<script src="converter.js?v=185" defer></script>
-<script src="fx-trend.js?v=185" defer></script>
-<script src="country-sidebar.js?v=185" defer></script>
-<script src="/info-panel.js?v=185" defer></script>
+<script src="app.js?v=186" onerror="window.ASJ_APP_LOST=1"></script>
+<script>if(window.ASJ_APP_LOST)document.write('<script src="app.js?v=186&amp;again=1" onerror="window.ASJ_APP_LOST=2"><'+'/script>');</script>
+<!-- Lost twice in the same second (a phone between two masts): the page stayed without its
+     map, stories, style or words until the reader reloaded it. Ask for what is missing until
+     it answers, then open the page again, once (25 Dec 2026). -->
+<script>
+(function(){
+  var css=getComputedStyle(document.documentElement).getPropertyValue('--front-green'),lang=window.ASJ_LANG_CODE;
+  var need=[['data/app-core.js',window.UNITED_AFRICA_DATA],['data/briefs.js',window.UNITED_AFRICA_BRIEFS],['styles.css',css],
+    ['app.js',window.ASJ_APP_LOST!==2],['data/lang-'+lang+'.js',!lang||window.ASJ_LANG]].filter(function(f){return !f[1]}).map(function(f){return f[0]+'?v=186'});
+  var key='asj:again',tries=0;
+  try{if(!need.length||!window.fetch||Date.now()-(+sessionStorage.getItem(key)||0)<120000)return}catch(e){return}
+  (function ask(){
+    Promise.all(need.map(function(u){return fetch(u,{cache:'reload'}).then(function(r){if(!r.ok)throw 0;return r.text()})})).then(function(){
+      try{sessionStorage.setItem(key,String(Date.now()))}catch(e){return}
+      location.reload();
+    },function(){if(++tries<5)setTimeout(ask,2000*tries)});
+  })();
+})();
+</script>
+<script src="story-kit.js?v=186" defer></script>
+<script src="reader-tools.js?v=186" defer></script>
+<script src="converter.js?v=186" defer></script>
+<script src="fx-trend.js?v=186" defer></script>
+<script src="country-sidebar.js?v=186" defer></script>
+<script src="/info-panel.js?v=186" defer></script>
 </body>
 </html>

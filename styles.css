@@ -111,6 +111,10 @@ canvas{width:100%;height:100%;display:block}
 .cv-nav-btn:hover,.cv-nav-btn:focus-visible{border-color:var(--green);color:var(--green);outline:none;background:rgba(76,175,80,0.06)}
 .cv-nav-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .cv-pos{font:12px/1 var(--mono);letter-spacing:0.14em;color:var(--text-dim);text-transform:uppercase;min-width:54px;text-align:center}
+/* The count opens the list of countries by name (countryFinder in app.js). */
+button.cv-pos{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--text-muted);cursor:pointer}
+button.cv-pos::before{content:"";flex:none;width:15px;height:15px;background:currentColor;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>') center/contain no-repeat}
+button.cv-pos:hover,button.cv-pos:focus-visible{color:var(--green);background:rgba(76,175,80,.06);outline:none}
 .cv-audience{display:none;appearance:none;-webkit-appearance:none;font:700 11px/1 var(--mono);letter-spacing:0.16em;color:var(--green-bright);text-transform:uppercase;background:rgba(76,175,80,0.08) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 5" fill="%2366bb6a"><path d="M0 0l4 5 4-5z"/></svg>') no-repeat right 10px center/8px 5px;border:1px solid var(--green);border-radius:0;padding:7px 26px 7px 12px;cursor:pointer;transition:all 150ms;margin-left:8px}
 .cv-panel[data-panel="1"] .cv-audience{margin-left:0}
 .cv-audience:hover,.cv-audience:focus-visible{background-color:rgba(76,175,80,0.16);outline:none}
@@ -1292,7 +1296,7 @@ html,body{overflow-x:hidden}
    the name and its facts on the page itself, not in a green box, the standfirst in full,
    and every outlet named. .cc-head and .cc-row in static-pages.css are the same sizes. */
 .cv-news-summary-meta{display:block!important}
-.cv-news-summary-meta>span+span{margin-left:6px}
+.cv-news-summary-meta>span+span{margin-inline-start:6px}
 .cv-news-summary-meta .cv-news-source{max-width:none;overflow:visible;white-space:normal}
 @media (max-width:720px){
   .cv-brief-dek{display:block!important;-webkit-line-clamp:unset!important;overflow:visible}
@@ -1485,8 +1489,9 @@ main{position:relative}
 @media (min-width:721px){ #cv-panel-signals .cv-panel-head h3{display:none!important} }
 @media (max-width:720px){
   #cv-panel-signals .cv-panel-head{position:static!important;padding:12px 0!important}
-  #cv-panel-signals .cv-audience-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-  #cv-panel-signals .cv-audience-tab{padding:0 6px!important;min-height:44px!important}
+  /* As wide as each word needs: the Somali for Investors ran under Diaspora in equal thirds. */
+  #cv-panel-signals .cv-audience-tabs{grid-template-columns:repeat(3,minmax(0,auto))!important}
+  #cv-panel-signals .cv-audience-tab{padding:0 4px!important;min-height:44px!important}
   #cv-panel-signals .cv-cal-months,#cv-panel-signals .cv-cal-row{grid-template-columns:84px repeat(12,minmax(0,1fr))!important;gap:2px!important}
   #cv-panel-signals .cv-cal-months u{font-size:11px!important}
   #cv-panel-signals .cv-infra-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
@@ -1802,16 +1807,9 @@ main{position:relative}
   .home-front--top .hf-dots i.on{background:var(--green-bright)}
 }
 @media (min-width:1080px){
-  /* The continent is big and the stories slide under it (24 Dec 2026, the owner's call).
-     Locked to one screen, the map only got the height the header left over: about 245px
-     in a laptop window at 150%. Now the map sets its own size and the page scrolls. At the
-     bottom of the page the whole continent, the stories and the country strip fill the
-     window exactly: 222px is the card, the strip and the space around them. */
-  body{height:auto;min-height:100svh;overflow-y:auto;overflow-x:hidden}
-  main,.landing-core{flex:none;overflow:visible}
-  .landing-core{grid-template-rows:auto auto auto}
-  .landing-stage-row{grid-template-columns:minmax(0,1fr);justify-items:center;height:auto;gap:14px;padding:10px 0 18px}
-  .stage{width:clamp(520px,calc(100svh - 222px),1040px);height:auto;max-width:92vw}
+  /* The continent is big and the stories slide under it (24 Dec 2026, the owner's call),
+     and nothing is below the screen (25 Dec 2026, the owner's call): see fit-v1 below. */
+  .landing-stage-row{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:8px;padding:2px 0 10px}
   /* The same six sliding stories as on a phone, in one wide card under the map, with the
      standfirst and two arrows. It was a column of four headlines beside the map, which
      short windows cut off part way through a line. */
@@ -1847,6 +1845,54 @@ main{position:relative}
   body{height:100svh;min-height:0;overflow:hidden}
   main{overflow:hidden}
   .landing-core{grid-template-rows:auto auto minmax(0,1fr) auto}
+}
+/* fit-v1 (25 Dec 2026, the owner's call): on a computer the front page is one screen at any
+   window size and any zoom, with no scrolling. The title, the date and the count stood on top
+   of each other and took 230px from the map. Now they share one line, the date at its start
+   and the count at its end, as the corners beside a newspaper's name always were, and the
+   continent gets every pixel that is left. Under 440px (a phone on its side) it scrolls. */
+@media (min-width:1080px) and (min-height:440px), (min-width:641px) and (min-height:440px) and (orientation:landscape){
+  body{height:100svh;min-height:0;overflow:hidden}
+  main{flex:1 1 0;min-height:0;overflow:hidden}
+  .landing-core{flex:1 1 0;min-height:0;overflow:visible;box-sizing:border-box;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:clamp(12px,2vw,32px);align-items:center;padding:clamp(4px,.9svh,14px) max(28px,calc((100vw - 1640px)/2 + 28px)) 0}
+  .title-block{display:contents}
+  main .title-block h1{grid-column:2;grid-row:1;font-size:min(4vw,7.4svh,76px);line-height:1.06;white-space:nowrap}
+  main .title-block h1 em{display:inline;font-size:.62em;margin:0;margin-inline-end:.1em}
+  .tagline{grid-column:1;grid-row:1;justify-self:start;margin:0;text-align:start;font-size:clamp(13px,1.25vw,18px);line-height:1.3;text-wrap:balance}
+  main .home-lead{grid-column:3;grid-row:1;align-items:flex-end}
+  .pop-counter{margin:0;padding:0;text-align:end}
+  .pop-counter::before,.pop-counter::after{display:none}
+  main .pop-label{margin-top:5px}
+  .pop-number{font-size:clamp(18px,min(2.7vw,5.4svh),42px);line-height:1}
+  .landing-stage-row{grid-column:1/-1;grid-row:2;align-self:stretch;height:auto;min-height:0;margin-inline:-28px;width:auto;justify-self:stretch}
+  .home-front--top{grid-column:1/-1;grid-row:3}
+  .stage{width:auto;height:100%;max-width:min(92vw,1040px);max-height:1040px;align-self:center}
+}
+@media (min-width:641px) and (max-width:1079px) and (min-height:440px) and (orientation:landscape){
+  .landing-stage-row{display:grid;grid-template-rows:minmax(0,1fr);justify-items:center;padding:4px 0}
+}
+/* Lower windows: the card gives up its second line, then its summary, before the map does. */
+@media (min-width:1080px) and (min-height:440px) and (max-height:999px){
+  .home-front--side{grid-template-columns:minmax(0,1fr) auto auto;column-gap:14px;padding:9px 14px 9px 18px;width:min(960px,calc(100% - 48px))}
+  .home-front--side .hf-track{grid-row:1}
+  .home-front--side .hf-arrows{grid-column:3;grid-row:1;align-self:center}
+  .home-front--side .hf-dots{grid-column:2;grid-row:1;align-self:center}
+  .home-front--side .home-story--lead .home-story-dek{margin-top:3px;-webkit-line-clamp:1}
+  .home-front--side .home-story--lead .home-story-title{font-size:20px}
+  .home-front--side .home-story-kicker{margin-bottom:3px}
+}
+@media (min-width:1080px) and (min-height:440px) and (max-height:859px){
+  .home-front--side .home-story--lead .home-story-dek{display:none}
+}
+/* The lowest (a laptop at 150%): the name goes up into the bar, where "Daily news, all 55
+   countries" was, and the date and the count stand beside the continent. */
+@media (min-width:1080px) and (min-height:440px) and (max-height:699px){
+  .masthead-kicker{visibility:hidden}
+  main .title-block h1{position:fixed;top:0;left:0;right:0;width:max-content;margin:0 auto;font-size:min(28px,2.4vw);line-height:48px}
+  .landing-core{grid-template-rows:minmax(0,1fr)}
+  .tagline,.home-lead{grid-row:1;align-self:start;margin-top:14px}
+  .landing-stage-row{grid-row:1;padding:2px 0 8px;gap:6px}
+  .home-front--side{width:min(1120px,calc(100% - 48px));padding-block:7px}
 }
 /* Phones: main's floor assumed a 39px masthead; it is 44px plus a 1px rule, so the
    landing page was always 6px taller than the screen. On the narrowest phones the map
@@ -1914,30 +1960,42 @@ main{position:relative}
   .cv-body{gap:4px}
   .cv-file-toggle{padding:6px 2px 6px}
 }
-/* signals-tabs-v1: on phones Signals shows one section at a time, picked from a row of tabs
-   (renderSignalsTabs). On wider screens every section is shown and the row is hidden. */
-.cv-sig-tabs,.cv-sig-next{display:none}
+/* signals-tabs-v1: Signals shows one section at a time, picked from a row of tabs
+   (renderSignalsTabs): on phones since 24 Dec 2026, on every screen since 25 Dec, the owner's
+   call: nobody scrolls down a long page to find a figure. */
+.cv-sig-next{display:none}
+#cv-panel-signals .cv-sig-tabs{position:sticky;z-index:15;display:flex;gap:26px;margin:0;padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--bg);border-bottom:1px solid var(--rule)}
+.cv-sig-tabs::-webkit-scrollbar{display:none}
+.cv-sig-tab{flex:none;min-height:46px;padding:2px 0 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--text-muted);font:600 15px/1 var(--sans);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cv-sig-tab:hover{color:var(--text)}
+.cv-sig-arrows{display:none}
+.cv-sig-tab[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--green-bright)}
+.cv-sig-tab:focus-visible,.cv-sig-next:focus-visible{outline:2px solid var(--green-bright);outline-offset:-2px}
+#cv-panel-signals:not(.is-overview) .cv-glance:not(.is-peek){display:none!important}
+#cv-panel-signals .cv-info-grid > :not(.is-shown):not(.is-peek){display:none!important}
+#cv-panel-signals .cv-info-grid > .is-shown{padding-top:14px!important;border-top:0!important;grid-column:1/-1}
+.cv-sig-next:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:18px;border:1px solid var(--rule);border-radius:12px;background:none;color:var(--text-muted);font:500 15px/1.2 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cv-sig-next:hover{border-color:var(--green-dim)}
+.cv-sig-next b{font-weight:650;color:var(--green-bright)}
+@media (min-width:721px){
+  .cv-sig-next:not([hidden]){width:max-content;min-width:260px;padding:0 22px}
+  .cv-sig-arrows{display:flex;gap:6px;align-items:center;position:sticky;inset-inline-end:0;margin-inline-start:auto;padding-inline-start:14px;background:var(--bg)}
+  .cv-sig-arrows button{width:34px;height:34px;padding:0 0 3px;border:1px solid var(--rule);border-radius:50%;background:none;color:var(--text);font:400 20px/1 var(--sans);cursor:pointer}
+  .cv-sig-arrows button:hover:not(:disabled){border-color:var(--green-dim);color:var(--green-bright)}
+  .cv-sig-arrows button:focus-visible{outline:2px solid var(--green-bright);outline-offset:-2px}
+  .cv-sig-arrows button:disabled{opacity:.35;cursor:default}
+  .lang-rtl .cv-sig-arrows button span{display:block;transform:scaleX(-1)}
+}
 @media (max-width:720px){
-  #cv-panel-signals .cv-sig-tabs{position:sticky;z-index:15;display:flex;gap:22px;margin:0 -12px;padding:0 12px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;background:var(--bg);border-bottom:1px solid var(--rule)}
-  .cv-sig-tabs::-webkit-scrollbar{display:none}
-  .cv-sig-tab{flex:none;min-height:46px;padding:2px 0 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--text-muted);font:600 15px/1 var(--sans);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .cv-sig-tab[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--green-bright)}
-  .cv-sig-tab:focus-visible,.cv-sig-next:focus-visible{outline:2px solid var(--green-bright);outline-offset:-2px}
-  #cv-panel-signals:not(.is-overview) .cv-glance:not(.is-peek){display:none!important}
-  #cv-panel-signals .cv-info-grid > :not(.is-shown):not(.is-peek){display:none!important}
-  #cv-panel-signals .cv-info-grid > .is-shown{padding-top:14px!important;border-top:0!important}
-  .cv-sig-next:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;margin-top:18px;border:1px solid var(--rule);border-radius:12px;background:none;color:var(--text-muted);font:500 15px/1.2 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .cv-sig-next b{font-weight:650;color:var(--green-bright)}
+  #cv-panel-signals .cv-sig-tabs{gap:22px;margin:0 -12px;padding:0 12px}
   /* Two figures to a row: the left one starts at the page's edge, like the headings. */
   #cv-panel-signals .cv-econ-cell:nth-child(odd){padding-left:0!important}
   #cv-panel-signals .cv-gdp-chart{padding-inline:0!important}
   /* The panels do not slide on phones, so the track needs no layer of its own. */
   .cv-carousel-track{will-change:auto}
 }
-/* glance-v1: six figures at the top of Signals, phones only (renderGlance). On a wider
-   screen the sections sit side by side and the header strip carries the same figures. */
+/* glance-v1: six figures at the top of Signals, its Overview tab (renderGlance). */
 .cv-glance{display:none}
-@media (max-width:720px){
   #cv-panel-signals .cv-glance:not(:empty){display:block;margin:14px 0 6px}
   .cv-glance .cv-section-head{margin-bottom:8px}
   .cv-glance-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1952,6 +2010,12 @@ main{position:relative}
   .cv-glance-cell.is-missing .cv-glance-val{color:var(--text-dim)}
   .cv-glance-sub{font:400 12px/1.35 var(--sans);color:var(--text-dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .cv-glance-cmp{margin-top:auto;padding-top:4px;font:500 12px/1.3 var(--sans);color:var(--text-muted)}
+@media (min-width:721px){
+  .cv-glance-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .cv-glance-cell{padding:13px 15px}
+  .cv-glance-key{font-size:14px}
+  .cv-glance-val{font-size:20px}
+  .cv-glance-sub,.cv-glance-cmp{font-size:13px}
 }
 /* wire-phone-v2: on a phone the filters took 205px (three labelled boxes and a full-width
    More button), so two stories showed on the first screen. The labels stay for screen
@@ -2002,11 +2066,13 @@ main{position:relative}
 
 /* The story reader's visual (story-kit.js) sits between the byline and the first paragraph. */
 #story-reader-kit.asj-kit-visual{margin:20px 0 0}
-/* Phones: the Wire folds its pickers and summary away while the reader scrolls down (app.js wireCompactOnScroll). */
-@media (max-width:767px){
-  #wire-view.wire-compact .wire-controls,#wire-view.wire-compact .wire-summary,#wire-view.wire-compact .wire-result-count{display:none!important}
-  #wire-view.wire-compact .wire-head{padding-top:8px;padding-bottom:8px}
-}
+/* The Wire's title and pickers step aside while the list is read (app.js wireBars): the list
+   runs under them from the top of the window, so nothing jumps when they go or come back. */
+#wire-view .wire-results{margin-top:calc(-1 * var(--wire-top,0px));padding-top:calc(var(--wire-top,0px) + 6px);scroll-padding-top:var(--wire-top,0px)}
+#wire-view>:not(.wire-results){position:relative;z-index:2;background:var(--bg);transition:transform 260ms cubic-bezier(.2,.7,.2,1)}
+#wire-view>.wire-controls{z-index:3}
+#wire-view.bars-away>:not(.wire-results){transform:translate3d(0,calc(-1 * var(--wire-top,0px) - 2px),0)}
+@media (prefers-reduced-motion:reduce){#wire-view>:not(.wire-results){transition:none}}
 /* Compare countries v2 (12 Nov 2026): a colour per slot, carried from the picker to
    every bar, name and story column, so a reader never has to match names to columns. */
 :root{--cmp-0:#7ccf80;--cmp-1:#d9b25a;--cmp-2:#6fa8e6}
@@ -2065,7 +2131,7 @@ main{position:relative}
 /* The finder sheet: pinned to the top so a phone keyboard never covers the list. */
 .country-finder{position:fixed;inset:0;z-index:1200;background:rgba(10,12,10,.42);display:flex;justify-content:center;align-items:flex-start;padding:min(10vh,90px) 16px 16px}
 .country-finder[hidden]{display:none}
-.cf-sheet{width:min(520px,100%);max-height:min(640px,calc(100svh - 32px));display:flex;flex-direction:column;background:var(--bg);color:var(--text);border:1px solid var(--rule);border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,.35);overflow:hidden;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .16s}
+.cf-sheet{width:min(520px,100%);max-height:min(640px,calc(100svh - min(10vh,90px) - 16px));display:flex;flex-direction:column;background:var(--bg);color:var(--text);border:1px solid var(--rule);border-radius:14px;box-shadow:0 24px 64px rgba(0,0,0,.35);overflow:hidden;opacity:0;transform:translateY(-6px);transition:opacity .16s,transform .16s}
 .country-finder.is-on .cf-sheet{opacity:1;transform:none}
 .cf-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 6px 20px}
 .cf-head h2{margin:0;font:700 22px/1.2 var(--serif);color:var(--text)}
@@ -2305,6 +2371,11 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 /* Arabic in a left-to-right page: each paragraph and heading takes its direction from
    its own text, so Arabic reads right to left and English names stay in order. */
 .lang-rtl :is(h1,h2,h3,h4,p,li,blockquote){unicode-bidi:plaintext}
+/* A story in a list starts at the right: flag, country, headline and day (25 Dec 2026). An
+   English headline among them still reads from the left. */
+.lang-rtl :is(.wire-item,.wire-hero,.cv-news-row,.cv-earlier,.cmp-open,.cv-all-markets,.cv-sig-next){direction:rtl}
+.lang-rtl :is(.wire-item,.wire-hero,.cv-news-summary){text-align:start}
+.lang-rtl :is(.wire-item-title,.wire-hero-title,.cv-earlier li a){unicode-bidi:plaintext;text-align:start}
 .ask-hint{color:var(--text-dim);font-size:13.5px}
 .ask-answer{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--front-green);background:var(--surface-raised);border-radius:0 10px 10px 0}
 .ask-answer p{margin:0 0 8px;color:var(--text)}
@@ -2380,23 +2451,24 @@ a.ask-story{text-decoration:none}
 .photo--hold{aspect-ratio:16/9;border-radius:8px;border-bottom:48px solid transparent;box-sizing:content-box;background:rgba(var(--ink-rgb),.07) padding-box}
 .photo img{background:rgba(var(--ink-rgb),.07);transition:opacity 260ms ease}
 .photo img.is-coming{opacity:0}
+#country-view .cv-header,#country-view .cv-dots,#country-view .cv-rail,#cv-panel-signals .cv-sig-tabs,#cv-panel-signals .cv-panel-head,#story-reader .story-reader-head{transition:transform 260ms cubic-bezier(.2,.7,.2,1)}
+#country-view.bars-away .cv-header:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
+#country-view.bars-away .cv-dots:not(:has(:focus-visible)),#country-view.bars-away .cv-sig-tabs,#country-view.bars-away .cv-rail{transform:translate3d(0,calc(-1px * var(--bars,110)),0)}
+#country-view.bars-away .cv-dots{pointer-events:none}
+#story-reader .story-reader-head{position:absolute;inset:0 0 auto;z-index:3}
+#story-reader .story-reader-scroll,#story-reader .story-reader-peek{padding-top:59px}
+@media (min-width:721px){.story-reader-head{min-height:58px;box-sizing:border-box;padding-block:6px}}
+#story-reader.bars-away .story-reader-head:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
 @media (max-width:720px){
   #country-view{overflow-x:hidden}
-  #country-view .cv-header,#country-view .cv-dots,#cv-panel-signals .cv-sig-tabs,#story-reader .story-reader-head{transition:transform 260ms cubic-bezier(.2,.7,.2,1)}
-  #country-view.bars-away .cv-header:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
-  #country-view.bars-away .cv-dots:not(:has(:focus-visible)),#country-view.bars-away .cv-sig-tabs{transform:translate3d(0,calc(-1px * var(--bars,110)),0)}
-  #country-view.bars-away .cv-dots{pointer-events:none}
   .cv-panel.is-peek{display:flex;position:absolute;inset-inline:0;top:0}
   #cv-panel-signals .cv-glance.is-peek,#cv-panel-signals .cv-info-grid>.is-peek{position:absolute!important;left:0;right:0;width:auto!important}
-  #story-reader .story-reader-head{position:absolute;inset:0 0 auto;z-index:3}
-  #story-reader .story-reader-scroll,#story-reader .story-reader-peek{padding-top:59px}
-  #story-reader.bars-away .story-reader-head:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
   #story-reader.open{animation:story-sheet 320ms cubic-bezier(.2,.8,.2,1) backwards}
   #story-reader.is-leaving{display:flex;pointer-events:none;animation:story-leave 230ms cubic-bezier(.4,0,.8,.4) both}
   #story-reader.is-pulled{border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.35)}
 }
 @media (prefers-reduced-motion:reduce){
-  #country-view .cv-header,#country-view .cv-dots,#cv-panel-signals .cv-sig-tabs,#story-reader .story-reader-head,.photo img{transition:none}
+  #country-view .cv-header,#country-view .cv-dots,#country-view .cv-rail,#cv-panel-signals .cv-sig-tabs,#cv-panel-signals .cv-panel-head,#story-reader .story-reader-head,.photo img{transition:none}
   #story-reader.open{animation:none}
 }
 /* row-photos-v1: a country's stories with their own photos, as a newspaper sets them: the
@@ -2417,4 +2489,139 @@ a.ask-story{text-decoration:none}
   .cv-row-photo.is-portrait{width:104px;height:130px}
   .lang-rtl .cv-row-photo{margin:4px 22px 8px 0}
   .cv-news-row.has-photo .cv-news-summary{align-items:start}
+}
+
+/* Listen to the news (25 Dec 2026): the button closes the row the story count opens; the
+   story being read is marked in the list and named in a bar at the foot of the screen. */
+#cv-listen,#wire-listen{flex:none;margin:0 0 0 auto}
+#cv-listen{order:3}
+#cv-listen[hidden],#wire-listen[hidden],#cv-listen .asj-listen-note,#wire-listen .asj-listen-note,#cv-listen .asj-listen-stop,#wire-listen .asj-listen-stop{display:none!important}
+[dir=rtl] :is(#cv-listen,#wire-listen){margin:0 auto 0 0}
+#cv-panel-news .cv-news-tools{width:100%;flex-wrap:nowrap}
+#cv-panel-news #cv-story-meta{flex:1 1 auto;min-width:0;text-align:start}
+.wire-sumrow{display:flex;align-items:center;gap:12px;flex:none;padding-inline-end:22px;border-bottom:1px solid var(--rule)}
+#wire-view .wire-sumrow .wire-summary{flex:1 1 auto;min-width:0;border:0}
+:is(.cv-news-row,.wire-item,.wire-hero).is-read-aloud{background:rgba(76,175,80,.12)!important;box-shadow:0 0 0 8px rgba(76,175,80,.12)!important;border-radius:2px}
+.hear-bar{position:fixed;z-index:2400;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:2px;box-sizing:border-box;width:min(520px,calc(100vw - 24px));padding:6px;border:1px solid var(--rule);border-radius:16px;background:var(--surface);color:var(--text);box-shadow:0 14px 38px rgba(0,0,0,.28);animation:hear-in .22s ease-out}
+@keyframes hear-in{from{opacity:0;transform:translate(-50%,16px)}}
+.hear-bar button{flex:none;display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border:0;border-radius:12px;background:none;color:var(--text);cursor:pointer}
+.hear-bar button:hover{color:var(--front-green)}
+.hear-bar svg{width:22px;height:22px;fill:currentColor}
+.hear-bar .hear-stop svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.hear-bar .hear-play{border-radius:50%;background:var(--front-green);color:var(--bg,#fff)}
+.hear-bar .hear-play:hover{color:var(--bg,#fff);opacity:.9}
+.hear-bar .hear-now{flex:1;min-width:0;width:auto;flex-direction:column;align-items:flex-start;gap:2px;padding:0 10px;text-align:start}
+.hear-now small{font:500 13px/1.2 var(--sans);color:var(--text-muted);font-variant-numeric:tabular-nums}
+.hear-now span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/1.3 var(--sans);letter-spacing:0}
+.asj-hearing .ask-fab{display:none!important}
+@media (min-width:721px){#wire-listen button{min-height:36px;margin:5px 0}}
+@media (max-width:720px){.wire-sumrow{padding-inline-end:16px}}
+@media (prefers-reduced-motion:reduce){.hear-bar{animation:none}}
+@media print{.hear-bar{display:none}}
+
+/* laptop-v1 (25 Dec 2026, the owner's call): a laptop at 150% leaves the page about 1280 by
+   550, and the desktop pages were drawn for twice that. A country's name, its line of facts
+   and its flag share one row, and the figures under it are lower, so the first story, the
+   first figures or the whole map show without scrolling. */
+@media (min-width:721px){
+  .cv-body{padding-top:14px!important}
+  .cv-identity{padding-bottom:10px!important;gap:16px!important}
+  .cv-id-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px}
+  .cv-id-main .cv-name{order:-1;margin:0;font-size:clamp(32px,3vw,42px)!important}
+  .cv-id-main .cv-region{margin:0}
+  .cv-id-main .cv-id-meta{flex-wrap:wrap;white-space:normal;overflow:visible;row-gap:2px}
+  .cv-star{margin:0!important}
+  .cv-flag{width:63px!important}
+  .cv-almanac>*{padding-block:9px!important}
+  .cv-alm-val{font-size:18px!important}
+  .cv-dot{min-height:46px!important}
+  .cv-panel-head{padding:10px 0 6px!important}
+  .cv-carousel-track{will-change:auto}
+  /* Farmers, Investors, Diaspora stand at the end of the row News, Signals, Atlas. */
+  #cv-panel-signals .cv-panel-head{position:sticky;top:56px;z-index:21;height:46px;margin-top:-54px;padding:0!important;margin-bottom:8px;pointer-events:none;justify-content:flex-end;flex-wrap:nowrap}
+  #cv-panel-signals .cv-panel-head>*{pointer-events:auto}
+  #cv-panel-signals .cv-panel-head .cv-news-tools{flex:none;width:auto;margin-inline-start:auto}
+  #cv-panel-signals .cv-audience-tab{min-height:34px;height:34px}
+  #country-view.bars-away #cv-panel-signals .cv-panel-head{transform:translate3d(0,calc(-1px * var(--bars,110)),0);pointer-events:none}
+  /* Atlas: the tab and the country's name already say what the map is. */
+  #cv-panel-atlas .cv-panel-head{display:none!important}
+  #cv-panel-atlas .cv-map-wrap{position:relative}
+  #cv-panel-atlas .cv-map-toolbar{position:absolute;top:8px;left:8px;z-index:6;display:block;padding:0;border:0;background:none}
+  #cv-panel-atlas .cv-map-title,#cv-panel-atlas #cv-map-prev,#cv-panel-atlas #cv-map-next{display:none}
+  #cv-panel-atlas .cv-layer-menu summary{background:var(--surface);min-height:36px;box-sizing:border-box}
+  #cv-panel-atlas .cv-layer-menu-list{right:auto;left:0}
+  #cv-panel-atlas .cv-map-stage{flex:0 0 auto;height:var(--atlas-mobile-height,clamp(300px,60svh,820px))}
+  #cv-panel-atlas .cv-country-map{height:100%;min-height:0;aspect-ratio:auto}
+  body[data-panel="2"] .cv-body{padding-bottom:14px!important}
+}
+/* The lowest windows: a figure's name and its small print share a line. */
+@media (min-width:1000px) and (max-height:760px){
+  .cv-alm-cell{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:3px 8px!important;align-items:baseline}
+  .cv-alm-val{grid-column:1/-1;grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cv-alm-sub{grid-row:1;grid-column:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cv-almanac>*{padding-block:7px!important}
+  .cv-sig-next:not([hidden]){margin-top:12px;min-height:44px}
+}
+/* Signals on a computer: the tall sections use the width they have. */
+@media (min-width:900px){
+  #cv-panel-signals .cv-info-grid > .is-shown{padding-top:8px!important;padding-bottom:10px!important}
+  #cv-panel-signals .cv-glance:not(:empty){margin-top:10px}
+  #cv-panel-signals .cv-facts{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))!important}
+  #cv-panel-signals .cv-facts:has(>:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #cv-panel-signals .cv-food-list li{grid-template-columns:minmax(0,1fr) auto minmax(118px,auto);align-items:baseline}
+  #cv-panel-signals .cv-food-list .cv-food-change{grid-column:3}
+  #cv-panel-signals .cv-infra{display:block;columns:2;column-gap:36px}
+  #cv-panel-signals .cv-infra>.cv-fact-source{column-span:all}
+  #cv-panel-signals .cv-route-title{break-after:avoid}
+  #cv-panel-signals .cv-route-list li,#cv-panel-signals .cv-route-empty{break-inside:avoid}
+  #cv-panel-signals #cv-dia-fx{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:32px;align-items:start}
+  #cv-panel-signals #cv-dia-fx>#cv-dia-convert{grid-column:1;grid-row:1/3}
+  #cv-panel-signals #cv-dia-fx>:not(#cv-dia-convert){grid-column:2}
+  #cv-panel-signals #cv-dia-fx>.cv-dia-note:not(#cv-dia-convert){grid-column:1/-1;padding-top:6px;max-width:none}
+  #cv-panel-signals #cv-dia-convert .fxc{margin-top:4px}
+  #cv-panel-signals .cv-ag{gap:8px}
+  #cv-panel-signals .cv-ag>.cv-fact-source{order:2;margin-top:4px}
+  #cv-panel-signals .cv-ag>.cv-ag-line{margin-top:0}
+  #cv-panel-signals .cv-ag-line-key{flex:0 1 auto}
+  #cv-panel-signals .cv-gdp-chart{padding-block:8px 6px}
+  #cv-panel-signals .cv-gdp-chart svg{height:clamp(112px,23vh,230px)}
+  #cv-panel-signals .cv-dia-rate{padding:4px 0 12px}
+  #cv-panel-signals .cv-index-line .cv-index-asof{flex-basis:auto;width:auto}
+  #cv-panel-signals .cv-gdp-sparse{min-height:0!important;height:auto!important;padding:22px 16px!important}
+  #cv-panel-signals .cv-heat-grid{aspect-ratio:auto;flex:none;height:clamp(200px,calc(100svh - 372px),440px)}
+  #cv-panel-signals .cv-dia-rate-val{font-size:32px!important;margin-top:6px;overflow-wrap:anywhere}
+  #cv-panel-signals #cv-dia-trend{flex-wrap:wrap;padding:12px 0;border-inline:0;border-top:0;border-radius:0;background:none;margin:0}
+}
+/* The Wire on a computer: one row of pickers, count and Listen, where there were two. */
+@media (min-width:1000px){
+  #wire-view.open{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr)}
+  #wire-view>*{grid-column:1/-1}
+  #wire-view .wire-head{grid-row:1;padding-block:7px}
+  #wire-view .wire-controls{grid-row:2;grid-column:1;flex-wrap:nowrap;padding-block:7px;padding-inline-end:0;border-bottom:1px solid var(--rule)}
+  #wire-view .wire-sumrow{grid-row:2;grid-column:2;align-self:stretch;padding-inline-end:var(--wire-gutter,22px)}
+  #wire-view .wire-sumrow .wire-summary{padding-block:0;padding-inline:18px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wire-view .wire-result-count{grid-row:3}
+  #wire-view .wire-compare-body{grid-row:4}
+  #wire-view .wire-results{grid-row:5}
+  #wire-view .wire-more{margin-inline-start:0}
+  #wire-view .wire-actions{right:auto;inset-inline-end:auto;inset-inline-start:0}
+  #wire-view .wire-hero{padding-block:16px 16px}
+}
+/* Stories on a computer: headline sizes that leave room for the story. */
+@media (min-width:900px){
+  .story-reader-inner{padding-top:14px}
+  .story-reader-inner h2#story-reader-title,.story-reader-peek .story-reader-inner h2{margin:8px 0 10px;font-size:clamp(30px,2.9vw,38px)}
+  .story-reader-dek{font-size:18px;margin-bottom:12px}
+  .cv-news-row{padding:14px 0!important}
+  .cv-brief-title{font-size:19px!important;line-height:1.3!important}
+  .cv-brief-dek{font-size:15px!important;line-height:1.5!important}
+}
+/* The same sections in a short laptop window (about 1280 by 550 at 100% zoom). */
+@media (min-width:900px) and (max-height:700px){
+  #cv-panel-signals .cv-route-list li{padding:4px 0}
+  #cv-panel-signals .cv-route-title{margin-bottom:2px}
+  #cv-panel-signals .cv-info-grid > .is-shown{padding-top:4px!important;padding-bottom:6px!important}
+  #cv-panel-signals .cv-fact-source{margin-top:6px;padding-top:0}
+  #cv-panel-signals #cv-dia-trend{padding:6px 0 4px;gap:4px 14px}
+  #cv-panel-signals .cv-dia-rate{padding-bottom:4px}
 }

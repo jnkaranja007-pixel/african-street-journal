@@ -43,7 +43,7 @@
   // whose cells change with the audience. Real data only; a missing fact is skipped.
   function shownKeys() {
     return Array.prototype.map.call(document.querySelectorAll('#country-view .cv-alm-key'), function (k) {
-      return k.getClientRects().length ? k.textContent.trim().toLowerCase() : '';
+      return k.getClientRects().length ? ((window.ASJ_ENGLISH && window.ASJ_ENGLISH(k)) || k.textContent).trim().toLowerCase() : '';
     }).join(' | ');
   }
   function fxFact(cc, info) {

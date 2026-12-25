@@ -458,12 +458,11 @@
     '.asj-listen .asj-listen-play svg{color:var(--k-hi)}',
     '.asj-listen .asj-listen-stop{padding:0 14px 0 12px}',
     '.asj-listen button small{font:500 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--k-muted);margin-left:2px}',
-    '.asj-listen-note{font:400 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--k-muted)}',
-    // Story pages: Listen sits on the topic row, and a phone's first screen keeps the
-    // headline, the summary and the opening sentence (the head was ~460px before).
-    '.story-head .meta.asj-meta-listen{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}',
-    '.story-head .meta.asj-meta-listen .asj-listen{margin:0}',
-    '@media (max-width:560px){.asj-story-page .wrap{padding-top:22px!important}.asj-story-page .masthead{padding-bottom:14px!important}.story-head h1{margin-top:8px!important}.story-head .dek{margin-bottom:10px!important}.story-head .byline{margin-bottom:0!important}body .story-head{padding-bottom:14px!important;margin-bottom:16px!important}}',
+    '.asj-listen-note:empty{display:none}.asj-listen-note{font:400 14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--k-muted)}',
+    // Story pages: Listen, Save and the text size share one row under the byline
+    // (reader-tools.js adds the last two), and a phone's first screen keeps the headline,
+    // the summary and the opening sentence (the head was ~460px before).
+    '.asj-toolrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 2px}.asj-toolrow .asj-listen{margin:0}',
     '@media (max-width:520px){.asj-kit-visual{gap:12px;padding:10px;align-items:flex-start}.asj-kit-map{flex-basis:112px}.asj-kit-map svg{width:112px;height:112px}.asj-kit-signal b,.asj-kit-where b{font-size:22px}}'
   ].join('\n');
   function ensureCss() {
@@ -600,6 +599,11 @@
       '<button type="button" class="asj-listen-play" aria-label="Listen to this story">' + LISTEN_ICONS.play + '<span>Listen</span></button>' +
       '<button type="button" class="asj-listen-stop" hidden>' + LISTEN_ICONS.stop + '<span>Stop</span></button>' +
       '<span class="asj-listen-note" aria-live="polite"></span>';
+    // opts.label: what the button reads ("Listen to these stories"). opts.onPart(i): told
+    // which text is being read, -1 when it stops.
+    var says = opts.label || 'Listen to this story', onPart = typeof opts.onPart === 'function' ? opts.onPart : null, partOf = [], shownPart = -1;
+    function part(i) { if (onPart && i !== shownPart) { shownPart = i; try { onPart(i); } catch (e) {} } }
+    host.querySelector('.asj-listen-play').setAttribute('aria-label', says);
     var play = host.querySelector('.asj-listen-play'), stopBtn = host.querySelector('.asj-listen-stop'), note = host.querySelector('.asj-listen-note');
     var synth = hasSpeech ? window.speechSynthesis : null, state = 'idle', queue = [], at = 0, run = 0;
     // mode: 'speech' (the device voice) or 'audio' (the recorded voice, once found).
@@ -608,9 +612,11 @@
       var label = state === 'playing' ? 'Pause' : state === 'paused' ? 'Resume' : 'Listen';
       var len = mode === 'audio' && state === 'idle' && clipLen ? ' <small>' + clockLabel(clipLen) + '</small>' : '';
       play.innerHTML = (state === 'playing' ? LISTEN_ICONS.pause : LISTEN_ICONS.play) + '<span>' + label + len + '</span>';
-      play.setAttribute('aria-label', state === 'playing' ? 'Pause reading' : state === 'paused' ? 'Resume reading' : 'Listen to this story' + (len ? ', ' + clockLabel(clipLen) : ''));
+      play.setAttribute('aria-label', state === 'playing' ? 'Pause reading' : state === 'paused' ? 'Resume reading' : says + (len ? ', ' + clockLabel(clipLen) : ''));
       stopBtn.hidden = state === 'idle';
       note.textContent = state === 'idle' ? '' : state === 'paused' ? 'Paused' : 'Reading aloud';
+      if (state === 'idle') part(-1);
+      if (typeof opts.onState === 'function') { try { opts.onState(state); } catch (e) {} }
     }
     function mediaSession() {
       try {
@@ -641,6 +647,7 @@
     function speakNext(myRun) {
       if (myRun !== run || state === 'idle') return;
       if (at >= queue.length) { state = 'idle'; paint(); return; }
+      part(partOf[at]);
       var u = new window.SpeechSynthesisUtterance(queue[at]);
       var voice = pickVoice(lang);
       if (voice) { u.voice = voice; u.lang = voice.lang; }
@@ -666,8 +673,8 @@
         return;
       }
       if (!synth) return;
-      queue = [];
-      (getParts() || []).forEach(function (t) {
+      queue = []; partOf = [];
+      (getParts() || []).forEach(function (t, n) {
         t = String(t || '').replace(/\s+/g, ' ').trim();
         if (!t) return;
         // Long paragraphs in sentence-sized pieces, under ~220 characters each.
@@ -677,6 +684,7 @@
           buf += p;
         });
         if (buf.trim()) queue.push(buf.trim());
+        while (partOf.length < queue.length) partOf.push(n);
       });
       if (!queue.length) return;
       if (listenCurrent && listenCurrent !== api) listenCurrent.stop();
@@ -707,7 +715,20 @@
       }
     });
     stopBtn.addEventListener('click', stop);
-    var api = { host: host, stop: stop };
+    // toggle: play, pause or carry on. skip(n): go straight to the n-th text, or stop when
+    // there is none (the player bar of a list of stories, app.js mountHearList).
+    function skip(n) {
+      if (state === 'idle' || !synth) return;
+      var to = -1;
+      for (var i = 0; i < partOf.length; i++) if (partOf[i] >= n) { to = i; break; }
+      if (to < 0) { stop(); return; }
+      at = to; state = 'playing';
+      var r = ++run;
+      try { synth.cancel(); } catch (e) {}
+      paint(); part(partOf[at]);
+      setTimeout(function () { speakNext(r); }, 60);
+    }
+    var api = { host: host, stop: stop, toggle: function () { play.click(); }, skip: skip };
     paint();
     if (audioKey) {
       loadAudioIndex().then(function (idx) {
@@ -894,12 +915,15 @@
           first.parentNode.replaceChild(frag, first);
         }
       }
-      // Listen, on the topic row (under the byline when a page has no topic row).
+      // Listen, first in the row of tools under the byline.
       var listen = document.createElement('div');
       document.documentElement.classList.add('asj-story-page');
-      var metaRow = head.querySelector('.meta');
-      if (metaRow) { metaRow.classList.add('asj-meta-listen'); metaRow.appendChild(listen); }
-      else if (byline) byline.parentNode.insertBefore(listen, byline.nextSibling); else head.appendChild(listen);
+      var row = head.querySelector('.asj-toolrow');
+      if (!row) {
+        row = document.createElement('div'); row.className = 'asj-toolrow';
+        if (byline) byline.parentNode.insertBefore(row, byline.nextSibling); else head.appendChild(row);
+      }
+      row.insertBefore(listen, row.firstChild);
       var pathKey = (location.pathname.match(/^\/([a-z]{2})\/([a-z0-9-]+)\/?$/) || []).slice(1).join('/');
       mountListen(listen, function () { return [headline, dek].concat(paragraphs); }, { audioKey: pathKey, lang: String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase() });
     }

@@ -168,7 +168,7 @@
       var moved = rows.filter(function (x) { return x.m.day != null && isFinite(x.m.day) && Math.abs(x.m.day) >= 0.005 && x.r.date; });
       var newest = moved.map(function (x) { return String(x.r.date).slice(0, 10); }).sort().pop();
       var live = moved.filter(function (x) { return ageDays(x.r.date) - ageDays(newest) < 1.5; });
-      if (live.length < 3) return;
+      if (live.length < 3) { box.classList.add('is-off'); return; }
       var up = live.filter(function (x) { return x.m.day > 0; }).sort(function (a, b) { return b.m.day - a.m.day; }).slice(0, 3);
       var down = live.filter(function (x) { return x.m.day < 0; }).sort(function (a, b) { return a.m.day - b.m.day; }).slice(0, 3);
       function li(x) {
@@ -260,6 +260,7 @@
       if (fresh) build(h, null);
       liveRates().then(function (live) {
         if (live) converter(live.rates);
+        if (!cv) document.getElementById('convert').classList.add('is-off');
         if (fresh) return;
         if (!live && !h) { table.querySelector('tbody').innerHTML = '<tr><td colspan="3" class="mk-loading">Exchange rates are unavailable right now. Please try again shortly.</td></tr>'; return; }
         build(live ? null : h, live);

@@ -15,6 +15,7 @@ on:
       - 'manifest.json'
       - 'feed.xsl'
       - 'markets/**'
+      - 'guess/**'
       - 'data/**'
       - 'tools/stress/**'
   pull_request:
@@ -27,6 +28,7 @@ on:
       - 'manifest.json'
       - 'feed.xsl'
       - 'markets/**'
+      - 'guess/**'
       - 'data/**'
       - 'tools/stress/**'
   workflow_dispatch: {}
@@ -46,7 +48,7 @@ jobs:
         run: |
           # Every script a page loads, not only app.js: a slip in sw.js or info-panel.js
           # breaks the site just the same.
-          foreach ($f in @(Get-ChildItem -File -Filter '*.js') + @(Get-ChildItem markets -File -Filter '*.js')) {
+          foreach ($f in @(Get-ChildItem -File -Filter '*.js') + @(Get-ChildItem markets, guess -File -Filter '*.js')) {
             node --check $f.FullName; if ($LASTEXITCODE) { exit $LASTEXITCODE }
             Write-Host "OK   $($f.Name)"
           }
@@ -92,6 +94,7 @@ jobs:
           ./scripts/test-fx-history.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-story-photos.ps1;     if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-lang-script.ps1;      if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-lang-words.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-translate.ps1;        if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-publication-gate.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # Built pages belong to the desk and are checked as it builds them.

@@ -76,3 +76,23 @@
 .mk-period button[aria-pressed="true"]{background:var(--c-1d3a24);color:var(--c-f3efe8)}
 .mk-period button:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:-2px}
 @media (max-width:560px){.mk-movers{grid-template-columns:minmax(0,1fr);gap:2px 14px;padding:12px 12px}.mk-movers>div,.mk-movers>section{min-width:0}.mk-movers li{padding:5px 0}.mk-mover-name{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+/* laptop-v1 (25 Dec 2026): on a computer the converter stands beside the biggest movers' width, and sections sit closer. */
+@media (min-width:900px){
+.markets-page h1{margin-bottom:4px}
+.mk-intro{margin:0 0 4px;max-width:none}
+.mk-section{margin-top:22px}
+#convert{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);grid-template-rows:auto 1fr;column-gap:32px;align-items:start}
+#convert>h2,#convert>.mk-note{grid-column:1}
+#convert>#mk-convert{grid-column:2;grid-row:1/3}
+#convert .fxc{margin-top:0!important}
+}
+/* The converter and the movers are drawn by markets.js. Their place is kept from the first
+   moment, so the tables under them do not jump (is-off: there is nothing to show). */
+@media (scripting:enabled){
+#convert[hidden]:not(.is-off),#mk-movers[hidden]:not(.is-off){display:block!important;visibility:hidden}
+#mk-convert:empty{min-height:185px}
+#mk-movers:empty{min-height:219px;box-sizing:border-box}
+}
+@media (scripting:enabled) and (max-width:640px){#mk-movers:empty{min-height:342px}}
+@media (scripting:enabled) and (max-width:374px){#mk-convert:empty{min-height:206px}}
+@media (scripting:enabled) and (min-width:900px){#convert[hidden]:not(.is-off){display:grid!important}}

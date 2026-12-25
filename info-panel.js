@@ -18,15 +18,22 @@
     '@media (prefers-reduced-motion:reduce){.ip-back,.ip{transition:none}}';
   var MENU_CSS = ".asj-info{position:relative;display:inline-block;text-transform:uppercase}.asj-info>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:max(12px,1em);min-height:32px;color:var(--c-8f8a83,var(--text-dim,#8f8a83));padding:4px 0;white-space:nowrap;-webkit-user-select:none;user-select:none}.asj-info>summary::-webkit-details-marker{display:none}.asj-info>summary::marker{content:''}.asj-info>summary::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .18s}.asj-info[open]>summary::after{transform:translateY(1px) rotate(225deg)}.asj-info>summary:hover,.asj-info>summary:focus-visible,.asj-info[open]>summary{color:var(--c-66bb6a,var(--green-bright,#66bb6a));outline:none}.asj-info>summary:focus-visible{outline:2px solid var(--c-66bb6a,var(--green-bright,#66bb6a));outline-offset:3px}.asj-info-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:2000;min-width:180px;max-width:calc(100vw - 24px);display:flex;flex-direction:column;background:var(--c-161616,var(--surface,#161616));border:1px solid var(--c-2c2c2c,var(--rule,#2c2c2c));border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.55);padding:6px 0;text-align:left}.asj-info-menu a,.asj-info-menu a:visited{display:block;padding:14px 16px;color:var(--c-cfcbc6,var(--text-muted,#cfcbc6));text-decoration:none;border:0;font:700 12px/1.2 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}.asj-info-menu a:hover,.asj-info-menu a:focus-visible{background:var(--c-1f241f,var(--surface-raised,#1f241f));color:var(--c-66bb6a,var(--green-bright,#66bb6a));outline:none}.asj-info--right{margin-left:auto;padding-left:10px}.asj-info--right .asj-info-menu{left:auto;right:0}";
   if (!document.getElementById('asj-info-style')) { var ms = document.createElement('style'); ms.id = 'asj-info-style'; ms.textContent = MENU_CSS; (document.head || document.documentElement).appendChild(ms); }
-  var cache = {}, back = null, lastFocus = null, openSlug = '';
+  var cache = {}, home = {}, back = null, lastFocus = null, openSlug = '';
 
   function load(slug) {
     if (cache[slug]) return Promise.resolve(cache[slug]);
-    return fetch('/' + slug + '/', { credentials: 'same-origin' }).then(function (r) {
-      if (!r.ok) throw new Error(r.status); return r.text();
-    }).then(function (html) {
+    // About is written in every language (24 Dec 2026); the others are in English only.
+    var L = window.ASJ_LANG, own = slug === 'about' && L && L.path && L.code !== 'en' ? '/' + L.path + '/about/' : '';
+    var get = function (url) {
+      return fetch(url, { credentials: 'same-origin' }).then(function (r) {
+        if (!r.ok) throw new Error(r.status); return r.text();
+      });
+    };
+    return (own ? get(own).catch(function () { own = ''; return get('/' + slug + '/'); }) : get('/' + slug + '/')).then(function (html) {
       var doc = new DOMParser().parseFromString(html, 'text/html');
-      var wrap = doc.querySelector('.wrap') || doc.body;
+      var h1 = doc.querySelector('h1'), title = document.getElementById('ip-title');
+      if (own && h1 && title && openSlug === slug) title.textContent = h1.textContent;
+      var wrap = own && h1 ? h1.parentNode : doc.querySelector('.wrap') || doc.body;
       var out = document.createElement('div');
       var started = false;
       Array.prototype.forEach.call(wrap.children, function (el) {
@@ -36,6 +43,7 @@
         if (c.tagName === 'H2') { var h = document.createElement('h3'); h.innerHTML = c.innerHTML; c = h; }
         out.appendChild(c);
       });
+      if (own) home[slug] = own;
       return (cache[slug] = out.innerHTML);
     });
   }
@@ -82,7 +90,7 @@
     if (push) history.pushState({ ip: slug }, '', '#' + slug);
     load(slug).then(function (html) {
       if (back !== b) return;
-      b.querySelector('.ip-body').innerHTML = html + '<a class="ip-full" href="/' + slug + '/">Open as a page &rarr;</a>';
+      b.querySelector('.ip-body').innerHTML = html + '<a class="ip-full" href="' + (home[slug] || '/' + slug + '/') + '"><span>Open as a page</span> &rarr;</a>';
     }).catch(function () { location.href = '/' + slug + '/'; });
   }
 
@@ -91,9 +99,14 @@
   }
   document.addEventListener('click', function (e) {
     // A tap on a menu's own button is left to the browser, which opens or closes it;
-    // closing it here as well made the browser open it again (Dec 2026).
+    // closing it here as well made the browser open it again (Dec 2026). Heard on the way
+    // down (capture), so no button can keep a tap from closing an open menu.
     var own = e.target.closest && e.target.closest('details.asj-info > summary, details.asj-lang > summary');
-    closeMenus(own ? own.parentNode : null);
+    var inside = e.target.closest && e.target.closest('.asj-info-menu, .asj-lang-menu');
+    if (!inside) closeMenus(own ? own.parentNode : null);
+  }, true);
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.asj-info-menu, .asj-lang-menu')) closeMenus(null);
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || a.closest('.ip')) return;
@@ -433,14 +446,14 @@
   ];
   var WORDS = {
     en: { languages: 'Languages' },
-    fr: { languages: 'Langues', 'Report a problem': 'Signaler un probl\u00e8me', 'Dark theme': 'Th\u00e8me sombre', 'Light theme': 'Th\u00e8me clair', 'Follow': 'Suivre' },
-    pt: { languages: 'L\u00ednguas', 'Report a problem': 'Reportar um problema', 'Dark theme': 'Tema escuro', 'Light theme': 'Tema claro', 'Follow': 'Seguir' },
-    sw: { languages: 'Lugha', 'Report a problem': 'Ripoti tatizo', 'Dark theme': 'Mandhari meusi', 'Light theme': 'Mandhari meupe', 'Follow': 'Tufuate' },
-    ar: { languages: '\u0627\u0644\u0644\u063a\u0627\u062a', 'Report a problem': '\u0627\u0644\u0625\u0628\u0644\u0627\u063a \u0639\u0646 \u0645\u0634\u0643\u0644\u0629', 'Dark theme': '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062f\u0627\u0643\u0646', 'Light theme': '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0641\u0627\u062a\u062d', 'Follow': '\u062a\u0627\u0628\u0639\u0646\u0627' },
-    am: { languages: '\u124b\u1295\u124b\u12ce\u127d', 'Report a problem': '\u127d\u130d\u122d \u122a\u1356\u122d\u1275 \u12eb\u12f5\u122d\u1309', 'Dark theme': '\u1328\u1208\u121b \u1308\u133d\u1273', 'Light theme': '\u1265\u1229\u1205 \u1308\u133d\u1273', 'Follow': '\u12ed\u12a8\u1270\u1209\u1295' },
-    ha: { languages: 'Harsuna', 'Report a problem': 'Bayar da rahoton matsala', 'Dark theme': 'Jigo mai duhu', 'Light theme': 'Jigo mai haske', 'Follow': 'Bi mu' },
-    so: { languages: 'Luqadaha', 'Report a problem': 'Soo sheeg dhibaato', 'Dark theme': 'Muuqaal madow', 'Light theme': 'Muuqaal iftiin', 'Follow': 'Na raac' },
-    zu: { languages: 'Izilimi', 'Report a problem': 'Bika inkinga', 'Dark theme': 'Itimu emnyama', 'Light theme': 'Itimu ekhanyayo', 'Follow': 'Silandele' }
+    fr: { languages: 'Langues', 'Report a problem': 'Signaler un probl\u00e8me', 'Dark theme': 'Th\u00e8me sombre', 'Light theme': 'Th\u00e8me clair', 'Follow': 'Suivre', 'Saved stories': 'Articles enregistr\u00e9s', 'Guess the country': 'Devinez le pays', 'Find a country': 'Trouver un pays' },
+    pt: { languages: 'L\u00ednguas', 'Report a problem': 'Reportar um problema', 'Dark theme': 'Tema escuro', 'Light theme': 'Tema claro', 'Follow': 'Seguir', 'Saved stories': 'Not\u00edcias guardadas', 'Guess the country': 'Adivinhe o pa\u00eds', 'Find a country': 'Encontrar um pa\u00eds' },
+    sw: { languages: 'Lugha', 'Report a problem': 'Ripoti tatizo', 'Dark theme': 'Mandhari meusi', 'Light theme': 'Mandhari meupe', 'Follow': 'Tufuate', 'Saved stories': 'Habari ulizohifadhi', 'Guess the country': 'Bashiri nchi', 'Find a country': 'Tafuta nchi' },
+    ar: { languages: '\u0627\u0644\u0644\u063a\u0627\u062a', 'Report a problem': '\u0627\u0644\u0625\u0628\u0644\u0627\u063a \u0639\u0646 \u0645\u0634\u0643\u0644\u0629', 'Dark theme': '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062f\u0627\u0643\u0646', 'Light theme': '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0641\u0627\u062a\u062d', 'Follow': '\u062a\u0627\u0628\u0639\u0646\u0627', 'Saved stories': '\u0627\u0644\u0623\u062e\u0628\u0627\u0631 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629', 'Guess the country': '\u062e\u0645\u0651\u0646 \u0627\u0644\u0628\u0644\u062f', 'Find a country': '\u0627\u0628\u062d\u062b \u0639\u0646 \u0628\u0644\u062f' },
+    am: { languages: '\u124b\u1295\u124b\u12ce\u127d', 'Report a problem': '\u127d\u130d\u122d \u122a\u1356\u122d\u1275 \u12eb\u12f5\u122d\u1309', 'Dark theme': '\u1328\u1208\u121b \u1308\u133d\u1273', 'Light theme': '\u1265\u1229\u1205 \u1308\u133d\u1273', 'Follow': '\u12ed\u12a8\u1270\u1209\u1295', 'Saved stories': '\u12e8\u1270\u1240\u1218\u1321 \u12dc\u1293\u12ce\u127d', 'Guess the country': '\u12a0\u1308\u1229\u1295 \u12ed\u1308\u121d\u1271', 'Find a country': '\u1200\u1308\u122d \u1348\u120d\u130d' },
+    ha: { languages: 'Harsuna', 'Report a problem': 'Bayar da rahoton matsala', 'Dark theme': 'Jigo mai duhu', 'Light theme': 'Jigo mai haske', 'Follow': 'Bi mu', 'Saved stories': 'Labaran da aka ajiye', 'Guess the country': 'Gane \u0199asar', 'Find a country': 'Nemo \u0199asa' },
+    so: { languages: 'Luqadaha', 'Report a problem': 'Soo sheeg dhibaato', 'Dark theme': 'Muuqaal madow', 'Light theme': 'Muuqaal iftiin', 'Follow': 'Na raac', 'Saved stories': 'Wararka la kaydiyey', 'Guess the country': 'Qiyaas dalka', 'Find a country': 'Raadi dal' },
+    zu: { languages: 'Izilimi', 'Report a problem': 'Bika inkinga', 'Dark theme': 'Itimu emnyama', 'Light theme': 'Itimu ekhanyayo', 'Follow': 'Silandele', 'Saved stories': 'Izindaba ezilondoloziwe', 'Guess the country': 'Qagela izwe', 'Find a country': 'Thola izwe' }
   };
   var W = WORDS[lang] || WORDS.en;
   var codes = EDITIONS.map(function (e) { return e.code; });
@@ -483,6 +496,20 @@
   function target(e) {
     if (e.code === 'en') return twin('en') || path;
     return twin(e.code) || (country && (!e.regional || e.countries.indexOf(country) >= 0) ? '/' + e.path + '/' + country + '/' : '/' + e.path + '/');
+  }
+  // Two things to do, in every page's Menu: the stories kept on this device
+  // (reader-tools.js) and the day's map game (/guess/). In another language the list opens
+  // in that language's front page.
+  function extras() {
+    Array.prototype.forEach.call(document.querySelectorAll('.asj-info-menu'), function (menu) {
+      if (menu.querySelector('[data-saved]')) return;
+      var before = menu.querySelector(':scope > a[href$="/countries/"]') || menu.querySelectorAll(':scope > .asj-menu-h')[1] || menu.firstChild;
+      [['Saved stories', (HOME ? '' : lang === 'en' ? '/' : '/?lang=' + lang) + '#saved', 'data-saved'], ['Guess the country', '/guess/' + (lang === 'en' ? '' : '?lang=' + lang), 'data-guess'], ['Find a country', (HOME ? '' : lang === 'en' ? '/' : '/?lang=' + lang) + '#find', 'data-find']].forEach(function (x) {
+        var a = document.createElement('a');
+        a.textContent = x[0]; a.href = x[1]; a.setAttribute(x[2], '');
+        menu.insertBefore(a, before);
+      });
+    });
   }
   function relabel() {
     if (lang === 'en') return;
@@ -630,6 +657,7 @@
   function start() {
     style();
     langButton();
+    extras();
     relabel();
     if (lang !== 'en') document.addEventListener('click', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('.asj-theme')) setTimeout(relabel, 0); });
     offerTranslations();
@@ -678,4 +706,35 @@
     if (!ev.data || ev.data.type !== 'asj-newer') return;
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pill); else pill();
   });
+}());
+
+/* The bar over every page (25 Dec 2026, the owner's call): it steps aside while reading down
+   and comes back on the way up, as in the country pages (app.js, barsStepAside). A mouse at
+   the top of the window, an open menu or the keyboard bring it back or keep it. */
+(function () {
+  'use strict';
+  var bar = document.querySelector('.wrap > .masthead');
+  if (!bar) return;
+  var root = document.documentElement, last = window.pageYOffset, run = 0, away = false;
+  function set(on) {
+    if (on && (bar.querySelector('details[open]') || bar.querySelector(':focus-visible'))) on = false;
+    if (on === away) return;
+    away = on;
+    root.classList.toggle('bar-away', on);
+    root.style.setProperty('--bar', (on ? 0 : bar.offsetHeight) + 'px');
+  }
+  root.style.setProperty('--bar', bar.offsetHeight + 'px');
+  window.addEventListener('scroll', function () {
+    var y = window.pageYOffset, by = y - last, end = root.scrollHeight - window.innerHeight;
+    last = y;
+    if (!by) return;
+    run = (run > 0) === (by > 0) ? run + by : by;
+    if (y <= bar.offsetHeight) set(false);
+    else if (run > 28 && y < end) set(true);
+    else if (run < -14 && y < end - 60) set(false);
+  }, { passive: true });
+  document.addEventListener('pointermove', function (ev) {
+    if (ev.pointerType === 'mouse' && ev.clientY < 40) { run = 0; set(false); }
+  }, { passive: true });
+  bar.addEventListener('focusin', function () { set(false); });
 }());

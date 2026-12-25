@@ -27,11 +27,13 @@ connection sees headlines before any script arrives; app.js repaints them in pla
 name scales with the screen's height, so a 768px screen shows more of the map.
 
 The continent is big and the six top stories slide in one card under it, on every screen
-(24 Dec 2026, the owner's layout). From 1080px the card also has the standfirst and two
-arrows, the map is never under 520px, and the page scrolls: its end shows the continent,
-the card and the country strip together. Never put the stories beside the map: locked to
-one screen, that left it about 245px tall in a laptop window at 150%. Nothing may
-sit on the map: its key ends in the open sea west of Namibia at every size.
+(24 Dec 2026, the owner's layout). The page is one screen on every device, with nothing to
+scroll to (25 Dec 2026, the owner's call: on a computer it used to scroll). The continent
+takes all the height that the name, the card and the country strip leave; to give it more,
+a short window puts the name in the top bar, the date and the count beside the map, and the
+card on one row. Never put the stories beside the map: that left it about 245px tall in a
+laptop window at 150%, and it is about 375px now. Nothing may sit on the map: its key ends
+in the open sea west of Namibia at every size.
 
 These positions and sizes are locked: they change only when the owner asks. Features and
 fixes that leave them in place are welcome (`CLAUDE.md`, `scripts/test-front-lock.ps1`).
@@ -147,6 +149,34 @@ each language links to this page's translation when there is one. Do not add lan
 to the menu or the footer again; the owner asked for a single place (Dec 2026). A
 story's own "Soma kwa Kiswahili" line under its opening is an offer of that story, not a
 second switcher, and stays.
+
+## Tools under a story (25 Dec 2026)
+
+One row under the byline, the same in the app and on a story's own page: Listen, Save, text
+size. The first two are words, not icons alone; the size control shows three dots, one filled
+per step, and starts at normal. The site never enlarges text by itself: the owner asked for
+that, and this control belongs to the reader. The row must leave the opening sentence on a
+phone's first screen.
+
+- **Save** keeps the whole story and its photo on the device. The list is a sheet from the
+  bottom on a phone and a box in the middle on a computer.
+- **Listen** on a list of stories opens a bar at the foot of the screen: pause, the story being
+  read (tap to open it), next, stop. The story is tinted in the list. The page never scrolls by
+  itself while it reads.
+- **Menus:** one open at a time, whichever way they are opened, and Escape closes the top one.
+
+## Find a country (25 Dec 2026)
+
+The count at the top of a country page (15/55, with a magnifying glass) opens the list of
+countries by name; so does the Menu. Full screen on a phone, so the keyboard never covers the
+answers. The phone's Back closes it, and after a choice goes back to the country before.
+
+## Guess the country (25 Dec 2026)
+
+`/guess/` is a page of the paper, not a game with its own look: same masthead, same green as
+the map, the country's outline as the picture. Each guess is a bar that fills as it gets
+closer. It ends on the country's own headlines, which is the point of it. On a phone the
+names open above the box, because the keyboard covers what is below.
 
 ## Share cards
 

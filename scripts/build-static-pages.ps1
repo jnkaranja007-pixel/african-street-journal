@@ -38,6 +38,7 @@ $root = Split-Path $PSScriptRoot -Parent
 # show French, Portuguese, Swahili or Arabic readers that page. The same list makes the
 # one language button in every masthead (lang-menu.ps1).
 . (Join-Path $PSScriptRoot 'lang-menu.ps1')     # Get-LangEditionList, Get-LangMenu
+. (Join-Path $PSScriptRoot 'about-page.ps1')    # Read-AboutWords, Get-AboutBody
 $langEditions = Get-LangEditionList $root
 function Get-LangAlternates([string]$Canonical) {
   $path = $Canonical.Substring($BaseUrl.Length).Trim('/')
@@ -230,6 +231,8 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .story-head .dek{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:19px;line-height:1.5;color:var(--c-d6d2cc)}
 .story p{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:18px;line-height:1.65;color:var(--c-dcd8d2);letter-spacing:.01em;word-spacing:.06em;max-width:65ch;margin:0 0 1.1em}
 .byline{font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:var(--c-b4aea6)}
+/* Listen, Save and text size (story-kit.js, reader-tools.js) arrive after the page: their row keeps its place, so nothing below moves. */
+.asj-toolrow{min-height:44px;margin:12px 0 2px}@media (scripting:none){.asj-toolrow{display:none}}
 .share a,.share button{min-height:44px;font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;border-radius:8px}
 .section-label{font:700 15px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;color:var(--c-cfcac3)}
 .related li a{font:600 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;padding:14px 0}
@@ -362,6 +365,13 @@ footer.site-foot{margin-top:44px;padding-top:24px;border-top:2px solid var(--c-2
 @media (max-width:520px){.masthead>a:first-child{flex-shrink:0!important;overflow:visible!important}.masthead>span[aria-hidden],.masthead>a:not(:first-child){display:none!important}}
 /* 24 Dec 2026: the top bar. Computers list the sections (Markets, Week ahead, Countries), then About; phones have one Menu button with all of them. Beside it, the one place to change language, by its own name ("English"), with no globe (scripts/lang-menu.ps1). Every item is centred on one line and 44px tall. On a phone both panels open across the page. */
 .masthead{position:relative;align-items:center;gap:0 14px;padding-bottom:12px}
+/* 25 Dec 2026: the bar stays at the top of the screen, steps aside while reading down and comes back on the way up (info-panel.js). */
+html{scroll-padding-top:72px}
+.masthead{position:sticky;top:0;z-index:60;padding-top:6px;padding-bottom:6px;background:var(--c-131313);transition:transform .26s cubic-bezier(.2,.7,.2,1)}
+html.bar-away .masthead{transform:translate3d(0,-102%,0)}
+.wa-bar{top:var(--bar,57px)!important;transition:top .26s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){.masthead,.wa-bar{transition:none}}
+@media print{.masthead{position:static}}
 .masthead>a.brand-lockup{flex-shrink:0;overflow:visible}
 .asj-bar{display:none;margin-left:auto;align-items:center;gap:0 16px}
 .masthead .asj-bar a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-8f8a83);font:500 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none}
@@ -394,9 +404,24 @@ html[dir=rtl] .masthead .asj-info--right{margin-left:0;margin-right:auto;padding
 /* 7 Dec 2026: on a phone the masthead's crumb ("/ Gambia") is hidden, so a reader arriving from WhatsApp could not see which country a story is from. The kicker names it there: "Gambia . Politics". */
 .story-head .meta .meta-cc{display:none}
 @media (max-width:520px){.story-head .meta a.meta-cc{display:inline-flex}.story-head .meta span.meta-cc{display:inline;white-space:pre}}
+/* What scripts add to a page has its place kept, so nothing moves while a page loads: the
+   Listen, Save and text size row, and these phone sizes, which story-kit.js used to add late. */
+@media (max-width:560px){.story-head h1{margin-top:8px!important}.story-head .dek{margin-bottom:10px!important}.story-head .byline{margin-bottom:0!important}body .story-head{padding-bottom:14px!important;margin-bottom:16px!important}}
+@media (scripting:enabled){article.story .story-head:not(:has(.asj-toolrow))::after{content:"";display:block;height:58px}}
+/* laptop-v1 (25 Dec 2026, the owner's call): on a computer the name of the page is no bigger than it needs to be, so the page itself starts high in a laptop's window; lists of short lines run in two columns. */
+@media (min-width:641px){
+.wrap{padding-top:2px}
+h1{font-size:clamp(30px,3.1vw,40px);line-height:1.08;margin:20px 0 8px}
+.story-head h1{font-size:clamp(30px,2.9vw,38px)!important;margin:6px 0 10px}
+.cc-head h1{font-size:clamp(32px,3vw,40px)}
+}
+@media (min-width:900px){
+.country-hub{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:start}
+.wrap:has(>main>.country-hub){max-width:960px}
+}
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=185" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=186" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -455,7 +480,7 @@ $footerHtml = '<footer class="site-foot">' +
   '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
   $(if ($footButtons.Count) { '<div class="foot-follow"><span>Follow the paper</span>' + ($footButtons -join '') + '</div>' } else { '' }) +
   '<nav class="foot-regions" aria-label="Countries by region"><h2>All 55 countries</h2>' + ($footRegions -join '') + '</nav>' +
-  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
+  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
   $siteScript + '</footer>'
 
 # The top bar (24 Dec 2026): the sections by name on computers, one Menu button on phones
@@ -869,7 +894,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1562,7 +1587,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1576,6 +1601,7 @@ $headFont
   <h1>$(Esc $b.headline)</h1>
   <p class="dek">$(Esc $dek)</p>
   <p class="byline">$(if($bylineSrc){"$bylineSrc &middot; "})$(if($published){"<time datetime=""$published"">$(Esc $(Get-IsoDay $published))</time> &middot; "})$readMin min read</p>
+  <div class="asj-toolrow"></div>
 $newerHtml
   </header>
 $(Add-PhotoAfterLead $bodyHtml.ToString() $photoHtml)
@@ -1739,29 +1765,34 @@ Write-Host "[static] search: $searchCount earlier stories in $($weekNames.Count)
 # --- trust pages ---------------------------------------------------------------
 # About, Privacy, Contact, Corrections. Added 20 Oct 2026: a news site with none of
 # these reads as anonymous, and Google News expects them.
+# About (24 Dec 2026): the words are in data/about.json, the layout in about-page.ps1. Its
+# three stories are the day's top ones from three different regions, each with its picture.
+$aboutWords = (Read-AboutWords $root).en
+$aboutSeen = New-Object 'System.Collections.Generic.HashSet[string]'
+$aboutRegions = @{}
+$aboutStories = New-Object System.Collections.Generic.List[string]
+foreach ($sp in ($storyPages | Sort-Object -Property @{ Expression = { if ($_.brief.frontRank) { [int]$_.brief.frontRank } else { 999 } } },
+                                                    @{ Expression = { [double]$_.brief.selectionScore }; Descending = $true })) {
+  if ($aboutStories.Count -ge 3) { break }
+  $aRegion = [string]$info[$sp.code].region
+  $aFile = Join-Path (Join-Path (Join-Path $root $sp.code) $sp.slug) 'index.html'
+  if ($aboutRegions[$aRegion] -or -not (Test-Path $aFile)) { continue }
+  $aPhoto = Get-ListPhotoHtml ([IO.File]::ReadAllText($aFile, [Text.Encoding]::UTF8)) $aboutSeen
+  if (-not $aPhoto) { continue }
+  $aboutRegions[$aRegion] = $true
+  $aboutStories.Add("<li><a href=""$BaseUrl/$($sp.code)/$($sp.slug)/"">$aPhoto<span class=""rel-topic"">$(Esc $sp.country)</span>$(Esc $sp.brief.headline)</a></li>")
+}
+$aboutLinks = New-Object System.Collections.Generic.List[object]
+$aboutLinks.Add(@{ head = $aboutWords.d1; text = $aboutWords.d1t; href = "$BaseUrl/countries/" })
+$aboutLinks.Add(@{ head = $aboutWords.d2; text = $aboutWords.d2t; href = "$BaseUrl/#ask" })
+$aboutLinks.Add(@{ head = $aboutWords.d3; text = $aboutWords.d3t; href = "$BaseUrl/markets/" })
+$aboutLinks.Add(@{ head = "See what's coming"; text = 'Votes, budgets, matches and meetings in the days ahead.'; href = "$BaseUrl/week-ahead/" })
+if ($socialWhatsapp) { $aboutLinks.Add(@{ head = 'Get it on WhatsApp'; text = "The day's top stories as short messages. It costs nothing to follow, and we cannot see your number."; href = $socialWhatsapp }) }
+$aboutLanguages = @(@{ name = 'English'; code = 'en'; href = "$BaseUrl/about/" }) + @($langEditions | Where-Object { $_.name } | ForEach-Object {
+  @{ name = $_.name; code = $_.code; href = "$BaseUrl/$($_.seg)/$(if ($_.about) { 'about/' })" } })
+$aboutBody = Get-AboutBody -Words $aboutWords -StoryCount $storyPages.Count -LanguageCount $aboutLanguages.Count -Links $aboutLinks -Stories $aboutStories -Languages $aboutLanguages -BaseUrl $BaseUrl -CorrectionsUrl "$BaseUrl/corrections/"
 $trustPages = [ordered]@{
-  about = @{ title = 'About'; desc = 'Free daily news from all 55 African countries, for the more than 1.5 billion people who live there. Who we are and how the desk works.'; body = @"
-<p>More than 1.5 billion people live in Africa. The African Street Journal is here to be their news source.</p>
-<p>We want to democratize the news. Knowing what happens in your country, and in the one next door, should not depend on what you can pay, which language you read or where you live. So the paper is free to read, with no account. It covers all 55 countries every day, and comes in English and eight other languages.</p>
-<h2>What it is</h2>
-<p>The African Street Journal is a daily summary of the news from every African country. Each story is a short account of a report by a local newspaper, broadcaster or news site, and it names and links that report.</p>
-<p>Most news in Africa is reported by outlets in the country where it happens, and little of it reaches readers next door. A reader in Accra seldom sees what Nairobi's papers carried that morning, or the other way round. We put those reports side by side.</p>
-<h2>Who writes it</h2>
-<p>Software produces this paper, and AI models write the stories. Readers should know that before they read a word of it.</p>
-<p>Each morning the desk collects the latest reports from a few hundred African outlets, groups reports of the same event and ranks them by how much they touch people's lives. Elections, budgets, prices, jobs, courts, health and security come first. Opinion pieces, paid content and celebrity gossip are left out.</p>
-<p>A model writes each story from its source report and nothing else. Before anything is published, a script checks that every number in the story appears in the source and that the source is named and linked; stories that fail are dropped. A second model then reads each story against our style guide and holds back the weak ones.</p>
-<p>The system still makes mistakes. When we find one, or a reader points one out, we fix it; see <a href="$BaseUrl/corrections/">corrections</a>.</p>
-<p>We do not report from the ground. The reporting belongs to the journalists who did it, and every story ends with a link to their work.</p>
-<h2 id="low-data">On a small data bundle</h2>
-$(if ($socialWhatsapp) { "<p>Our <a href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp channel</a> sends the day's top stories as short messages. It costs nothing to follow, and we cannot see your number.</p>" })
-<p>The <a href="$BaseUrl/countries/">text-only edition</a> has the lead story from each country with no maps or pictures.</p>
-$(if ($langEditions.Count) { "<h2 id=""languages"">Other languages</h2><p>The day's stories are also published in " + ((@($langEditions | Where-Object { $_.name } | ForEach-Object { "<a href=""$BaseUrl/$($_.seg)/"" lang=""$($_.code)"" hreflang=""$($_.code)"">$(Esc $_.name)</a>" })) -join ', ') + ". AI models translate them from the English stories, and the same script checks that every number comes through unchanged. Each translation links to the English story. If a translation reads badly, tell us; the newer editions have a box on every page for it.</p>" })
-<h2 id="ask">Ask the desk</h2>
-<p>The Ask button on the <a href="$BaseUrl/">front page</a> answers questions from our own stories and links the ones it used. An AI model writes the answer, and anything it adds from general knowledge is marked as such.</p>
-<p>To follow us in a news reader, add <code>$BaseUrl/feed.xml</code>, or one country's feed, such as Kenya's <code>$BaseUrl/ke/feed.xml</code>.</p>
-<h2>Contact</h2>
-<p>Write to <a href="mailto:hello@africanstreetjournal.com">hello@africanstreetjournal.com</a> with questions, tips or complaints. The <a href="$BaseUrl/contact/">contact page</a> explains what helps us act quickly. To report an error in a story, see <a href="$BaseUrl/corrections/">corrections</a>.</p>
-"@ }
+  about = @{ title = $aboutWords.title; desc = $aboutWords.desc; body = $aboutBody }
   privacy = @{ title = 'Privacy'; desc = 'What The African Street Journal collects about its readers, and why. In short: very little.'; body = @"
 <p>We do not use cookies, we do not ask you to sign in, and we do not run advertising trackers.</p>
 <h2>Analytics</h2>
@@ -1843,12 +1874,12 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap page">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu '' $tpUrl)</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu $(if ($slug -eq 'about') { 'about' } else { '' }) $tpUrl)</div>
 <h1>$($tp.title)</h1>
 $($tp.body)
 $footerHtml
@@ -1924,7 +1955,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1963,7 +1994,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2075,7 +2106,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2165,7 +2196,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2234,7 +2265,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
@@ -2259,6 +2290,8 @@ if (-not (Test-Path $hubDir)) { New-Item -ItemType Directory -Path $hubDir -Forc
 $urls.Add("$BaseUrl/countries/")
 # /markets/ is a committed page (markets/index.html), not built here; list it for search.
 if (Test-Path (Join-Path $root 'markets\index.html')) { $urls.Add("$BaseUrl/markets/") }
+# So is the daily map game (guess/index.html).
+if (Test-Path (Join-Path $root 'guess\index.html')) { $urls.Add("$BaseUrl/guess/") }
 
 # --- RSS feed and Google News sitemap ------------------------------------------
 function XmlEsc([string]$t) { if ($null -eq $t) { return '' }; return [Security.SecurityElement]::Escape($t) }

@@ -60,7 +60,7 @@ const FRONT_FITS = () => {
   if (slides !== 6) bad.push(slides + ' sliding stories, not 6');
   const name = box('.title-block h1');
   if (!name || name.height < 20 || name.top < 0) bad.push('the name of the paper is missing');
-  if (map.height < 500 || map.height < Math.min(innerHeight * 0.7, 1000)) bad.push('the continent is only ' + Math.round(map.height) + 'px tall');
+  if (map.height < Math.min(innerHeight * 0.54, 900)) bad.push('the continent is only ' + Math.round(map.height) + 'px tall');
   if (card.top < map.bottom) bad.push('the story card is not under the continent');
   if (card.top < row.top || card.bottom > row.bottom + 1) bad.push('the story card is cut off');
   if (card.bottom > strip.top || card.top < label.bottom) bad.push('the story card overlaps the page');
@@ -74,11 +74,11 @@ const FRONT_FITS = () => {
   }
   if (land) bad.push('the map key sits on the map');
   if (document.documentElement.scrollWidth > innerWidth) bad.push('the page is wider than the window');
-  // The page scrolls, and its end shows the stories and the country strip, whole.
-  scrollTo(0, 1e6);
-  const end = box('#home-front-side'), foot = box('.ticker-wrap');
-  if (end.top < 0 || end.bottom > innerHeight || foot.bottom > innerHeight + 1) bad.push('scrolling does not reach the stories');
-  scrollTo(0, 0);
+  // One screen, nothing to scroll to (25 Dec 2026, the owner's call): the continent, the
+  // stories and the country strip are whole in the window as it opens.
+  const tall = document.documentElement.scrollHeight - innerHeight;
+  if (tall > 1) bad.push('the page is ' + tall + 'px taller than the window');
+  if (map.top < 0 || Math.abs(strip.bottom - innerHeight) > 1.5) bad.push('the country strip ends at ' + Math.round(strip.bottom) + ' of ' + innerHeight);
   return bad;
 };
 
@@ -95,14 +95,14 @@ for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 
   const lb = await pg.evaluate(LABELS); if (lb.n < 5) fail(tag + ' island tags missing'); lb.bad.forEach(b => fail(tag + ' ' + b));
   if (lb.overflow) fail(tag + ' horizontal overflow');
   // Today's news on the landing screen: the sliding top stories under the map, in a wider
-  // card from 1080px. A phone's landing page stays one screen; a computer's scrolls.
+  // card from 1080px. One screen on every device; only a phone on its side scrolls.
   const front = await pg.evaluate(() => {
     const shown = id => { const el = document.getElementById(id); return !!el && !el.hidden && el.offsetParent !== null && !!el.querySelector('.home-story'); };
     return { top: shown('home-front-top'), side: shown('home-front-side'), tall: document.documentElement.scrollHeight - innerHeight };
   });
   if (w < 1080 && !front.top) fail(tag + ' no top story under the map');
   if (w >= 1080 && !front.side) fail(tag + ' no top stories under the map');
-  if (w <= 640 && h >= 560 && front.tall > 1) fail(tag + ' landing page is ' + front.tall + 'px taller than the screen');
+  if ((w <= 640 ? h >= 560 : h >= 440) && front.tall > 1) fail(tag + ' landing page is ' + front.tall + 'px taller than the screen');
   if (w === 390) {
     const ids = await pg.evaluate(() => paths.map(p => p.id));
     for (const id of ids) for (const route of ['', '/signals', '/investors', '/farmers', '/diaspora', '/atlas']) {
@@ -137,18 +137,17 @@ for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 
 // nothing on top of the map, the card or the page's name, which must be there at any
 // height. On 24 Dec 2026 the owner found a story sliced in half and the map key printed on
 // South Africa.
-for (const [w, h] of [[1200, 500], [1090, 620], [1273, 551], [1366, 650], [1440, 900], [1920, 1000]]) {
+for (const [w, h, least] of [[1200, 500, 328], [1090, 620, 447], [1273, 551, 379], [1366, 650, 477], [1440, 900, 611], [1920, 1000, 643]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
   const pg = await ctx.newPage();
   await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
   const bad = await pg.evaluate(FRONT_FITS);
   bad.forEach(b => fail(w + 'x' + h + ' front page: ' + b));
-  // Locked by the owner (CLAUDE.md): the exact size, so that an edit to something else
-  // cannot shrink the continent little by little.
-  const want = Math.min(1040, Math.max(520, h - 222));
-  const got = await pg.evaluate(() => document.getElementById('map').getBoundingClientRect().width);
-  if (Math.abs(got - want) > 4) fail(w + 'x' + h + ' front page: the continent is ' + Math.round(got) + 'px wide, not ' + want + ' (locked by the owner, see CLAUDE.md)');
+  // Locked by the owner (CLAUDE.md): the size measured when they chose it, so that an edit
+  // to something else cannot shrink the continent little by little.
+  const got = await pg.evaluate(() => document.getElementById('map').getBoundingClientRect().height);
+  if (got < least - 8) fail(w + 'x' + h + ' front page: the continent is ' + Math.round(got) + 'px tall, not ' + least + ' (locked by the owner, see CLAUDE.md)');
   await ctx.close();
 }
 // The same lock on a phone and a tablet: the continent as wide as the screen allows, the six

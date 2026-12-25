@@ -43,7 +43,7 @@ function Get-LangEditionList([string]$Root) {
     if (Test-Path $pagesFile) {
       try { foreach ($p in @(([IO.File]::ReadAllText($pagesFile, [Text.Encoding]::UTF8) | ConvertFrom-Json).pages)) { [void]$set.Add("$($p.code)/$($p.slug)") } } catch {}
     }
-    $list.Add([pscustomobject]@{ code = $code; seg = $seg; pages = $set; scope = $scope; name = $name; dir = $dir; label = $label })
+    $list.Add([pscustomobject]@{ code = $code; seg = $seg; pages = $set; scope = $scope; name = $name; dir = $dir; label = $label; about = (Test-Path (Join-Path (Join-Path $Root $seg) 'about/index.html')) })
   }
   return , $list
 }
@@ -92,6 +92,7 @@ function Get-LangMenu {
     } else {
       $mark = ''
       if ($isStory -and $e.pages.Contains($Path)) { $href = "$BaseUrl/$($e.seg)/$Path/" }
+      elseif ($Path -eq 'about' -and $e.about) { $href = "$BaseUrl/$($e.seg)/about/" }
       elseif ($cc -and (-not $regional -or $e.scope -contains $cc)) { $href = "$BaseUrl/$($e.seg)/$cc/" }
       else { $href = "$BaseUrl/$($e.seg)/" }
     }

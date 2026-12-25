@@ -10,7 +10,8 @@
 //   - the button at the end leads to the next section, and is gone on the last one;
 //   - an At a glance figure must open its section, alone, and leave it on screen;
 //   - no section folds, and nothing is wider than the phone;
-//   - wider screens show every section, with no tabs.
+//   - a computer has the same tabs (25 Dec 2026, the owner's call), and two arrows: one
+//     section at a time, right under the row, brought into the window without a scroll.
 // Run: npx -y playwright@1 install --with-deps chromium webkit && node tools/stress/signals-fold.mjs
 // Serves the repo itself, so it tests exactly what would deploy. ASCII only.
 import http from 'node:http';
@@ -170,20 +171,37 @@ async function runDevice(engine, device) {
   await browser.close();
 }
 
-// Wider screens: every section shown, and no tabs.
+// Computers, at 100% on a laptop at 150% and in a larger window: the tabs, then the arrows.
 async function runDesktop() {
   const browser = await pw.chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  await ctx.route(/cloudflareinsights|supabase|open\.er-api|open-meteo|flagcdn|worldbank/, r => r.abort());
-  const pg = await ctx.newPage();
-  for (const mode of ['farmers', 'investors', 'diaspora']) {
-    await pg.goto(BASE + '#/ke/' + mode, { waitUntil: 'load' });
-    await pg.waitForSelector('#cv-sig-tabs .cv-sig-tab', { state: 'attached', timeout: 15000 }).catch(() => {});
-    await pg.waitForTimeout(500);
-    const r = await pg.evaluate(STATE, mode);
-    console.log('desktop ke ' + mode + ': ' + r.shown.length + ' of ' + r.sections + ' sections shown, tabs ' + r.bar);
-    if (r.sections < 2 || r.shown.length !== r.sections) fail('desktop ' + mode + ': ' + r.shown.length + ' of ' + r.sections + ' sections shown on a wide screen');
-    if (r.bar || r.next) fail('desktop ' + mode + ': the phone tabs are on a wide screen');
+  for (const [w, h] of [[1273, 551], [1536, 775]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+    await ctx.route(/cloudflareinsights|supabase|open\.er-api|open-meteo|flagcdn|worldbank/, r => r.abort());
+    const pg = await ctx.newPage();
+    for (const mode of ['farmers', 'investors', 'diaspora']) {
+      await pg.goto(BASE + '#/ke/' + mode, { waitUntil: 'load' });
+      await pg.waitForSelector('#cv-sig-tabs .cv-sig-tab', { timeout: 15000 }).catch(() => {});
+      await pg.waitForTimeout(500);
+      const tag0 = w + 'x' + h + ' ke ' + mode, start = await look(pg, mode);
+      if (!start.bar || start.sections < 2 || start.tabs.length !== start.sections + 1) { fail(tag0 + ': ' + start.tabs.length + ' tabs for ' + start.sections + ' sections, row shown ' + start.bar); continue; }
+      judge(start, tag0 + ' on open', -1);
+      for (let i = 0; i < start.sections; i++) {
+        await pg.locator('#cv-sig-tabs [data-sig-tab="' + i + '"]').click();
+        await pg.waitForTimeout(250);
+        const r = await look(pg, mode);
+        console.log(tag0 + ' "' + start.tabs[i + 1] + '": section ' + JSON.stringify(r.shown) + ', ' + r.height + 'px, heading ' + r.headTop);
+        judge(r, tag0 + ' "' + start.tabs[i + 1] + '"', i);
+        if (r.headTop + Math.min(r.height, 250) > r.vh) fail(tag0 + ' "' + start.tabs[i + 1] + '": the section starts too low (' + r.headTop + ' of ' + r.vh + ')');
+      }
+      await pg.locator('#cv-sig-tabs [data-sig-tab="-1"]').click();
+      for (let i = 0; i < start.sections; i++) {
+        await pg.locator('#cv-sig-tabs [data-sig-step="1"]').click();
+        await pg.waitForTimeout(200);
+        judge(await look(pg, mode), tag0 + ' arrow to "' + start.tabs[i + 1] + '"', i);
+      }
+      if (!await pg.locator('#cv-sig-tabs [data-sig-step="1"]').isDisabled()) fail(tag0 + ': the arrow goes on past the last section');
+    }
+    await ctx.close();
   }
   await browser.close();
 }

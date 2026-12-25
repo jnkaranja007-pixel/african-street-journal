@@ -43,6 +43,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'story-shape.ps1')   # Get-StorySlug, Get-IsoInstant
 . (Join-Path $PSScriptRoot 'lang-menu.ps1')     # Get-LangEditionList, Get-LangMenu
+. (Join-Path $PSScriptRoot 'about-page.ps1')    # Read-AboutWords, Get-AboutBody
 . (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord
 $inv = [Globalization.CultureInfo]::InvariantCulture
 $utf8 = New-Object Text.UTF8Encoding($false)
@@ -136,7 +137,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=185" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=186" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -189,7 +190,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=185">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
@@ -206,7 +207,7 @@ function Get-Masthead([string]$crumbHtml, [string]$englishUrl, [string]$selfUrl)
   $langBtn = Get-LangMenu -Editions $langEditions -Current $Lang -Path $selfPath -SelfUrl $selfUrl -EnglishUrl $englishUrl -BaseUrl $BaseUrl -Label ([string]$i18n.app.Language) -AllLabel ([string]$T.langAll) -RegionalLabel ([string]$T.langRegional) -CountryName { param($c) Get-CountryName $c }
   $read = if ($T.menuRead) { "<p class=""asj-menu-h"">$(Esc $T.menuRead)</p>" } else { '' }
   $paper = if ($T.menuPaper) { "<p class=""asj-menu-h"">$(Esc $T.menuPaper)</p>" } else { '' }
-  $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$paper<a href=""$BaseUrl/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a>"
+  $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$paper<a href=""$BaseUrl/$seg/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a>"
   return "<header class=""masthead""><a class=""brand-lockup"" href=""$BaseUrl/$seg/""><em>The</em> African Street <b>Journal</b></a>$crumbHtml<details class=""asj-info asj-info--right""><summary>$(Esc $T.menu)</summary><div class=""asj-info-menu"">$menu</div></details>$langBtn</header>"
 }
 
@@ -629,6 +630,7 @@ $headCommon
   <h1>$(Esc $r.headline)</h1>
   <p class="dek">$(Esc $r.dek)</p>
   <p class="byline">$byline &middot; <time datetime="$($r.published)">$(Esc $day)</time> &middot; <bdi>$(if ($T.readFormat) { Esc ([string]$T.readFormat).Replace('{n}', [string]$mins) } else { "$mins $(Esc $T.readMin)" })</bdi></p>
+  <div class="asj-toolrow"></div>
   </header>
 $(Add-PhotoAfterLead $paras $photoHtml)
 $(if ($showWhy) { "<p class=""why""><b>$(Esc $T.why)</b>$(Esc ([string]$fr.why))</p>" })
@@ -833,6 +835,35 @@ $countryLinks = @($codes | ForEach-Object { "<li><a href=""$BaseUrl/$seg/$_/"">$
 $homeBody = "<h2 class=""section-label"">$(Esc $T.homeLatest)</h2>$(Get-StoryList (@($lead) + @($rest)) -CountryLabel)<h2 class=""section-label"" id=""all-countries"">$(Esc $T.homeCountries)</h2><nav class=""related""><ul class=""cols"">$countryLinks</ul></nav>"
 Write-Page (Join-Path $langRoot 'index.html') (Get-ListPage $T.homeTitle $T.homeDek "$BaseUrl/$seg/" "$BaseUrl/" '' $homeBody)
 
+# --- About, in the reader's language (24 Dec 2026) ----------------------------------
+# It was in English only. Words in data/about.json; layout in about-page.ps1.
+$aboutWords = (Read-AboutWords $root).$Lang
+if ($aboutWords) {
+  $aboutSeen = New-Object 'System.Collections.Generic.HashSet[string]'
+  $aboutCodes = @{}
+  $aboutStories = New-Object System.Collections.Generic.List[string]
+  foreach ($r in (@($lead) + @($rest))) {
+    if ($aboutStories.Count -ge 3) { break }
+    if (-not $r -or $aboutCodes[$r.code]) { continue }
+    $pic = Get-ListPhotoHtml ([string]$listHtml["$($r.code)/$($r.slug)"]) $aboutSeen
+    if (-not $pic) { continue }
+    $aboutCodes[$r.code] = $true
+    $aboutStories.Add("<li><a href=""$BaseUrl/$seg/$($r.code)/$($r.slug)/"">$pic<span class=""rel-topic"">$(Esc (Get-CountryName $r.code))</span>$(Esc $r.headline)</a></li>")
+  }
+  $aboutLinks = @(
+    @{ head = $aboutWords.d1; text = $aboutWords.d1t; href = "$BaseUrl/$seg/#all-countries" }
+    @{ head = $aboutWords.d2; text = $aboutWords.d2t; href = "$BaseUrl/?lang=$Lang#ask" }
+    @{ head = $aboutWords.d3; text = $aboutWords.d3t; href = "$BaseUrl/markets/" }
+  )
+  $aboutLanguages = @(@{ name = 'English'; code = 'en'; href = "$BaseUrl/about/" }) + @($langEditions | Where-Object { $_.name } | ForEach-Object {
+    @{ name = $_.name; code = $_.code; href = "$BaseUrl/$($_.seg)/$(if ($_.about -or $_.code -eq $Lang) { 'about/' })" } })
+  $aboutToday = 0
+  foreach ($p in $state.byCountry.PSObject.Properties) { $aboutToday += @($p.Value).Count }
+  $aboutBody = Get-AboutBody -Words $aboutWords -StoryCount $aboutToday -LanguageCount $aboutLanguages.Count -Links $aboutLinks -Stories $aboutStories -Languages $aboutLanguages -BaseUrl $BaseUrl -CorrectionsUrl "$BaseUrl/corrections/"
+  $aboutHtml = (Get-ListPage $aboutWords.title $aboutWords.desc "$BaseUrl/$seg/about/" "$BaseUrl/about/" '' $aboutBody).Replace("<p class=""dek"">$(Esc $aboutWords.desc)</p>`n", '')
+  Write-Page (Join-Path (Join-Path $langRoot 'about') 'index.html') $aboutHtml
+}
+
 # --- sitemap with hreflang pairs, and the page list --------------------------------
 $sb = New-Object System.Text.StringBuilder
 [void]$sb.AppendLine('<?xml version="1.0" encoding="UTF-8"?>')
@@ -841,6 +872,7 @@ function Add-Url([string]$loc, [string]$en, [string]$mod) {
   [void]$sb.AppendLine("  <url><loc>$loc</loc>$(if ($mod) { "<lastmod>$mod</lastmod>" })<xhtml:link rel=""alternate"" hreflang=""$Lang"" href=""$loc""/><xhtml:link rel=""alternate"" hreflang=""en"" href=""$en""/></url>")
 }
 Add-Url "$BaseUrl/$seg/" "$BaseUrl/" ''
+if ($aboutWords) { Add-Url "$BaseUrl/$seg/about/" "$BaseUrl/about/" '' }
 foreach ($code in $codes) { Add-Url "$BaseUrl/$seg/$code/" "$BaseUrl/$code/" '' }
 foreach ($r in $all) {
   $enKey = "$($r.code)/$($r.slug)"

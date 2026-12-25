@@ -6,7 +6,7 @@ name: Language editions
 # Arabic /ar/, plus Amharic /am/, Hausa /ha/, Somali /soomaali/ and isiZulu /zu/ for
 # their own countries. One language after another, because they share one key's rate limit.
 # Each language also gets the front page's files for its language menu
-# (scripts/build-lang-data.ps1: data/lang-<code>.js and data/lang-<code>-full.js).
+# (scripts/build-lang-data.ps1: data/lang-<code>.js, data/lang-<code>-full.js and data/lang-<code>-words.js).
 # Only new or changed stories are sent, so a normal run takes minutes; a new language's
 # first run catches up on the whole edition within its time budget and finishes the rest
 # on the next run. The English edition never waits for this.
@@ -101,7 +101,8 @@ jobs:
           # hreflang line off the English page; those English pages go in this commit.
           git add -u -- '*/index.html'
           for l in fr pt sw ar am ha so zu; do
-            for f in "data/briefs-$l.json" "data/pages-$l.json" "data/lang-$l.js" "data/lang-$l-full.js"; do [ -f "$f" ] && git add -- "$f"; done
+            for f in "data/briefs-$l.json" "data/pages-$l.json" "data/lang-$l.js" "data/lang-$l-full.js" "data/lang-$l-words.js"; do [ -f "$f" ] && git add -- "$f"; done
+            [ -d "data/earlier/$l" ] && git add --all -- "data/earlier/$l"
           done
           if git diff --staged --quiet; then echo "No new translated pages."; exit 0; fi
           git commit -q -m "chore(asj-lang): language editions ($(date -u +%F))"

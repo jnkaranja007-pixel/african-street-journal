@@ -109,6 +109,8 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .story-head .dek{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:19px;line-height:1.5;color:var(--c-d6d2cc)}
 .story p{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:18px;line-height:1.65;color:var(--c-dcd8d2);letter-spacing:.01em;word-spacing:.06em;max-width:65ch;margin:0 0 1.1em}
 .byline{font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:var(--c-b4aea6)}
+/* Listen, Save and text size (story-kit.js, reader-tools.js) arrive after the page: their row keeps its place, so nothing below moves. */
+.asj-toolrow{min-height:44px;margin:12px 0 2px}@media (scripting:none){.asj-toolrow{display:none}}
 .share a,.share button{min-height:44px;font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;border-radius:8px}
 .section-label{font:700 15px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none;color:var(--c-cfcac3)}
 .related li a{font:600 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;padding:14px 0}
@@ -241,6 +243,13 @@ footer.site-foot{margin-top:44px;padding-top:24px;border-top:2px solid var(--c-2
 @media (max-width:520px){.masthead>a:first-child{flex-shrink:0!important;overflow:visible!important}.masthead>span[aria-hidden],.masthead>a:not(:first-child){display:none!important}}
 /* 24 Dec 2026: the top bar. Computers list the sections (Markets, Week ahead, Countries), then About; phones have one Menu button with all of them. Beside it, the one place to change language, by its own name ("English"), with no globe (scripts/lang-menu.ps1). Every item is centred on one line and 44px tall. On a phone both panels open across the page. */
 .masthead{position:relative;align-items:center;gap:0 14px;padding-bottom:12px}
+/* 25 Dec 2026: the bar stays at the top of the screen, steps aside while reading down and comes back on the way up (info-panel.js). */
+html{scroll-padding-top:72px}
+.masthead{position:sticky;top:0;z-index:60;padding-top:6px;padding-bottom:6px;background:var(--c-131313);transition:transform .26s cubic-bezier(.2,.7,.2,1)}
+html.bar-away .masthead{transform:translate3d(0,-102%,0)}
+.wa-bar{top:var(--bar,57px)!important;transition:top .26s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){.masthead,.wa-bar{transition:none}}
+@media print{.masthead{position:static}}
 .masthead>a.brand-lockup{flex-shrink:0;overflow:visible}
 .asj-bar{display:none;margin-left:auto;align-items:center;gap:0 16px}
 .masthead .asj-bar a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-8f8a83);font:500 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;text-transform:none}
@@ -273,3 +282,18 @@ html[dir=rtl] .masthead .asj-info--right{margin-left:0;margin-right:auto;padding
 /* 7 Dec 2026: on a phone the masthead's crumb ("/ Gambia") is hidden, so a reader arriving from WhatsApp could not see which country a story is from. The kicker names it there: "Gambia . Politics". */
 .story-head .meta .meta-cc{display:none}
 @media (max-width:520px){.story-head .meta a.meta-cc{display:inline-flex}.story-head .meta span.meta-cc{display:inline;white-space:pre}}
+/* What scripts add to a page has its place kept, so nothing moves while a page loads: the
+   Listen, Save and text size row, and these phone sizes, which story-kit.js used to add late. */
+@media (max-width:560px){.story-head h1{margin-top:8px!important}.story-head .dek{margin-bottom:10px!important}.story-head .byline{margin-bottom:0!important}body .story-head{padding-bottom:14px!important;margin-bottom:16px!important}}
+@media (scripting:enabled){article.story .story-head:not(:has(.asj-toolrow))::after{content:"";display:block;height:58px}}
+/* laptop-v1 (25 Dec 2026, the owner's call): on a computer the name of the page is no bigger than it needs to be, so the page itself starts high in a laptop's window; lists of short lines run in two columns. */
+@media (min-width:641px){
+.wrap{padding-top:2px}
+h1{font-size:clamp(30px,3.1vw,40px);line-height:1.08;margin:20px 0 8px}
+.story-head h1{font-size:clamp(30px,2.9vw,38px)!important;margin:6px 0 10px}
+.cc-head h1{font-size:clamp(32px,3vw,40px)}
+}
+@media (min-width:900px){
+.country-hub{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:start}
+.wrap:has(>main>.country-hub){max-width:960px}
+}
