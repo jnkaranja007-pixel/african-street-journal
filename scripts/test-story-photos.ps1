@@ -15,9 +15,9 @@ $failed = 0; $checks = 0
 function Test-That([string]$What, [bool]$Ok) { $script:checks++; if (-not $Ok) { $script:failed++; Write-Host "FAIL $What" -ForegroundColor Red } }
 
 # The rules and the functions, without running the search.
-$tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'find-story-photos.ps1'), [ref]$null, [ref]$null)
-$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'fromSpace', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays'
-foreach ($st in $tree.EndBlock.Statements) {
+$parsed = foreach ($f in 'photo-tools.ps1', 'find-story-photos.ps1', 'build-photo-library.ps1') { ([Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $f), [ref]$null, [ref]$null)).EndBlock.Statements }
+$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'fromSpace', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays', 'photoTags', 'plainTags', 'skipCollection', 'skipTitle', 'looksFor'
+foreach ($st in $parsed) {
   if ($st -is [Management.Automation.Language.FunctionDefinitionAst]) { . ([scriptblock]::Create($st.Extent.Text)); continue }
   if ($st -is [Management.Automation.Language.AssignmentStatementAst] -and $want -contains ([string]$st.Left.Extent.Text).TrimStart('$')) { . ([scriptblock]::Create($st.Extent.Text)) }
 }
@@ -126,6 +126,56 @@ Remove-Item function:Start-Sleep, function:Invoke-WebRequest
 Test-That 'the photo editor sees both pictures' ($sawPictures -eq 2)
 Test-That 'a used-up model gives way to the next' ($askedEyes.Count -eq 2 -and $askedEyes[1] -eq $eyes[1])
 Test-That 'its no is read as a no' ($v.Count -eq 2 -and $v[0].ok -eq $true -and $v[1].ok -eq $false)
+
+# The paper's own library: every story gets a picture (owner, 24 Dec 2026).
+$tagged = @($subjects | ForEach-Object { $_.tags -split ' ' })
+Test-That 'every subject says what shows it' (@($subjects | Where-Object { -not $_.tags }).Count -eq 0 -and @($tagged | Where-Object { $photoTags -notcontains $_ }).Count -eq 0)
+Test-That 'the model gets the same list of tags' ($looksFor.Contains('market, shops, farming') -and -not $looksFor.Contains('{tags}'))
+function New-Kept([hashtable]$Is = @{}) {
+  $v = @{ shows = 'Stalls under trees'; tags = @('market'); people = $false; mood = 'neutral'; name = ''; score = 4; from = 'Markets in Chad'; year = 2024; source = 'https://commons.wikimedia.org/wiki/File:Saar_market.jpg' }
+  foreach ($k in $Is.Keys) { $v[$k] = $Is[$k] }
+  return [pscustomobject]$v
+}
+Test-That 'a market may stand beside prices' ((Get-LibraryBar (New-Kept) 'Food prices rise' $false $false) -eq '')
+Test-That 'nobody beside harm' ((Get-LibraryBar (New-Kept @{ people = $true }) 'Bus crash kills 12' $true $false) -ne '')
+Test-That 'nothing cheerful beside harm' ((Get-LibraryBar (New-Kept @{ mood = 'cheerful' }) 'Bus crash kills 12' $true $false) -ne '')
+Test-That 'no stadium beside harm' ((Get-LibraryBar (New-Kept @{ tags = @('sport') }) 'Bus crash kills 12' $true $false) -ne '')
+Test-That 'nothing grim beside ordinary news' ((Get-LibraryBar (New-Kept @{ mood = 'grim' }) 'Food prices rise' $false $false) -ne '')
+Test-That 'one bank only beside its own story' ((Get-LibraryBar (New-Kept @{ name = 'Equity Bank' }) 'Central bank holds rates' $false $false) -ne '' -and (Get-LibraryBar (New-Kept @{ name = 'Equity Bank' }) 'Equity Bank opens in Goma' $false $false) -eq '')
+Test-That 'beside abuse a court or a town, not a school' ((Get-LibraryBar (New-Kept @{ tags = @('school') }) 'Men jailed for abuse' $true $true) -ne '' -and (Get-LibraryBar (New-Kept @{ tags = @('court') }) 'Men jailed for abuse' $true $true) -eq '')
+$noWords = Get-Words ''
+Test-That 'the right subject beats the wrong one' ((Measure-Library (New-Kept) @('market', 'shops') $noWords) -gt (Measure-Library (New-Kept @{ tags = @('sport') }) @('market', 'shops') $noWords))
+Test-That 'a wrong subject scores nothing' ((Measure-Library (New-Kept @{ tags = @('sport'); from = 'Stadiums in Chad'; shows = 'An empty stand' }) @('market') $noWords) -lt 20)
+Test-That 'the place in the story counts' ((Measure-Library (New-Kept @{ from = 'Moundou' }) @('market') (Get-Words 'Moundou traders')) -gt (Measure-Library (New-Kept) @('market') (Get-Words 'Moundou traders')))
+Test-That 'a caption is what the photo shows' ((Get-Caption 'Markets in Chad') -eq 'Markets in Chad' -and (Get-Caption '2025 in the Gambia') -eq 'The Gambia' -and (Get-Caption 'Quality images of Kenya') -eq 'Kenya' -and (Get-Caption 'August 2023 in Kenya') -eq 'Kenya')
+function New-Seen([hashtable]$Is = @{}) {
+  $v = @{ shows = 'x'; kind = 'photo'; child = $false; face = $false; people = $true; poor = $false; mood = 'neutral'; name = ''; tags = @('market'); score = 4 }
+  foreach ($k in $Is.Keys) { $v[$k] = $Is[$k] }
+  return [pscustomobject]$v
+}
+Test-That 'a good photo goes into the library' ((Get-LibraryFault (New-Seen)) -eq '')
+foreach ($k in 'child', 'face', 'poor') { Test-That "not with $k" ((Get-LibraryFault (New-Seen @{ $k = $true })) -eq $k) }
+foreach ($k in 'map', 'object', 'satellite') { Test-That "no $k in the library" ((Get-LibraryFault (New-Seen @{ kind = $k })) -like 'not a photo*') }
+Test-That 'nothing dull in the library' ((Get-LibraryFault (New-Seen @{ score = 2 })) -eq 'score 2')
+Test-That 'nothing without a known tag' ((Get-LibraryFault (New-Seen @{ tags = @('nonsense') })) -eq 'no tag')
+Test-That 'half an answer keeps it out' ((Get-LibraryFault ([pscustomobject]@{ n = 1; score = 5 })) -like 'no answer*')
+foreach ($t in 'Women of Chad', 'Maps of Kenya', 'History of Mali', '1987 in Togo', 'Museums in Cairo', 'Eritrea at the 2020 Summer Olympics', 'People of Lagos') { Test-That "not walked: $t" $skipCollection.IsMatch($t) }
+foreach ($t in 'Markets in Chad', '2025 in Togo', 'Port of Lome', 'Streets in Juba', 'Transport in Mali') { Test-That "walked: $t" (-not $skipCollection.IsMatch($t)) }
+foreach ($t in 'Chad children', 'Meeting with the minister', 'Mask of the Dan') { Test-That "title left out: $t" $skipTitle.IsMatch($t) }
+foreach ($t in 'Port de Lome', 'Kenyan market', 'Ministry of Finance Kampala') { Test-That "title fine: $t" (-not $skipTitle.IsMatch($t)) }
+# Written and read back, one photo to a line.
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ('asj-lib-' + [guid]::NewGuid().ToString('N'))
+$lib = Read-Library $tmp 'td'
+$lib.photos.Add((New-Kept)); [void]$lib.no.Add('0123456789')
+Write-Library $tmp 'td' $lib
+$back = Read-Library $tmp 'td'
+Test-That 'the library reads back as written' ($back.photos.Count -eq 1 -and $back.photos[0].from -eq 'Markets in Chad' -and $back.photos[0].mark -eq (Get-Mark $back.photos[0].source) -and $back.no.Contains('0123456789') -and @($back.photos[0].tags)[0] -eq 'market')
+Test-That 'one photo to a line' (@([IO.File]::ReadAllLines((Get-LibraryPath $tmp 'td'))).Count -eq 3)
+Remove-Item $tmp -Recurse -Force
+foreach ($file in @(Get-ChildItem (Join-Path $Root 'data/photo-library') -Filter '*.json' -ErrorAction SilentlyContinue)) {
+  $bad = @((Read-Library $Root $file.BaseName).photos | Where-Object { [string]$_.url -notmatch '^https://(?:upload|thumb)\.wikimedia\.org/\S+/960px-' -or [string]$_.source -notmatch '^https://commons\.wikimedia\.org/' -or -not $freeLicence.IsMatch([string]$_.license) -or -not $_.credit -or [int]$_.year -lt 2012 })
+  Test-That "library $($file.BaseName): free, credited, recent ($($bad.Count) are not)" ($bad.Count -eq 0)
+}
 
 # The list itself.
 $path = Join-Path $Root 'data/story-photos.json'

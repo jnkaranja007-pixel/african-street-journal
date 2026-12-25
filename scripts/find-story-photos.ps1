@@ -16,12 +16,14 @@
      volunteers. The newest good photo in it that has not been used is taken.
   3. A story whose names have no photos gets one of its subject in its own country, from
      collections such as "Roads in Kenya" or "Hospitals in Ghana".
-  4. Nothing fitting: no entry, and build-static-pages.ps1 picks from the paper's own album.
+  4. Nothing fitting: the best unused photo of the country's own library, which a model has
+     looked at beforehand (build-photo-library.ps1). So every story has a picture.
 
   A photo is used once in 45 days. Free licences only, always credited; nothing taken
   before 2012, nothing small, no maps, logos, documents or meet-up snapshots. A story about
   deaths or attacks only gets a picture of the place or the institution, never of a person.
-  No model is used and nothing is paid for. Requests go one at a time, with a pause.
+  Nothing is paid for: the models that look at photos are Google's free ones. Requests go
+  one at a time, with a pause.
 .USAGE
   ./scripts/find-story-photos.ps1
   ./scripts/find-story-photos.ps1 -Only ke,ng -Cache C:/temp/photos -Review C:/temp/review.html
@@ -40,241 +42,57 @@ if (-not $Root) { $Root = Split-Path $PSScriptRoot -Parent }
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $utf8 = New-Object Text.UTF8Encoding($false)
 $clock = [Diagnostics.Stopwatch]::StartNew()
-$script:asked = 0
-$script:refused = 0
-$script:slowed = 0
-# Wikimedia allows 200 requests a minute to a script that says who runs it (a web address in
-# its name) and 10 to one that does not: https://www.mediawiki.org/wiki/Wikimedia_APIs/Rate_limits
-$script:pause = if ($PauseMs) { $PauseMs } elseif ($Agent -match 'https?://') { 250 } else { 6200 }
-if ($Cache -and -not (Test-Path $Cache)) { New-Item -ItemType Directory -Force -Path $Cache | Out-Null }
-
-function Get-Folded([string]$Text) {
-  $d = $Text.Normalize([Text.NormalizationForm]::FormD)
-  return ([regex]::Replace($d, '\p{Mn}', '')) -replace '[\u2018\u2019]', "'" -replace '[\u2010-\u2015]', '-'
-}
-function Test-TimeLeft { return $clock.Elapsed.TotalMinutes -lt $MaxMinutes }
-
-# One request to a Wikimedia site, answered from the cache folder when it has it.
-function Invoke-Wiki([string]$Site, [hashtable]$Query) {
-  $Query.format = 'json'; $Query.formatversion = '2'
-  $pairs = foreach ($k in ($Query.Keys | Sort-Object)) { $k + '=' + [Uri]::EscapeDataString([string]$Query[$k]) }
-  $body = $pairs -join '&'
-  $file = ''
-  if ($Cache) {
-    $sha = [Security.Cryptography.SHA1]::Create()
-    $file = Join-Path $Cache (([BitConverter]::ToString($sha.ComputeHash($utf8.GetBytes($Site + $body))) -replace '-', '').ToLowerInvariant() + '.json')
-    if (Test-Path $file) { return [IO.File]::ReadAllText($file, $utf8) | ConvertFrom-Json }
-  }
-  if (-not (Test-TimeLeft) -or $script:refused -ge 4) { return $null }
-  for ($try = 1; $try -le 4; $try++) {
-    Start-Sleep -Milliseconds $script:pause
-    if (-not (Test-TimeLeft)) { return $null }
-    $script:asked++
-    $rest = 4 * $try
-    try {
-      $r = Invoke-WebRequest -Uri "https://$Site/w/api.php" -Method Post -Body $body -ContentType 'application/x-www-form-urlencoded' -UserAgent $Agent -TimeoutSec 30 -UseBasicParsing
-      $text = $utf8.GetString($r.RawContentStream.ToArray())
-      $o = $text | ConvertFrom-Json
-      if (-not $o.PSObject.Properties['error']) {
-        $script:refused = 0
-        if ($file) { [IO.File]::WriteAllText($file, $text, $utf8) }
-        return $o
-      }
-      $why = [string]$o.error.code
-    } catch {
-      $why = $_.Exception.Message
-      # A refusal says how many seconds to wait.
-      try {
-        $h = $_.Exception.Response.Headers
-        $wait = if ($h.PSObject.Properties['RetryAfter'] -and $h.RetryAfter) { $h.RetryAfter.Delta.TotalSeconds } else { [int]$h['Retry-After'] }
-        if ($wait -gt 0) { $script:slowed++; $rest = [Math]::Min(120, [int]$wait + 1) }
-      } catch { }
-    }
-    if ($env:PHOTO_TRACE) { Write-Host "[photos] $Site refused at $([int]$clock.Elapsed.TotalSeconds)s, request $($script:asked): $why" -ForegroundColor DarkGray }
-    Start-Sleep -Seconds $rest
-  }
-  $script:refused++
-  return $null
-}
-function Split-Batch($List, [int]$Size) {
-  $all = @($List)
-  for ($i = 0; $i -lt $all.Count; $i += $Size) { , @($all[$i..([Math]::Min($i + $Size, $all.Count) - 1)]) }
-}
-
-# --- The countries, as Commons and Wikidata name them ---------------------------------
-$land = @{}
-@'
-dz|Q262|Algeria|Algerian
-ao|Q916|Angola|Angolan
-bj|Q962|Benin|Beninese
-bw|Q963|Botswana|Botswanan
-bf|Q965|Burkina Faso|Burkinabe
-bi|Q967|Burundi|Burundian
-cv|Q1011|Cape Verde|Cape Verdean
-cm|Q1009|Cameroon|Cameroonian
-cf|Q929|the Central African Republic|Central African
-td|Q657|Chad|Chadian
-km|Q970|the Comoros|Comorian
-cg|Q971|the Republic of the Congo|Congolese
-cd|Q974|the Democratic Republic of the Congo|Congolese
-ci|Q1008|Ivory Coast|Ivorian
-dj|Q977|Djibouti|Djiboutian
-eg|Q79|Egypt|Egyptian
-gq|Q983|Equatorial Guinea|Equatoguinean
-er|Q986|Eritrea|Eritrean
-sz|Q1050|Eswatini|Swazi
-et|Q115|Ethiopia|Ethiopian
-ga|Q1000|Gabon|Gabonese
-gm|Q1005|the Gambia|Gambian
-gh|Q117|Ghana|Ghanaian
-gn|Q1006|Guinea|Guinean
-gw|Q1007|Guinea-Bissau|Bissau-Guinean
-ke|Q114|Kenya|Kenyan
-ls|Q1013|Lesotho|Basotho
-lr|Q1014|Liberia|Liberian
-ly|Q1016|Libya|Libyan
-mg|Q1019|Madagascar|Malagasy
-mw|Q1020|Malawi|Malawian
-ml|Q912|Mali|Malian
-mr|Q1025|Mauritania|Mauritanian
-mu|Q1027|Mauritius|Mauritian
-ma|Q1028|Morocco|Moroccan
-mz|Q1029|Mozambique|Mozambican
-na|Q1030|Namibia|Namibian
-ne|Q1032|Niger|Nigerien
-ng|Q1033|Nigeria|Nigerian
-rw|Q1037|Rwanda|Rwandan
-st|Q1039|S{a}o Tom{e} and Pr{i}ncipe|Santomean
-sn|Q1041|Senegal|Senegalese
-sc|Q1042|the Seychelles|Seychellois
-sl|Q1044|Sierra Leone|Sierra Leonean
-so|Q1045|Somalia|Somali
-za|Q258|South Africa|South African
-ss|Q958|South Sudan|South Sudanese
-sd|Q1049|Sudan|Sudanese
-tz|Q924|Tanzania|Tanzanian
-tg|Q945|Togo|Togolese
-tn|Q948|Tunisia|Tunisian
-ug|Q1036|Uganda|Ugandan
-eh|Q6250|Western Sahara|Sahrawi
-zm|Q953|Zambia|Zambian
-zw|Q954|Zimbabwe|Zimbabwean
-'@ -split "`r?`n" | Where-Object { $_ } | ForEach-Object {
-  $f = $_.Replace('{a}', [string][char]0xE3).Replace('{e}', [string][char]0xE9).Replace('{i}', [string][char]0xED) -split '\|'
-  $land[$f[0]] = [pscustomobject]@{ q = $f[1]; name = $f[2]; people = $f[3] }
-}
-$countryWords = New-Object System.Collections.Generic.HashSet[string]([StringComparer]::OrdinalIgnoreCase)
-foreach ($l in $land.Values) { [void]$countryWords.Add((Get-Folded ($l.name -replace '^the ', ''))); foreach ($s in '', 's') { [void]$countryWords.Add($l.people + $s) } }
-foreach ($w in 'Africa', 'African', 'Africans', 'Congo', 'DRC', 'DR Congo', 'Swaziland', 'Cabo Verde', "Cote d'Ivoire", 'Gambia', 'Comoros', 'Seychelles', 'East Africa', 'West Africa', 'Southern Africa', 'North Africa', 'Central Africa', 'Sahel', 'Europe', 'Asia', 'China', 'Chinese', 'France', 'French', 'Russia', 'Russian', 'United States', 'US', 'American', 'United Kingdom', 'UK', 'British', 'India', 'Indian', 'Saudi Arabia', 'Turkey', 'Israel', 'Iran', 'Ukraine', 'Germany', 'Italy', 'Spain', 'Portugal', 'Brazil', 'Japan', 'Canada', 'Australia', 'Belgium', 'Qatar', 'UAE', 'Sao Tome',
-  'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Christmas', 'New Year', 'The', 'President', 'Parliament', 'Minister', 'Prime Minister', 'Government', 'Senate', 'Cabinet', 'Ebola', 'AIDS', 'HIV', 'COVID-19', 'GDP', 'CEO', 'AI', 'Muslim', 'Christian', 'Islam', 'Arabic', 'English') { [void]$countryWords.Add($w) }
-
+. (Join-Path $PSScriptRoot 'photo-tools.ps1')
 # --- What a story is about, and the Commons collections that show it --------------------
-# word pattern | collections, best first ({0} = "in Kenya", {1} = "of Kenya") | words that help
+# word pattern | collections, best first ({0} = "in Kenya", {1} = "of Kenya") | words that help |
+# what shows it in the paper's own library, best first ($photoTags in photo-tools.ps1)
 $subjects = @(
-  @{ rx = '\b(highway|roads?|dual(ling|led)|motorway|tarmac|bridges?|expressway|toll)\b'; cats = 'Roads {0}|Highways {0}|Road transport {0}|Streets {0}|Road bridges {0}|Bridges {0}'; help = 'road highway street bridge traffic route rue pont' }
-  @{ rx = '\b(rail(ways?|roads?)?|locomotives?|metro|tram(s|way|ways)?|(commuter|passenger|freight|express|high-speed|cargo|goods) trains?|train (services?|stations?|crash\w*|derail\w*|lines?|drivers?|tickets?|fares?))\b'; cats = 'Rail transport {0}|Railway stations {0}|Trains {0}|Locomotives {1}|Rail infrastructure {0}'; help = 'train rail station locomotive' }
-  @{ rx = '\b(airports?|acsa|jet fuel|airlines?|flights?|aviation|aircraft|planes?)\b'; cats = 'Airports {0}|Aviation {0}|Airlines {1}|Aircraft {0}'; help = 'airport aircraft terminal' }
-  @{ rx = '\b(ports?|harbours?|shipping|containers?|vessels?|maritime|cargo)\b'; cats = 'Ports and harbours {1}|Ports and harbours {0}|Ships {0}|Water transport {0}|Container terminals {0}'; help = 'port ship harbour container navire' }
-  @{ rx = '\b(drivers?|truck(s|ers)?|taxis?|matatus?|bus(es)?|transport|fuel prices?|motorcycles?|vehicles?|road safety)\b'; cats = 'Road transport {0}|Buses {0}|Trucks {0}|Taxis {0}|Transport {0}|Streets {0}'; help = 'bus truck taxi traffic matatu' }
-  @{ rx = '\b(solar|wind farm|power (cuts?|plants?|stations?|grid|supply)|electricity|energy|hydro\w*|grid|megawatts?)\b'; cats = 'Solar power {0}|Power stations {0}|Energy {0}|Electricity {0}|Hydroelectric power plants {0}|Electric power {0}|Wind power {0}'; help = 'solar power electric energy turbine panel' }
-  @{ rx = '\b(oil|petroleum|gas|refiner(y|ies)|fuel|diesel|petrol|LNG|pipeline)\b'; cats = 'Petroleum {0}|Petroleum industry {0}|Filling stations {0}|Oil refineries {0}|Natural gas {0}|Energy {0}'; help = 'oil refinery fuel petrol station tanker' }
-  @{ rx = '\b(min(es?|ers?|ing)|gold|copper|cobalt|lithium|diamonds?|bauxite|iron ore|uranium|phosphate|minerals|critical mineral|mineral (sands?|rights|deposits?|exploration|exports?|resources?|wealth|licen[cs]\w*)|manganese|graphite)\b'; cats = 'Mining {0}|Mines {0}|Gold mining {0}|Diamond mining {0}|Quarries {0}'; help = 'mine mining gold quarry miner' }
-  @{ rx = '\b(cocoa|coffee|tea|maize|cotton|cashews?|sesame|rice|wheat|farm(s|ers?|ing)?|crops?|harvest\w*|agricultur\w*|fertili[sz]er|irrigation|sugar|horticultur\w*|flowers?|avocados?|gum arabic|seeds?)\b'; cats = 'Agriculture {0}|Farms {0}|Farmers {0}|Crops {0}|Harvesting {0}|Fields {0}|Irrigation {0}|Fruit markets {0}'; help = 'farm farmer field harvest crop plantation' }
-  @{ rx = '\b(livestock|cattle|goats?|camels?|herders?|pastoral\w*|poultry|dairy|beef|sheep)\b'; cats = 'Livestock {0}|Cattle {0}|Animal husbandry {0}|Pastoralism {0}|Agriculture {0}'; help = 'cattle herd goat livestock camel cow betail boeuf elevage' }
-  @{ rx = '\b(fish(ing|ers?|eries|ermen)?|tuna|trawlers?)\b'; cats = 'Fishing {0}|Fishing boats {0}|Fishermen {0}|Fish markets {0}'; help = 'fishing boat fishermen fish pech pirogue' }
-  @{ rx = '\b(hospitals?|health\w*|doctors?|nurses?|clinics?|vaccin\w*|malaria|cholera|ebola|mpox|disease|medic\w*|patients?|maternal)\b'; cats = 'Hospitals {0}|Health {0}|Healthcare {0}|Clinics {0}|Medicine {0}|Health care {0}'; help = 'hospital clinic health nurse doctor medical hopital sante' }
-  @{ rx = '\b(universit\w*|students?|campus\w*|lecturers?|graduat\w*)\b'; cats = 'Universities and colleges {0}|Universities {0}|Students {0}|Education {0}|Schools {0}'; help = 'university campus student library' }
-  @{ rx = '\b(schools?|teachers?|pupils?|education|exams?|classrooms?|learners?)\b'; cats = 'Schools {0}|Education {0}|Students {0}|Teachers {0}'; help = 'school classroom pupil student education ecole eleve' }
-  @{ rx = '\b(fire(fighters?|men)?|blazes?|wildfires?|inferno|burn(s|ed|t)?)\b'; cats = 'Firefighting {0}|Fire departments {0}|Fire stations {0}|Fire engines {0}|Fires {0}'; help = 'fire firefighter engine brigade' }
-  @{ rx = '\b(courts?|executes?|convict\w*|judges?|judiciary|trial|sentenced?|lawyers?|prosecut\w*|constitutional|tribunal|appeals?)\b'; cats = 'Courthouses {0}|Court buildings {0}|Courts {0}|Supreme Court {1}|Law {1}|Judiciary {1}'; help = 'court justice supreme law' }
-  @{ rx = '\b(elections?|elector\w*|vot(e|es|ers?|ing)|ballots?|polls?|polling|candidates?|nominations?|campaign)\b'; cats = 'Elections {0}|Politics {1}|Political parties {0}|Voting {0}|Government buildings {0}'; help = 'election vote ballot polling' }
-  @{ rx = '\b(parliament\w*|assembly|senat\w*|lawmakers?|MPs|deputies|legislat\w*)\b'; cats = 'Parliament {1}|Parliament buildings {0}|National Assembly {1}|Legislature {1}|Politics {1}|Government buildings {0}'; help = 'parliament assembly legislature' }
-  @{ rx = '\b(police\w*|policing|crime|arrest\w*|smuggl\w*|traffick\w*|prison\w*|jail\w*|gang\w*)\b'; cats = 'Police {1}|Law enforcement {0}|Police stations {0}|Police vehicles {1}|Prisons {0}'; help = 'police station officer' }
-  @{ rx = '\b(army|military|soldiers?|troops|terror\w*|insurgen\w*|militants?|rebels?|defen[cs]e|navy|jihadist\w*|armed|call-up)\b'; cats = 'Military {1}|Armed forces {1}|Army {1}|Military vehicles {1}'; help = 'army soldier military troops' }
-  @{ rx = '\b(refugees?|displac\w*|migrants?|migration|humanitarian|aid|camps?|hunger|famine)\b'; cats = 'Refugee camps {0}|Refugees {0}|Humanitarian aid {0}'; help = 'refugee camp aid tents' }
-  @{ rx = '\b(floods?|storms?|cyclones?|drought|rain\w*|heatwaves?|climate|weather|landslides?|erosion)\b'; cats = 'Weather {0}|Floods {0}|Climate {1}|Droughts {0}|Clouds {0}'; help = 'flood storm rain drought cloud' }
-  @{ rx = '\b(water|sanitation|boreholes?|dams?|reservoirs?|rivers?|lakes?|sew(age|er\w*))\b'; cats = 'Water supply {0}|Dams {0}|Water {0}|Rivers {1}|Lakes {1}|Wells {0}'; help = 'water dam river well borehole eau barrage fleuve' }
-  @{ rx = '\b(telecom\w*|internet|mobile|digital|tech\w*|start-?ups?|software|data centres?|satellites?|5G|fibre|e-?commerce|cyber\w*|AI|spam calls?)\b'; cats = 'Telecommunications {0}|Mobile phones {0}|Internet {0}|Technology {0}|Information technology {0}|Radio masts and towers {0}|Office buildings {0}'; help = 'phone internet mobile tower computer technology' }
-  @{ rx = '\b(banks?|banking|loans?|bonds?|eurobond|inflation|interest rates?|currency|forex|dollar|shilling|naira|cedi|rand|IMF|debt|credit|fintech|payments?|insur\w*|lend\w*)\b'; cats = 'Banks {1}|Bank buildings {0}|Central banks {0}|Economy {1}|Office buildings {0}|Skyscrapers {0}|Commercial buildings {0}'; help = 'bank tower office money business' }
-  @{ rx = '\b(stock exchange|shares|listing|investors?|IPO|securities|profits?|losses|company|compan(y|ies)|firms?|acqui\w*|takeover|merger)\b'; cats = 'Office buildings {0}|Skyscrapers {0}|Companies {1}|Commercial buildings {0}|Economy {1}|Industry {0}'; help = 'office tower building business factory' }
-  @{ rx = '\b(factor(y|ies)|manufactur\w*|industr\w*|cement|steel|textiles?|assembly plant|processing)\b'; cats = 'Factories {0}|Industry {0}|Industrial buildings {0}|Manufacturing {0}|Textile industry {0}'; help = 'factory plant industry workers' }
-  @{ rx = '\b(markets?|traders?|vendors?|shops?|retail\w*|prices|food|supermarkets?|consumers?|imports?|exports?|trade|customs|tariffs?|AfCFTA)\b'; cats = 'Markets {0}|Street vendors {0}|Shops {0}|Food markets {0}|Retail {0}|Trade {0}|Commerce {0}'; help = 'market stall vendor trader shop marche' }
-  @{ rx = '\b(hous(e|es|ing)|homes|construction|real estate|property|land|buildings?|urban|cities|slums?|evict\w*)\b'; cats = 'Construction {0}|Housing {0}|Houses {0}|Residential buildings {0}|Apartment buildings {0}|Buildings under construction {0}'; help = 'construction house building apartment maison batiment' }
-  @{ rx = '\b(touris\w*|hotels?|safaris?|visitors?|travel\w*|resorts?|beach\w*)\b'; cats = 'Tourism {0}|Hotels {0}|Beaches {1}|National parks {1}|Tourist attractions {0}'; help = 'tourist hotel beach park' }
-  @{ rx = '\b(sanparks|kruger|rest camps?|game reserves?|wildlife|elephants?|rhinos?|lions?|poach\w*|conservation|forests?|national parks?|biodiversity|gorillas?|deforestation)\b'; cats = 'National parks {1}|Wildlife {1}|Forests {1}|Nature reserves {0}|Conservation {0}'; help = 'park forest wildlife elephant' }
-  @{ rx = '\b(rugby|springboks?|scrum)\b'; cats = 'Rugby union {0}|Rugby union stadiums {0}|Sports venues {0}'; help = 'rugby stadium' }
-  @{ rx = '\b(cricket\w*|proteas|ODI|T20I?|wickets?|innings|batsm[ae]n|batters?|bowlers?|\d+[- ]runs?|Test (match|series|side|squad))\b'; cats = 'Cricket {0}|Cricket grounds {0}|Cricketers {1}|Sports venues {0}'; help = 'cricket ground stadium' }
-  @{ rx = '\b(football\w*|AFCON|CAF|league|striker|coach|stadium|goals?|FIFA|super eagles|bafana|harambee stars|black stars)\b'; cats = 'Association football {0}|Football {0}|Stadiums {0}|Football venues {0}|Association football venues {0}|Sports venues {0}'; help = 'football stadium match pitch' }
-  @{ rx = '\b(athlet\w*|marathon|runners?|olympic\w*|boxing|basketball|cycling|cyclists?|tennis|wrestl\w*|medals?)\b'; cats = 'Athletics {0}|Running {0}|Cycling {0}|Basketball {0}|Sports {0}|Sports venues {0}'; help = 'race runner stadium athletics cycling basketball' }
-  @{ rx = '\b(sports?)\b'; cats = 'Sports venues {0}|Stadiums {0}|Football venues {0}'; help = 'stadium arena ground sport' }
-  @{ rx = '\b(concerts?|music\w*|film\w*|festival|artists?|cultur\w*|heritage|museums?|theatre|books?|writers?|author|fashion|dance\w*|cinema|UNESCO)\b'; cats = 'Culture {1}|Museums {0}|Festivals {0}|Music {1}|Art {1}|Cultural heritage {1}|Libraries {0}'; help = 'museum festival music art culture' }
-  @{ rx = '\b(church\w*|mosques?|bishops?|pope|imams?|pilgrim\w*|religio\w*|hajj)\b'; cats = 'Churches {0}|Mosques {0}|Religion {0}|Cathedrals {0}'; help = 'church mosque cathedral' }
-  @{ rx = '\b(protest\w*|demonstrat\w*|rall(y|ies)|unrest)\b'; cats = 'Demonstrations and protests {0}|Protests {0}|Politics {1}'; help = 'protest demonstration demonstrator march manifestation crowd' }
-  @{ rx = '\b(strik(e|es|ing|ers)|union|workers?|jobs?|wages?|labou?r|hiring|unemploy\w*)\b'; cats = 'Workers {0}|People at work {0}|Labor {0}|Trade unions {0}|Industry {0}'; help = 'worker work labour factory trader' }
-  @{ rx = '\b(women|girls|gender|mothers?|child(ren)?|youth|young people)\b'; cats = 'Women {0}|Women {1}|Youth {0}'; help = 'women girl youth' }
-  @{ rx = '\b(diplomat\w*|embass(y|ies)|summit|foreign minister|African Union|ECOWAS|SADC|bilateral|visas?|UN|United Nations|Security Council)\b'; cats = 'Foreign relations {1}|Government buildings {0}|Politics {1}|Embassies {0}'; help = 'summit minister flag government' }
-  @{ rx = '\b(president\w*|minist\w*|government|cabinet|treasury|budget|tax\w*|revenue|county|governors?|civil servants?|corruption|anti-corruption|audit\w*|party|coalition|opposition)\b'; cats = 'Government buildings {0}|Ministries {1}|Politics {1}|Government {1}'; help = 'government ministry treasury building office' }
+  @{ rx = '\b(highway|roads?|dual(ling|led)|motorway|tarmac|bridges?|expressway|toll)\b'; cats = 'Roads {0}|Highways {0}|Road transport {0}|Streets {0}|Road bridges {0}|Bridges {0}'; help = 'road highway street bridge traffic route rue pont'; tags = 'road' }
+  @{ rx = '\b(rail(ways?|roads?)?|locomotives?|metro|tram(s|way|ways)?|(commuter|passenger|freight|express|high-speed|cargo|goods) trains?|train (services?|stations?|crash\w*|derail\w*|lines?|drivers?|tickets?|fares?))\b'; cats = 'Rail transport {0}|Railway stations {0}|Trains {0}|Locomotives {1}|Rail infrastructure {0}'; help = 'train rail station locomotive'; tags = 'rail' }
+  @{ rx = '\b(airports?|acsa|jet fuel|airlines?|flights?|aviation|aircraft|planes?)\b'; cats = 'Airports {0}|Aviation {0}|Airlines {1}|Aircraft {0}'; help = 'airport aircraft terminal'; tags = 'airport' }
+  @{ rx = '\b(ports?|harbours?|shipping|containers?|vessels?|maritime|cargo)\b'; cats = 'Ports and harbours {1}|Ports and harbours {0}|Ships {0}|Water transport {0}|Container terminals {0}'; help = 'port ship harbour container navire'; tags = 'port' }
+  @{ rx = '\b(drivers?|truck(s|ers)?|taxis?|matatus?|bus(es)?|transport|fuel prices?|motorcycles?|vehicles?|road safety)\b'; cats = 'Road transport {0}|Buses {0}|Trucks {0}|Taxis {0}|Transport {0}|Streets {0}'; help = 'bus truck taxi traffic matatu'; tags = 'vehicles road' }
+  @{ rx = '\b(solar|wind farm|power (cuts?|plants?|stations?|grid|supply)|electricity|energy|hydro\w*|grid|megawatts?)\b'; cats = 'Solar power {0}|Power stations {0}|Energy {0}|Electricity {0}|Hydroelectric power plants {0}|Electric power {0}|Wind power {0}'; help = 'solar power electric energy turbine panel'; tags = 'energy' }
+  @{ rx = '\b(oil|petroleum|gas|refiner(y|ies)|fuel|diesel|petrol|LNG|pipeline)\b'; cats = 'Petroleum {0}|Petroleum industry {0}|Filling stations {0}|Oil refineries {0}|Natural gas {0}|Energy {0}'; help = 'oil refinery fuel petrol station tanker'; tags = 'oil energy' }
+  @{ rx = '\b(min(es?|ers?|ing)|gold|copper|cobalt|lithium|diamonds?|bauxite|iron ore|uranium|phosphate|minerals|critical mineral|mineral (sands?|rights|deposits?|exploration|exports?|resources?|wealth|licen[cs]\w*)|manganese|graphite)\b'; cats = 'Mining {0}|Mines {0}|Gold mining {0}|Diamond mining {0}|Quarries {0}'; help = 'mine mining gold quarry miner'; tags = 'mining' }
+  @{ rx = '\b(cocoa|coffee|tea|maize|cotton|cashews?|sesame|rice|wheat|farm(s|ers?|ing)?|crops?|harvest\w*|agricultur\w*|fertili[sz]er|irrigation|sugar|horticultur\w*|flowers?|avocados?|gum arabic|seeds?)\b'; cats = 'Agriculture {0}|Farms {0}|Farmers {0}|Crops {0}|Harvesting {0}|Fields {0}|Irrigation {0}|Fruit markets {0}'; help = 'farm farmer field harvest crop plantation'; tags = 'farming' }
+  @{ rx = '\b(livestock|cattle|goats?|camels?|herders?|pastoral\w*|poultry|dairy|beef|sheep)\b'; cats = 'Livestock {0}|Cattle {0}|Animal husbandry {0}|Pastoralism {0}|Agriculture {0}'; help = 'cattle herd goat livestock camel cow betail boeuf elevage'; tags = 'livestock farming' }
+  @{ rx = '\b(fish(ing|ers?|eries|ermen)?|tuna|trawlers?)\b'; cats = 'Fishing {0}|Fishing boats {0}|Fishermen {0}|Fish markets {0}'; help = 'fishing boat fishermen fish pech pirogue'; tags = 'fishing coast' }
+  @{ rx = '\b(hospitals?|health\w*|doctors?|nurses?|clinics?|vaccin\w*|malaria|cholera|ebola|mpox|disease|medic\w*|patients?|maternal)\b'; cats = 'Hospitals {0}|Health {0}|Healthcare {0}|Clinics {0}|Medicine {0}|Health care {0}'; help = 'hospital clinic health nurse doctor medical hopital sante'; tags = 'hospital' }
+  @{ rx = '\b(universit\w*|students?|campus\w*|lecturers?|graduat\w*)\b'; cats = 'Universities and colleges {0}|Universities {0}|Students {0}|Education {0}|Schools {0}'; help = 'university campus student library'; tags = 'university' }
+  @{ rx = '\b(schools?|teachers?|pupils?|education|exams?|classrooms?|learners?)\b'; cats = 'Schools {0}|Education {0}|Students {0}|Teachers {0}'; help = 'school classroom pupil student education ecole eleve'; tags = 'school' }
+  @{ rx = '\b(fire(fighters?|men)?|blazes?|wildfires?|inferno|burn(s|ed|t)?)\b'; cats = 'Firefighting {0}|Fire departments {0}|Fire stations {0}|Fire engines {0}|Fires {0}'; help = 'fire firefighter engine brigade'; tags = 'fire city' }
+  @{ rx = '\b(courts?|executes?|convict\w*|judges?|judiciary|trial|sentenced?|lawyers?|prosecut\w*|constitutional|tribunal|appeals?)\b'; cats = 'Courthouses {0}|Court buildings {0}|Courts {0}|Supreme Court {1}|Law {1}|Judiciary {1}'; help = 'court justice supreme law'; tags = 'court' }
+  @{ rx = '\b(elections?|elector\w*|vot(e|es|ers?|ing)|ballots?|polls?|polling|candidates?|nominations?|campaign)\b'; cats = 'Elections {0}|Politics {1}|Political parties {0}|Voting {0}|Government buildings {0}'; help = 'election vote ballot polling'; tags = 'election government' }
+  @{ rx = '\b(parliament\w*|assembly|senat\w*|lawmakers?|MPs|deputies|legislat\w*)\b'; cats = 'Parliament {1}|Parliament buildings {0}|National Assembly {1}|Legislature {1}|Politics {1}|Government buildings {0}'; help = 'parliament assembly legislature'; tags = 'government' }
+  @{ rx = '\b(police\w*|policing|crime|arrest\w*|smuggl\w*|traffick\w*|prison\w*|jail\w*|gang\w*)\b'; cats = 'Police {1}|Law enforcement {0}|Police stations {0}|Police vehicles {1}|Prisons {0}'; help = 'police station officer'; tags = 'police' }
+  @{ rx = '\b(army|military|soldiers?|troops|terror\w*|insurgen\w*|militants?|rebels?|defen[cs]e|navy|jihadist\w*|armed|call-up)\b'; cats = 'Military {1}|Armed forces {1}|Army {1}|Military vehicles {1}'; help = 'army soldier military troops'; tags = 'army' }
+  @{ rx = '\b(refugees?|displac\w*|migrants?|migration|humanitarian|aid|camps?|hunger|famine)\b'; cats = 'Refugee camps {0}|Refugees {0}|Humanitarian aid {0}'; help = 'refugee camp aid tents'; tags = 'aid' }
+  @{ rx = '\b(floods?|storms?|cyclones?|drought|rain\w*|heatwaves?|climate|weather|landslides?|erosion)\b'; cats = 'Weather {0}|Floods {0}|Climate {1}|Droughts {0}|Clouds {0}'; help = 'flood storm rain drought cloud'; tags = 'weather water' }
+  @{ rx = '\b(water|sanitation|boreholes?|dams?|reservoirs?|rivers?|lakes?|sew(age|er\w*))\b'; cats = 'Water supply {0}|Dams {0}|Water {0}|Rivers {1}|Lakes {1}|Wells {0}'; help = 'water dam river well borehole eau barrage fleuve'; tags = 'water' }
+  @{ rx = '\b(telecom\w*|internet|mobile|digital|tech\w*|start-?ups?|software|data centres?|satellites?|5G|fibre|e-?commerce|cyber\w*|AI|spam calls?)\b'; cats = 'Telecommunications {0}|Mobile phones {0}|Internet {0}|Technology {0}|Information technology {0}|Radio masts and towers {0}|Office buildings {0}'; help = 'phone internet mobile tower computer technology'; tags = 'telecom' }
+  @{ rx = '\b(banks?|banking|loans?|bonds?|eurobond|inflation|interest rates?|currency|forex|dollar|shilling|naira|cedi|rand|IMF|debt|credit|fintech|payments?|insur\w*|lend\w*)\b'; cats = 'Banks {1}|Bank buildings {0}|Central banks {0}|Economy {1}|Office buildings {0}|Skyscrapers {0}|Commercial buildings {0}'; help = 'bank tower office money business'; tags = 'bank offices' }
+  @{ rx = '\b(stock exchange|shares|listing|investors?|IPO|securities|profits?|losses|company|compan(y|ies)|firms?|acqui\w*|takeover|merger)\b'; cats = 'Office buildings {0}|Skyscrapers {0}|Companies {1}|Commercial buildings {0}|Economy {1}|Industry {0}'; help = 'office tower building business factory'; tags = 'offices city' }
+  @{ rx = '\b(factor(y|ies)|manufactur\w*|industr\w*|cement|steel|textiles?|assembly plant|processing)\b'; cats = 'Factories {0}|Industry {0}|Industrial buildings {0}|Manufacturing {0}|Textile industry {0}'; help = 'factory plant industry workers'; tags = 'factory' }
+  @{ rx = '\b(markets?|traders?|vendors?|shops?|retail\w*|prices|food|supermarkets?|consumers?|imports?|exports?|trade|customs|tariffs?|AfCFTA)\b'; cats = 'Markets {0}|Street vendors {0}|Shops {0}|Food markets {0}|Retail {0}|Trade {0}|Commerce {0}'; help = 'market stall vendor trader shop marche'; tags = 'market shops' }
+  @{ rx = '\b(hous(e|es|ing)|homes|construction|real estate|property|land|buildings?|urban|cities|slums?|evict\w*)\b'; cats = 'Construction {0}|Housing {0}|Houses {0}|Residential buildings {0}|Apartment buildings {0}|Buildings under construction {0}'; help = 'construction house building apartment maison batiment'; tags = 'construction housing' }
+  @{ rx = '\b(touris\w*|hotels?|safaris?|visitors?|travel\w*|resorts?|beach\w*)\b'; cats = 'Tourism {0}|Hotels {0}|Beaches {1}|National parks {1}|Tourist attractions {0}'; help = 'tourist hotel beach park'; tags = 'tourism coast' }
+  @{ rx = '\b(sanparks|kruger|rest camps?|game reserves?|wildlife|elephants?|rhinos?|lions?|poach\w*|conservation|forests?|national parks?|biodiversity|gorillas?|deforestation)\b'; cats = 'National parks {1}|Wildlife {1}|Forests {1}|Nature reserves {0}|Conservation {0}'; help = 'park forest wildlife elephant'; tags = 'wildlife forest' }
+  @{ rx = '\b(rugby|springboks?|scrum)\b'; cats = 'Rugby union {0}|Rugby union stadiums {0}|Sports venues {0}'; help = 'rugby stadium'; tags = 'sport' }
+  @{ rx = '\b(cricket\w*|proteas|ODI|T20I?|wickets?|innings|batsm[ae]n|batters?|bowlers?|\d+[- ]runs?|Test (match|series|side|squad))\b'; cats = 'Cricket {0}|Cricket grounds {0}|Cricketers {1}|Sports venues {0}'; help = 'cricket ground stadium'; tags = 'sport' }
+  @{ rx = '\b(football\w*|AFCON|CAF|league|striker|coach|stadium|goals?|FIFA|super eagles|bafana|harambee stars|black stars)\b'; cats = 'Association football {0}|Football {0}|Stadiums {0}|Football venues {0}|Association football venues {0}|Sports venues {0}'; help = 'football stadium match pitch'; tags = 'sport' }
+  @{ rx = '\b(athlet\w*|marathon|runners?|olympic\w*|boxing|basketball|cycling|cyclists?|tennis|wrestl\w*|medals?)\b'; cats = 'Athletics {0}|Running {0}|Cycling {0}|Basketball {0}|Sports {0}|Sports venues {0}'; help = 'race runner stadium athletics cycling basketball'; tags = 'sport' }
+  @{ rx = '\b(sports?)\b'; cats = 'Sports venues {0}|Stadiums {0}|Football venues {0}'; help = 'stadium arena ground sport'; tags = 'sport' }
+  @{ rx = '\b(concerts?|music\w*|film\w*|festival|artists?|cultur\w*|heritage|museums?|theatre|books?|writers?|author|fashion|dance\w*|cinema|UNESCO)\b'; cats = 'Culture {1}|Museums {0}|Festivals {0}|Music {1}|Art {1}|Cultural heritage {1}|Libraries {0}'; help = 'museum festival music art culture'; tags = 'culture' }
+  @{ rx = '\b(church\w*|mosques?|bishops?|pope|imams?|pilgrim\w*|religio\w*|hajj)\b'; cats = 'Churches {0}|Mosques {0}|Religion {0}|Cathedrals {0}'; help = 'church mosque cathedral'; tags = 'religion' }
+  @{ rx = '\b(protest\w*|demonstrat\w*|rall(y|ies)|unrest)\b'; cats = 'Demonstrations and protests {0}|Protests {0}|Politics {1}'; help = 'protest demonstration demonstrator march manifestation crowd'; tags = 'protest city' }
+  @{ rx = '\b(strik(e|es|ing|ers)|union|workers?|jobs?|wages?|labou?r|hiring|unemploy\w*)\b'; cats = 'Workers {0}|People at work {0}|Labor {0}|Trade unions {0}|Industry {0}'; help = 'worker work labour factory trader'; tags = 'work factory' }
+  @{ rx = '\b(women|girls|gender|mothers?|child(ren)?|youth|young people)\b'; cats = 'Women {0}|Women {1}|Youth {0}'; help = 'women girl youth'; tags = 'work market' }
+  @{ rx = '\b(diplomat\w*|embass(y|ies)|summit|foreign minister|African Union|ECOWAS|SADC|bilateral|visas?|UN|United Nations|Security Council)\b'; cats = 'Foreign relations {1}|Government buildings {0}|Politics {1}|Embassies {0}'; help = 'summit minister flag government'; tags = 'government' }
+  @{ rx = '\b(president\w*|minist\w*|government|cabinet|treasury|budget|tax\w*|revenue|county|governors?|civil servants?|corruption|anti-corruption|audit\w*|party|coalition|opposition)\b'; cats = 'Government buildings {0}|Ministries {1}|Politics {1}|Government {1}'; help = 'government ministry treasury building office'; tags = 'government' }
 )
 $byTopic = @{ Business = 'company'; Economy = 'company'; Politics = 'government'; Health = 'hospital'; Education = 'school'; Agriculture = 'farm'; Sport = 'sport'; Climate = 'climate'; Tech = 'tech'; Culture = 'culture'; Security = 'police'; Energy = 'energy'; Travel = 'tourism' }
 
-# A story about harm shows the place or the institution, never a face or a party.
-$harm = [regex]'(?i)\b(blaze\w*|fires?|burn(s|ed|t)?|inferno|homeless|evict\w*|kill\w*|dead|death\w*|dies|died|attack\w*|bomb\w*|crash\w*|collaps\w*|shot|shoot\w*|gunm[ae]n|murder\w*|massacre\w*|kidnap\w*|abduct\w*|rape\w*|sexual\w*|injur\w*|wound\w*|drown\w*|funeral\w*|bur(y|ied|ial)|mourn\w*|victims?|missing|sink\w*|capsiz\w*|robber\w*|tortur\w*|execut(ed|ions?)|famine|suicide|terror\w*|stroke|cancer|hospitali[sz]ed|illness|coma|coli|contaminat\w*|poison\w*)\b'
-# On such a story only an institution or a place may stand for the subject.
-$calm = [regex]'(?i)\b(firefight|fire dep|hospital|clinic|court|police|parliament|government|ministr|military|army|armed|road|street|rail|port|airport|weather|river|dam|bank|universit|school|mine|refiner|power|embass)'
-# Children hurt or abused: a court or the police, nothing else.
-$grave = [regex]'(?i)\b(abus\w*|rape\w*|raping|sexual\w*|molest\w*|defil\w*|traffick\w*)\b'
-# Somebody in particular. Beside a story that does not name them, a face says they are part
-# of it: on 24 Dec 2026 a lawyer's portrait came up for an abuse case, and two serving
-# ministers for an obituary.
-$somebody = [regex]'(?i)(\b(portraits?|lawyers?|advocates?|politicians?|ministers?|secretar(y|ies)|presidents?|governors?|mayors?|ambassadors?|judges|justices|directors?|chair(man|woman|person)|CEO|businesspeople|activists?|journalists?|musicians?|singers?|actors?|actresses|players?|coach(es)?|cricketers|footballers|members of|delegations?|meets|meeting|visits?|handshakes?|courtesy call|interview\w*|speech|speak(s|ing|ers?)|births|people (of|from|by|associated)|(men|women) (of|from|by))\b|\b(Dr|Mr|Mrs|Ms|Hon|Prof|Gen|Col|Sir)\b\.?[ _.])'
-# No child beside a story, except where the name is a hospital's (24 Dec 2026).
-$young = [regex]'(?i)\b(child(ren)?|kids?|enfants?|crian[c\u00e7]as?|girls?|boys?|filles|pupils?|babies|baby|orphan\w*)\b(?!.{0,3}[ _](public )?(hospital|clinic))'
-# Somebody named, photographed with somebody the caption does not name.
-$company = [regex]'(?i)(?<![a-z])(with|meets?|met|meeting|and|avec|et|con|en compagnie|receives?|greets?|welcomes?)(?![a-z])'
-# A club that carries the name of the police or of a bank is a football team.
-$pitch = [regex]'(?i)(?<![a-z])(F\.?C\.?|football|supporters)(?![a-z])'
-# A foreign body in the headline (the IMF, a telecoms group) is shown by its own building.
-$seat = [regex]'(?i)(building|headquarter|\bHQ\b|\boffices?\b|tower|si[e\u00e8]ge|\bsede\b)'
-$cityView = [regex]'(?i)(skyline|view|\bvue|panoram|street|avenue|boulevard|\brue\b|\broad\b|aerial|a[e\u00e9]rien|downtown|centre|center|city|ville|roundabout|rond-point|market|march[e\u00e9])'
-# On a story about harm, nobody at all.
-$anybody = [regex]'(?i)\b(officers?|policem[ae]n|soldiers?|workers?|wom[ae]n|m[ae]n|girls?|boys?|child(ren)?|students?|pupils?|patients?|nurses?|doctors?|farmers?|drivers?|vendors?|crowds?|famil(y|ies)|people)\b'
-$notNews = [regex]'(?i)(\bmaps?\b|(cross|canal)[- ]?section|logo|\bflag\b|coat of arms|\bseal\b|chart|graph\b|diagram|stamp|banknote|\bcoins?\b|screenshot|document|poster|book ?cover|plaque|\bscan|\bpdf\b|wiki|edit-?a-?thon|meet-?up|workshop|training|hackathon|SICSS|selfie|atelier|formation|open ?data|openstreetmap|\bOSM\b|data editor|conference call|group photo|photo de famille|tournament|foundation stone|targa|lapide|gedenk|inscription|\bsign(board|post)?\b|\bstone\b|\bstaff\b|\bcup\b|birthday|wedding|matric|prefect|my |satellite|copernicus|\bEFFIS|\bESA\b|\bISS0|landsat|sentinel|NASA|astronaut|tomb|grave|cemetery|statue|\bbust\b|painting|drawing|engraving|postcard|specimen|herbarium|\bMHNT|\bmuseum number|infographic|signature|\bmenu\b|\bfood dish|recipe|nude|topless|bikini|model release|passport|certificate|QR|\bicon\b|animation|panorama 360|equirectangular|insect|butterfl|spider|beetle|\bmoth\b|dragonfl|lizard|\bbirds?\b|orchid|flowering|\bsp\.|Panoramio|locator|blank|template)'
-# Photos taken from orbit: no reader knows a flooded river from up there.
-$fromSpace = [regex]'(?i)\b(NASA|ESA|USGS|Landsat|Copernicus|Sentinel|Earth Observatory|Planet Labs|Expedition \d+ crew)\b'
-$notOnHarm = [regex]'(?i)(festival|wedding|party|celebrat|danc|smil|beach|carnival|concert|parade|tourist|resort|safari|child|portrait|selfie|bride|fashion|football|stadium)'
-$freeLicence = [regex]'(?i)^(cc0|cc[ -]by(-sa)?([ -]\d|$)|public domain|pd\b|attribution$)'
-
-function Get-PlainText([string]$Html) {
-  if (-not $Html) { return '' }
-  return ([Net.WebUtility]::HtmlDecode(($Html -replace '<(style|script)[^>]*>.*?</\1>', '' -replace '<[^>]+>', ' ')) -replace '\s+', ' ').Trim()
-}
-$imageFields = @{ prop = 'imageinfo'; iiprop = 'url|size|mime|extmetadata'; iiurlwidth = '960'; iiextmetadatafilter = 'DateTimeOriginal|LicenseShortName|LicenseUrl|Artist|ImageDescription|Assessments|Categories' }
-
-# The usable photos in an answer from Commons.
-function Read-Photos($Answer) {
-  $out = New-Object System.Collections.Generic.List[object]
-  if (-not $Answer -or -not $Answer.PSObject.Properties['query'] -or -not $Answer.query.PSObject.Properties['pages']) { return , $out }
-  foreach ($p in $Answer.query.pages) {
-    if (-not $p.PSObject.Properties['imageinfo']) { continue }
-    $i = @($p.imageinfo)[0]
-    if (-not $i -or $i.mime -ne 'image/jpeg' -or [int]$i.width -lt 1000 -or [int]$i.height -lt 600 -or -not $i.thumburl) { continue }
-    $m = $i.extmetadata
-    $get = { param($n) if ($m -and $m.PSObject.Properties[$n]) { [string]$m.$n.value } else { '' } }
-    $licence = & $get 'LicenseShortName'
-    if (-not $freeLicence.IsMatch($licence)) { continue }
-    $title = $p.title -replace '^File:', '' -replace '\.jpe?g$', ''
-    $cats = & $get 'Categories'
-    if ($notNews.IsMatch($title) -or $fromSpace.IsMatch((Get-PlainText (& $get 'Artist'))) -or $cats -match '(?i)(wikimedia (user|community|foundation|kenya|nigeria|ghana)|edit-?a-?thon|maps of|logos of|flora of|fauna of|insects|taxa)') { continue }
-    $when = [regex]::Match((Get-PlainText (& $get 'DateTimeOriginal')), '\b(19\d\d|20[0-3]\d)\b')
-    if (-not $when.Success -or [int]$when.Value -lt 2012 -or [int]$when.Value -gt (Get-Date).Year) { continue }
-    $out.Add([pscustomobject]@{
-        title = $title; year = [int]$when.Value; w = [int]$i.width; h = [int]$i.height; thumb = [string]$i.thumburl
-        source = [string]$i.descriptionurl; mark = (Get-Mark ([string]$i.descriptionurl)); licence = $licence; licenceUrl = (& $get 'LicenseUrl'); credit = (Get-PlainText (& $get 'Artist'))
-        about = (Get-PlainText (& $get 'ImageDescription')); prize = (& $get 'Assessments'); cats = $cats
-      })
-  }
-  return , $out
-}
 $collections = @{}
 # The newest photos in one collection, up to 100.
 function Get-Collection([string]$Name) {
@@ -335,20 +153,20 @@ foreach ($c in $state.byCountry.PSObject.Properties) {
 $outPath = Join-Path $Root 'data/story-photos.json'
 $usedPath = Join-Path $Root 'data/story-photos-used.json'
 $today = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
-$sha1 = [Security.Cryptography.SHA1]::Create()
-function Get-Mark([string]$Source) { return ([BitConverter]::ToString($sha1.ComputeHash($utf8.GetBytes($Source))) -replace '-', '').Substring(0, 10).ToLowerInvariant() }
 # Every photo used in the last 45 days, a short mark for each, by day.
 $ledger = [ordered]@{}
 $usedAt = @{}
+$usedOn = @{}
 if (Test-Path $usedPath) {
   $limit = (Get-Date).ToUniversalTime().AddDays(-45).ToString('yyyy-MM-dd')
   $old = [IO.File]::ReadAllText($usedPath, $utf8) | ConvertFrom-Json
-  foreach ($d in $old.PSObject.Properties) { if ($d.Name -ge $limit) { $ledger[$d.Name] = @($d.Value); foreach ($m in $d.Value) { $usedAt[$m] = $true } } }
+  foreach ($d in $old.PSObject.Properties) { if ($d.Name -ge $limit) { $ledger[$d.Name] = @($d.Value); foreach ($m in $d.Value) { $usedAt[$m] = $true; $usedOn[$m] = $d.Name } } }
 }
 $wasUsed = @{}; foreach ($m in @($usedAt.Keys)) { $wasUsed[$m] = $true }
 # Photos turned down by eye: one file name to a line, never used again.
 $neverPath = Join-Path $Root 'data/story-photos-never.txt'
-if (Test-Path $neverPath) { foreach ($l in [IO.File]::ReadAllLines($neverPath, $utf8)) { $l = $l.Trim(); if ($l -and $l[0] -ne '#') { $usedAt[(Get-Mark ('https://commons.wikimedia.org/wiki/File:' + ($l -replace ' ', '_')))] = $true } } }
+$neverUse = @{}
+if (Test-Path $neverPath) { foreach ($l in [IO.File]::ReadAllLines($neverPath, $utf8)) { $l = $l.Trim(); if ($l -and $l[0] -ne '#') { $m = Get-Mark ('https://commons.wikimedia.org/wiki/File:' + ($l -replace ' ', '_')); $usedAt[$m] = $true; $neverUse[$m] = $true } } }
 # A story that stays in the edition keeps its photo.
 $kept = [ordered]@{}
 if (Test-Path $outPath) {
@@ -706,7 +524,7 @@ function Get-Verdicts($Batch, [string]$Key) {
     } catch {
       $say = [string]$_.ErrorDetails.Message + ' ' + $_.Exception.Message
       # Its day's allowance is gone, or it takes no pictures: the next model.
-      if ($say -match '(?i)per day|not found|not support|invalid|40[0134]') { $script:eye++; continue }
+      if ($say -match '(?i)per ?day|not found|not support|invalid|40[0134]') { $script:eye++; continue }
       Start-Sleep -Seconds ([Math]::Min(45, 8 * $try))
     }
   }
@@ -741,6 +559,130 @@ if ($eyeKey) {
   if ($blind.Count) { Write-Host ("::warning::[eyes] {0} photos were never looked at and are left out" -f $blind.Count) }
 }
 
+# What today's edition already shows: the photos found above and those kept from yesterday.
+$inEdition = @{}
+foreach ($k in $kept.Keys) { $inEdition[(Get-Mark ([string]$kept[$k].source))] = $true }
+
+# --- 5. The paper's own library ----------------------------------------------------------------
+# Every story gets a picture (owner, 24 Dec 2026). Those still without one get the best unused
+# photo of their country's library (build-photo-library.ps1), where every photo has been
+# looked at already and says what it shows. A free Google model reads the stories and the list
+# like a picture desk would; without it the tags decide. The rules below hold for both. When
+# nothing suits, a plain view of the country, never a wrong subject. When a country has used
+# up its library, the photo shown longest ago comes back.
+$plainTags = 'city', 'landscape', 'village', 'coast', 'road'
+# The caption is the collection's name: "Markets in Chad". "2025 in the Gambia" and "Quality
+# images of Kenya" say only where: "The Gambia", "Kenya".
+function Get-Caption([string]$From) {
+  $c = $From -replace '\s*\([^)]*\)$', '' -replace '^(\d{4}s? in|(January|February|March|April|May|June|July|August|September|October|November|December) \d{4} in|(Quality|Featured|Valued) (images|pictures) of|Geography of|Society of|Nature of) ', ''
+  if (-not $c) { return $From }
+  return $c.Substring(0, 1).ToUpperInvariant() + $c.Substring(1)
+}
+# May this photo stand beside this story at all? Returns why not, or nothing.
+function Get-LibraryBar($Photo, [string]$Text, [bool]$Sad, [bool]$Grave) {
+  $t = (Get-Folded $Text).ToLowerInvariant()
+  # One company's or one school's picture only beside a story that names it.
+  $name = (Get-Folded ([string]$Photo.name)).ToLowerInvariant().Trim()
+  if ($name -and -not $t.Contains($name)) { return 'names somebody else' }
+  if ($Sad) {
+    if ($Photo.people) { return 'people beside harm' }
+    if ($Photo.mood -eq 'cheerful') { return 'cheerful beside harm' }
+    if (@($Photo.tags | Where-Object { $_ -in 'sport', 'tourism', 'culture' }).Count) { return 'leisure beside harm' }
+  } elseif ($Photo.mood -eq 'grim') { return 'grim beside ordinary news' }
+  if ($Grave -and -not @($Photo.tags | Where-Object { $_ -in 'court', 'police', 'government', 'city' }).Count) { return 'not beside abuse' }
+  return ''
+}
+# How well its tags and words suit the story. Under 20 it says nothing about it.
+function Measure-Library($Photo, [string[]]$Tags, $StoryWords) {
+  $score = 0
+  $have = @($Photo.tags)
+  for ($i = 0; $i -lt $Tags.Count; $i++) {
+    $at = [Array]::IndexOf($have, $Tags[$i])
+    if ($at -lt 0) { continue }
+    $score = [Math]::Max($score, 44 - 7 * $i - 6 * $at)
+  }
+  $words = Get-Words ([string]$Photo.shows + ' ' + $Photo.from + ' ' + ([Uri]::UnescapeDataString([string]$Photo.source) -replace '^.*File:', '' -replace '_', ' '))
+  $hit = 0; foreach ($w in $StoryWords) { if ($words.Contains($w)) { $hit++ } }
+  $score += [Math]::Min(27, 9 * $hit)
+  if ($score -lt 20) { return $score }
+  $age = (Get-Date).Year - [int]$Photo.year
+  return $score + 3 * [int]$Photo.score + $(if ($age -le 3) { 6 } elseif ($age -le 6) { 3 } else { 0 })
+}
+$deskSays = @'
+You are the picture desk of a serious daily newspaper. You get news stories from one country and a numbered list of file photos taken there. A file photo does not claim to show the event; it must suit the story, and no reader may be misled or offended by it.
+For each story give up to four photos, best first, each with a fit:
+5 = it shows the very place or body in the story; 4 = it plainly shows the story's subject; 3 = a link a reader sees at once; below 3 do not list it.
+A power station beside shop queues, a farm beside butchers, a port beside an ambassador, a school beside a bank are not a fit. If nothing fits, give an empty list.
+Answer with JSON only: {"stories":[{"story":1,"photos":[{"photo":17,"fit":4},{"photo":3,"fit":3}]}]}
+'@
+$bareStories = @($todo | Where-Object { -not $_.pick })
+$fromLibrary = 0; $plainViews = 0; $cameBack = 0
+foreach ($g in @($bareStories | Group-Object cc)) {
+  $cc = $g.Name
+  $all = @((Read-Library $Root $cc).photos | Where-Object { -not $neverUse.ContainsKey($_.mark) -and -not $inEdition.ContainsKey($_.mark) })
+  if (-not $all.Count) { continue }
+  $fresh = @($all | Where-Object { -not $usedAt.ContainsKey($_.mark) })
+  # Too few left: those shown longest ago come back, as many as are needed.
+  if ($fresh.Count -lt 3 * $g.Count) { $fresh += @($all | Where-Object { $usedAt.ContainsKey($_.mark) } | Sort-Object { [string]$usedOn[$_.mark] } | Select-Object -First (3 * $g.Count - $fresh.Count + 6)) }
+  $offers = New-Object System.Collections.Generic.List[object]
+  $n = 0
+  foreach ($s in $g.Group) {
+    $n++
+    $text = $s.headline + ' ' + $s.dek
+    $s | Add-Member sad ($harm.IsMatch($text)) -Force
+    $s | Add-Member bad ($grave.IsMatch($text)) -Force
+    $words = Get-Words $text
+    foreach ($w in (Get-Words ($land[$cc].name + ' ' + $land[$cc].people))) { [void]$words.Remove($w) }
+    $tags = @($s.about | ForEach-Object { $_.tags -split ' ' } | Select-Object -Unique)
+    $s | Add-Member rated @($fresh | Where-Object { -not (Get-LibraryBar $_ ($text + ' ' + $s.body) $s.sad $s.bad) } | ForEach-Object { [pscustomobject]@{ photo = $_; score = (Measure-Library $_ $tags $words) } } | Sort-Object { -$_.score }) -Force
+  }
+  # The desk reads at most 90 lines: the best of each story, then the rest.
+  if ($eyeKey -and $clock.Elapsed.TotalMinutes -lt $MaxMinutes + 14) {
+    $list = New-Object System.Collections.Generic.List[object]
+    $listed = @{}
+    for ($i = 0; $i -lt 90 -and $list.Count -lt 90; $i++) { foreach ($s in $g.Group) { if ($i -lt $s.rated.Count) { $p = $s.rated[$i].photo; if (-not $listed.ContainsKey($p.mark)) { $listed[$p.mark] = $true; $list.Add($p) } } } }
+    $ask = "Country: $($land[$cc].name)`n`nStories:`n"
+    $n = 0; foreach ($s in $g.Group) { $n++; $ask += "$n. $($s.headline) $($s.dek)`n" }
+    $ask += "`nPhotos:`n"
+    $n = 0; foreach ($p in $list) { $n++; $ask += "$n. $($p.shows) | $($p.from -replace '_', ' ') | $($p.year)`n" }
+    $answer = Invoke-Google $eyes $deskSays @(@{ type = 'text'; text = $ask }) $eyeKey
+    foreach ($a in @($answer.stories)) {
+      $at = [int]$a.story - 1
+      if ($at -lt 0 -or $at -ge $g.Count) { continue }
+      $rank = 0
+      foreach ($c in @($a.photos)) {
+        $i = [int]$c.photo - 1
+        if ($i -lt 0 -or $i -ge $list.Count -or [int]$c.fit -lt 3) { continue }
+        $s = @($g.Group)[$at]
+        if (-not @($s.rated | Where-Object { $_.photo.mark -eq $list[$i].mark }).Count) { continue }
+        $offers.Add([pscustomobject]@{ story = $s; photo = $list[$i]; score = 1000 * [int]$c.fit - 10 * $rank; why = "library, desk $($c.fit)" })
+        $rank++
+      }
+    }
+    Start-Sleep -Milliseconds 4200
+  }
+  foreach ($s in $g.Group) {
+    foreach ($r in @($s.rated | Where-Object { $_.score -ge 38 } | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = $r.score; why = "library, tags $($r.score)" }) }
+    foreach ($r in @($s.rated | Where-Object { $plainTags -contains @($_.photo.tags)[0] } | Sort-Object { -[int]$_.photo.score }, { -[int]$_.photo.year } | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = -100 + [int]$r.photo.score; why = 'library, a view' }) }
+    # Last of all, whatever may stand beside it.
+    foreach ($r in @($s.rated | Select-Object -First 12)) { $offers.Add([pscustomobject]@{ story = $s; photo = $r.photo; score = -1000 + $r.score + $(if (@($r.photo.tags | Where-Object { $plainTags -contains $_ }).Count) { 300 } else { 0 }); why = 'library, last' }) }
+  }
+  foreach ($o in @($offers | Sort-Object { -$_.score })) {
+    $s = $o.story; $p = $o.photo
+    if ($s.pick -or $inEdition.ContainsKey($p.mark)) { continue }
+    if ($usedAt.ContainsKey($p.mark)) { $cameBack++ }
+    $inEdition[$p.mark] = $true; $usedAt[$p.mark] = $true
+    $ledger[$today] = @($ledger[$today]) + @($p.mark) | Where-Object { $_ }
+    $s.pick = [pscustomobject][ordered]@{ subject = (Get-Caption $p.from); year = $p.year; credit = $p.credit; license = $p.license; licenseUrl = $p.licenseUrl; source = $p.source; url = $p.url; w = $p.w; h = $p.h; shape = 'wide' }
+    $s | Add-Member why $o.why -Force
+    $kept[$s.id] = $s.pick
+    $fromLibrary++; if ($o.score -lt 0) { $plainViews++ }
+  }
+}
+Write-Host ("[photos] {0} stories had none of their own; the library gave {1}, of which {2} only a view of the country and {3} seen before" -f $bareStories.Count, $fromLibrary, $plainViews, $cameBack)
+$still = @($stories | Where-Object { -not $kept.Contains($_.id) })
+if ($still.Count) { Write-Host ("::warning::[photos] {0} stories have no picture: {1}" -f $still.Count, (($still | Select-Object -First 12 | ForEach-Object { "$($_.cc) $($_.headline)" }) -join ' / ')) }
+
 # One story to a line, so a day's change reads as one.
 $lines = foreach ($k in $kept.Keys) { (ConvertTo-Json $k) + ':' + ($kept[$k] | ConvertTo-Json -Depth 4 -Compress) }
 [IO.File]::WriteAllText($outPath, "{`n" + (@($lines) -join ",`n") + "`n}`n", $utf8)
@@ -748,7 +690,7 @@ $days = foreach ($d in $ledger.Keys) { (ConvertTo-Json $d) + ':[' + ((@($ledger[
 [IO.File]::WriteAllText($usedPath, "{`n" + (@($days) -join ",`n") + "`n}`n", $utf8)
 $found = @($stories | Where-Object { $kept.Contains($_.id) }).Count
 Write-Host ("[photos] {0} of {1} stories have their own photo; {2} new today, {3} requests, {4:N1} min" -f $found, $stories.Count, @($todo | Where-Object { $_.pick }).Count, $script:asked, $clock.Elapsed.TotalMinutes)
-if ($script:refused -ge 4) { Write-Host '[photos] Wikimedia stopped answering; the rest keep the album picture today.' -ForegroundColor Yellow }
+if ($script:refused -ge 4) { Write-Host '[photos] Wikimedia stopped answering; the library filled in for the rest.' -ForegroundColor Yellow }
 
 if ($Review) {
   $e = { param($t) [Net.WebUtility]::HtmlEncode([string]$t) }
