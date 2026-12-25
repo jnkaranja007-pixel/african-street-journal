@@ -15,6 +15,13 @@
     data/lang-<lang>-full.js  window.ASJ_LANG_FULL: each story's "why it matters" line
                               and paragraphs. Loaded with the English prose, after
                               first paint.
+    data/lang-<lang>-words.js window.ASJ_LANG_WORDS: the words of the country pages
+                              (Signals, Atlas, Compare; the "signals" and "places"
+                              blocks). Loaded when the page is idle or a country opens.
+    data/earlier/<lang>/      the translated stories that have left the edition but still
+                              have their page: <cc>.json for the country's "Earlier
+                              stories" (the 30 newest), all.json for the search box and
+                              Ask the desk, a row each: country, headline, slug, day, topic.
 
   Stories are keyed by the desk's articleId, as in data/briefs-<lang>.json. A story with
   no translation yet stays in English on the page, marked as English.
@@ -38,8 +45,9 @@ $i18n = [IO.File]::ReadAllText($i18nPath, [Text.Encoding]::UTF8) | ConvertFrom-J
 # and shares the others' English page instead of a missing one.
 $paged = @{}
 $listPath = Join-Path $root "data\pages-$Lang.json"
+$pageList = @()
 if (Test-Path $listPath) {
-  try { foreach ($r in @(([IO.File]::ReadAllText($listPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).pages)) { if ($r.id) { $paged[[string]$r.id] = $true } } } catch {}
+  try { $pageList = @(([IO.File]::ReadAllText($listPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).pages); foreach ($r in $pageList) { if ($r.id) { $paged[[string]$r.id] = $true } } } catch {}
 }
 
 # The English originals, so a word the English also has is not taken for a slip.
@@ -66,6 +74,60 @@ if (Test-Path $storePath) {
   }
 }
 
+# Stories that have left the edition and can still be read in this language. Until 25 Dec
+# 2026 "Earlier stories" and the search box offered every reader the English headlines,
+# with a translation of a third to a half of them on the site. A story told again under a
+# near-identical headline, or withdrawn, is on neither English list (data/earlier/<cc>.json,
+# data/search), so it is left out here too.
+$inv = [Globalization.CultureInfo]::InvariantCulture
+$rowRe = [regex]'\["([a-z]{2})","(?:[^"\\]|\\.)*","([a-z0-9-]+)","(\d{4}-\d\d-\d\d)"'
+$listed = @{}
+foreach ($f in @(Get-ChildItem -Path (Join-Path $root 'data\search') -Filter '2*.json' -ErrorAction SilentlyContinue)) {
+  foreach ($m in $rowRe.Matches([IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8))) { $listed["$($m.Groups[1].Value)/$($m.Groups[2].Value)"] = $m.Groups[3].Value }
+}
+$recent = @{}      # the English list of the 30 newest, and the day of its oldest
+$recentFrom = @{}
+foreach ($f in @(Get-ChildItem -Path (Join-Path $root 'data\earlier') -Filter '??.json' -ErrorAction SilentlyContinue)) {
+  foreach ($m in [regex]::Matches([IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8), '"u":\s*"/([a-z]{2})/([a-z0-9-]+)/",\s*"d":\s*"([0-9-]*)"')) {
+    $recent["$($m.Groups[1].Value)/$($m.Groups[2].Value)"] = $true
+    $c = $m.Groups[1].Value; $d = $m.Groups[3].Value
+    if ($d -and (-not $recentFrom[$c] -or [string]::CompareOrdinal($d, $recentFrom[$c]) -lt 0)) { $recentFrom[$c] = $d }
+  }
+}
+$earlierBy = @{}
+$earlierSeen = @{}
+$langRoot = Join-Path $root ([string]$i18n.path)
+foreach ($r in $pageList) {
+  $key = "$($r.code)/$($r.slug)"
+  if (-not $r.headline -or $earlierSeen.ContainsKey($key) -or $english.ContainsKey([string]$r.id) -or -not $listed.ContainsKey($key)) { continue }
+  $day = $listed[$key]
+  if (-not $recent.ContainsKey($key) -and $recentFrom[[string]$r.code] -and [string]::CompareOrdinal($day, $recentFrom[[string]$r.code]) -gt 0) { continue }
+  if ((Test-Path $langRoot) -and -not (Test-Path (Join-Path $langRoot "$($r.code)\$($r.slug)\index.html"))) { continue }
+  $earlierSeen[$key] = $true
+  if (-not $earlierBy.ContainsKey([string]$r.code)) { $earlierBy[[string]$r.code] = New-Object System.Collections.Generic.List[object] }
+  $earlierBy[[string]$r.code].Add([pscustomobject]@{ sort = "$day $key"; code = [string]$r.code; slug = [string]$r.slug; day = $day; headline = [string]$r.headline; topic = [string]$r.topic })
+}
+$earlierDir = Join-Path $root "data\earlier\$Lang"
+New-Item -ItemType Directory -Force -Path $earlierDir | Out-Null
+$allRows = New-Object System.Collections.Generic.List[object]
+$earlierCodes = [string[]]@($earlierBy.Keys)
+[Array]::Sort($earlierCodes, [StringComparer]::Ordinal)
+foreach ($c in $earlierCodes) {
+  $bySort = @{}
+  foreach ($s in $earlierBy[$c]) { $bySort[$s.sort] = $s }
+  $sorts = [string[]]@($bySort.Keys)
+  [Array]::Sort($sorts, [StringComparer]::Ordinal)
+  [Array]::Reverse($sorts)
+  $sorted = @(foreach ($k in $sorts) { $bySort[$k] })
+  $few = @($sorted | Select-Object -First 30 | ForEach-Object { [ordered]@{ h = $_.headline; u = "/$($i18n.path)/$($_.code)/$($_.slug)/"; d = $_.day } })
+  [IO.File]::WriteAllText((Join-Path $earlierDir "$c.json"), (ConvertTo-Json -InputObject $few -Depth 3 -Compress), $utf8)
+  foreach ($s in $sorted) { $allRows.Add([object[]]@($s.code, $s.headline, $s.slug, $s.day, $s.topic)) }
+}
+[IO.File]::WriteAllText((Join-Path $earlierDir 'all.json'), (ConvertTo-Json -InputObject $allRows.ToArray() -Depth 3 -Compress), $utf8)
+foreach ($f in @(Get-ChildItem -Path $earlierDir -Filter '*.json')) {
+  if ($f.BaseName -ne 'all' -and -not $earlierBy.ContainsKey($f.BaseName)) { [IO.File]::Delete($f.FullName) }
+}
+
 $ui = $i18n.ui
 $head = [ordered]@{
   code = [string]$i18n.lang
@@ -82,6 +144,7 @@ $head = [ordered]@{
   countries = $i18n.countries
   topics = $i18n.topics
   paged = $true
+  earlier = $earlierCodes -join ','   # the countries with a data/earlier/<lang>/<cc>.json
   stories = $light
 }
 
@@ -93,4 +156,11 @@ function Write-Js([string]$file, [string]$global, $obj, [string]$what) {
 }
 Write-Js "lang-$Lang.js" 'ASJ_LANG' $head 'Read by app.js before the page draws: labels, names, headlines and deks.'
 Write-Js "lang-$Lang-full.js" 'ASJ_LANG_FULL' ([ordered]@{ stories = $full }) 'Loaded with the English prose: why-it-matters lines and paragraphs.'
+if ($i18n.signals) {
+  $words = [ordered]@{ code = [string]$i18n.lang; signals = $i18n.signals }
+  if ($i18n.places) { $words.places = $i18n.places }
+  if ($i18n.money) { $words.money = $i18n.money }
+  Write-Js "lang-$Lang-words.js" 'ASJ_LANG_WORDS' $words 'The words of the country pages: Signals, Atlas and Compare. Loaded when a country opens.'
+}
+Write-Host "[$Lang] earlier stories: $($allRows.Count) in $($earlierCodes.Count) countries"
 Write-Host "[$Lang] front-page data: $($light.Count) stories$(if ($held) { "; $held with stray letters stay in English" })"

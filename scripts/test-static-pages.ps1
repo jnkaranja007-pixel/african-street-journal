@@ -265,7 +265,8 @@ if ($UnitOnly) {
   # The owner's mission opens the About page (24 Dec 2026), in the template and on the page.
   $aboutFile = Join-Path $root 'about/index.html'
   $about = if (Test-Path $aboutFile) { [IO.File]::ReadAllText($aboutFile, [Text.Encoding]::UTF8) } else { '' }
-  Check 'About opens with the mission' ($about -match '<h1>About</h1>\s*<p>More than 1\.5 billion people live in Africa\.' -and $about -match 'democratize the news') ''
+  Check 'About opens with the mission' ($about -match '<h1>About</h1>\s*<div class="ab"><style>[^<]*</style>\s*<p class="ab-lead">More than 1\.5 billion people live in Africa\.' -and $about -match 'democratize the news') ''
+  Check 'About shows three of the day''s stories with their pictures, and counts them' (([regex]::Matches($about, '(?s)<ul class="ab-today">.*?</ul>') | ForEach-Object { [regex]::Matches($_.Value, 'class="cc-photo').Count }) -eq 3 -and $about -match '<dt>stories in today[^<]*</dt><dd>[1-9]\d+</dd>') ''
 
   # Digest: the posts the owner pastes into WhatsApp and Facebook. Kept out of search,
   # and every story link in them is a page that exists.
