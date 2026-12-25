@@ -61,6 +61,14 @@ jobs:
         shell: pwsh
         run: ./scripts/check-workflows.ps1
 
+      - name: Cloudflare Workers behave
+        shell: pwsh
+        # The question desk's fact checks, access rules and fallbacks with a fake model, and
+        # the small Workers with a fake network. No key, no cost.
+        run: |
+          node tools/ask-desk/test-worker.mjs; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node tools/test-workers.mjs;         if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
       - name: Pipeline scripts parse
         shell: pwsh
         run: |
@@ -90,6 +98,7 @@ jobs:
           ./scripts/test-food-basket.ps1;      if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-story-case.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-fx-history.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-markets.ps1;          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-story-photos.ps1;     if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-lang-script.ps1;      if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-translate.ps1;        if ($LASTEXITCODE) { exit $LASTEXITCODE }

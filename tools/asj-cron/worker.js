@@ -26,14 +26,15 @@ async function dispatch(env) {
       method: 'POST',
       headers: {
         // A fine-grained token with Actions: read and write on this repository only.
-        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+        // Pasted by hand, so a space or newline can come with it; fetch refuses those.
+        Authorization: `Bearer ${String(env.GITHUB_TOKEN || '').replace(/[^A-Za-z0-9_]/g, '')}`,
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
         // GitHub rejects API calls without a User-Agent.
         'User-Agent': 'asj-cron-worker',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ ref: REF }),
+      body: JSON.stringify({ ref: REF, inputs: { timed: 'yes' } }),
     }
   );
 
@@ -46,7 +47,7 @@ async function dispatch(env) {
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(
-      dispatch(env).then((r) => {
+      dispatch(env).catch((e) => ({ ok: false, status: 0, body: e.message })).then((r) => {
         // Worker logs are the only place a cron failure surfaces, so say which it was.
         if (r.ok) console.log('ASJ desk dispatched');
         else console.error(`ASJ dispatch failed: HTTP ${r.status} ${r.body}`);
@@ -54,12 +55,11 @@ export default {
     );
   },
 
-  // Manual trigger for testing: visit the Worker URL. Returns what GitHub said.
-  async fetch(request, env) {
-    const r = await dispatch(env);
-    return new Response(JSON.stringify(r, null, 2), {
-      status: r.ok ? 200 : 502,
-      headers: { 'content-type': 'application/json' },
+  // Opening the Worker's address never starts the desk: a run costs money, and anyone who
+  // found the URL could have started one. To test, use the dashboard's "Trigger" button.
+  async fetch() {
+    return new Response('ASJ desk cron. It runs on its schedule only.\n', {
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
     });
   },
 };

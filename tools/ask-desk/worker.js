@@ -63,8 +63,21 @@ const seen = new Map();
 const STOPS = String.fromCharCode(0x61f, 0x1362, 0x1367);
 const SENTENCE_END = new RegExp('(?<=[.!?' + STOPS + ']["' + String.fromCharCode(0x201d, 0x2019) + ']?(?:\\s*\\[\\d+\\])*)\\s+(?=\\S)');
 const CURRENCY = new RegExp('[$' + String.fromCharCode(0x20ac, 0xa3, 0x20a6, 0xa2, 0x20b5) + ']\\s?$');
-// An answer cut off by the token limit: the unfinished tail after the last sentence end.
-const TAIL = new RegExp('\\s*[^.!?\\]\\n' + STOPS + ']*$');
+// Where a sentence is finished: its stop (not the point in 9.25) or citation, with any
+// closing quote or bracket. trimTail cuts what the token limit left unfinished after it.
+const CLOSERS = '"\')' + String.fromCharCode(0x201d, 0x2019, 0xbb);
+const FINISHED = new RegExp('(?:[!?\\]' + STOPS + ']|\\.(?!\\d))[' + CLOSERS + ']*', 'g');
+// "Mr. Ruto" and "the U.S. envoy" are not two sentences.
+const ABBREVIATION = /(?:^|[\s(])(?:Mr|Mrs|Ms|Dr|St|Gen|Col|Lt|Sgt|Capt|Maj|Prof|Rev|Hon|Sen|Gov|No|vs|Inc|Ltd|M|Mme|Sr|Sra|(?:[A-Z]\.)*[A-Z])\.$/;
+// Digits as Arabic and Persian write them, and their decimal, thousands and percent signs.
+// Every check below reads 0-9, so a figure in these digits went out unchecked.
+const EASTERN = new RegExp('[' + String.fromCharCode(0x660) + '-' + String.fromCharCode(0x669) + String.fromCharCode(0x6f0) + '-' + String.fromCharCode(0x6f9) + ']', 'g');
+const EASTERN_SIGNS = { [String.fromCharCode(0x66a)]: '%', [String.fromCharCode(0x66b)]: '.', [String.fromCharCode(0x66c)]: ',' };
+const EASTERN_SIGN = new RegExp('[' + Object.keys(EASTERN_SIGNS).join('') + ']', 'g');
+// "1 200" and "4 774 742": thousands set apart by a space, as French does.
+const SPACED = new RegExp('(?<![\\d.,])\\d{1,3}(?:[ ' + String.fromCharCode(0xa0, 0x202f, 0x2009) + ']\\d{3})+(?!\\d)', 'g');
+// Citations as some models write them: [1, 2], [1 and 2], [1-3], [Story 1].
+const CITATION = /\[\s*(?:(?:stories|story|no\.?|#)\s*)?(\d{1,2}(?:\s*(?:,|;|&|-|and|et|e|na)\s*(?:story\s*)?\d{1,2})*)\s*\]/gi;
 // Where the model's general-knowledge paragraph starts, and the English number words a
 // background sentence may not use ("one" is left out: "one of the largest" is no figure).
 const BACKGROUND = /(?:^|\s)background\s*:\s*/i;
@@ -312,7 +325,11 @@ async function fillText(stories, deadline) {
 function decodeHtml(s) {
   return String(s).replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos|nbsp|rsquo|lsquo|rdquo|ldquo|ndash|mdash|hellip|rarr);/gi, (m, e) => {
     const k = e.toLowerCase();
-    if (k[0] === '#') return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));
+    if (k[0] === '#') {
+      // A number past the last character would throw, and the story would go without its text.
+      const code = k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10);
+      return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : ' ';
+    }
     return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', ndash: '-', mdash: '-', hellip: '...', rarr: '->' }[k];
   });
 }
@@ -397,15 +414,53 @@ async function callModel(key, models, job, paid, smart, deadline) {
 
 // The figures a sentence states: 4.5, 1,200, 9.25%, $2 billion -> "4.5", "1200", "9.25", "2".
 function figures(s) {
-  return (String(s).match(/\d[\d,.]*/g) || []).map(x => x.replace(/[.,]+$/, '').replace(/,(?=\d{3}\b)/g, '')).filter(Boolean);
+  return (western(s).match(/\d[\d,.]*/g) || []).map(plain).filter(Boolean);
+}
+function plain(f) { return f.replace(/[.,]+$/, '').replace(/,(?=\d{3}\b)/g, ''); }
+// The same figure as French, Portuguese and others write it: 9,25 is 9.25 and 1.200 is 1200.
+function local(f) { return f.replace(/[.,]+$/, '').replace(/\.(?=\d{3}\b)/g, '').replace(',', '.'); }
+
+function western(s) {
+  return String(s).replace(EASTERN, c => String.fromCharCode(48 + (c.charCodeAt(0) & 15))).replace(EASTERN_SIGN, c => EASTERN_SIGNS[c]);
+}
+
+function sentencesOf(paragraph) {
+  const out = [];
+  for (const piece of paragraph.split(SENTENCE_END)) {
+    if (out.length && ABBREVIATION.test(out[out.length - 1])) out[out.length - 1] += ' ' + piece;
+    else out.push(piece);
+  }
+  return out.map(s => s.trim()).filter(Boolean);
+}
+
+function trimTail(s) {
+  let end = 0;
+  for (const m of s.matchAll(FINISHED)) end = m.index + m[0].length;
+  return s.slice(0, end).trim();
+}
+
+// Any way of citing becomes [1][2]. Left as "[1, 2]" it kept its old numbers when the
+// sources were put in order, and so pointed at the wrong stories.
+function plainCitations(s) {
+  return s.replace(CITATION, (m, list) => {
+    const out = [];
+    const parts = list.match(/\d+|-/g);
+    for (let i = 0; i < parts.length; i++) {
+      if (parts[i] !== '-') { out.push(Number(parts[i])); continue; }
+      for (let n = out[out.length - 1] + 1; n < Number(parts[i + 1]) && out.length < 20; n++) out.push(n);
+    }
+    return out.map(n => '[' + n + ']').join('');
+  });
 }
 
 function check(raw, job) {
-  let answer = String(raw || '')
-    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+  let answer = plainCitations(western(raw || '')
+    .replace(/[\u3010\u3011]/g, c => (c === '\u3010' ? '[' : ']'))
+    // Thinking the model never closed is not an answer either.
+    .replace(/<think>[\s\S]*?(?:<\/think>|$)/gi, '')
     .replace(/\*\*|__|^#+\s*/gm, '')
     .replace(/^\s*[-*]\s+/gm, '')
-    .trim();
+    .trim());
   if (!answer) return { answer: null, reason: 'empty' };
   // The general-knowledge paragraph after BACKGROUND: is checked on its own (below).
   let background = '';
@@ -415,42 +470,46 @@ function check(raw, job) {
     answer = answer.slice(0, cut).trim();
   }
   const max = job.stories.length;
-  const source = job.stories.map(s => [s.headline, s.dek, s.body, s.date].join(' ')).join(' ') + ' ' + job.question;
-  const known = new Set(figures(source));
-  // The numbers the instructions themselves give: "the last 30 days", "all 55 countries".
-  known.add('30');
-  known.add('55');
+  const source = western(job.stories.map(s => [s.headline, s.dek, s.body].join(' ')).join(' ') + ' ' + job.question);
+  const foreign = job.lang !== 'en';
+  const reported = new Set(figures(source));
+  if (foreign) (source.match(/\d[\d,.]*/g) || []).forEach(f => reported.add(local(f)));
+  (source.match(SPACED) || []).forEach(f => reported.add(f.replace(/\D/g, '')));
+  // Good for a date or a count, never for money, a share or a quantity: the day a story is
+  // dated, and the numbers the instructions themselves give ("the last 30 days", "all 55
+  // countries"). A story of 24 December let "24%" through, and any answer "55%".
+  const dates = new Set(['30', '55'].concat(figures(job.stories.map(s => s.date).join(' ') + ' ' + (job.edition || ''))));
+  const stated = (f, hard) => reported.has(plain(f)) || (foreign && reported.has(local(f))) || (!hard && (dates.has(plain(f)) || dates.has(plain(f).replace(/^0/, ''))));
   const sourceWords = source.toLowerCase();
   const lang = job.lang !== 'en' ? LANGS[job.lang] : null;
   const sourceTokens = new Set(lang ? tokens(source) : []);
-  const cited = new Set();
   let dropped = 0;
   const paragraphs = answer.split(/\n{2,}|\n/).map(p => p.trim()).filter(Boolean).map(p => {
     // A sentence ends at . ! or ? (and any citations after it) followed by a space, so the
     // point in 9.25 does not split one.
-    const sentences = p.split(SENTENCE_END);
-    return sentences.map(s => s.trim()).filter(s => {
+    return sentencesOf(p).filter(s => {
       const refs = (s.match(/\[(\d+)\]/g) || []).map(r => Number(r.slice(1, -1)));
       if (refs.some(n => n < 1 || n > max)) { dropped++; return false; }
       const claims = figures(s.replace(/\[\d+\]/g, ''));
       // Every figure must be in the stories. Only a lone digit used as a count ("in 3
       // countries") passes on its own; "$3 billion" or "3%" must be in the stories too.
-      if (strictFigures(s.replace(/\[\d+\]/g, '')).some(f => !known.has(f))) { dropped++; return false; }
+      const bare = s.replace(/\[\d+\]/g, '').replace(SPACED, m => (reported.has(m.replace(/\D/g, '')) ? m.replace(/\D/g, '') : m));
+      if (strictFigures(bare, true).some(f => !stated(f.text, f.hard))) { dropped++; return false; }
       // Large numbers written as words ("nineteen years") get the same check, by the word.
       const spelled = s.toLowerCase().match(/\b(eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|dozen)\b/g) || [];
       if (spelled.some(w => !sourceWords.includes(w))) { dropped++; return false; }
       // The same in the reader's language, word by word.
       if (lang && tokens(s).some(w => lang.set.has(w) && !sourceTokens.has(w))) { dropped++; return false; }
       if (/^(background|context)\s*:/i.test(s) && claims.length) { dropped++; return false; }
-      refs.forEach(n => cited.add(n));
       return true;
     }).join(' ');
   }).filter(Boolean);
   // A reply cut off by the token limit ends mid-sentence ("The government plans QR
   // codes"); the unfinished tail goes.
-  answer = paragraphs.join('\n\n').slice(0, 1400).replace(TAIL, '').trim();
+  answer = trimTail(paragraphs.join('\n\n').slice(0, 1400));
   if (!answer && !background) return { answer: null, reason: 'unverified' };
-  return { answer, background, cited: [...cited], dropped };
+  const cited = [...new Set((answer.match(/\[(\d+)\]/g) || []).map(r => Number(r.slice(1, -1))))];
+  return { answer, background, cited, dropped };
 }
 
 // Background is the model's general knowledge, so nothing in it can be checked against
@@ -458,30 +517,30 @@ function check(raw, job) {
 // most 2 sentences are kept.
 function checkBackground(raw, job) {
   const lang = job.lang !== 'en' ? LANGS[job.lang] : null;
-  const kept = String(raw).replace(/\s+/g, ' ').trim().split(SENTENCE_END).map(s => s.trim()).filter(s => {
+  const kept = sentencesOf(String(raw).replace(/\s+/g, ' ').trim()).filter(s => {
     if (!s || /\d|\[/.test(s)) return false;
     if (NUMBER_WORDS.test(s)) return false;
     if (lang && tokens(s).some(w => lang.set.has(w))) return false;
     return true;
   });
-  return kept.slice(0, 2).join(' ').slice(0, 450).replace(TAIL, '').trim();
+  return trimTail(kept.slice(0, 2).join(' ').slice(0, 450));
 }
 
 
 // The figures in a sentence that must be checked: all of them except a lone digit that is
 // not money, a share or a quantity ("in 3 countries" passes; "$3 billion" and "3%" do not).
-function strictFigures(s) {
+// With detail, each comes as written ("text") and whether it is one of those ("hard").
+function strictFigures(s, detail) {
   const out = [];
   const re = /\d[\d,.]*/g;
   let m;
   while ((m = re.exec(s))) {
-    const f = m[0].replace(/[.,]+$/, '').replace(/,(?=\d{3}\b)/g, '');
     const before = s.slice(Math.max(0, m.index - 8), m.index);
     const after = s.slice(m.index + m[0].length, m.index + m[0].length + 12);
-    const lone = f.replace(/\D/g, '').length === 1;
+    const lone = m[0].replace(/\D/g, '').length === 1;
     const money = CURRENCY.test(before) || /\b(?:[A-Z]{1,3}|[KUT]?Sh|F?CFA)\s?$/.test(before);
-    const quantity = /^\s*(%|per ?cent|billion|million|trillion|thousand|bn\b|m\b|times|x\b|tonnes|km|kg)/i.test(after);
-    if (!lone || money || quantity) out.push(f);
+    const quantity = /^\s*(%|per ?cent|pour cent|por cento|billion|million|trillion|thousand|bn\b|m\b|times|x\b|tonnes|km|kg)/i.test(after);
+    if (!lone || money || quantity) out.push(detail ? { text: m[0], hard: money || quantity } : plain(m[0]));
   }
   return out;
 }

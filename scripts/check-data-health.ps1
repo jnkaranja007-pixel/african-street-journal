@@ -13,7 +13,7 @@
 
   Daily (repository files only, no network):
     - the news desk published in the last 36 hours, with 100+ stories;
-    - exchange listings are no more than 7 days old;
+    - exchange listings are no more than 7 days old, and none has stopped for over 8;
     - country facts, railways: rebuilt in the last 45 days;
     - food prices: at least 30 countries have a current WFP basket;
     - farm exports and the crop calendar: rebuilt in the last 400 days.
@@ -84,6 +84,14 @@ if ($Mode -eq 'Daily') {
     if ($d -and (-not $newest -or $d -gt $newest)) { $newest = $d }
   }
   Test-Age 'Exchange listings (data/markets.json, newest market)' $newest 7
+  # And one by one: five exchanges refresh on GitHub, five only from the owner's PC (AFX does
+  # not answer GitHub), so a fresh Lagos hid a Nairobi that had stopped.
+  $old = @{}
+  foreach ($p in $markets.PSObject.Properties) {
+    $d = Get-Utc $p.Value.asOf
+    if ($d -and ($Now - $d).TotalDays -gt 8) { $old[[string]$p.Value.exchange] = "$($p.Value.exchange) ($($d.ToString('yyyy-MM-dd')), from $(([uri]$p.Value.sourceUrl).Host))" }
+  }
+  if ($old.Count) { $problems.Add("Share prices have stopped for: $((@($old.Values) | Sort-Object) -join ', '). Those from afx.kwayisi.org only refresh from the PC task 'ASJ markets refresh' (scripts/refresh-markets-desktop.ps1).") }
 
   $facts = Read-JsAssigned 'data\country-facts.js' 'window.ASJ_COUNTRY_FACTS'
   Test-Age 'Country facts (data/country-facts.js)' $facts.generated 45

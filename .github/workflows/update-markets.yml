@@ -43,7 +43,9 @@ jobs:
         shell: pwsh
         continue-on-error: true
         timeout-minutes: 6
-        # AFX drops runner traffic. With the ASJ_AFX_RELAY repository variable set to the
+        # Lagos, Abidjan, Blantyre, Harare and Gaborone come from their own sites (25 Dec
+        # 2026). The rest come from AFX, which drops runner traffic: the PC task has those,
+        # and data-health says when one of them stops. With the ASJ_AFX_RELAY repository variable set to the
         # tools/afx-relay Worker's URL, the pages come through Cloudflare instead.
         env:
           ASJ_AFX_RELAY: ${{ vars.ASJ_AFX_RELAY }}
