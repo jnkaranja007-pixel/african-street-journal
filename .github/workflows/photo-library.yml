@@ -1,0 +1,78 @@
+name: Photo library
+
+# Tops up the paper's own library of free photos (data/photo-library), so that every story
+# has a picture (owner, 24 Dec 2026). Once a day, away from the edition: 09:20 UTC, after
+# Google's free allowance starts again at 08:00. The model that looks at the photos (Gemma)
+# is used by nothing else here. It costs nothing, and the edition never waits for it.
+on:
+  schedule:
+    - cron: '20 9 * * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Countries, two-letter codes with commas (default: all 55)'
+        required: false
+        default: ''
+      minutes:
+        description: 'Time to work, minutes'
+        required: false
+        default: '60'
+  # Building it for the first time, on its own branch.
+  push:
+    branches: ['feature/picture-every-story']
+    paths: ['scripts/build-photo-library.ps1', '.github/workflows/photo-library.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asj-photo-library-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Collect and look
+        shell: pwsh
+        timeout-minutes: 140
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PHOTO_TRACE: '1'
+          ONLY: ${{ github.event.inputs.only }}
+          MINUTES: ${{ github.event.inputs.minutes || '60' }}
+        run: ./scripts/build-photo-library.ps1 -Only "$env:ONLY" -MaxMinutes ([int]$env:MINUTES) -Review "$env:RUNNER_TEMP/library.html" -Agent 'ASJ-photos/2.0 (https://africanstreetjournal.com)'
+
+      - name: Keep the page of pictures
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: photo-library
+          path: |
+            ${{ runner.temp }}/library.html
+            data/photo-library
+          retention-days: 7
+
+      # Only the library's own folder, on the branch this ran on. If the desk published
+      # meanwhile, its commit goes first and this one is put on top.
+      - name: Save the library
+        shell: pwsh
+        run: |
+          git config user.name 'asj-news-bot'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add --all -- data/photo-library
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'No new photos.'; exit 0 }
+          git commit -m 'Photo library: new photos looked at'
+          for ($i = 1; $i -le 5; $i++) {
+            git push origin "HEAD:$env:GITHUB_REF_NAME"
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Start-Sleep -Seconds (5 * $i)
+            git pull --rebase origin $env:GITHUB_REF_NAME
+          }
+          Write-Host '::error::The new photos could not be saved.'
+          exit 1
