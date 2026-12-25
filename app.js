@@ -4370,7 +4370,7 @@ function ownPhotoFigure(id) {
   const what = !LANG || person ? ' <bdi>' + escapeHtml(photo.subject || '') + (photo.year ? ', ' + escapeHtml(photo.year) : '') + '</bdi>.' : '';
   const figure = document.createElement('figure');
   figure.className = 'photo photo--own' + (person ? ' photo--person' : '');
-  figure.innerHTML = '<img src="' + escapeHtml(photo.url) + '" width="960" height="' + Math.round(960 * (Number(photo.h) || 540) / Math.max(1, Number(photo.w) || 960)) + '" alt="' + escapeHtml(photo.subject || '') + '" decoding="async">' +
+  figure.innerHTML = '<img src="' + escapeHtml(photoNet() === 'small' ? photo.url.replace(/\/960px-/, '/500px-') : photo.url) + '" width="960" height="' + Math.round(960 * (Number(photo.h) || 540) / Math.max(1, Number(photo.w) || 960)) + '" alt="' + escapeHtml(photo.subject || '') + '" decoding="async">' +
     '<figcaption><span class="photo-kind">' + escapeHtml(mapLabel('File photo')) + '</span>' + what + (LANG ? ' ' : ' Photo: ') +
     '<bdi>' + link(photo.source, photo.credit || 'Wikimedia Commons') + ', ' + link(photo.licenseUrl, photo.license || '') + '</bdi>' + (LANG ? ' \u00b7 ' : ', via ') + 'Wikimedia Commons</figcaption>';
   const img = figure.querySelector('img');
@@ -4380,12 +4380,26 @@ function ownPhotoFigure(id) {
   return figure;
 }
 
+// The open story gets its photo when the day's list comes after it, unless it is already
+// being read. Until 25 Dec 2026 a shared link in another language never got one.
+function showReaderPhoto() {
+  if (!storyReader.classList.contains('open') || storyReader.querySelector('.story-reader-scroll')?.scrollTop > 40) return;
+  const copy = document.getElementById('story-reader-copy');
+  if (!copy || copy.querySelector('.photo:not(.photo--hold)')) return;
+  const figure = ownPhotoFigure(activeReaderRecord?.story?.articleId);
+  if (!figure) return;
+  copy.querySelector('.photo--hold')?.remove();
+  copy.children[0]?.after(figure);
+}
+
 function fetchStoryExtras(story, countryCode, clientId) {
   const thread = document.getElementById('story-reader-thread');
   document.querySelectorAll('#story-reader-copy .photo').forEach(el => el.remove());
   if (thread) { thread.hidden = true; thread.replaceChildren(); }
-  const ownPhoto = window.ASJ_SAVE_DATA ? null : ownPhotoFigure(story?.articleId);
+  const ownPhoto = photoNet() === 'none' ? null : ownPhotoFigure(story?.articleId);
   if (ownPhoto) document.getElementById('story-reader-copy').children[0]?.after(ownPhoto);
+  // Opened before the day's list of photos came (a shared link): showReaderPhoto adds it.
+  else loadStoryPhotos();
   if (LANG || window.ASJ_SAVE_DATA || !story?.slug || !/^[a-z]{2}$/.test(String(countryCode || ''))) return;
   // The photo's place, held in grey, so the text does not jump when it comes.
   const hold = document.createElement('div');
@@ -4917,14 +4931,22 @@ document.addEventListener('keydown', event => {
   requestCloseStoryReader();
 }, true);
 
+// How much of a photo this connection gets. Many phones in Africa report 3G all day: they
+// get the small files (about 25 KB each); Save-Data and 2G get none (25 Dec 2026).
+function photoNet() {
+  const conn = navigator.connection;
+  if (!conn) return 'full';
+  if (conn.saveData || /2g$/.test(String(conn.effectiveType || ''))) return 'none';
+  return conn.effectiveType === '3g' ? 'small' : 'full';
+}
 // Each story's own photo (scripts/find-story-photos.ps1, daily), by article id. Loaded once,
-// when the page is idle or a country opens, and never on Save-Data or a slow connection.
+// when the page is idle or a story opens, and never on Save-Data or 2G.
 const STORY_PHOTOS = { byId:null, loading:null };
 function loadStoryPhotos() {
-  if (STORY_PHOTOS.byId || STORY_PHOTOS.loading || window.ASJ_SAVE_DATA) return;
+  if (STORY_PHOTOS.byId || STORY_PHOTOS.loading || photoNet() === 'none') return;
   STORY_PHOTOS.loading = fetch('data/story-photos.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')))
     .then(response => { if (!response.ok) throw new Error(String(response.status)); return response.json(); })
-    .then(found => { STORY_PHOTOS.byId = found || {}; showRowPhotos(); })
+    .then(found => { STORY_PHOTOS.byId = found || {}; showRowPhotos(); showReaderPhoto(); })
     .catch(() => {
       STORY_PHOTOS.loading = null;
       STORY_PHOTOS.tries = (STORY_PHOTOS.tries || 0) + 1;
@@ -4949,7 +4971,7 @@ function rowPhotoHtml(id, lead) {
   const sizes = lead ? '(max-width:720px) 94vw, 176px' : '(max-width:720px) 112px, 176px';
   // The full caption, with who took it and its licence, is on the story itself.
   return '<span class="cv-row-photo' + (photo.shape === 'portrait' ? ' is-portrait' : '') + '">' +
-    '<img src="' + at(330) + '" srcset="' + at(330) + ' 330w, ' + at(500) + ' 500w, ' + at(960) + ' 960w" sizes="' + sizes + '" alt="' + escapeHtml(photo.subject || '') + '" title="' + escapeHtml('Photo: ' + (photo.credit || 'Wikimedia Commons')) + '" decoding="async"></span>';
+    '<img ' + (photoNet() === 'small' ? 'loading="lazy" src="' + at(lead ? 500 : 330) + '"' : 'src="' + at(330) + '" srcset="' + at(330) + ' 330w, ' + at(500) + ' 500w, ' + at(960) + ' 960w" sizes="' + sizes + '"') + ' alt="' + escapeHtml(photo.subject || '') + '" title="' + escapeHtml('Photo: ' + (photo.credit || 'Wikimedia Commons')) + '" decoding="async"></span>';
 }
 document.addEventListener('error', event => {
   const slot = event.target?.closest?.('.cv-row-photo');
@@ -7095,7 +7117,7 @@ function trimReliefImages() {
 const reliefReady = img => !!img && img.__ready && img.naturalWidth > 0;
 // The index is 3 KB: fetched once the page is idle, so the first country opened goes
 // straight to its image.
-if (!window.ASJ_SAVE_DATA) (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => { loadReliefIndex(); loadStoryPhotos(); });
+(window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => { if (!window.ASJ_SAVE_DATA) loadReliefIndex(); loadStoryPhotos(); });
 
 // Start the relief downloads when a country opens, not when the Atlas is first drawn.
 // The Atlas used to ask for the index, wait, ask for the image, wait, and redraw: the map

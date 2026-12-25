@@ -63,6 +63,15 @@ function staleWhileRevalidate(event, cacheName, key, revalidating) {
   });
 }
 
+// No internet, and a page this phone has never opened: the app is on the phone with every
+// story in it, so it opens at that country instead of the browser's error page (25 Dec 2026).
+async function openInApp(request, url) {
+  if (request.mode !== 'navigate' || /^\/(index\.html)?$/.test(url.pathname)) return null;
+  if (!await caches.match(self.registration.scope, { ignoreSearch: true })) return null;
+  const [, lang, country] = /^\/(?:(fr|pt|sw|ar|am|ha|zu|soomaali)(?:\/|$))?(?:([a-z]{2})(?:\/|$))?/.exec(url.pathname);
+  return Response.redirect(self.registration.scope + (lang ? '?lang=' + (lang === 'soomaali' ? 'so' : lang) : '') + (country ? '#/' + country + '/news' : ''), 302);
+}
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || !event.request.url.startsWith(self.location.origin)) return;
   // `cache: 'no-cache'` forces a revalidation against the server (cheap: GitHub Pages answers
@@ -111,7 +120,10 @@ self.addEventListener('fetch', event => {
     // Past this, with a copy in hand, the reader would be staring at nothing. With no
     // copy, keep waiting for the network.
     timer = setTimeout(() => { cached().then(hit => settle(hit, true)); }, NETWORK_WAIT_MS);
-    network.then(settle).catch(() => cached().then(hit => settle(hit || Response.error())));
+    // The site answering "busy" (5xx) is no better than no answer: the reader's own copy first.
+    network.then(response => response.status < 500 ? settle(response)
+      : cached().then(async hit => settle(hit || await openInApp(event.request, url) || response, !!hit)))
+      .catch(() => cached().then(async hit => settle(hit || await openInApp(event.request, url) || Response.error(), !!hit)));
   }));
   if (/\.(?:html|js|json)$|\/$/.test(url.pathname)) {
     event.waitUntil(network.then(response => {

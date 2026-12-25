@@ -118,6 +118,9 @@ function asjAnalytics() {
 <link rel="preload" href="app.js?v=185" as="script">
 <link rel="preload" href="data/app-core.js?v=185" as="script">
 <link rel="preload" href="data/briefs.js?v=185" as="script">
+<!-- The styles, the menu, the converter and the story extras: asked for once more when they
+     do not come (25 Dec 2026; the same line is in story-shape.ps1 for the plain pages). -->
+<script>addEventListener('error',function(e){var t=e.target,u=String(t&&(t.src||t.href)||''),s;if(u.indexOf(location.origin+'/')||t.dataset.again)return;u+=(u.indexOf('?')<0?'?':'&')+'again=1';if(t.tagName==='SCRIPT'&&t.defer){s=document.createElement('script');s.async=false;s.src=u}else if(t.tagName==='LINK'&&t.rel==='stylesheet'){s=t.cloneNode();s.href=u}else return;s.dataset.again=1;document.head.appendChild(s)},true)</script>
 <link rel="stylesheet" href="styles.css?v=185">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="/feed.xml">
 </head>
@@ -527,7 +530,7 @@ function asjAnalytics() {
 <script src="data/country-facts.js?v=185" onerror="window.ASJ_COUNTRY_FACTS=null"></script>
 <script src="data/indices.js?v=185" onerror="window.ASJ_INDICES=null"></script>
 <script src="data/briefs.js?v=185" onerror="window.UNITED_AFRICA_BRIEFS=null"></script>
-<script>if(!window.UNITED_AFRICA_BRIEFS)document.write('<script src="data/briefs.js?v=185&amp;again=1" onerror="window.UNITED_AFRICA_BRIEFS=null"><'+'/script>');</script>
+<script>[['briefs','UNITED_AFRICA_BRIEFS'],['country-facts','ASJ_COUNTRY_FACTS'],['indices','ASJ_INDICES']].forEach(function(f){if(!window[f[1]])document.write('<script src="data/'+f[0]+'.js?v=185&amp;again=1" onerror="window.'+f[1]+'=null"><'+'/script>')});</script>
 <script src="data/archive/index.js?v=185" onerror="window.UNITED_AFRICA_ARCHIVE_INDEX=[]"></script>
 <script src="data/supabase-config.js?v=185" onerror="window.ASJ_SUPABASE_CONFIG=null"></script>
 <script src="data/newsletter-config.js?v=185" onerror="window.ASJ_NEWSLETTER=null"></script>
@@ -535,6 +538,7 @@ function asjAnalytics() {
 <!-- The language file (scripts/build-lang-data.ps1), chosen in the head, runs before
      app.js, so the page draws in that language from the start. -->
 <script>if(window.ASJ_LANG_CODE)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=185"><'+'/script>');</script>
+<script>if(window.ASJ_LANG_CODE&&!window.ASJ_LANG)document.write('<script src="data/lang-'+window.ASJ_LANG_CODE+'.js?v=185&amp;again=1"><'+'/script>');</script>
 
 <script src="app.js?v=185" onerror="window.ASJ_APP_LOST=1"></script>
 <script>if(window.ASJ_APP_LOST)document.write('<script src="app.js?v=185&amp;again=1"><'+'/script>');</script>
