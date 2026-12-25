@@ -248,10 +248,18 @@
       if (ask) story.insertBefore(ask, row.nextSibling);
     }
   }
-  if (window.ASJ_STORY_KIT || !story) return;
+  if (!story) return;
   var me = document.currentScript, src = (me && me.src) || '';
+  // Save and the text size (reader-tools.js), on every story page in every language.
+  if (!window.ASJ_TOOLS) {
+    var t = document.createElement('script');
+    t.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'reader-tools.js?v=186';
+    t.async = true;
+    document.head.appendChild(t);
+  }
+  if (window.ASJ_STORY_KIT) return;
   var s = document.createElement('script');
-  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=181';
+  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=186';
   s.async = true;
   document.head.appendChild(s);
 }());

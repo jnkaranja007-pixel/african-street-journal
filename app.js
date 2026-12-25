@@ -769,8 +769,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
     first(all).forEach(addItem);
     heading(word('Regional news'));
     first(regional).forEach(addItem);
-    btn.addEventListener('click', event => {
-      event.stopPropagation();
+    btn.addEventListener('click', () => {
       // The dot has done its job once the menu is opened.
       if (hinted) {
         try { localStorage.setItem('asj-lang-hint', '1'); } catch (e) { /* private mode */ }
@@ -790,8 +789,28 @@ if (editionLineEl && AI_BRIEFS_AT) {
   if (right) right.insertBefore(build(false), right.firstChild);
   const mobileAbout = document.querySelector('.mobile-masthead .asj-info--m');
   if (mobileAbout) mobileAbout.after(build(true));
-  document.addEventListener('click', event => { if (!event.target.closest('.lang-pick')) closeAll(); });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape') closeAll(); });
+  // One menu open at a time. Heard on the way down (capture), so a button that keeps its
+  // tap to itself cannot leave another menu open under it (owner's phone, 24 Dec 2026: Menu
+  // stayed open behind the language list, because this button used to swallow its own tap).
+  document.addEventListener('click', event => { if (!event.target.closest('.lang-pick')) closeAll(); }, true);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    const open = menus.find(([, menu]) => !menu.hidden);
+    if (!open) return;
+    event.stopImmediatePropagation();
+    closeAll();
+    open[0].focus();
+  });
+  // The Atlas's Layers list: the same rule, and Escape shuts the list, not the country.
+  const layers = () => document.querySelector('#cv-layer-menu[open]');
+  document.addEventListener('click', event => { const d = layers(); if (d && !d.contains(event.target)) d.removeAttribute('open'); }, true);
+  document.addEventListener('keydown', event => {
+    const d = event.key === 'Escape' && layers();
+    if (!d) return;
+    event.stopImmediatePropagation();
+    d.removeAttribute('open');
+    d.querySelector('summary')?.focus();
+  }, true);
   // Which languages readers use: one GoatCounter event per page view in a language, so the
   // desk can see where translation effort is read. Nothing for English, and nothing with
   // ?notrack, where the counter never loads.
@@ -823,91 +842,270 @@ if (editionLineEl && AI_BRIEFS_AT) {
   // (the menu's "Read" heading; "Read" on a story row means already read).
   document.querySelectorAll('[data-word]').forEach(el => { if (app[el.dataset.word]) el.textContent = app[el.dataset.word]; });
   const exact = new Map();
+  // The same words whatever their capitals: "Medium harbour", "per kg", "yesterday". (The
+  // language files, read by PowerShell, cannot hold two entries that differ only in case.)
+  const folded = new Map();
   const patterns = [];
+  const seen = new Map();
+  // The country page's own parts (Signals, Atlas, the country file) and Compare: labels and
+  // figures only, never a headline.
+  const PANELS = '#cv-panel-signals,#cv-panel-atlas,#cv-country-file,.cv-rail-fact,.cv-rail-index,.cv-deskfile,#wire-compare-body,.wire-movement-line';
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  for (const [en, local] of Object.entries(app)) {
-    if (!local) continue;
-    if (/\{[ns]\}/.test(en)) {
-      const re = new RegExp('^' + esc(en).replace(/\\\{n\\\}/g, '(\\d[\\d,.]*)').replace(/\\\{s\\\}/g, '(.+?)') + '$');
-      patterns.push({ re, local });
-    } else exact.set(en, local);
+  function setWord(en, local, panel) {
+    exact.set(en, { local, panel });
+    if (!folded.has(en.toLowerCase())) folded.set(en.toLowerCase(), { local, panel });
   }
+  // panel: the word or pattern may only be used in PANELS. "{s} opens {s}" is a season there;
+  // on the front page it would be the middle of somebody's headline.
+  function addWords(dict, panelOnly) {
+    for (const [en, local] of Object.entries(dict || {})) {
+      if (!local) continue;
+      if (/\{[ns]\}/.test(en)) {
+        const re = new RegExp('^' + esc(en).replace(/\\\{n\\\}/g, '(\\d[\\d,.]*)').replace(/\\\{s\\\}/g, '(.+?)') + '$', 'i');
+        patterns.push({ re, local, size: en.replace(/\{[ns]\}/g, '').length, dots: en.includes(' · '), first: en[0], panel: !!panelOnly && en.includes('{s}'), front: en.startsWith('{s} ') });
+      } else setWord(en, local, !!panelOnly && /^[a-z]+$/.test(en));
+    }
+    // The longest wording first: "{s} on a year" must not be read as "{s} a year".
+    patterns.sort((a, b) => b.size - a.size);
+    seen.clear();
+  }
+  addWords(app, false);
   for (const [code, info] of Object.entries(COUNTRY_INFO)) {
     const name = LANG.countries && LANG.countries[code];
-    if (name && info.name) exact.set(info.name, name);
+    if (name && info.name) setWord(info.name, name, false);
   }
-  for (const [en, local] of Object.entries(LANG.topics || {})) if (local) exact.set(en, local);
-  // "Yesterday" also answers for "yesterday": the language files, read by PowerShell, cannot
-  // hold both.
+  for (const [en, local] of Object.entries(LANG.topics || {})) if (local) setWord(en, local, false);
   const flip = (s, up) => (up ? s[0].toLocaleUpperCase(LANG.code) : s[0].toLocaleLowerCase(LANG.code)) + s.slice(1);
-  function word(t) {
-    if (exact.has(t)) return exact.get(t);
-    if (/^[A-Za-z]/.test(t)) {
-      const up = t[0] === t[0].toUpperCase();
-      const twin = (up ? t[0].toLowerCase() : t[0].toUpperCase()) + t.slice(1);
-      if (exact.has(twin)) return flip(exact.get(twin), up);
+  function plain(t, inPanel) {
+    const e = exact.get(t);
+    if (e && (inPanel || !e.panel)) return e.local;
+    if (!/^[A-Za-z]/.test(t)) return null;
+    const f = folded.get(t.toLowerCase());
+    return f && (inPanel || !f.panel) ? flip(f.local, t[0] === t[0].toUpperCase()) : null;
+  }
+  // "24 Dec 2026", "Oct 2026", "December": the reader's month names, in their order.
+  const MONTH_NO = {};
+  ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    .forEach((m, i) => { MONTH_NO[m] = i; MONTH_NO[m.slice(0, 3)] = i; });
+  MONTH_NO.Sept = 8;
+  function localDate(t) {
+    const m = /^(?:(\d{1,2}) )?([A-Z][a-z]{2,8})(?: (\d{4}))?$/.exec(t);
+    if (!m || !(m[2] in MONTH_NO) || !Array.isArray(LANG.months) || LANG.months.length !== 12) return null;
+    const month = LANG.months[MONTH_NO[m[2]]];
+    if (!m[1]) return month + (m[3] ? ' ' + m[3] : '');
+    const form = LANG.dateFormat || '{d} {m} {y}';
+    return (m[3] ? form : form.replace(/[\s,]*\{y\}/, '')).replace('{d}', m[1]).replace('{m}', month).replace('{y}', m[3] || '');
+  }
+  // One thing: a word, a date, "Tobacco $1.2B", "Cocoa +2", "Beans (white, dry)", "Rand (ZAR)".
+  function piece(t, inPanel) {
+    const w = plain(t, inPanel) || localDate(t);
+    if (w != null || !inPanel) return w;
+    let m = /^(.+?) (\+\d+|(?:US)?\$[\d.,]+[KMBT]?)$/.exec(t);
+    if (m) { const base = piece(m[1], true); return base == null ? null : base + ' ' + m[2]; }
+    m = /^(.+?) \(([^()]+)\)$/.exec(t);
+    if (!m) return null;
+    const money = LANG.words && moneyName(m[2]);
+    if (money && m[1] === CCY_NAME[m[2]]) return money + ' (' + m[2] + ')';
+    const base = plain(m[1], true), kinds = m[2].split(', ').map(q => plain(q, true));
+    // "Gari (white)": the name stays, its kind is said in the reader's language.
+    if (base == null && kinds.some(q => q == null)) return null;
+    return (base || m[1]) + ' (' + m[2].split(', ').map((q, i) => kinds[i] || q).join(', ') + ')';
+  }
+  // Currency names come from the reader's own device, where it knows the language; Hausa,
+  // Somali and Zulu bring their own.
+  let moneyNames;
+  function moneyName(code) {
+    if (LANG.money && LANG.money[code]) return LANG.money[code];
+    if (moneyNames === undefined) {
+      moneyNames = null;
+      try { if (Intl.DisplayNames.supportedLocalesOf(LANG.code).length) moneyNames = new Intl.DisplayNames(LANG.code, { type: 'currency' }); } catch {}
     }
+    if (!moneyNames || !/^[A-Z]{3}$/.test(code)) return null;
+    const name = moneyNames.of(code);
+    return name && name !== code ? name : null;
+  }
+  const FIGURE = /^(?:US)?[^A-Za-z]{0,3}\d[\d.,]*\s?(?:[KkMBT%]|thousand|million|billion)?$/;
+  function word(t, inPanel) {
+    const w = piece(t, inPanel);
+    if (w != null) return w;
+    const dots = t.includes(' · ');
     for (const p of patterns) {
+      // A line of several parts is taken part by part (translate), not swallowed by one "{s}".
+      if ((p.panel && !inPanel) || (dots && !p.dots)) continue;
       const m = p.re.exec(t);
       if (!m) continue;
+      // "{s} people" is a count, not the end of "Flood displaces 300 people"; "{s} a year"
+      // is not "5% on a year" before the longer wording has arrived.
+      if (p.front && !p.panel && p.size < 14 && !FIGURE.test(m[1]) && translate(m[1], inPanel) == null) continue;
       let i = 1;
-      return p.local.replace(/\{[ns]\}/g, k => {
+      const out = p.local.replace(/\{[ns]\}/g, k => {
         const v = m[i++] || '';
-        return k === '{s}' ? (word(v) || v) : v;
+        return k === '{s}' ? (translate(v, inPanel) || v) : v;
       });
+      return /^[A-Za-z]/.test(t) && !p.front && !p.local.startsWith('{') && p.first !== t[0] ? flip(out, t[0] === t[0].toUpperCase()) : out;
     }
     return null;
   }
-  function translate(t) {
-    const w = word(t);
-    if (w != null) return w;
-    if (t.indexOf(' · ') > 0) {
-      let hit = false;
-      const out = t.split(' · ').map(part => {
-        const p = word(part);
-        if (p == null) return part;
-        hit = true;
-        return p;
-      });
-      if (hit) return out.join(' · ');
+  function parts(t, sep, inPanel) {
+    if (t.indexOf(sep) < 1) return null;
+    let hit = 0;
+    const bits = t.split(sep);
+    const out = bits.map(b => {
+      const p = sep === ', ' ? word(b, inPanel) : translate(b, inPanel);
+      if (p == null) return b;
+      hit++;
+      return p;
+    });
+    // A list of goods is swapped whole, so half a sentence never changes language.
+    return hit && (sep !== ', ' || hit === bits.length) ? out.join(sep === ', ' && LANG.dir === 'rtl' ? '\u060c ' : sep) : null;
+  }
+  function translate(t, inPanel) {
+    if (inPanel && t.startsWith('· ')) {
+      const rest = translate(t.slice(2), true);
+      return rest == null ? null : '· ' + rest;
     }
-    return null;
+    const w = word(t, inPanel);
+    if (w != null) return w;
+    const list = parts(t, ' · ', inPanel);
+    if (list != null || !inPanel) return list;
+    const goods = parts(t, ', ', true);
+    if (goods != null) return goods;
+    // A label drawn beside bold figures keeps its own dot or colon: "Up from", "a year."
+    const edge = /^(.+?)( ·|[.:])$/.exec(t);
+    const inner = edge && translate(edge[1], true);
+    return inner == null ? null : inner + edge[2];
   }
   const enTag = app['In English'] || 'In English';
-  const SKIP = 'script,style,textarea,input,select,option,.ask-panel,.lang-pick-menu,#africa-pop';
-  const mine = new WeakMap();
+  const SKIP = 'script,style,textarea,input,.ask-panel,.lang-pick-menu,#africa-pop';
+  let mine = new WeakMap();
+  // What a label said before it was swapped, for code that asks which label it is.
+  const english = new WeakMap();
+  window.ASJ_ENGLISH = el => (el && english.get(el)) || '';
+  // A name drawn on the Atlas ("Mombasa", "Lake Turkana", "Lamu port", "Moi (MBA)"), which is
+  // paint and not text on the page. The English name where the language has none of its own.
+  window.ASJ_MAP_NAME = t => (LANG.words && word(t, true)) || t;
+  // Arabic on this left-to-right page: "22 <month> 2026" was drawn as "2026 22 <month>" and
+  // "KES 100 a kilo, Moyale" in pieces. A line with a figure, a Latin name or a full stop in
+  // it is wrapped in the two invisible marks that say "read this from the right"
+  // (U+2067, U+2069), as <bdi dir="rtl"> would, with no change to the layout. The mark before
+  // them (U+200F) tells a paragraph that takes its side from its text that this is Arabic.
+  const RTL = LANG.dir === 'rtl';
+  // Inside it, "21\u00b0C / 69\u00b0F", "+4.6%" and "Moyale town" are kept whole (U+2066).
+  const whole = s => s.replace(/[^\u0600-\u06ff\u00b7]+/g, run => {
+    const m = /^([\s"'\u201c\u201d\u00ab\u00bb([.,:;!?\u2013\u2014]*)([^]*?)([\s"'\u201c\u201d\u00ab\u00bb)\].,:;!?\u2013\u2014]*)$/.exec(run);
+    return m && /[\dA-Za-z]/.test(m[2]) && /[^\d.,]/.test(m[2]) ? m[1] + '\u2066' + m[2] + '\u2069' + m[3] : run;
+  });
+  const inOrder = s => (RTL && /[\u0600-\u06ff]/.test(s) && /[\dA-Za-z]|[^\p{L}\p{M}]$|^[^\p{L}]/u.test(s) ? '\u200f\u2067' + whole(s) + '\u2069' : s);
   function fix(node) {
     const raw = node.nodeValue;
-    if (!raw || raw.length > 200 || !/[A-Za-z]/.test(raw) || mine.get(node) === raw) return;
+    if (!raw || raw.length > 400 || mine.get(node) === raw) return;
+    const el = node.parentElement;
+    if (!/[A-Za-z]/.test(raw)) {
+      // An arrow at the end of an Arabic line points the way the line reads.
+      if (RTL && el && raw.trim() === '\u2192' && getComputedStyle(el).direction === 'rtl') { node.nodeValue = '\u2190'; return; }
+      if (!RTL || raw.includes('\u2067') || !el || el.nodeName === 'OPTION' || el.closest(SKIP)) return;
+      const own = raw.trim(), set = inOrder(own);
+      if (set === own) return;
+      const value = raw.replace(own, () => set);
+      mine.set(node, value);
+      node.nodeValue = value;
+      return;
+    }
     const t = raw.replace(/\s+/g, ' ').trim();
     if (!t) return;
-    const el = node.parentElement;
-    if (!el || el.closest(SKIP)) return;
+    // A menu's choice without a value of its own is read back by its text.
+    if (!el || el.closest(SKIP) || (el.nodeName === 'OPTION' && !el.hasAttribute('value'))) return;
     if (ASJ_LANG_EN.has(t)) {
       el.setAttribute('data-en-tag', enTag);
       el.lang = 'en';
       return;
     }
-    const out = translate(t);
-    if (out == null || out === t) return;
-    const value = raw.match(/^\s*/)[0] + out + raw.match(/\s*$/)[0];
+    const inPanel = !!el.closest(PANELS);
+    const key = (inPanel ? '1' : '0') + t;
+    if (!seen.has(key)) seen.set(key, t.length > 200 && !inPanel ? null : translate(t, inPanel));
+    const out = seen.get(key);
+    const set = el.nodeName === 'OPTION' || t.includes('\u2067') ? out : inOrder(out == null ? t : out);
+    if (set == null || set === t) return;
+    const value = raw.match(/^\s*/)[0] + set + raw.match(/\s*$/)[0];
     mine.set(node, value);
+    if (out != null && out !== t) english.set(el, t);
     node.nodeValue = value;
+  }
+  // What a screen reader says, and the tips on hover: "Next country", "Zoom in".
+  const SPOKEN = ['aria-label', 'title', 'placeholder', 'label'];
+  const spoken = new WeakMap();
+  function fixSpoken(el) {
+    if (!LANG.words || el.closest('.lang-pick-menu,#africa-pop')) return;
+    const was = spoken.get(el) || {};
+    for (const name of SPOKEN) {
+      const v = el.getAttribute(name);
+      if (!v || was[name] === v || v.length > 200 || !/[A-Za-z]/.test(v)) continue;
+      const out = translate(v.trim(), !el.closest('.cv-news-row,.wire-item,.home-story'));
+      if (out == null || out === v) continue;
+      was[name] = out;
+      spoken.set(el, was);
+      el.setAttribute(name, out);
+    }
   }
   function walk(root) {
     if (root.nodeType === 3) { fix(root); return; }
     if (root.nodeType !== 1) return;
+    fixSpoken(root);
+    root.querySelectorAll('[aria-label],[title],[placeholder],optgroup[label]').forEach(fixSpoken);
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) fix(n);
   }
   walk(document.body);
+  // The map's description is written when the map is drawn; the words may come after it.
+  window.ASJ_WORDS_READY = () => { if (typeof activeCountryMap !== 'undefined' && activeCountryMap && typeof renderAtlasAltText === 'function') renderAtlasAltText(activeCountryMap.countryId); window.__countryFinder?.refresh(); };
+  // The country pages' words (data/lang-<code>-words.js) come after the front page has
+  // drawn, so the first screen waits for nothing new.
+  let asked = 0, tries = 0;
+  window.ASJ_LOAD_WORDS = () => {
+    if (window.ASJ_LANG_WORDS) { take(); return; }
+    if (asked && Date.now() - asked < 8000) return;
+    asked = Date.now();
+    const s = document.createElement('script');
+    s.src = 'data/lang-' + LANG.code + '-words.js?v=' + (window.ASJ_ASSET_VERSION || '1');
+    s.async = true;
+    s.onload = take;
+    // A dropped connection: twice more by itself, then again with the next country opened.
+    s.onerror = () => { asked = 0; s.remove(); if (++tries < 3) setTimeout(window.ASJ_LOAD_WORDS, 3000 * tries); };
+    document.head.appendChild(s);
+  };
+  function take() {
+    const extra = window.ASJ_LANG_WORDS;
+    if (!extra || LANG.words) return;
+    LANG.words = extra.signals || {};
+    LANG.places = extra.places || {};
+    LANG.money = extra.money;
+    addWords(extra.places, true);
+    addWords(LANG.words, true);
+    for (const [code, name] of Object.entries(CCY_NAME)) {
+      const local = Object.values(CCY_NAME).filter(n => n === name).length === 1 && moneyName(code);
+      if (local) setWord(name, local, true);
+    }
+    seen.clear();
+    // A line swapped in part before ("Relief · Places · Transport") is read again.
+    mine = new WeakMap();
+    walk(document.body);
+    if (window.ASJ_WORDS_READY) window.ASJ_WORDS_READY();
+    // The Atlas is drawn before the names arrive on a first visit: once more with them.
+    if (activeCountryMap && countryView.classList.contains('open')) requestAnimationFrame(() => {
+      if (activeCountryMap) drawCountryMap(activeCountryMap.countryId, activeCountryMap.countryPath);
+    });
+  }
+  // A reader who lands on a country page needs them at once.
+  if (/^#\/?[a-z]{2}(\/|$)/.test(location.hash)) window.ASJ_LOAD_WORDS();
+  (window.requestIdleCallback || (fn => setTimeout(fn, 2500)))(() => { if (!window.ASJ_SAVE_DATA) window.ASJ_LOAD_WORDS(); });
   new MutationObserver(records => {
     for (const r of records) {
       if (r.type === 'characterData') fix(r.target);
+      else if (r.type === 'attributes') fixSpoken(r.target);
       else r.addedNodes.forEach(walk);
     }
-  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: SPOKEN });
 }());
 
 // Ask the desk (1 Dec 2026): a floating button (bottom right by default; readers can drag it) that
@@ -938,10 +1136,14 @@ if (editionLineEl && AI_BRIEFS_AT) {
     if (!archive) {
       archive = fetch('data/ask-archive.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')), { credentials: 'same-origin' })
         .then(r => (r.ok ? r.json() : []))
-        .then(list => (Array.isArray(list) ? list : []).filter(x => x && x.h && x.u && COUNTRY_INFO[x.c]).map(x => ({
-          code: x.c, country: COUNTRY_INFO[x.c].name, headline: String(x.h), dek: String(x.k || ''), url: String(x.u), date: String(x.d || ''),
-          hay: foldForSearch(x.h + ' ' + (x.k || '') + ' ' + COUNTRY_INFO[x.c].name)
-        })))
+        .then(async list => {
+          const own = await loadOwnStories();
+          return (Array.isArray(list) ? list : []).filter(x => x && x.h && x.u && COUNTRY_INFO[x.c]).map(x => ({
+            code: x.c, country: COUNTRY_INFO[x.c].name, headline: String(x.h), dek: String(x.k || ''), url: String(x.u), date: String(x.d || ''),
+            own: own.get(String(x.u)),
+            hay: foldForSearch(x.h + ' ' + (x.k || '') + ' ' + COUNTRY_INFO[x.c].name + ' ' + (own.get(String(x.u)) || { h: '' }).h)
+          }));
+        })
         .catch(() => []);
     }
     return archive;
@@ -1415,7 +1617,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
     if (earlier.length) {
       const head = LANG ? AT('earlier', 'Earlier:') : 'Earlier' + (shown.length ? '' : ' in the last 30 days') + ':';
       html += '<p class="ask-earlier-head">' + escapeHtml(head) + '</p><ol class="ask-list">' + earlier.map(x =>
-        '<li><a class="ask-story" href="' + escapeHtml(x.url) + '"' + (LANG ? ' lang="en"' : '') + '>' + escapeHtml(x.headline) + '</a>' +
+        '<li><a class="ask-story" href="' + escapeHtml(x.own ? x.own.u : x.url) + '"' + (LANG && !x.own ? ' lang="en"' : '') + '>' + escapeHtml(x.own ? x.own.h : x.headline) + '</a>' +
         '<span class="ask-meta">' + escapeHtml([localCountry(x.code), shortDay(x.date)].filter(Boolean).join(' \u00b7 ')) + '</span></li>'
       ).join('') + '</ol>';
     }
@@ -1528,7 +1730,13 @@ if (editionLineEl && AI_BRIEFS_AT) {
   });
   panel.querySelector('.ask-close').addEventListener('click', close);
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !panel.hidden && !storyReader?.classList.contains('open')) close();
+    if (event.key !== 'Escape' || panel.hidden || document.querySelector('details.asj-info[open]')) return;
+    // Over an open story the panel closes and the story stays; under one, it is the story's turn.
+    const box = panel.getBoundingClientRect();
+    if (storyReader?.classList.contains('open') && !panel.contains(document.elementFromPoint(box.left + box.width / 2, box.top + 30))) return;
+    // One Escape shuts one thing: it used to shut this and the country behind it.
+    event.stopImmediatePropagation();
+    close();
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -1540,6 +1748,14 @@ if (editionLineEl && AI_BRIEFS_AT) {
   // "Ask the desk about this story" on a story page links here with ?ask=<headline> (Dec
   // 2026). Open the panel and ask about it once the page has settled, then take the
   // question out of the address so a reload or a shared link does not ask again.
+  // "#ask" (the About page's "Ask a question") opens the panel with nothing asked.
+  function askFromHash() {
+    if (location.hash !== '#ask') return;
+    window.history.replaceState(window.history.state, '', location.pathname + location.search);
+    if (panel.hidden) setTimeout(open, 250);
+  }
+  window.addEventListener('hashchange', askFromHash);
+  if (document.readyState === 'complete') askFromHash(); else window.addEventListener('load', askFromHash, { once: true });
   (function askFromLink() {
     let q = '';
     try { q = new URLSearchParams(location.search).get('ask') || ''; } catch {}
@@ -3237,6 +3453,7 @@ async function playAnthemPreview(countryId) {
 }
 
 function closeCountry() {
+  try { window.ASJ_STORY_KIT?.stopListening?.(); } catch {}
   countryNavSerial += 1;
   setCountryNavBusy(false);
   stopAudioChannel();
@@ -3328,7 +3545,8 @@ function updateAudienceMeta() {
    short or past it on real iPhones; headings that folded open (10 Nov) hid every section
    behind an arrow, and the owner disliked them. A tab swaps the section in place, so
    nothing has to scroll, and each section ends with a button to the next one. Overview is
-   the "At a glance" cards. On wider screens every section is shown and the row is hidden. */
+   the "At a glance" cards. Computers have the same row since 25 Dec 2026 (the owner's call),
+   with two arrows at its end; a sideways swipe on a trackpad or a touch screen slides on. */
 const signalsTabByMode = {};
 const SIGNALS_TAB_NAME = { 'Largest cities': 'Cities', 'Ports & airports': 'Transport', 'Season Calendar': 'Seasons', 'Exchange & Listings': 'Stock market', 'Currency converter': 'Converter', 'Remittances & connection': 'Remittances' };
 
@@ -3355,22 +3573,32 @@ function renderSignalsTabs(mode = audienceSelect?.value || 'farmers') {
     next.className = 'cv-sig-next';
     body.append(next);
     const pick = event => {
-      const button = event.target.closest('[data-sig-tab]');
+      const button = event.target.closest('[data-sig-tab],[data-sig-step]');
       if (!button) return;
-      showSignalsTab(bar.dataset.mode, Number(button.dataset.sigTab));
-      showPanelStart();
+      slideSignalsTab(button.dataset.sigStep ? (signalsTabByMode[bar.dataset.mode] ?? -1) + Number(button.dataset.sigStep) : Number(button.dataset.sigTab));
     };
     bar.addEventListener('click', pick);
     next.addEventListener('click', pick);
+    bar.addEventListener('keydown', event => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!step || !event.target.closest('.cv-sig-tab')) return;
+      event.preventDefault();
+      if (slideSignalsTab((signalsTabByMode[bar.dataset.mode] ?? -1) + (LANG?.dir === 'rtl' ? -step : step))) bar.querySelector('.cv-sig-tab[aria-pressed="true"]')?.focus({ preventScroll: true });
+    });
   }
   bar.dataset.mode = mode;
   const names = ['Overview'].concat(sections.map(section => {
     const title = section.querySelector(':scope > .cv-section-head h4');
     // The English title: in another language the text on the page is already translated.
     title.dataset.title = title.dataset.title || title.textContent.replace(/\s+/g, ' ').trim();
-    return SIGNALS_TAB_NAME[title.dataset.title] || title.dataset.title;
+    // Where the page was translated before this ran, the title is matched in that language:
+    // French showed "Calendrier des cultures" on some visits and "Saisons" on others.
+    const full = Object.keys(SIGNALS_TAB_NAME).find(name => name === title.dataset.title || pageWord(name) === title.dataset.title);
+    return SIGNALS_TAB_NAME[full] || title.dataset.title;
   }));
-  bar.innerHTML = names.map((name, i) => '<button type="button" class="cv-sig-tab" data-sig-tab="' + (i - 1) + '">' + escapeHtml(mapLabel(name)) + '</button>').join('');
+  bar.innerHTML = names.map((name, i) => '<button type="button" class="cv-sig-tab" data-sig-tab="' + (i - 1) + '">' + escapeHtml(mapLabel(name)) + '</button>').join('') +
+    '<span class="cv-sig-arrows">' + [['Previous section', '\u2039', -1], ['Next section', '\u203a', 1]].map(([name, sign, step]) =>
+      '<button type="button" data-sig-step="' + step + '" aria-label="' + escapeHtml(pageWord(name)) + '"><span aria-hidden="true">' + sign + '</span></button>').join('') + '</span>';
   showSignalsTab(mode, signalsTabByMode[mode] ?? -1);
 }
 
@@ -3393,6 +3621,10 @@ function showSignalsTab(mode, index) {
   // Keep the chosen tab in view by moving the row itself, never the page.
   if (shown) bar.scrollLeft = shown.offsetLeft - (bar.clientWidth - shown.offsetWidth) / 2;
   bar.style.top = ((document.querySelector('.cv-header')?.offsetHeight || 0) + (document.getElementById('cv-dots')?.offsetHeight || 0) - 1) + 'px';
+  bar.querySelectorAll('[data-sig-step]').forEach(arrow => {
+    const to = index + Number(arrow.dataset.sigStep);
+    arrow.disabled = to < -1 || to >= sections.length;
+  });
   next.hidden = !following;
   if (following) {
     next.dataset.sigTab = String(index + 1);
@@ -3400,6 +3632,21 @@ function showSignalsTab(mode, index) {
   }
   // Content drawn while hidden had no width; tickers refit themselves once shown.
   if (index >= 0 && mode === 'investors') refitHeatTickers();
+}
+
+// To a section on a computer: it slides in from the side it lies on. False when there is none.
+function slideSignalsTab(index) {
+  const mode = document.getElementById('cv-sig-tabs')?.dataset.mode, sections = signalsSections(mode);
+  const from = signalsTabByMode[mode] ?? -1;
+  if (!mode || !(index >= -1 && index < sections.length)) return false;
+  showSignalsTab(mode, index);
+  showPanelStart();
+  const shown = index < 0 ? document.getElementById('cv-glance') : sections[index];
+  if (index !== from && !mobileDossierMedia.matches && !calmMotion() && shown?.animate) {
+    const side = (index > from ? 28 : -28) * (LANG?.dir === 'rtl' ? -1 : 1);
+    shown.animate([{ transform: 'translateX(' + side + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }
+  return true;
 }
 
 // The scroll position that puts the top of the panels just under the sticky header and
@@ -3413,12 +3660,23 @@ function panelStartScrollTop() {
 }
 
 // A tab opens at its top, as the next country does. Phones always bring the panels up
-// under the tab row (they start below the fold); desktop only when the reader is already
-// down in a panel, so a reader looking at the header is not moved.
+// under the tab row (they start below the fold); a computer when the reader is already down
+// in a panel, or when the section or the map they picked would end below the window.
 function showPanelStart() {
   if (!countryView.classList.contains('open')) return;
-  if (!mobileDossierMedia.matches && countryView.scrollTop < panelStartScrollTop() - 8) return;
-  requestAnimationFrame(() => countryView.scrollTo({ top: panelStartScrollTop(), behavior: 'auto' }));
+  requestAnimationFrame(() => {
+    if (activePanelIndex === 2 && activeCountryMap) syncMobileAtlasStage(activeCountryMap.countryId, activeCountryMap.countryPath, false);
+    const above = !mobileDossierMedia.matches && countryView.scrollTop < panelStartScrollTop() - 8;
+    if (above && !cutOff()) return;
+    countryView.scrollTo({ top: panelStartScrollTop(), behavior: above && !calmMotion() ? 'smooth' : 'auto' });
+  });
+}
+
+function cutOff() {
+  const mode = audienceSelect?.value || 'farmers', tab = signalsTabByMode[mode] ?? -1;
+  const shown = activePanelIndex === 1 ? (tab < 0 ? document.getElementById('cv-glance') : signalsSections(mode)[tab])
+    : activePanelIndex === 2 ? document.querySelector('#cv-panel-atlas .cv-map-legend') : null;
+  return !!shown && shown.getBoundingClientRect().bottom > window.innerHeight;
 }
 
 backBtn.addEventListener('click', closeCountry);
@@ -3434,22 +3692,23 @@ dots.forEach(dot => dot.addEventListener('click', () => {
   if (y) glide.jump(y); else showPanelStart();
 }));
 
-/* Phones: moving like a good app (24 Dec 2026, after the owner's recording of X).
-   - The bars step aside while reading down and come back on the way up.
+/* Moving like a good app (24 Dec 2026, after the owner's recording of X).
+   - The bars step aside while reading down and come back on the way up: on phones, and
+     since 25 Dec on computers too, where a mouse moved to the top brings them back as well.
    - A finger drags from News to Signals, tab by tab, to Atlas, and the next page comes
      along under it, already at the place where the reader left it.
    Only transforms move, so nothing is laid out again while the finger is down. */
 const calmMotion = () => window.matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-function barsStepAside(scroller, host, from, measure) {
+function barsStepAside(scroller, host, from, measure, busy) {
   let last = 0, run = 0;
   const away = on => {
-    if (on === host.classList.contains('bars-away')) return;
+    if (on === host.classList.contains('bars-away') || (on && busy?.())) return;
     if (on) measure?.();
     host.classList.toggle('bars-away', on);
   };
+  host.addEventListener('pointermove', event => { if (event.pointerType === 'mouse' && event.clientY < 48) { away(false); run = 0; } }, { passive:true });
   scroller.addEventListener('scroll', () => {
-    if (!mobileDossierMedia.matches) return;
     const y = scroller.scrollTop, by = y - last;
     last = y;
     if (!by) return;
@@ -3609,6 +3868,35 @@ const glide = (() => {
   });
   return { leave, jump: go, forget: () => { clear(); cut = null; [0, 1, 2].forEach(i => delete places[i]); bars.show(); } };
 })();
+// The same step from section to section on a computer: a sideways swipe on a trackpad, or a
+// finger on a laptop's touch screen. One swipe, one section, however long it runs on.
+(() => {
+  const area = document.getElementById('cv-panel-signals');
+  if (!area) return;
+  const step = by => slideSignalsTab((signalsTabByMode[audienceSelect?.value || 'farmers'] ?? -1) + by * (LANG?.dir === 'rtl' ? -1 : 1));
+  const sideways = node => {
+    for (; node && node !== area; node = node.parentElement) {
+      if (node.scrollWidth > node.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
+    }
+    return false;
+  };
+  let sum = 0, last = 0, done = false;
+  area.addEventListener('wheel', event => {
+    if (mobileDossierMedia.matches || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) < Math.abs(event.deltaY) * 1.5 || sideways(event.target)) return;
+    event.preventDefault();
+    if (event.timeStamp - last > 180) { sum = 0; done = false; }
+    last = event.timeStamp;
+    sum += event.deltaX;
+    if (!done && Math.abs(sum) > 60) { done = true; step(sum > 0 ? 1 : -1); }
+  }, { passive:false });
+  let moved = 0;
+  trackSwipe(area, {
+    ready: () => !mobileDossierMedia.matches,
+    move: x => { moved = x; },
+    end: fast => { if (fast || Math.abs(moved) > 90) step(moved < 0 ? 1 : -1); moved = 0; },
+    cancel: () => { moved = 0; }
+  });
+})();
 document.getElementById('cv-dots')?.addEventListener('keydown', event => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
   event.preventDefault();
@@ -3658,6 +3946,90 @@ document.addEventListener('fx-ready', () => {
   renderAudienceKpis(countryId, info);
   renderGlance(countryId);
 });
+// A word of the country pages in the reader's language: the front page's own list first
+// (mapLabel), then the longer one that loads for these pages (data/lang-<lang>-words.js).
+function pageWord(english) { const own = mapLabel(english); return own !== english ? own : (LANG && ((LANG.words && LANG.words[english]) || (LANG.places && LANG.places[english]))) || english; }
+
+// Listen to the news (25 Dec 2026): the headline and the summary of each story in a list,
+// one after the other, in the phone's own voice (story-kit.js mountListen). While it reads,
+// a small bar at the foot of the screen names the story and holds pause, next and stop, so
+// the reader can scroll on or put the phone down. For someone driving, cooking or who would
+// rather hear it than read it. In another language it shows only where the phone has that
+// voice. rows(): [{ el, title, texts }] as the list stands when the reader taps Listen.
+let hearBar = null;
+function mountHearList(hostId, rows) {
+  const host = document.getElementById(hostId);
+  if (!host || !window.ASJ_STORY_KIT?.mountListen) return;
+  let reading = [], now = -1, api = null, state = 'idle';
+  const face = () => {
+    const button = hearBar?.querySelector('.hear-play');
+    if (!button) return;
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (state === 'paused' ? 'M8 5.5v13l10.5-6.5z' : 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z') + '"/></svg>';
+    button.setAttribute('aria-label', word(state === 'paused' ? 'Resume reading' : 'Pause reading'));
+  };
+  const word = t => (LANG && ((LANG.app && LANG.app[t]) || window.ASJ_MAP_NAME?.(t))) || t;
+  const starts = () => { let n = 0; return reading.map(r => { const at = n; n += r.texts.length; return at; }); };
+  const bar = () => {
+    if (now < 0) { hearBar?.remove(); hearBar = null; document.documentElement.classList.remove('asj-hearing'); return; }
+    if (!hearBar) {
+      hearBar = document.createElement('div');
+      hearBar.className = 'hear-bar';
+      hearBar.setAttribute('role', 'region');
+      hearBar.innerHTML = '<button type="button" class="hear-play"></button><button type="button" class="hear-now"><small></small><span></span></button>' +
+        '<button type="button" class="hear-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13l9.5-6.5zM16 5.5h3v13h-3z"/></svg></button>' +
+        '<button type="button" class="hear-stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      document.body.appendChild(hearBar);
+      document.documentElement.classList.add('asj-hearing');
+      hearBar.setAttribute('aria-label', word('Reading aloud'));
+      face();
+      hearBar.querySelector('.hear-next').setAttribute('aria-label', word('Next story'));
+      hearBar.querySelector('.hear-stop').setAttribute('aria-label', word('Stop'));
+      hearBar.querySelector('.hear-play').onclick = () => api?.toggle();
+      hearBar.querySelector('.hear-stop').onclick = () => { api?.stop(); host.querySelector('.asj-listen-play')?.focus({ preventScroll: true }); };
+      hearBar.querySelector('.hear-next').onclick = () => { const at = starts(); if (now + 1 < at.length) api?.skip(at[now + 1]); else api?.stop(); };
+      hearBar.querySelector('.hear-now').onclick = () => { const row = reading[now]; api?.stop(); (row?.el.matches('[data-story-key]') ? row.el : row?.el.querySelector('[data-story-key]'))?.click(); };
+    }
+    hearBar.querySelector('small').textContent = (now + 1) + ' / ' + reading.length;
+    hearBar.querySelector('.hear-now span').textContent = reading[now].title;
+  };
+  host.hidden = !rows().length;
+  if (host.hidden) return;
+  try {
+    api = window.ASJ_STORY_KIT.mountListen(host, () => { reading = rows(); return reading.flatMap(r => r.texts); }, {
+      lang: LANG ? LANG.code : 'en',
+      label: 'Listen to these stories',
+      onPart: i => {
+        const at = starts();
+        now = i < 0 ? -1 : at.reduce((n, from, row) => (i >= from ? row : n), 0);
+        reading.forEach((r, n) => r.el.classList.toggle('is-read-aloud', n === now));
+        bar();
+      },
+      onState: s => { state = s; face(); }
+    });
+  } catch {}
+}
+const hearRow = (el, title, more) => {
+  const text = sel => (el.querySelector(sel)?.textContent || '').trim();
+  return { el, title: text(title), texts: more.concat(title).map(text).filter(Boolean) };
+};
+function mountCountryListen() {
+  mountHearList('cv-listen', () => Array.from(document.querySelectorAll('#cv-cards .cv-news-row')).map(el => {
+    const row = hearRow(el, '.cv-brief-title', []);
+    const dek = (el.querySelector('.cv-brief-dek')?.textContent || '').trim();
+    if (dek) row.texts.push(dek);
+    return row;
+  }).filter(row => row.title));
+}
+// Today's stories: the first ten on the page as it is filtered, each with its country.
+function mountWireListen() {
+  mountHearList('wire-listen', () => Array.from(document.querySelectorAll('#wire-results .wire-hero,#wire-results .wire-item')).slice(0, 10).map(el => {
+    const hero = el.classList.contains('wire-hero');
+    const row = hearRow(el, hero ? '.wire-hero-title' : '.wire-item-title', ['.wire-item-country']);
+    const sum = (el.querySelector(hero ? '.wire-hero-sum' : '.wire-item-sum')?.textContent || '').trim();
+    if (sum) row.texts.push(sum);
+    return row;
+  }).filter(row => row.title));
+}
 document.getElementById('cv-copy-brief')?.addEventListener('click', async event => {
   if (!activeCountryMap) return;
   const ok = await copyPlainText(countryBriefText(activeCountryMap.countryId));
@@ -3812,7 +4184,7 @@ function renderCountryFile(countryId) {
   rows.push({ tag: 'Ports · airports', text: 'Capital <b>' + escapeHtml(info.capital || '—') + '</b>' + (links.length ? '; main links <b>' + links.map(escapeHtml).join('</b> and <b>') + '</b>.' : '.') });
 
   return '<div class="cv-brief-desk cv-deskfile">' +
-    '<div class="cv-brief-head"><span class="t">Country <b>file</b></span><span class="m">From public data</span></div>' +
+    '<div class="cv-brief-head"><span class="t">' + (LANG ? escapeHtml(pageWord('Country file')) : 'Country <b>file</b>') + '</span><span class="m">From public data</span></div>' +
     rows.map(r => '<div class="cv-df-row"><span class="cv-df-tag">' + r.tag + '</span><p>' + r.text + '</p></div>').join('') +
     '<div class="cv-df-note">No stories from ' + escapeHtml(info.name || 'this country') + ' in today\'s edition. They appear here when outlets report from it.</div>' +
   '</div>';
@@ -3995,6 +4367,22 @@ function nearestSpelling(items, query) {
 // the story pages by build-static-pages.ps1; weeks.json lists them, newest first). Nothing
 // is fetched until a reader searches, or opens a link to a story that has left the edition.
 const OLDER = { weeks: null, next: 0, rows: [], busy: null };
+// A headline that stays English on a page in another language says so (styles.css).
+const IN_ENGLISH = LANG ? ' lang="en" data-en-tag="' + escapeHtml((LANG.app && LANG.app['In English']) || 'In English') + '"' : '';
+// The past stories we have in the reader's language (data/earlier/<lang>/all.json):
+// "/ke/some-slug/" -> its headline there and its address there.
+let ownStories = null;
+function loadOwnStories() {
+  if (!LANG || !LANG.earlier) return Promise.resolve(new Map());
+  if (!ownStories) {
+    ownStories = fetch('data/earlier/' + LANG.code + '/all.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')), { credentials: 'same-origin' })
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(rows => new Map(rows.filter(r => Array.isArray(r) && r[1] && /^[a-z]{2}$/.test(String(r[0])) && /^[a-z0-9-]+$/.test(String(r[2])))
+        .map(r => ['/' + r[0] + '/' + r[2] + '/', { h: String(r[1]), u: '/' + LANG.path + '/' + r[0] + '/' + r[2] + '/' }])))
+      .catch(() => { ownStories = null; return new Map(); });
+  }
+  return ownStories;
+}
 function olderJson(name) {
   return fetch('data/search/' + name + '.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')), { credentials: 'same-origin' })
     // Not there at all is an empty list; a busy server is a failure to try again.
@@ -4004,13 +4392,17 @@ function olderJson(name) {
 function loadOlderStories(weeks) {
   if (OLDER.busy) return OLDER.busy;
   const list = OLDER.weeks ? Promise.resolve(OLDER.weeks) : olderJson('weeks').then(w => (OLDER.weeks = w.filter(x => /^\d{4}-\d\d-\d\d$/.test(x))));
-  OLDER.busy = list.then(all => Promise.all(all.slice(OLDER.next, OLDER.next + weeks).map(olderJson))).then(files => {
+  OLDER.busy = list.then(all => Promise.all([loadOwnStories()].concat(all.slice(OLDER.next, OLDER.next + weeks).map(olderJson)))).then(([own, ...files]) => {
     for (const file of files) {
       const rows = file.filter(r => Array.isArray(r) && Object.prototype.hasOwnProperty.call(COUNTRY_INFO, r[0]) && r[1] && /^[a-z0-9-]+$/.test(String(r[2])));
       for (const [code, title, slug, date, type] of rows) {
         const info = COUNTRY_INFO[code];
-        const head = searchHay(title);
-        OLDER.rows.push({ code, cc: info.cc, country: info.name, title: String(title), slug, url: '/' + code + '/' + slug + '/', date: String(date || ''), type: String(type || 'News'), head, hay: head + searchWords(info.name + ' ' + (type || '')).slice(1) });
+        const url = '/' + code + '/' + slug + '/';
+        // Found by the words of either language, shown in the reader's.
+        const mine = own.get(url);
+        const head = searchHay(mine ? mine.h + ' ' + title : title);
+        const names = info.name + ' ' + (type || '') + (LANG ? ' ' + ((LANG.countries && LANG.countries[code]) || '') + ' ' + ((LANG.topics && LANG.topics[type]) || '') : '');
+        OLDER.rows.push({ code, cc: info.cc, country: info.name, title: mine ? mine.h : String(title), en: !!LANG && !mine, slug, url: mine ? mine.u : url, date: String(date || ''), type: String(type || 'News'), head, hay: head + searchWords(names).slice(1) });
       }
     }
     OLDER.next += files.length;
@@ -4448,6 +4840,28 @@ function fetchStoryExtras(story, countryCode, clientId) {
     });
 }
 
+// Save and text size (reader-tools.js), beside Listen. The record is read when the reader
+// taps, so the photo that arrived after the words is kept with them.
+function mountReaderTools(record) {
+  const host = document.getElementById('story-reader-tools');
+  if (!host || !record || !window.ASJ_TOOLS) return;
+  const { story, context } = record;
+  const url = readerShareUrl(record);
+  const id = story.slug && context.countryCode ? url.pathname : '/' + url.search;
+  window.ASJ_TOOLS.mountStory(host, id, () => {
+    const photo = document.querySelector('#story-reader-copy .photo img');
+    const caption = document.querySelector('#story-reader-copy .photo figcaption');
+    const why = document.getElementById('story-reader-why');
+    return {
+      h: story.headline, d: story.dek || '', p: storyParagraphs(story),
+      w: why && !why.hidden ? String(storyLensData(story, 'general').why || '') : '',
+      n: LANG ? (LANG.countries && LANG.countries[context.countryCode]) || context.country || '' : context.country || '',
+      y: String(context.published || '').slice(0, 10), u: id, l: story.lang ? LANG.code : 'en',
+      img: photo ? photo.currentSrc || photo.src : '', c: photo && caption ? window.ASJ_TOOLS.caption(caption) : '',
+      s: (story.sources || []).filter(x => x && x.url).slice(0, 6).map(x => ({ n: x.name || 'Source', u: safeUrl(x.url) }))
+    };
+  });
+}
 function mountReaderKit(args) {
   const host = document.getElementById('story-reader-kit');
   if (!host) return;
@@ -4469,8 +4883,11 @@ function mountReaderKit(args) {
   }
 }
 document.addEventListener('DOMContentLoaded', () => {
+  if (activeCountryMap) mountCountryListen();
+  if (document.getElementById('wire-view')?.classList.contains('open')) mountWireListen();
   if (!storyReader?.classList.contains('open')) return;
   mountReaderKit();
+  mountReaderTools(activeReaderRecord);
   if (activeReaderRecord) mountReaderFollow(activeReaderRecord.story, activeReaderRecord.context);
 });
 document.getElementById('story-reader-link')?.addEventListener('click', async event => {
@@ -4624,6 +5041,7 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   nativeShare.hidden = !navigator.share;
   mountReaderFollow(story, { ...context, country });
   fetchStoryExtras(story, context.countryCode, clientId);
+  mountReaderTools(activeReaderRecord);
   try { updateReaderWhatsApp(); } catch {}
   // A story gets its own address. Without this the URL never changed when a story
   // opened, which cost two things that matter more on a phone than anywhere else:
@@ -4633,6 +5051,7 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   // The first open pushes an entry so Back can consume it; moving to the next story
   // in the queue replaces it, so a reading run does not bury the way out.
   const wasOpen = storyReader.classList.contains('open');
+  if (!wasOpen) try { window.ASJ_STORY_KIT?.stopListening?.(); } catch {}
   storyReader.classList.add('open');
   try {
     const url = new URL(window.location.href);
@@ -4713,25 +5132,19 @@ window.addEventListener('popstate', () => {
     if (found) openStoryReader(found.story, found.context, document.body);
   }
 });
-// Phones: the Wire's title, search, pickers and summary took a third of the screen
-// before the first headline. Scrolling down folds the pickers and summary away; any
-// scroll back up, or reaching the top, brings them back.
-(function wireCompactOnScroll() {
-  const view = document.getElementById('wire-view');
-  const results = document.getElementById('wire-results');
+// The Wire's title, search and pickers lie over the top of the list and step aside like
+// every other bar while it is read. They stay while one of them is in use.
+(function wireBars() {
+  const view = document.getElementById('wire-view'), results = document.getElementById('wire-results');
   if (!view || !results) return;
-  const phone = window.matchMedia('(max-width: 767px)');
-  let last = 0;
-  results.addEventListener('scroll', () => {
-    const top = results.scrollTop;
-    const delta = top - last;
-    if (!phone.matches || top < 24) { view.classList.remove('wire-compact'); last = top; return; }
-    if (Math.abs(delta) < 10) return;
-    const busy = view.querySelector('.wire-controls :focus, #wire-mobile-actions-toggle[aria-expanded="true"], #wire-compare-toggle[aria-expanded="true"]');
-    if (delta > 0 && top > 90 && !busy) view.classList.add('wire-compact');
-    else if (delta < 0) view.classList.remove('wire-compact');
-    last = top;
-  }, { passive:true });
+  const above = Array.from(view.children).filter(el => el !== results);
+  const measure = () => {
+    view.style.setProperty('--wire-top', Math.ceil(Math.max(0, ...above.filter(el => el.offsetHeight).map(el => el.offsetTop + el.offsetHeight))) + 'px');
+  };
+  if (window.ResizeObserver) { const watch = new ResizeObserver(measure); above.forEach(el => watch.observe(el)); }
+  const bars = barsStepAside(results, view, () => 24, null, () =>
+    !!view.querySelector('#wire-mobile-actions-toggle[aria-expanded="true"], #wire-compare-toggle[aria-expanded="true"]'));
+  ['.wire-head', '.wire-controls', '.wire-sumrow'].forEach(part => view.querySelector(part)?.addEventListener('focusin', bars.show));
 })();
 document.getElementById('story-reader-more')?.addEventListener('click', event => {
   const b = event.target.closest('[data-more-index]');
@@ -5101,32 +5514,42 @@ function updatedStampHtml(countryId, briefs) {
 // Earlier stories under today's: the country's 30 newest from past editions
 // (data/earlier/<cc>.json, written with the story pages by build-static-pages.ps1, which
 // keeps each page 90 days). Each links to its own page. Until Nov 2026 a story could not
-// be found again once it left the edition.
+// be found again once it left the edition. In another language the ones we have translated
+// come first (data/earlier/<lang>/<cc>.json, build-lang-data.ps1); where they are fewer than
+// twelve, English ones fill the list, marked as English.
 const EARLIER_STORIES = new Map();
+const hasOwnEarlier = code => !!(LANG && String(LANG.earlier || '').split(',').includes(code));
 function renderEarlierStories(countryId) {
   const el = document.getElementById('cv-earlier');
   if (!el) return;
   el.hidden = true;
   el.innerHTML = '';
-  const show = list => {
-    if (activeCountryMap?.countryId !== countryId || !Array.isArray(list) || !list.length) return;
+  const show = ([english, own]) => {
+    if (activeCountryMap?.countryId !== countryId) return;
     const name = COUNTRY_INFO[countryId]?.name || '';
-    // Only our own story paths (/ke/some-slug/) are linked.
-    const items = list.filter(s => s && s.h && /^\/[a-z]{2}\/[a-z0-9-]+\/$/.test(String(s.u || '')));
+    // Only our own story paths (/ke/some-slug/, /ar/ke/some-slug/) are linked.
+    const real = list => (Array.isArray(list) ? list : []).filter(s => s && s.h && /^\/(?:[a-z]{2,8}\/)?[a-z]{2}\/[a-z0-9-]+\/$/.test(String(s.u || '')));
+    // Not a story that is above in today's list: a page's address ends in its story's number.
+    const today = new Set((AI_BRIEFS[countryId] || []).map(b => String(b.articleId || '').slice(0, 6)));
+    const mine = real(own).filter(s => !today.has(s.u.slice(-7, -1)));
+    const have = new Set(mine.map(s => s.u.slice(-7, -1)));
+    const items = mine.concat(real(english).filter(s => !have.has(s.u.slice(-7, -1))).map(s => ({ h: s.h, u: s.u, d: s.d, en: !!LANG })));
     if (!items.length) return;
+    const all = mine.length > 12 ? '/' + LANG.path + '/' + countryId + '/' : '/' + countryId + '/';
     el.innerHTML = '<h3 class="cv-earlier-head">Earlier stories</h3><ul>' +
       items.slice(0, 12).map(s =>
-        '<li><a href="' + escapeHtml(s.u) + '">' +
+        '<li><a href="' + escapeHtml(s.u) + '"' + (s.en ? IN_ENGLISH : '') + '>' +
           (s.d ? '<span>' + escapeHtml(formatShortDate(s.d + 'T12:00:00Z')) + '</span>' : '') + escapeHtml(s.h) + '</a></li>').join('') +
       '</ul>' +
-      (items.length > 12 ? '<a class="cv-earlier-all" href="/' + countryId + '/">More earlier ' + escapeHtml(name) + ' stories &rarr;</a>' : '');
+      (items.length > 12 ? '<a class="cv-earlier-all" href="' + all + '">More earlier ' + escapeHtml(name) + ' stories &rarr;</a>' : '');
     el.hidden = false;
   };
   if (EARLIER_STORIES.has(countryId)) { show(EARLIER_STORIES.get(countryId)); return; }
-  fetch('data/earlier/' + countryId + '.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')))
+  const get = path => fetch('data/earlier/' + path + '.json?v=' + encodeURIComponent(String(AI_BRIEFS_AT || '')))
     .then(r => (r.ok ? r.json() : []))
-    .catch(() => [])
-    .then(list => { EARLIER_STORIES.set(countryId, list); show(list); });
+    .catch(() => []);
+  Promise.all([get(countryId), hasOwnEarlier(countryId) ? get(LANG.code + '/' + countryId) : []])
+    .then(lists => { EARLIER_STORIES.set(countryId, lists); show(lists); });
 }
 
 function renderBriefDesk(countryId) {
@@ -5155,6 +5578,7 @@ function renderBriefDesk(countryId) {
       if (meta) meta.textContent = 'No stories today';
       cards.innerHTML = renderCountryFile(countryId);
     }
+    mountCountryListen();
     return;
   }
   cards.innerHTML =
@@ -5169,6 +5593,7 @@ function renderBriefDesk(countryId) {
       )).join('') +
     '</div>';
   wireBriefAccordion(cards);
+  mountCountryListen();
 }
 
 function wireBriefAccordion(cards) {
@@ -5285,6 +5710,12 @@ function whyRestates(why, story) {
 }
 
 
+// Under a heading that says "Airports", "Jomo Kenyatta International Airport" is Jomo Kenyatta:
+// the long names took two lines each and pushed the list past a laptop's window.
+function airportShortName(name) {
+  return String(name || '').replace(/\s+(?:International\s+)?Airport$/i, '') || String(name || '');
+}
+
 function renderAlmanacFromGis(countryId, info) {
   const gis = COUNTRY_GIS[countryId] || { places: [] };
   const places = gis.places || [];
@@ -5336,7 +5767,7 @@ function renderAlmanacFromGis(countryId, info) {
   infra.innerHTML =
     list('Seaports', ports, p => '<li><span>' + escapeHtml(p.name) + '</span><small>' + escapeHtml(p.size || '') + (p.size ? ' harbour' : '') + '</small></li>',
       LANDLOCKED.has(countryId) ? 'Landlocked: no seaport.' : factsIn(countryId) ? 'None in the World Port Index.' : NOT_YET + '.') +
-    list('Airports with scheduled flights', airports, a => '<li><span>' + escapeHtml(a.name) + (a.iata ? ' (' + escapeHtml(a.iata) + ')' : '') + '</span><small>' + escapeHtml(a.city || '') + '</small></li>',
+    list('Airports with scheduled flights', airports, a => { const name = airportShortName(a.name); return '<li><span>' + escapeHtml(name) + (a.iata ? ' (' + escapeHtml(a.iata) + ')' : '') + '</span><small>' + escapeHtml(a.city && !name.startsWith(a.city) ? a.city : '') + '</small></li>'; },
       factsIn(countryId) ? 'None listed in OurAirports.' : NOT_YET + '.') +
     railSummaryHtml(countryId) +
     '<div class="cv-fact-source">NGA World Port Index · OurAirports · OpenStreetMap</div>';
@@ -5879,7 +6310,9 @@ const NOT_YET = 'Not loaded yet';
 function factsIn(countryId) { return Array.isArray(countryFacts(countryId)?.ports); }
 
 function countryPorts(countryId) {
-  return (countryFacts(countryId)?.ports || []).filter(p => p && p.name && insideCountry(countryId, p.lon, p.lat, 30));
+  // "Al Iskandariyh (Alexandria)": the name in brackets is the one readers know.
+  return (countryFacts(countryId)?.ports || []).filter(p => p && p.name && insideCountry(countryId, p.lon, p.lat, 30))
+    .map(p => { const known = /\(([^)]+)\)\s*$/.exec(p.name); return known ? { ...p, name:known[1] } : p; });
 }
 
 // In the build's order: each country's main international gateways first, then size.
@@ -6310,7 +6743,7 @@ function detailPoint(lon, lat) {
 function syncMobileAtlasStage(countryId, mapPath, isFullscreen) {
   const stage = countryMapCanvas?.closest('.cv-map-stage');
   if (!stage) return;
-  if (!mobileDossierMedia.matches || isFullscreen || !mapPath?.bbox) {
+  if (isFullscreen || !mapPath?.bbox) {
     stage.style.removeProperty('--atlas-mobile-height');
     return;
   }
@@ -6325,6 +6758,15 @@ function syncMobileAtlasStage(countryId, mapPath, isFullscreen) {
   const opened = file ? file.getBoundingClientRect().height : 0;
   const above = box.top - page.getBoundingClientRect().top + page.scrollTop - opened;
   const below = body.getBoundingClientRect().bottom - box.bottom;
+  if (!mobileDossierMedia.matches) {
+    // A computer: the whole map and its legend under the country's name. A low window (a
+    // laptop at 150%) keeps a map of a good size, and showPanelStart brings it up under the bar.
+    const legend = Math.ceil((stage.parentElement.getBoundingClientRect().bottom - box.bottom) + 14);
+    const bars = (document.querySelector('.cv-header')?.offsetHeight || 0) + (document.getElementById('cv-dots')?.offsetHeight || 0);
+    const under = window.innerHeight - above - legend >= 400 ? above : bars;
+    stage.style.setProperty('--atlas-mobile-height', 'clamp(300px, calc(100svh - ' + Math.ceil(under + legend) + 'px), ' + Math.round(box.width * 0.75) + 'px)');
+    return;
+  }
   const tallest = Math.round((box.width || window.innerWidth - 24) * 1.35);
   stage.style.setProperty('--atlas-mobile-height', 'clamp(200px, calc(100svh - ' + Math.ceil(above + below) + 'px), ' + tallest + 'px)');
 }
@@ -6665,7 +7107,7 @@ function drawAtlasLocator(countryId, mapPath, view, box) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(230,248,231,0.72)';
-  ctx.fillText('Whole country', box.x + pad, box.y + cap / 2 + 3);
+  ctx.fillText(pageWord('Whole country'), box.x + pad, box.y + cap / 2 + 3);
   ctx.save();
   ctx.translate(ox, oy);
   ctx.scale(s, s);
@@ -6751,6 +7193,10 @@ function drawSmartLabel(text, x, y, color, placed, width, height, anchor = 'righ
 
   countryMapCtx.textBaseline = 'middle';
   countryMapCtx.lineJoin = 'round';
+  if (LANG) {
+    if (window.ASJ_MAP_NAME) text = window.ASJ_MAP_NAME(text);
+    countryMapCtx.direction = LANG.dir === 'rtl' ? 'rtl' : 'ltr';
+  }
   const metrics = countryMapCtx.measureText(text);
   const labelWidth = Math.ceil(metrics.width);
   const labelHeight = 12;
@@ -8007,7 +8453,7 @@ canvas.addEventListener('click', (e) => {
     topicSelect.innerHTML = TOPICS.filter(t => t === 'All' || c[t] > 0).map(t =>
       // "All topics" carries no count: the line under the filters already says how many
       // stories there are, and on a phone the count pushed the label out of its box.
-      '<option value="' + t + '">' + (t === 'All' ? mapLabel('All topics') : (t === 'News' ? 'Other' : (LANG && LANG.topics && LANG.topics[t]) || t) + ' (' + c[t] + ')') + '</option>'
+      '<option value="' + t + '">' + (t === 'All' ? mapLabel('All topics') : (t === 'News' ? pageWord('Other') : (LANG && LANG.topics && LANG.topics[t]) || t) + ' (' + c[t] + ')') + '</option>'
     ).join('');
     topicSelect.value = TOPICS.includes(activeTopic) && (activeTopic === 'All' || c[activeTopic] > 0) ? activeTopic : 'All';
   }
@@ -8306,6 +8752,7 @@ canvas.addEventListener('click', (e) => {
     season: { label: 'This month', sub: 'season calendar, FAO' }
   };
   function compareBlock(key, countries){
+    if (window.ASJ_LOAD_WORDS) window.ASJ_LOAD_WORDS();
     const def = FACT_DEFS[key];
     const meta = COMPARE_META[key] || { label: def?.label || key, sub: (def?.sub || '') + ', World Bank' };
     const figs = countries.map(c => compareFigure(key, c.code));
@@ -8488,7 +8935,7 @@ canvas.addEventListener('click', (e) => {
   function olderMarkup(it){
     return '<a class="wire-item" href="' + escapeHtml(it.url) + '">' + wireFlagMarkup(it.cc) +
       '<div class="wire-item-body"><div class="wire-item-kicker"><span class="wire-item-country">' + escapeHtml(it.country) + '</span>' + topicKicker(it.type) + '</div>' +
-      '<div class="wire-item-title"' + (LANG ? ' lang="en"' : '') + '>' + escapeHtml(it.title) + '</div>' +
+      '<div class="wire-item-title"' + (it.en ? IN_ENGLISH : '') + '>' + escapeHtml(it.title) + '</div>' +
       (it.date ? '<div class="wire-item-meta">' + escapeHtml(formatShortDate(it.date + 'T12:00:00Z')) + '</div>' : '') + '</div></a>';
   }
   function renderOlder(){
@@ -8532,6 +8979,7 @@ canvas.addEventListener('click', (e) => {
     view.classList.add('open'); document.body.style.overflow='hidden'; syncCompareUrl();
     updateOverlayAccessibility();
     syncRoute();
+    mountWireListen();
     // Search from the front page: focus now, inside the tap. iOS Safari raises the
     // keyboard only for a focus() made while handling the user's gesture; one made in a
     // timer afterwards puts the caret in the box and leaves the keyboard down.
@@ -8548,6 +8996,7 @@ canvas.addEventListener('click', (e) => {
     // The wire is closing under the reader, so drop our history entry with it rather
     // than leaving a Back that reopens a story over a page the reader has left.
     if (storyReader?.classList.contains('open')) requestCloseStoryReader();
+    try { window.ASJ_STORY_KIT?.stopListening?.(); } catch {}
     view.classList.remove('open');
     syncCompareUrl();
     if (!document.getElementById('country-view').classList.contains('open')) document.body.style.overflow='';
@@ -9015,6 +9464,7 @@ const COUNTRY_CHUNK_PENDING = {};
 const COUNTRY_CHUNK_REFRESH_PENDING = {};
 
 function loadCountryData(countryId) {
+  if (window.ASJ_LOAD_WORDS) window.ASJ_LOAD_WORDS();
   if (!/^[a-z]{2}$/.test(String(countryId))) return Promise.resolve(false);
   if (COUNTRY_DETAIL[countryId]) return Promise.resolve(true);
   if (COUNTRY_CHUNK_PENDING[countryId]) return COUNTRY_CHUNK_PENDING[countryId];
@@ -9706,18 +10156,18 @@ function renderAtlasAltText(countryId) {
   };
   const waterNames = list => uniq((list || []).filter(w => named(w.name) && touches(w.lines || w.rings)).map(w => w.name.replace(/ Res\.$/, ' Reservoir')));
   const places = uniq(atlasPlaces(countryId).filter(p => p.capital || (p.pop || 0) >= 200).map(p => p.name)).slice(0, 12);
-  if (places.length) parts.push('Cities: ' + places.join(', '));
+  if (places.length) parts.push(pageWord('Cities') + ': ' + places.join(', '));
   const rivers = waterNames(gis.rivers);
-  if (rivers.length) parts.push('Rivers: ' + rivers.join(', '));
+  if (rivers.length) parts.push(pageWord('Rivers') + ': ' + rivers.join(', '));
   const lakes = waterNames(gis.lakes);
-  if (lakes.length) parts.push('Lakes: ' + lakes.join(', '));
+  if (lakes.length) parts.push(pageWord('Lakes') + ': ' + lakes.join(', '));
   const cityKeys = new Set(places.map(normalizeName));
   const marks = uniq([
     ...atlasFeaturePoints(countryId).map(l => l.name),
     ...atlasInfraForCountry(countryId).map(l => l.label)
   ]).filter(name => !cityKeys.has(normalizeName(name))).slice(0, 10);
-  if (marks.length) parts.push('Landmarks, ports and airports: ' + marks.join(', '));
-  el.textContent = 'Map of ' + (info.name || countryId) + ' with shaded relief. ' + (parts.length ? parts.join('. ') + '.' : '');
+  if (marks.length) parts.push(pageWord('Landmarks, ports and airports') + ': ' + marks.join(', '));
+  el.textContent = pageWord('Map of {s} with shaded relief.').replace('{s}', (LANG && LANG.countries && LANG.countries[countryId]) || info.name || countryId) + ' ' + (parts.length ? parts.join('. ') + '.' : '');
 }
 
 /* ── Deep links: #/ke/news, #/ke/farmers, #/ke/investors, #/ke/diaspora, #/ke/atlas ── */
@@ -9756,6 +10206,10 @@ function applyRoute() {
     // ("#/xx"), and "#/constructor" opened a broken one: it is the front page.
     const place = parts.length ? countryFromRoute(parts[0]) : '';
     if (parts.length && !place && parts[0].toLowerCase() !== 'wire') {
+      // "#saved" is the reader's saved stories: reader-tools.js opens them once it is here.
+      if (parts[0].toLowerCase() === 'saved') window.ASJ_OPEN_SAVED = true;
+      // "#find" is the list of countries by name (countryFinder, below).
+      if (parts[0].toLowerCase() === 'find') window.ASJ_OPEN_FINDER = true;
       parts.length = 0;
       history.replaceState(history.state, '', location.pathname + location.search);
     } else if (parts.length) {
@@ -10033,7 +10487,9 @@ window.addEventListener('asj:full-loaded', () => {
    country, a capital or a common other name ("Ivory Coast", "DRC", "Swaziland") and go.
    The sheet sits at the top of the screen so the phone keyboard never covers the list. */
 (function countryFinder() {
-  const openBtn = document.getElementById('home-find');
+  // Opened by the count on a country page (15/55) and by "Find a country" in the Menu. The
+  // front page's own button went with an old redesign and left this with no way in (v186).
+  const openBtn = document.getElementById('cv-pos');
   const searchBtn = document.getElementById('home-search');
   const sheet = document.getElementById('country-finder');
   const input = document.getElementById('cf-input');
@@ -10065,20 +10521,27 @@ window.addEventListener('asj:full-loaded', () => {
     eg: ['Alexandria'], gq: ['Bata'], ly: ['Benghazi'], et: ['Abyssinia'],
     tg: ['Lomé']
   };
-  const fold = s => foldForSearch(s).replace(/[^a-z0-9]+/g, ' ').trim();
-  const ENTRIES = Object.entries(COUNTRY_INFO).map(([id, info]) => ({
-    id, name: info.name, capital: info.capital || '',
-    nameF: fold(info.name), capF: fold(info.capital || ''),
-    alt: (ALIASES[id] || []).map(fold)
-  })).sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+  // Letters of any script. In Arabic the vowel marks and the spellings people mix up
+  // (hamza on alif, ta marbuta, alif maqsura) are typed either way.
+  const fold = s => foldForSearch(s).replace(/[\u064b-\u065f\u0670]/g, '').replace(/\u0629/g, '\u0647').replace(/\u0649/g, '\u064a')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const order = (a, b) => a.name.localeCompare(b.name, LANG ? LANG.code : 'en', { sensitivity: 'base' });
+  // In the reader's language, and still found by the English name.
+  let ENTRIES = [], withWords = null;
+  const entries = () => Object.entries(COUNTRY_INFO).map(([id, info]) => {
+    const name = (LANG && LANG.countries && LANG.countries[id]) || info.name;
+    const capital = info.capital ? pageWord(info.capital) : '';
+    return { id, name, capital, nameF: fold(name), capF: fold(capital),
+      alt: (ALIASES[id] || []).concat(LANG ? [info.name, info.capital || ''] : []).filter(Boolean).map(fold) };
+  }).sort(order);
 
   // Lower is better; Infinity is no match. A name beats a capital beats another name.
   function score(e, q) {
     if (!q) return 50;
     if (e.nameF === q) return 0;
+    if (e.alt.some(a => a === q)) return 0.5;
     if (e.nameF.startsWith(q)) return 1;
     if (e.nameF.split(' ').some(w => w.startsWith(q))) return 2;
-    if (e.alt.some(a => a === q)) return 2.5;
     if (e.capF.startsWith(q) || e.capF.split(' ').some(w => w.startsWith(q))) return 3;
     if (e.alt.some(a => a.startsWith(q) || a.split(' ').some(w => w.startsWith(q)))) return 4;
     if (q.length >= 3 && (e.nameF.includes(q) || e.capF.includes(q))) return 5;
@@ -10094,10 +10557,19 @@ window.addEventListener('asj:full-loaded', () => {
       list.children[active]?.scrollIntoView({ block: 'nearest' });
     } else input.removeAttribute('aria-activedescendant');
   }
+  function labels() {
+    document.getElementById('cf-title').textContent = pageWord('Find a country');
+    input.placeholder = pageWord('Country or capital, e.g. Kenya');
+    if (closeBtn) { closeBtn.textContent = pageWord('Close'); closeBtn.setAttribute('aria-label', closeBtn.textContent); }
+    list.setAttribute('aria-label', pageWord('Countries'));
+  }
   function render() {
+    // The words of the reader's language can arrive while the sheet is open.
+    const words = !!(LANG && LANG.words);
+    if (withWords !== words) { withWords = words; ENTRIES = entries(); labels(); }
     const q = fold(input.value);
     shown = ENTRIES.map(e => ({ e, s: score(e, q) })).filter(x => x.s < Infinity)
-      .sort((a, b) => a.s - b.s || a.e.name.localeCompare(b.e.name, 'en', { sensitivity: 'base' }))
+      .sort((a, b) => a.s - b.s || order(a.e, b.e))
       .map(x => x.e);
     const flags = !window.ASJ_SAVE_DATA;
     list.innerHTML = shown.map((e, i) =>
@@ -10108,34 +10580,52 @@ window.addEventListener('asj:full-loaded', () => {
       '</li>').join('');
     if (empty) {
       empty.hidden = shown.length > 0;
-      empty.textContent = shown.length ? '' : 'No African country matches “' + input.value.trim() + '”. Try its capital, or a shorter spelling.';
+      empty.textContent = shown.length ? '' : pageWord('No country found. Try its capital, or a shorter spelling.');
     }
     setActive(q ? 0 : -1);
   }
-  function open() {
+  // The sheet has its own step in the browser's history, so the phone's Back closes it.
+  function open(push = true) {
+    if (!sheet.hidden) return;
+    if (window.ASJ_LOAD_WORDS) window.ASJ_LOAD_WORDS();
     lastFocus = document.activeElement;
     sheet.hidden = false;
     document.documentElement.classList.add('cf-open');
+    if (push) history.pushState({ asjFind: 1 }, '', '#find');
     input.value = '';
     render();
     // In the tap handler, so iOS raises the keyboard.
     try { input.focus({ preventScroll: true }); } catch { input.focus(); }
     requestAnimationFrame(() => sheet.classList.add('is-on'));
   }
-  function close(restore = true) {
+  function close(restore = true, fromBack = false) {
     if (sheet.hidden) return;
     sheet.classList.remove('is-on');
     sheet.hidden = true;
     document.documentElement.classList.remove('cf-open');
+    if (restore && !fromBack && history.state?.asjFind) history.back();
     if (restore && lastFocus?.focus) { try { lastFocus.focus({ preventScroll: true }); } catch {} }
   }
   function go(id) {
     if (!COUNTRY_INFO[id]) return;
+    // The country already on the screen: nothing to open.
+    if (countryView.classList.contains('open') && activeCountryMap?.countryId === id) { close(); return; }
+    // The new country's address takes the sheet's place in the history (syncRoute).
     close(false);
     input.blur();
-    openCountry(id, openBtn);
+    openCountry(id, lastFocus || document.body);
   }
-  openBtn.addEventListener('click', open);
+  openBtn.addEventListener('click', () => open());
+  window.addEventListener('popstate', () => { if (location.hash !== '#find') close(true, true); });
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[data-find]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    const menu = a.closest('details');
+    if (menu) menu.open = false;
+    open();
+  });
+  if (window.ASJ_OPEN_FINDER) open();
   closeBtn?.addEventListener('click', () => close());
   sheet.addEventListener('click', e => {
     const li = e.target.closest('[data-country]');
@@ -10147,10 +10637,10 @@ window.addEventListener('asj:full-loaded', () => {
     if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
     else if (e.key === 'Enter') { e.preventDefault(); const pick = shown[active >= 0 ? active : 0]; if (pick) go(pick.id); }
-    else if (e.key === 'Escape') { e.preventDefault(); close(); }
   });
   sheet.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    // Only the sheet: the country page behind it closes on Escape too.
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
     // Keep Tab inside the sheet: the input, Close, and back.
     if (e.key === 'Tab') {
       const items = [input, closeBtn].filter(Boolean);
@@ -10159,5 +10649,5 @@ window.addEventListener('asj:full-loaded', () => {
       items[(i + (e.shiftKey ? items.length - 1 : 1)) % items.length].focus();
     }
   });
-  window.__countryFinder = { open, close };
+  window.__countryFinder = { open, close, refresh: () => { if (!sheet.hidden) render(); } };
 }());

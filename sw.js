@@ -10,11 +10,11 @@
 // v16. Nothing broke - the fetch handler matches with ignoreSearch, and GitHub Pages
 // ignores query strings - but the numbers lied, and a version that lies is worse than
 // no version. Bump V alone; index.html's ?v= must match it.
-const V = '185';
+const V = '186';
 const CACHE = 'asj-v' + V;
 // briefs-full.js (~500 KB of prose) is no longer precached on install; app.js fetches
 // it after first paint and the network-first handler caches it then.
-const SHELL = ['./', 'index.html', 'data/country-facts.js?v=' + V, 'styles.css?v=' + V, 'app.js?v=' + V, 'data/app-core.js?v=' + V, 'data/briefs.js?v=' + V, 'data/indices.js?v=' + V, 'data/archive/index.js?v=' + V, 'data/supabase-config.js?v=' + V, 'data/analytics-config.js?v=' + V, 'data/newsletter-config.js?v=' + V, 'data/social-config.js?v=' + V, 'manifest.json', 'icon.svg', 'info-panel.js', 'country-sidebar.js?v=' + V, 'story-kit.js?v=' + V, 'fx-trend.js?v=' + V];
+const SHELL = ['./', 'index.html', 'data/country-facts.js?v=' + V, 'styles.css?v=' + V, 'app.js?v=' + V, 'data/app-core.js?v=' + V, 'data/briefs.js?v=' + V, 'data/indices.js?v=' + V, 'data/archive/index.js?v=' + V, 'data/supabase-config.js?v=' + V, 'data/analytics-config.js?v=' + V, 'data/newsletter-config.js?v=' + V, 'data/social-config.js?v=' + V, 'manifest.json', 'icon.svg', 'info-panel.js', 'country-sidebar.js?v=' + V, 'story-kit.js?v=' + V, 'reader-tools.js?v=' + V, 'fx-trend.js?v=' + V];
 
 // The Atlas's heavy files - relief images (up to 560 KB), map chunks, country facts -
 // change a few times a month, but network-first made a returning reader wait a round
@@ -26,10 +26,12 @@ const SHELL = ['./', 'index.html', 'data/country-facts.js?v=' + V, 'styles.css?v
 // writes these files. A release whose app.js cannot draw the previous files (a renamed
 // field, a new required one) bumps MAP_CACHE, so no reader pairs new code with old maps.
 const MAP_CACHE = 'asj-maps-v1';
+// The photos of the stories a reader saved (reader-tools.js). Theirs to remove, never ours.
+const SAVED_PHOTOS = 'asj-saved-photos';
 const MAP_ASSET = /\/data\/(relief\/[a-z]{2}(-s|-focus)?\.jpg|countries\/[a-z]{2}\.js|facts\/[a-z]{2}\.js|locator\.json)$/;
 // Front-end code that ships with a ?v= stamp. Data files carry the stamp too
 // (data/briefs.js?v=V) but the desk rewrites them every morning, so they are not here.
-const CODE_ASSET = /\/(app\.js|styles\.css|story-kit\.js|country-sidebar\.js|data\/country-facts\.js)$/;
+const CODE_ASSET = /\/(app\.js|styles\.css|story-kit\.js|reader-tools\.js|country-sidebar\.js|data\/country-facts\.js)$/;
 // How long a page or data request waits on the network before a cached copy answers.
 const NETWORK_WAIT_MS = 3500;
 
@@ -42,7 +44,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== MAP_CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== MAP_CACHE && key !== SAVED_PHOTOS).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
