@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-24T11:30:46Z",
+ "updated": "2026-12-25T03:10:26Z",
  "items": {
   "bw/stanbic-bank-botswana-lists-after-ipo-draws-2-7-times-demand-1a984a": {
    "s": 104,
@@ -27,6 +27,10 @@
   "cd/ebuteli-poll-finds-63-of-congolese-see-country-heading-ad92ea": {
    "s": 67,
    "on": "2026-12-18"
+  },
+  "cd/heavy-rains-leave-115-dead-and-12-missing-in-kinshasa-7513d2": {
+   "s": 60,
+   "on": "2026-12-25"
   },
   "cd/un-opens-path-for-monusco-its-peacekeeping-mission-to-10d6ce": {
    "s": 62,
@@ -72,13 +76,17 @@
    "s": 87,
    "on": "2026-12-24"
   },
+  "et/ethiopia-orders-rsf-fighters-away-from-sudan-border-b8e44f": {
+   "s": 126,
+   "on": "2026-12-25"
+  },
+  "et/ethiopia-seeks-22-5-billion-from-egypt-over-nile-projects-d9dc19": {
+   "s": 74,
+   "on": "2026-12-25"
+  },
   "et/ethiopia-sells-140-million-at-auction-as-currency-gap-cfd5f1": {
    "s": 115,
    "on": "2026-12-24"
-  },
-  "et/ethiopia-wins-98-46-approval-for-1-billion-bond-8250fb": {
-   "s": 132,
-   "on": "2026-12-16"
   },
   "et/ethiopian-banks-raise-dollar-bids-2-5-in-central-bank-e78910": {
    "s": 104,
@@ -95,10 +103,6 @@
   "gh/ghana-s-narcotics-agency-seeks-court-order-to-destroy-7-2-a1eaff": {
    "s": 69,
    "on": "2026-12-24"
-  },
-  "gh/mahama-threatens-to-sack-public-officials-who-miss-targets-cd6aff": {
-   "s": 89,
-   "on": "2026-12-16"
   },
   "gm/darboe-cites-351-deficient-forms-in-call-to-investigate-dd54ae": {
    "s": 121,
@@ -124,6 +128,10 @@
    "s": 85,
    "on": "2026-12-20"
   },
+  "gw/guinea-bissau-foreign-minister-submits-resignation-to-prime-f59065": {
+   "s": 54,
+   "on": "2026-12-25"
+  },
   "ke/kenya-opens-tender-for-nairobi-mombasa-highway-dualling-29b5d9": {
    "s": 80,
    "on": "2026-12-23"
@@ -131,6 +139,10 @@
   "ke/kenya-s-appeals-court-keeps-us-health-agreements-nullified-9ce4a4": {
    "s": 128,
    "on": "2026-12-24"
+  },
+  "ke/kenya-s-appeals-court-refuses-to-restore-1-6-billion-us-9ce4a4": {
+   "s": 109,
+   "on": "2026-12-25"
   },
   "ke/ruto-warns-opposition-against-january-demonstrations-53eaf6": {
    "s": 79,
@@ -140,13 +152,13 @@
    "s": 116,
    "on": "2026-12-18"
   },
-  "lr/ngafuan-warns-bea-mountain-deal-could-redirect-us-146-f3bca2": {
-   "s": 158,
-   "on": "2026-12-16"
-  },
   "lr/stand-threatens-nationwide-protest-against-5-7-billion-bea-14c3c7": {
    "s": 126,
    "on": "2026-12-19"
+  },
+  "ly/air-algerie-plans-56-plane-tender-as-libya-weighs-new-634f69": {
+   "s": 77,
+   "on": "2026-12-25"
   },
   "ly/aldabaiba-urges-direct-dollar-payments-to-libyan-households-3c7c4d": {
    "s": 73,
@@ -164,13 +176,17 @@
    "s": 48,
    "on": "2026-12-23"
   },
-  "ml/mali-and-world-bank-launch-2026-2031-partnership-on-power-3285fa": {
-   "s": 103,
-   "on": "2026-12-16"
-  },
   "mr/mauritania-approves-somelec-capital-increase-and-3-000-000-4fb8e3": {
    "s": 76,
    "on": "2026-12-24"
+  },
+  "mu/mauritius-reports-5-3-unemployment-as-11-100-young-people-5e29e4": {
+   "s": 110,
+   "on": "2026-12-25"
+  },
+  "mw/chithyola-presses-mutharika-for-live-address-as-government-8d9201": {
+   "s": 77,
+   "on": "2026-12-25"
   },
   "mw/wfp-warns-35-8-million-gap-threatens-malawi-food-aid-6e1ffb": {
    "s": 107,
@@ -192,17 +208,13 @@
    "s": 120,
    "on": "2026-12-20"
   },
-  "ne/niger-s-reform-council-backs-mohamid-departure-by-31-cf2300": {
-   "s": 80,
-   "on": "2026-12-16"
-  },
-  "ng/iran-war-disruption-keeps-pressure-on-nigerian-fuel-and-8339d2": {
-   "s": 99,
-   "on": "2026-12-16"
-  },
   "ng/nigeria-cancels-licences-of-nicon-insurance-and-nigeria-7eb316": {
    "s": 88,
    "on": "2026-12-21"
+  },
+  "ng/nigeria-freezes-accounts-of-seven-people-and-four-companies-2e5386": {
+   "s": 71,
+   "on": "2026-12-25"
   },
   "ng/nigeria-regulator-targets-30-billion-for-gas-networks-by-78a18f": {
    "s": 88,
@@ -211,10 +223,6 @@
   "ng/nigeria-s-grid-operator-investigates-second-collapse-in-24-3a946f": {
    "s": 126,
    "on": "2026-12-18"
-  },
-  "ng/nigeria-s-inflation-falls-to-13-92-in-november-1c94bd": {
-   "s": 57,
-   "on": "2026-12-16"
   },
   "ng/nigeria-trims-2026-budget-to-just-under-48-billion-c6e888": {
    "s": 70,
@@ -227,10 +235,6 @@
   "ng/utm-flng-and-nnpc-commit-2-5-billion-to-nigeria-s-first-67ebc3": {
    "s": 122,
    "on": "2026-12-23"
-  },
-  "rw/imf-releases-rwf52-1-billion-to-rwanda-after-review-8cd8a3": {
-   "s": 82,
-   "on": "2026-12-16"
   },
   "rw/rwanda-files-us-386-million-counterclaim-against-south-d3e0a6": {
    "s": 68,
@@ -264,9 +268,9 @@
    "s": 75,
    "on": "2026-12-22"
   },
-  "sn/senegal-s-president-enacts-2027-budget-by-decree-amid-imf-da445a": {
-   "s": 77,
-   "on": "2026-12-16"
+  "sn/senegal-s-anti-corruption-office-opens-probe-into-alleged-f3909a": {
+   "s": 73,
+   "on": "2026-12-25"
   },
   "sn/sonko-criticises-faye-over-senegal-s-2-billion-imf-agreement-0626ad": {
    "s": 77,
@@ -295,14 +299,6 @@
   "ss/south-sudan-supreme-court-clears-election-timetable-d71a90": {
    "s": 86,
    "on": "2026-12-23"
-  },
-  "ss/south-sudan-targets-8-inflation-as-banks-face-capital-f3fc2a": {
-   "s": 81,
-   "on": "2026-12-16"
-  },
-  "ss/uk-sanctions-four-south-sudanese-figures-and-adds-6-5-ff890d": {
-   "s": 151,
-   "on": "2026-12-16"
   },
   "ss/un-agencies-warn-of-famine-in-three-jonglei-counties-by-02f837": {
    "s": 149,
@@ -336,6 +332,14 @@
    "s": 152,
    "on": "2026-12-18"
   },
+  "zm/opposition-voices-challenge-zambia-motion-to-remove-f8a8eb": {
+   "s": 65,
+   "on": "2026-12-25"
+  },
+  "zm/zambia-s-national-assembly-adopts-k284-8-billion-2027-budget-630d16": {
+   "s": 60,
+   "on": "2026-12-25"
+  },
   "zm/zambian-parliament-urges-government-to-amend-presidential-b8ce56": {
    "s": 55,
    "on": "2026-12-23"
@@ -363,10 +367,6 @@
   "zw/zimbabwe-s-state-pension-fund-blocks-varun-beverages-efc5cc": {
    "s": 108,
    "on": "2026-12-24"
-  },
-  "zw/zimbabwe-secures-imf-staff-agreement-on-final-review-30a3b5": {
-   "s": 88,
-   "on": "2026-12-16"
   },
   "zw/zimbabwe-sets-up-privately-run-gold-and-commodities-exchange-20ea73": {
    "s": 56,
