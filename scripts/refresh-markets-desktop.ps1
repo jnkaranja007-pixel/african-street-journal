@@ -8,6 +8,8 @@
   african-markets.com went into maintenance on 1 Nov 2026, does not answer GitHub's
   runners or Cloudflare Workers - every request times out - but answers a desktop.
   So this script, run by a Windows scheduled task on the owner's PC, refreshes both.
+  Since 25 Dec 2026 GitHub reads five exchanges from their own sites; Nairobi,
+  Johannesburg, Accra, Kampala and Lusaka still depend on this task.
 
   It works in a dedicated git worktree, never the checkout you edit in: each run resets
   that worktree to origin/main, runs scripts/update-markets.ps1 and

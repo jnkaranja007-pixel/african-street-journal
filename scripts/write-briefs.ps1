@@ -2135,12 +2135,21 @@ function Get-LensGroundingIssues($Brief) {
   return $issues.ToArray()
 }
 
+# A model that writes "Fenifoot" with its accent as LaTeX ("F\text{...}nifoot") leaves a tab
+# where JSON read \t, and the letter itself is lost: two stories went out with it (19 Oct and
+# 9 Nov 2026) and broke their pages' data for search engines. It cannot be repaired here, so
+# the draft goes back. Zero-width characters are only dropped by the page, never seen.
+function Test-BrokenCharacters([string]$Text) {
+  return ($Text -match '[\x00-\x08\x0B\x0C\x0E-\x1F]|\t(ext|extbf|extit|ilde|imes)|\\(text|textbf|textit|mathrm|tilde|acute|hat)\b|\uFFFD')
+}
+
 function Get-DraftContractIssues($Brief) {
   $issues = New-Object System.Collections.Generic.List[string]
   if (-not $Brief.headline -or -not $Brief.dek -or -not $Brief.why) {
     $issues.Add('missing headline, dek, or why')
     return $issues.ToArray()
   }
+  if (Test-BrokenCharacters (Get-DraftFactText $Brief)) { $issues.Add('broken characters: write accented letters as they are, never as LaTeX or escape codes') }
   if (([string]$Brief.headline).Trim().Length -gt 100) { $issues.Add('headline over 100 characters') }
   if (([string]$Brief.dek).Trim().Length -gt 200) { $issues.Add('dek over 200 characters') }
   # A dek ending on a preposition, article or conjunction is a fragment, whatever

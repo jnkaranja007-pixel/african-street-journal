@@ -1491,7 +1491,8 @@ main{position:relative}
   #cv-panel-signals .cv-panel-head{position:static!important;padding:12px 0!important}
   /* As wide as each word needs: the Somali for Investors ran under Diaspora in equal thirds. */
   #cv-panel-signals .cv-audience-tabs{grid-template-columns:repeat(3,minmax(0,auto))!important}
-  #cv-panel-signals .cv-audience-tab{padding:0 4px!important;min-height:44px!important}
+  /* A name too long for the three to share a line (Hausa "Mazauna kasashen waje") takes two. */
+  #cv-panel-signals .cv-audience-tab{min-width:0;padding:4px!important;min-height:44px!important;white-space:normal;overflow-wrap:break-word;line-height:1.15!important}
   #cv-panel-signals .cv-cal-months,#cv-panel-signals .cv-cal-row{grid-template-columns:84px repeat(12,minmax(0,1fr))!important;gap:2px!important}
   #cv-panel-signals .cv-cal-months u{font-size:11px!important}
   #cv-panel-signals .cv-infra-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}

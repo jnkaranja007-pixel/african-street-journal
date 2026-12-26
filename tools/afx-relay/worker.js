@@ -15,15 +15,19 @@ const SLUGS = new Set(['nse', 'ngx', 'jse', 'gse', 'use', 'zse', 'bse', 'luse', 
 export default {
   async fetch(request, env, ctx) {
     if (request.method !== 'GET') return new Response('Method not allowed', { status: 405 });
-    const slug = new URL(request.url).pathname.replace(/^\/+|\/+$/g, '');
-    if (!SLUGS.has(slug)) return new Response('Not found', { status: 404 });
+    const url = new URL(request.url);
+    const slug = url.pathname.replace(/^\/+|\/+$/g, '');
+    // AFX lists 100 companies a page, so Lagos and Johannesburg need the later ones.
+    const page = url.searchParams.get('page') || '1';
+    if (!SLUGS.has(slug) || !/^[1-9]$/.test(page)) return new Response('Not found', { status: 404 });
+    const path = slug + '/' + (page === '1' ? '' : '?page=' + page);
 
     const cache = caches.default;
-    const key = new Request('https://afx-relay.cache/' + slug + '/');
+    const key = new Request('https://afx-relay.cache/' + path);
     const hit = await cache.match(key);
     if (hit) return hit;
 
-    const upstream = await fetch('https://afx.kwayisi.org/' + slug + '/', {
+    const upstream = await fetch('https://afx.kwayisi.org/' + path, {
       headers: {
         'User-Agent': 'AfricanStreetJournal-markets/1.0 (+https://africanstreetjournal.com)',
         'Accept': 'text/html'
