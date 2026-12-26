@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 193 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 194 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -39,7 +39,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=193"` finds them.
+   `share.js`). `grep -rn "v=194"` finds them.
 3. Run the tests under "How to verify", and `scripts/test-front-lock.ps1`.
 4. Open a pull request. Merge when every check is green (about ten minutes).
 5. Rebuild pages runs by itself. If English page text changed, run Language editions by hand
@@ -87,6 +87,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (26 Dec 2026, v194) | **Night on the map, and a money view** (the owner chose both from six drawings). Night: the land is dark where the sun is down right now, worked out from the clock (`sunNow`, `buildNight` in `app.js`), with the lights of about 100 cities; it is redrawn every five minutes and today's lit countries stay bright. Money: a News or Money switch in the open space east of Egypt colours each country by its currency against the dollar over a month, the same sum as the Markets page (`fx-trend.js`); a tap there opens the country at its money. Nothing on the front page moved: the continent, the six stories and the key keep their places, and both keys lie on one spot so the key never changes size. For a test, `window.ASJ_MAP_TIME` sets the time. Checks tries both views at six window sizes. |
 | (26 Dec 2026, desk) | **No line that only says what a report left out.** "The report gave no further event date or next step" ended 19 stories of 26 December. The writer was told to leave the gap out without saying so; `Remove-SilenceLines` in `scripts/write-briefs.ps1` now takes such a line out of finished copy, free. It keeps a line about a response, a denial or a check, every line of a story about a report or an audit, and any line whose loss would take a story under 70 words. On that day's edition it changes 11 stories. The run reports the count as `silenceLinesRemoved`. |
 | (26 Dec 2026, v193) | **The line above a country's stories keeps its shape.** On a phone "7 stories from 5 sources" and "Updated 19 hours ago" now have a line each. Run together they took one, two or three lines, depending on the numbers and the language, so in Somali, Zulu and French the stories below moved from country to country. Measured for all 55 countries. |
 | (26 Dec 2026, v192) | **Every story read aloud, free.** Until now the twelve front-page stories had a recording and the rest the phone's own voice. `.github/workflows/voice-all.yml` runs after the front page is recorded: up to four of GitHub's free machines share the day's other stories (`scripts/voice-all.py`, same voice and same rules for money and names as `voice-stories.py`). GitHub records at about twice speaking speed, so 150 stories take about half an hour. The files are **not** in the repository, because a day is about 50 MB and the site may hold 1 GB: they are files of a GitHub release named `audio-<date>`, a new one every four days, removed after 80 days. The site carries only `data/audio/<cc>.json`, one small list per country, which the Listen button reads (`findRecording` in `story-kit.js`). A story whose text changes is recorded again. A reading much too fast or slow for its words is thrown away. When a file will not play, the button falls back to the phone's voice. `ASJ_ASSET_VERSION` in `index.html`, which names the files the app loads later, had stayed at 177 and now goes up with the version. The files are reached at `ask.africanstreetjournal.com/audio/<date>/<file>.mp3`, handed out by the question desk's worker, because a release's own address carries the owner's account name. Tested on 26 December in Safari on a simulated iPhone 17 Pro (iOS 26.2) on two of GitHub's Macs: a release file plays and jumps ahead when its type is named, and does not play without it. |
