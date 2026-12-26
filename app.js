@@ -3378,7 +3378,7 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   // can be pressed again; Back sits in the sticky header, and focusing a sticky element
   // scrolls the view to the top - which is what threw readers out of the Atlas.
   if (!wasOpen) focusQuietly(backBtn);
-  else if (!countryView.contains(document.activeElement)) backBtn.focus({ preventScroll: true });
+  else if (!countryView.contains(document.activeElement)) focusQuietly(backBtn, { preventScroll: true });
 }
 
 // Header meta line: growth (with vintage), live USD reference rate, and market code.
@@ -3701,13 +3701,19 @@ addEventListener('keydown', () => {
   document.querySelector('.focus-quiet')?.classList.remove('focus-quiet');
 }, { capture: true, passive: true });
 addEventListener('pointerdown', () => { keysInUse = false; }, { capture: true, passive: true });
-function focusQuietly(el) {
+function focusQuietly(el, options) {
   if (!el) return;
   if (!keysInUse) {
     el.classList.add('focus-quiet');
-    el.addEventListener('blur', () => el.classList.remove('focus-quiet'), { once: true });
+    // Leaving for another window or app blurs it too, but it is still the page's place: stay quiet.
+    const off = () => {
+      if (document.activeElement === el) return;
+      el.classList.remove('focus-quiet');
+      el.removeEventListener('blur', off);
+    };
+    el.addEventListener('blur', off);
   }
-  el.focus();
+  el.focus(options);
 }
 
 /* Moving like a good app (24 Dec 2026, after the owner's recording of X).
@@ -5103,7 +5109,7 @@ function closeStoryReader() {
   updateOverlayAccessibility();
   if (storyReaderLastFocus?.isConnected && storyReaderLastFocus.focus) storyReaderLastFocus.focus();
   else if (wireOpen) document.getElementById('wire-close')?.focus();
-  else if (countryOpen) backBtn.focus();
+  else if (countryOpen) focusQuietly(backBtn);
   const currentUrl = new URL(window.location.href);
   if (currentUrl.searchParams.has('story')) {
     currentUrl.searchParams.delete('story');
