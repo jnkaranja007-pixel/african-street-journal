@@ -53,6 +53,23 @@ Check 'unparseable yields empty' ((Get-IsoDay 'not a date') -eq '') 'expected em
 $us = Get-IsoDay '08/28/2026 17:56:13'
 Check 'a US-format stamp is rejected, not passed through' ($us -eq '') "got '$us'"
 
+Write-Host '[static-pages] exchange rates, planting months and the country file (country-guides.ps1)'
+. (Join-Path $PSScriptRoot 'country-guides.ps1')
+$gw = (Read-GuideJson (Join-Path $root 'data/guides.json')).en
+$gm = Read-GuideJson (Join-Path $root 'data/currencies.json')
+$gfx = '{"days":["2026-11-24","2026-12-17","2026-12-24"],"rates":{"AAA":[100,110,99],"BBB":[2,2,2],"CCC":[null,0,null]}}' | ConvertFrom-Json
+$ga = Get-GuideRate $gfx 'AAA'
+Check 'a rate is the newest saved day, with its week and month' ($ga.now -eq 99 -and $ga.day -eq '2026-12-24' -and [Math]::Abs($ga.week + 10) -lt 0.01 -and [Math]::Abs($ga.month + 1) -lt 0.01) "$($ga.now) $($ga.day) $($ga.week) $($ga.month)"
+Check 'a currency with no saved rate has no page rather than a zero' ($null -eq (Get-GuideRate $gfx 'CCC')) ''
+Check 'big, middle and small rates read plainly' ((Format-GuideRate 1395.7) -eq '1,396' -and (Format-GuideRate 129.956) -eq '129.96' -and (Format-GuideRate 0.00769485) -eq '0.00769') "$(Format-GuideRate 1395.7) $(Format-GuideRate 129.956) $(Format-GuideRate 0.00769485)"
+Check 'planting months join up, and run on over the new year' ((Format-GuideMonths @(3, 4, 10) $gw) -eq 'March to April and October' -and (Format-GuideMonths @(1, 11, 12) $gw) -eq 'November to January' -and (Format-GuideMonths (1..12) $gw) -eq 'all year') "$(Format-GuideMonths @(3, 4, 10) $gw) / $(Format-GuideMonths @(1, 11, 12) $gw)"
+Check 'a list of crops keeps one capital' ((Get-GuideCropList @('Maize', 'Palm oil', 'Yams') $gw) -ceq 'Maize, palm oil and yams') (Get-GuideCropList @('Maize', 'Palm oil', 'Yams') $gw)
+$gcc = @($gm.PSObject.Properties | ForEach-Object { $_.Value.cc } | ForEach-Object { [string]$_ })
+Check 'every one of the 55 countries has exactly one currency' ($gcc.Count -eq 55 -and @($gcc | Sort-Object -Unique).Count -eq 55) "$($gcc.Count) countries, $(@($gcc | Sort-Object -Unique).Count) different"
+$gfacts = Read-GuideFacts $root
+$gold = (Get-Date).ToUniversalTime().Year - 3
+Check 'no figure more than three years old is shown as a fact about today' (-not @($gfacts.Values | ForEach-Object { $_.wb.Values } | Where-Object { $_.y -lt $gold }).Count) ''
+
 Write-Host '[static-pages] pictures in a list'
 $seen = New-Object 'System.Collections.Generic.HashSet[string]'
 $fig = { param($src) "<figure class=""photo""><img src=""$src"" width=""960"" height=""540"" alt=""x"">" }
@@ -261,6 +278,23 @@ if ($UnitOnly) {
     }
   }
   Check "$($topicFiles.Count) topic pages built and every story they list exists" ($topicFiles.Count -gt 0 -and $deadTopic.Count -eq 0) "$($topicFiles.Count) pages; dead: $(($deadTopic | Select-Object -First 5) -join ', ')"
+
+  # Exchange rates and planting months (25 Dec 2026): a page for every currency we have a rate
+  # for and every country with a calendar or food prices, all of them reachable and listed.
+  $sm = [IO.File]::ReadAllText((Join-Path $root 'sitemap.xml'), [Text.Encoding]::UTF8)
+  foreach ($gd in @(@{ dir = 'rates'; least = 40; must = '"@type":"ExchangeRateSpecification"' }, @{ dir = 'farming'; least = 45; must = '<h1>' })) {
+    $home1 = Join-Path $root "$($gd.dir)/index.html"
+    $gdHome = if (Test-Path $home1) { [IO.File]::ReadAllText($home1, [Text.Encoding]::UTF8) } else { '' }
+    $gdDirs = @(Get-ChildItem -Path (Join-Path $root $gd.dir) -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+    $gdBad = New-Object System.Collections.Generic.List[string]
+    foreach ($n in $gdDirs) {
+      $h = [IO.File]::ReadAllText((Join-Path $root "$($gd.dir)/$n/index.html"), [Text.Encoding]::UTF8)
+      if (-not $h.Contains($gd.must) -or $sm -notmatch "/$($gd.dir)/$n/</loc>" -or $gdHome -notmatch "/$($gd.dir)/$n/""" -or ($h -replace '(?s)<(script|style)[^>]*>.*?</\1>', '') -cmatch '\{[a-z]+\}|\bNaN\b|System\.') { $gdBad.Add($n) }
+    }
+    Check "$($gdDirs.Count) /$($gd.dir)/ pages: complete, in the sitemap and on their list" ($gdDirs.Count -ge $gd.least -and $gdBad.Count -eq 0 -and $sm -match "/$($gd.dir)/</loc>") "$($gdDirs.Count) pages; wrong: $($gdBad -join ', ')"
+  }
+  $noFile = @($gcc | Where-Object { $f = Join-Path $root "$_/index.html"; -not (Test-Path $f) -or [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) -notmatch '<section class="cc-file">.*?/rates/[a-z]{3}/' })
+  Check 'all 55 country pages carry the country at a glance, with its money' ($noFile.Count -eq 0) ($noFile -join ', ')
 
   # The owner's mission opens the About page (24 Dec 2026), in the template and on the page.
   $aboutFile = Join-Path $root 'about/index.html'
