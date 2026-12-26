@@ -389,6 +389,34 @@ foreach ($good in @(
 }
 Write-Host 'PASS dek fragments are detected and complete sentences are not'
 
+# A figure translated correctly from Portuguese, Spanish or the Maghreb's short forms is
+# grounded, and the same digits with the wrong size are still refused. The first two cost
+# Angola and Morocco a story on 26 Dec 2026.
+$oT = [string][char]0x00F5; $aT = [string][char]0x00E3
+foreach ($case in @(
+  @('worth 69.1 million dollars', "aproximadamente 69,1 milh${oT}es de d$([char]0x00F3)lares"),
+  @('worth 69,1 million dollars', "aproximadamente 69,1 milh${oT}es de d$([char]0x00F3)lares"),
+  @('cost 7.33 billion dirhams a year', 'un cout annuel de 7,33 MMDH, cette mesure'),
+  @('cost 450 million dirhams', 'un budget de 450 MDH pour la region'),
+  @('about 1.5 billion kwanzas', "cerca de 1,5 mil milh${oT}es de kwanzas"),
+  @('a loan of 1 million euros', "um empr$([char]0x00E9)stimo de 1 milh${aT}o de euros"),
+  @('raised 20 million CFA francs', 'recaudaron 20 millones de francos CFA'),
+  @('about 75 thousand people', 'cerca de 75 mil pessoas'),
+  @('about 75,000 people', 'cerca de 75 mil pessoas'))) {
+  $got = @(Get-UngroundedNumbers $case[0] $case[1])
+  if ($got.Count) { throw "a correct figure was refused: '$($case[0])' from '$($case[1])': $($got -join ', ')" }
+}
+foreach ($case in @(
+  @('worth 69.1 billion dollars', "aproximadamente 69,1 milh${oT}es de d$([char]0x00F3)lares"),
+  @('worth 6.91 million dollars', "aproximadamente 69,1 milh${oT}es de d$([char]0x00F3)lares"),
+  @('about 1.5 million kwanzas', "cerca de 1,5 mil milh${oT}es de kwanzas"),
+  @('cost 7.33 million dirhams', 'un cout annuel de 7,33 MMDH, cette mesure'),
+  @('a road of 10 million', 'uma estrada de 10 milhas'),
+  @('about 10 million', 'cerca de 10 milho'))) {
+  if (-not @(Get-UngroundedNumbers $case[0] $case[1]).Count) { throw "a wrong size passed: '$($case[0])' from '$($case[1])'" }
+}
+Write-Host 'PASS millions and billions are read in Portuguese, Spanish and dirham short forms, and a wrong size is refused'
+
 # House style: numerals from 10 up, set only after grounding has passed. Each case is
 # one the desk actually wrote, or one a careless converter would get wrong.
 foreach ($case in @(
