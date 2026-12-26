@@ -633,6 +633,8 @@
     // mode: 'speech' (the device voice) or 'audio' (the recorded voice, once found).
     var mode = 'speech', clip = null, clipLen = 0;
     function paint() {
+      // One sound at a time: app.js stops a playing anthem when a reading starts or resumes.
+      if (state === 'playing') { try { window.dispatchEvent(new CustomEvent('asj:sound')); } catch (e) {} }
       var label = state === 'playing' ? 'Pause' : state === 'paused' ? 'Resume' : 'Listen';
       var len = mode === 'audio' && state === 'idle' && clipLen ? ' <small>' + clockLabel(clipLen) + '</small>' : '';
       play.innerHTML = (state === 'playing' ? LISTEN_ICONS.pause : LISTEN_ICONS.play) + '<span>' + label + len + '</span>';

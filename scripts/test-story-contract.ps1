@@ -21,7 +21,7 @@ $parseErrors = $null
 $writerAst = [Management.Automation.Language.Parser]::ParseInput($writerSource, [ref]$parseTokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'writer could not be parsed for grounding tests' }
 $groundingDefinitions = New-Object System.Collections.Generic.List[string]
-foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-OverdueFutureDates','Test-BrokenCharacters')) {
+foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-EnglishFigures','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-OverdueFutureDates','Test-BrokenCharacters')) {
   $definition = $writerAst.FindAll({
     param($node)
     $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName
@@ -389,6 +389,34 @@ foreach ($good in @(
 }
 Write-Host 'PASS dek fragments are detected and complete sentences are not'
 
+# A figure translated correctly from Portuguese, Spanish or the Maghreb's short forms is
+# grounded, and the same digits with the wrong size are still refused. The first two cost
+# Angola and Morocco a story on 26 Dec 2026.
+$oT = [string][char]0x00F5; $aT = [string][char]0x00E3
+foreach ($case in @(
+  @('worth 69.1 million dollars', "aproximadamente 69,1 milh${oT}es de d$([char]0x00F3)lares"),
+  @('worth 69,1 million dollars', "aproximadamente 69,1 milh${oT}es de d$([char]0x00F3)lares"),
+  @('cost 7.33 billion dirhams a year', 'un cout annuel de 7,33 MMDH, cette mesure'),
+  @('cost 450 million dirhams', 'un budget de 450 MDH pour la region'),
+  @('about 1.5 billion kwanzas', "cerca de 1,5 mil milh${oT}es de kwanzas"),
+  @('a loan of 1 million euros', "um empr$([char]0x00E9)stimo de 1 milh${aT}o de euros"),
+  @('raised 20 million CFA francs', 'recaudaron 20 millones de francos CFA'),
+  @('about 75 thousand people', 'cerca de 75 mil pessoas'),
+  @('about 75,000 people', 'cerca de 75 mil pessoas'))) {
+  $got = @(Get-UngroundedNumbers $case[0] $case[1])
+  if ($got.Count) { throw "a correct figure was refused: '$($case[0])' from '$($case[1])': $($got -join ', ')" }
+}
+foreach ($case in @(
+  @('worth 69.1 billion dollars', "aproximadamente 69,1 milh${oT}es de d$([char]0x00F3)lares"),
+  @('worth 6.91 million dollars', "aproximadamente 69,1 milh${oT}es de d$([char]0x00F3)lares"),
+  @('about 1.5 million kwanzas', "cerca de 1,5 mil milh${oT}es de kwanzas"),
+  @('cost 7.33 million dirhams', 'un cout annuel de 7,33 MMDH, cette mesure'),
+  @('a road of 10 million', 'uma estrada de 10 milhas'),
+  @('about 10 million', 'cerca de 10 milho'))) {
+  if (-not @(Get-UngroundedNumbers $case[0] $case[1]).Count) { throw "a wrong size passed: '$($case[0])' from '$($case[1])'" }
+}
+Write-Host 'PASS millions and billions are read in Portuguese, Spanish and dirham short forms, and a wrong size is refused'
+
 # House style: numerals from 10 up, set only after grounding has passed. Each case is
 # one the desk actually wrote, or one a careless converter would get wrong.
 foreach ($case in @(
@@ -408,6 +436,30 @@ foreach ($case in @(
   if ($got -ne $case[1]) { throw "numeral style: '$($case[0])' became '$got', expected '$($case[1])'" }
 }
 Write-Host 'PASS numbers from ten up are set as numerals; ordinals, years and small numbers are not'
+
+# French and Portuguese figures become English ones, with the value unchanged. The first
+# nine were published in the week to 26 Dec 2026.
+$oTilde = [string][char]0x00F5
+foreach ($case in @(
+  @('The yearbook puts the birth rate at 37,6 per thousand.', 'The yearbook puts the birth rate at 37.6 per thousand.'),
+  @("Trading totalled cerca de 148,4 milh${oTilde}es de kwanza.", 'Trading totalled about 148.4 million kwanza.'),
+  @('BODIVA records cerca de 9.2 billion kwanzas', 'BODIVA records about 9.2 billion kwanzas'),
+  @("more than 1,5 milh${oTilde}es of people", 'more than 1.5 million people'),
+  @("a budget totalling 37,3 bili${oTilde}es.", 'a budget totalling 37.3 trillion.'),
+  @("about three mil milh${oTilde}es de kwanzas in", 'about three billion kwanzas in'),
+  @('won damages of 1,5 to 10 million', 'won damages of 1.5 to 10 million'),
+  @('at an average 40.4%, or 37,29 of their 92,2 total', 'at an average 40.4%, or 37.29 of their 92.2 total'),
+  @('averaged 76,89 dollars per carat', 'averaged 76.89 dollars per carat'),
+  @('a loan of 1.234,5 francs', 'a loan of 1,234.5 francs'),
+  @('worth 100 milliards of the budget', 'worth 100 billion of the budget'),
+  @('Benin recorded 497,299 births and 13,224,860 people', 'Benin recorded 497,299 births and 13,224,860 people'),
+  @('on 12,13 and 14 December', 'on 12,13 and 14 December'),
+  @('It paid $1,250.50 in 2025, 26 of them late', 'It paid $1,250.50 in 2025, 26 of them late'),
+  @('Banco Millennium paid Cerca de Lisboa', 'Banco Millennium paid Cerca de Lisboa'))) {
+  $got = ConvertTo-NumeralStyle $case[0]
+  if ($got -cne $case[1]) { throw "English figures: '$($case[0])' became '$got', expected '$($case[1])'" }
+}
+Write-Host 'PASS French and Portuguese figures are set the English way, and English ones are left alone'
 
 # The desk's working words never reach the reader. Each case ran on 12 Nov 2026.
 $noEvidence = 'Dealers in Lagos quoted the dollar at higher rates on Thursday.'

@@ -1020,7 +1020,21 @@ function Convert-NumberScanText([string]$Text) {
   # KSh50). Without it the figure was never read at all, on either side: on 5 Nov 2026
   # one story in 16 carried such a figure, 77 of them in the headline, and a draft
   # saying K640 billion against a source saying K64 billion passed.
-  return [regex]::Replace($normalized.ToString(), '(?<=\p{L})(?=\d)', ' ')
+  $scan = [regex]::Replace($normalized.ToString(), '(?<=\p{L})(?=\d)', ' ')
+  # Portuguese and Spanish millions, and the Maghreb's short forms, read as the English
+  # word, also for the scan only. Without this "69.1 million" was refused against a source
+  # saying "69,1 milhoes", so the only draft that passed was one left untranslated: on 26
+  # Dec 2026 Angola got no new story for it, and the week's editions printed "148,4 milhoes
+  # de kwanza" in English. "Milhas" (miles) and "milho" (maize) are not matched. A
+  # Portuguese biliao and a Spanish billon are a million millions; a Brazilian bilhao is a
+  # thousand millions, like the French milliard. MMDH is a billion dirhams, MDH a million.
+  $es = '(?:[o\xF5]\p{M}?es|[a\xE3]\p{M}?o)\b'
+  $scan = [regex]::Replace($scan, "(?<=\d\s*)mil\s+(?:milh$es|millones\b)", ' billion', 'IgnoreCase')
+  $scan = [regex]::Replace($scan, "(?<=\d\s*)(?:milh$es|mill(?:ones|[o\xF3]n)\b)", ' million', 'IgnoreCase')
+  $scan = [regex]::Replace($scan, "(?<=\d\s*)bilh$es", ' billion', 'IgnoreCase')
+  $scan = [regex]::Replace($scan, "(?<=\d\s*)(?:bili$es|billones\b)", ' trillion', 'IgnoreCase')
+  $scan = [regex]::Replace($scan, '(?<=\d\s*)MMD[HAT]\b', ' billion')
+  return [regex]::Replace($scan, '(?<=\d\s*)MD[HAT]\b', ' million')
 }
 
 # One figure as the check compares it: digits with the magnitude word after them, which
@@ -1069,12 +1083,13 @@ function Get-NumberKeys([string]$Text) {
   # "370 mil" in a source also grounds 370,000 in the draft, "1.200 mil" 1.2 million and
   # "1,5 mil milhoes" 1.5 billion, so a draft that translates the figure is not refused.
   $inv = [Globalization.CultureInfo]::InvariantCulture
+  # ("mil milhoes" reaches here already read as "billion".)
   foreach ($match in [regex]::Matches($scanText, '(?<![\p{L}\p{N}])(\d{1,3}(?:[.,]\d{1,3})?)\s+mil\b(\s+milh\p{L}{1,3}\b)?', 'IgnoreCase')) {
     foreach ($reading in (Get-NumberReadings $match.Groups[1].Value)) {
       $forms = if ($match.Groups[2].Success) { @(@{ text = $reading.ToString($inv) + ' billion'; value = $reading }) }
                else {
                  $v = $reading * 1000.0
-                 @(@{ text = $v.ToString('0.###', $inv); value = $v }) + $(if ($v -ge 1000000.0) { @(@{ text = ($v / 1000000.0).ToString($inv) + ' million'; value = $v / 1000000.0 }) } else { @() })
+                 @(@{ text = $v.ToString('0.###', $inv); value = $v }, @{ text = $reading.ToString($inv) + ' thousand'; value = $reading }) + $(if ($v -ge 1000000.0) { @(@{ text = ($v / 1000000.0).ToString($inv) + ' million'; value = $v / 1000000.0 }) } else { @() })
                }
       foreach ($form in $forms) {
         $key = ConvertTo-NumberKey $form.text
@@ -1188,6 +1203,30 @@ function Get-UngroundedMonths([string]$StoryText, [string]$EvidenceText, $Publis
   return @($missing | Select-Object -Unique)
 }
 
+# French and Portuguese figures left standing in English copy. The week to 26 Dec 2026
+# printed "37,6 per thousand", "148,4 milhoes de kwanza" and "cerca de 9.2 billion
+# kwanzas": the grounding check passes them, because the source does say so. Only the
+# writing changes, never the value. A comma with one or two digits after it is never
+# English grouping; "12,13 and 14" is left alone, since that may be a list. A money word
+# is translated only straight after a number, so a name that contains one is safe.
+function ConvertTo-EnglishFigures([string]$Text) {
+  if (-not $Text) { return $Text }
+  $t = [regex]::Replace($Text, '(?<![\d.,])\d{1,3}(?:\.\d{3})+,\d{1,2}(?![\d,]|\.\d)', {
+    param($m)
+    $whole, $part = $m.Value -split ','
+    return ($whole -replace '\.', ',') + '.' + $part
+  })
+  $t = [regex]::Replace($t, '(?<![\d.,])(\d{1,3}),(\d{1,2})(?![\d,]|\.\d|\s*(?:and|or|&)\s+\d)', '$1.$2')
+  $es = '(?:[o\xF5]\p{M}?es|[a\xE3]\p{M}?o)'
+  $t = [regex]::Replace($t, "(?<n>\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten))\s+(?<w>mil\s+milh$es|milh$es|bilh$es|bili$es|milliards?)\b" + '(?<of>\s+(?:de|do|da|of)(?=\s+(?!the\b|its\b|their\b|this\b|these\b|those\b)))?', {
+    param($m)
+    $w = $m.Groups['w'].Value.ToLowerInvariant()
+    $english = if ($w -match '^mil\s') { 'billion' } elseif ($w -match '^milh') { 'million' } elseif ($w -match '^bili') { 'trillion' } else { 'billion' }
+    return $m.Groups['n'].Value + ' ' + $english
+  }, 'IgnoreCase')
+  return [regex]::Replace($t, '\b(?:(C)|c)erca de(?=\s+[\p{Sc}\d])', { param($m) if ($m.Groups[1].Success) { 'About' } else { 'about' } })
+}
+
 # House style: numerals for 10 and above. The writer is told to turn a number the source
 # wrote in words into English words, because the grounding check matches digits against
 # the evidence and a model asked to convert words to digits can convert them wrongly.
@@ -1198,6 +1237,7 @@ function Get-UngroundedMonths([string]$StoryText, [string]$EvidenceText, $Publis
 # left exactly as written.
 function ConvertTo-NumeralStyle([string]$Text) {
   if (-not $Text) { return $Text }
+  $Text = ConvertTo-EnglishFigures $Text
   $word = '(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)'
   $ordinal = '(?:first|second|third|(?:four|fif|six|seven|eigh|nin|ten|eleven|twelf|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)th|(?:twen|thir|for|fif|six|seven|eigh|nine)tieth|hundredth|thousandth)\b'
   $pattern = "(?<![\w-])$word(?:(?:-|\s+(?:and\s+)?)$word)*(?!\w)(?!-$ordinal)"
