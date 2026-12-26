@@ -227,6 +227,7 @@
         var per = perDollar(fx, CURRENCY[x.cs[0]]);
         var usd = pts.map(function (p) { return { t: p.t, v: p.v / per(p.t) }; }).filter(function (p) { return isFinite(p.v); });
         x.points = pts.slice(-60);
+        var week = monthOf(pts, 7); if (isFinite(week)) x.sort.week = week;
         x.sort.month = monthOf(pts, 30); x.sort.usd = monthOf(usd, 30);
         items.push({ id: x.r.code, cs: x.cs, name: x.cs.length === 1 ? SHORT[x.cs[0]] || NAMES[x.cs[0]] : 'West Africa',
           title: (x.r.name || x.r.label) + (x.cs.length > 1 ? ', ' + countriesText(x.cs) : ''), points: { local: pts, usd: usd } });

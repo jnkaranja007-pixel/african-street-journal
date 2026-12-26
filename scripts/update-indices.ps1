@@ -636,7 +636,7 @@ if ($prev) {
 #    data/indices-history.json, for the markets page's week and year-to-date columns and
 #    its sparklines. The week's move is the level against the last session at least seven
 #    days earlier (and no more than twelve, so a long gap gives no figure rather than a
-#    wrong one); TradingView's own figure is used for the five exchanges it covers. The
+#    wrong one); TradingView's own figure stands in for the five exchanges it covers when we lack that session. The
 #    year's move is against the last session of the previous year, which only exists once
 #    we have recorded it; until then TradingView's figure is used for its five, and the
 #    others show none.
@@ -668,8 +668,9 @@ foreach ($code in @($rows.Keys)) {
     if ($k -ge $weekFrom -and $k -le $weekTo) { $weekBase = $series[$k] }
     if ($k -ge $yearFrom -and $k -le $yearTo) { $yearBase = $series[$k] }
   }
-  # TradingView counts five sessions back; where it answered, its figure is the one used.
-  $week = if ($tvPerf.ContainsKey($code) -and $null -ne $tvPerf[$code].w) { $tvPerf[$code].w } elseif ($weekBase) { ([double]$r.level / $weekBase - 1.0) * 100.0 } else { $null }
+  # Our own closes first (26 Dec 2026): TradingView's week starts a session earlier than seven
+  # days, so Egypt read +3.59% in the table beside +1.46% on the chart drawn from the closes.
+  $week = if ($weekBase) { ([double]$r.level / $weekBase - 1.0) * 100.0 } elseif ($tvPerf.ContainsKey($code) -and $null -ne $tvPerf[$code].w) { $tvPerf[$code].w } else { $null }
   $ytd = if ($tvPerf.ContainsKey($code) -and $null -ne $tvPerf[$code].ytd) { $tvPerf[$code].ytd } elseif ($yearBase) { ([double]$r.level / $yearBase - 1.0) * 100.0 } else { $null }
   # A misread level or a feed glitch shows up here first: no benchmark moves this far.
   if ($null -ne $week -and [Math]::Abs([double]$week) -le 30.0) { $r.weekPct = [Math]::Round([double]$week, 2) }

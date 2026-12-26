@@ -342,7 +342,7 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (!/compare=ke,ug,tz/.test(cmp.search)) fail('Compare address lost its countries ' + cmp.search);
   await pg.goto(BASE + 'markets/', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
   const mk = await pg.evaluate(() => ({ idx: document.querySelectorAll('#mk-idx tbody tr').length, fx: document.querySelectorAll('#mk-fx tbody tr').length,
-    overflow: document.documentElement.scrollWidth > innerWidth, text: document.querySelector('main').textContent }));
+    overflow: document.documentElement.scrollWidth > innerWidth, text: [...document.querySelectorAll('.mk-section')].map(x => x.textContent).join(' ') }));
   if (mk.idx < 10) fail('markets page shows ' + mk.idx + ' indices');
   if (mk.fx < 35) fail('markets page shows ' + mk.fx + ' currencies');
   if (mk.overflow) fail('markets page overflows a phone');
@@ -379,6 +379,7 @@ for (const mode of ['save-data', 'prose-fails']) {
       if (shown.length !== 1 || shown[0] !== t) out.push(t.textContent + ' shows ' + (shown.map(x => x.textContent).join(' and ') || 'nothing'));
       if (document.documentElement.scrollWidth > innerWidth) out.push(t.textContent + ' overflows a phone');
     }
+    document.getElementById('mk-more').click();
     if (document.querySelectorAll('#mk-co tbody tr').length < 50) out.push('only ' + document.querySelectorAll('#mk-co tbody tr').length + ' companies');
     tabs[0].click(); await wait(200);
     const box = $('#mk-board-idx'), key = k => box.querySelector('.mk-seg button[data-key="' + k + '"]');
