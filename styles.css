@@ -1538,6 +1538,13 @@ main{position:relative}
 .cv-updated{white-space:nowrap}
 .cv-updated time{color:var(--text-muted)}
 #cv-story-meta{overflow-wrap:anywhere}
+/* On a phone the count and the time each keep one line of their own: run together they took
+   one, two or three lines, and the stories below moved from country to country. */
+@media (max-width:720px){
+  #cv-story-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:39px}
+  .cv-updated{display:block;overflow:hidden;text-overflow:ellipsis}
+  .cv-updated>i{display:none}
+}
 .cv-gdp-plot{position:relative;padding-left:0}
 .cv-gdp-ylab,.cv-gdp-xlab{position:absolute;font:500 13px/1 var(--sans);color:rgba(var(--ink-rgb),.66);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}
 .cv-gdp-ylab{left:0;transform:translateY(-50%);width:7%;min-width:44px;text-align:left}

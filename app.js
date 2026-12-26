@@ -5598,7 +5598,7 @@ function updatedStampHtml(countryId, briefs) {
   const d = countryUpdatedAt(countryId, briefs);
   if (!d) return '';
   const full = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(d);
-  return '<span class="cv-updated"> · <time datetime="' + d.toISOString() + '" title="Updated ' + escapeHtml(full) + '">Updated ' + escapeHtml(relativeUpdated(d)) + '</time></span>';
+  return '<span class="cv-updated"><i style="font-style:normal"> · </i><time datetime="' + d.toISOString() + '" title="Updated ' + escapeHtml(full) + '">Updated ' + escapeHtml(relativeUpdated(d)) + '</time></span>';
 }
 
 // Earlier stories under today's: the country's 30 newest from past editions
