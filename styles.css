@@ -2452,13 +2452,13 @@ a.ask-story{text-decoration:none}
 .photo img{background:rgba(var(--ink-rgb),.07);transition:opacity 260ms ease}
 .photo img.is-coming{opacity:0}
 #country-view .cv-header,#country-view .cv-dots,#country-view .cv-rail,#cv-panel-signals .cv-sig-tabs,#cv-panel-signals .cv-panel-head,#story-reader .story-reader-head{transition:transform 260ms cubic-bezier(.2,.7,.2,1)}
-#country-view.bars-away .cv-header:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
-#country-view.bars-away .cv-dots:not(:has(:focus-visible)),#country-view.bars-away .cv-sig-tabs,#country-view.bars-away .cv-rail{transform:translate3d(0,calc(-1px * var(--bars,110)),0)}
+#country-view.bars-away .cv-header:not(:has(:focus-visible:not(.focus-quiet))){transform:translate3d(0,-102%,0)}
+#country-view.bars-away .cv-dots:not(:has(:focus-visible:not(.focus-quiet))),#country-view.bars-away .cv-sig-tabs,#country-view.bars-away .cv-rail{transform:translate3d(0,calc(-1px * var(--bars,110)),0)}
 #country-view.bars-away .cv-dots{pointer-events:none}
 #story-reader .story-reader-head{position:absolute;inset:0 0 auto;z-index:3}
 #story-reader .story-reader-scroll,#story-reader .story-reader-peek{padding-top:59px}
 @media (min-width:721px){.story-reader-head{min-height:58px;box-sizing:border-box;padding-block:6px}}
-#story-reader.bars-away .story-reader-head:not(:has(:focus-visible)){transform:translate3d(0,-102%,0)}
+#story-reader.bars-away .story-reader-head:not(:has(:focus-visible:not(.focus-quiet))){transform:translate3d(0,-102%,0)}
 @media (max-width:720px){
   #country-view{overflow-x:hidden}
   .cv-panel.is-peek{display:flex;position:absolute;inset-inline:0;top:0}
@@ -2625,3 +2625,6 @@ a.ask-story{text-decoration:none}
   #cv-panel-signals #cv-dia-trend{padding:6px 0 4px;gap:4px 14px}
   #cv-panel-signals .cv-dia-rate{padding-bottom:4px}
 }
+
+/* Focus the page put there itself (app.js, focusQuietly): no ring until a key is pressed. */
+.focus-quiet.focus-quiet:focus-visible:not(:hover){outline:none!important;box-shadow:none!important;color:var(--text-muted);border-color:var(--rule);background:rgba(var(--hi-rgb),.016)}
