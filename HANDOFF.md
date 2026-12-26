@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 190 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 191 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -39,7 +39,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=190"` finds them.
+   `share.js`). `grep -rn "v=191"` finds them.
 3. Run the tests under "How to verify", and `scripts/test-front-lock.ps1`.
 4. Open a pull request. Merge when every check is green (about ten minutes).
 5. Rebuild pages runs by itself. If English page text changed, run Language editions by hand
@@ -88,6 +88,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (26 Dec 2026, v191) | **Nothing jumps, and one sound at a time** (both asked for by the owner). (1) The country header is the same height for all 55 countries: `fitCountryHeader()` in `app.js` hides the region, then shortens the anthem, when a long name needs the line (a phone sets the name a little smaller), and each flag keeps its own shape on one top edge. (2) A story's photo has its place from the first moment: the list of photos came half a second after the stories, and on a phone the first headline then dropped by about 215px. (3) Until Playfair arrives, Georgia or Noto Serif stands in at Playfair's width (`size-adjust`, in `styles.css` and `build-static-pages.ps1`), so a headline keeps its lines. (4) The Listen button, the converter's long line, the population figure and the "?" button also wait in their places. (5) The anthem stops the reading voice, and a reading (`asj:sound` from `story-kit.js`) stops the anthem. Checks pages through all 55 at six sizes, holds the photos back three seconds, and tries both sounds. |
 | (26 Dec 2026, v190) | **Markets by country** (asked for by the owner). A Country box above the two tables, the same one the Week ahead page has, narrows them to that country's own exchange and currency; the biggest movers step aside. The address carries the choice (`/markets/?country=ke`). 31 countries have no share index here and say so. Checks tries all 55. |
 | (26 Dec 2026, v189) | **Share prices from the exchanges themselves, and the question desk's fact check tightened** (`fix/full-test-dec25`, written on 25 December, merged now). `scripts/update-markets.ps1` reads Lagos, Abidjan, Blantyre, Harare and Gaborone from their own sites, which answer GitHub; AFX is the backup and every page of it is read, not only the first 100 companies. Half lists, open sessions, older dates and changed units are refused (`scripts/test-markets.ps1`). The question desk's worker changed too (`tools/ask-desk/worker.js`, live as `asj-ask`): **merging does not put it live, the owner pastes it into Cloudflare.** (`tools/asj-cron` is not deployed; the live trigger is `tools/desk-trigger`, which already starts nothing when its address is opened.) Where the branch and v186 had fixed the same thing twice, v186's phone bars stayed; the Signals buttons keep v186's widths and now also let a long name take two lines. |
 | (26 Dec 2026, v188) | **The rate and farming pages in four more languages, and links to them from the app.** `scripts/country-guides.ps1` now writes for a language edition too: `Set-GuideEdition` picks the language, its number style (French and Portuguese "1 234,5"), and right-to-left for Arabic. The words are in `data/guides.json` (`fr`, `pt`, `sw`, `ar`); crop, unit and most food names come from `data/i18n/<lang>.json`. `scripts/build-lang-pages.ps1` calls it, so Language editions writes 43 rate pages and 50 farming pages per language, links two of them at the top of every country page and lists them in the menu and sitemap. The pages name each other as translations, and only a page that is on disk is ever linked. The converter takes a decimal comma on those pages, and its bottom line no longer comes out scrambled in Arabic. In the app, Signals has a link under the planting calendar and one under the converter, in the reader's language where the page exists. English pages come out word for word as before (all 93 compared). A food name the World Food Programme adds shows in English until it is translated; `test-static-pages.ps1` prints a warning. |

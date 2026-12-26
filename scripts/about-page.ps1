@@ -25,7 +25,7 @@ function Get-AboutBody {
   $ink = 'var(--c-f2f0ed,var(--text,#f2f0ed))'
   $soft = 'var(--c-a8a39d,var(--text-muted,#a8a39d))'
   $rule = 'var(--c-2c2c2c,var(--rule,#2c2c2c))'
-  $serif = "'Playfair Display','Playfair',Georgia,'Times New Roman',serif"
+  $serif = "'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif"
   $css = "h1:has(+ .ab){margin:30px 0 8px;font:650 16px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;color:$green}.ip:has(.ab) #ip-title{margin:0 0 8px;font:650 16px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:$green}.ab{max-width:720px}" +
     ".ab .ab-lead{margin:0 0 14px;max-width:none;font:700 clamp(27px,6.4vw,40px)/1.18 $serif;letter-spacing:0;word-spacing:0;color:$ink;font-variant-numeric:lining-nums;text-wrap:balance}" +
     ".ab .ab-h{margin:38px 0 12px;font:700 clamp(21px,3.2vw,26px)/1.25 $serif;color:$ink}" +

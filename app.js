@@ -1382,6 +1382,11 @@ if (editionLineEl && AI_BRIEFS_AT) {
   }
   function savePos() { try { localStorage.setItem(POS_KEY, JSON.stringify(pos)); } catch (e) { /* private mode */ } }
   const clampTo = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  // On a phone the button waits, unseen, until the map's key is drawn: it stands on the key,
+  // so shown any sooner it appears in the corner and jumps.
+  let fabWaits = phone.matches && !pos.fab && !document.getElementById('country-view')?.classList.contains('open');
+  function showFab() { fabWaits = false; fab.style.visibility = ''; }
+  if (fabWaits) { fab.style.visibility = 'hidden'; setTimeout(showFab, 2500); }
   function placeFab() {
     const p = pos.fab, s = fab.style;
     // On phones the button starts in the open Atlantic, just above the map's key: the strip
@@ -1396,6 +1401,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
       s.top = Math.max(EDGE, k.top - fab.offsetHeight - 12) + 'px';
       s.right = s.bottom = 'auto';
       s.transform = 'none';
+      if (fabWaits) showFab();
       return;
     }
     if (!p) { s.left = s.right = s.top = s.bottom = s.transform = ''; return; }
@@ -3325,6 +3331,7 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   updateCountryFileSummary(info);
   renderAnthem(countryId, info);
   renderHeaderMeta(countryId, info);
+  fitCountryHeader();
 
   const flag = document.getElementById('cv-flag');
   flag.hidden = false;
@@ -3401,6 +3408,28 @@ function renderHeaderMeta(countryId, info) {
   }
 }
 
+// The header is the same height for all 55 countries, so nothing under it moves when a
+// reader pages from one to the next. A long name used to push the facts to a second line.
+// Now a computer keeps one line: the region steps aside first (its place is known from the
+// name), then the anthem's title is cut short. A phone sets a long name a little smaller.
+function fitCountryHeader() {
+  const main = document.querySelector('.cv-id-main'), facts = document.querySelector('.cv-id-meta');
+  const title = document.querySelector('.cv-file-title strong');
+  if (title) {
+    title.style.fontSize = '';
+    const room = title.parentElement.clientWidth, need = title.scrollWidth;
+    if (room && need > room) title.style.fontSize = Math.max(20, Math.floor(parseFloat(getComputedStyle(title).fontSize) * room / need * 10) / 10) + 'px';
+  }
+  if (!main || !facts) return;
+  main.classList.remove('is-tight', 'is-tighter');
+  const anthem = document.getElementById('cv-anthem');
+  const over = () => facts.scrollWidth > facts.clientWidth + 1;
+  if (over() || (anthem && anthem.scrollWidth > anthem.clientWidth + 1)) main.classList.add('is-tight');
+  if (over()) main.classList.add('is-tighter');   // growth is also under Signals
+}
+window.addEventListener('resize', fitCountryHeader);
+document.fonts?.ready?.then(fitCountryHeader);
+
 function renderAnthem(countryId, info) {
   const wrap = document.getElementById('cv-anthem-wrap');
   const label = document.getElementById('cv-anthem');
@@ -3426,6 +3455,8 @@ function stopAudioChannel() {
   document.querySelectorAll('#cv-anthem-btn').forEach(button => button.classList.remove('playing'));
 }
 
+window.addEventListener('asj:sound', stopAudioChannel);
+
 async function playAnthemPreview(countryId) {
   const source = ANTHEM_AUDIO[countryId];
   const button = document.getElementById('cv-anthem-btn');
@@ -3435,6 +3466,9 @@ async function playAnthemPreview(countryId) {
     return;
   }
   stopAudioChannel();
+  // One sound at a time: the anthem turns the reading voice off, and the voice turns the
+  // anthem off (asj:sound, sent by story-kit.js when a story starts to play).
+  try { window.ASJ_STORY_KIT?.stopListening?.(); } catch {}
   audioChannel = { type: 'anthem', id: countryId };
   button.classList.add('playing');
   try {
@@ -5388,10 +5422,27 @@ function loadStoryPhotos() {
       STORY_PHOTOS.loading = null;
       STORY_PHOTOS.tries = (STORY_PHOTOS.tries || 0) + 1;
       if (STORY_PHOTOS.tries < 3) setTimeout(loadStoryPhotos, STORY_PHOTOS.tries * 2000);
+      else dropRowPhotoPlaces();
     });
+}
+// The photo's place is kept from the first moment (26 Dec 2026): the list came half a second
+// after the stories, and on a phone the first headline then dropped by the photo's height.
+// Every story has a photo, so a place is almost never given back.
+const ROW_PHOTO_PLACE = '<span class="cv-row-photo is-coming" aria-hidden="true"></span>';
+function dropRowPhotoPlaces() {
+  document.querySelectorAll('.cv-row-photo.is-coming').forEach(place => {
+    place.closest('.cv-news-row')?.classList.remove('has-photo');
+    place.remove();
+  });
 }
 // A list on screen before its photos came gets them now, unless it is already being read.
 function showRowPhotos() {
+  document.querySelectorAll('.cv-news-row[data-photo-of] .cv-row-photo.is-coming').forEach(place => {
+    const row = place.closest('.cv-news-row');
+    const html = rowPhotoHtml(row.dataset.photoOf, !row.previousElementSibling?.matches('.cv-news-row'));
+    if (html) place.outerHTML = html;
+  });
+  dropRowPhotoPlaces();
   if (countryView?.scrollTop > 120) return;
   document.querySelectorAll('.cv-news-row[data-photo-of]:not(.has-photo)').forEach(row => {
     const html = rowPhotoHtml(row.dataset.photoOf, !row.previousElementSibling?.matches('.cv-news-row'));
@@ -5401,6 +5452,10 @@ function showRowPhotos() {
   });
 }
 function rowPhotoHtml(id, lead) {
+  if (id && !STORY_PHOTOS.byId && photoNet() !== 'none' && !(STORY_PHOTOS.tries > 2)) {
+    loadStoryPhotos();
+    return ROW_PHOTO_PLACE;
+  }
   const photo = STORY_PHOTOS.byId?.[id];
   if (!photo || !/^https:\/\/(?:upload|thumb)\.wikimedia\.org\//.test(String(photo.url || ''))) return '';
   const at = width => escapeHtml(photo.url.replace(/\/960px-/, '/' + width + 'px-'));
