@@ -119,6 +119,26 @@ Assert-Wsj 'the mix lists the story below the bar' (@($mix.belowBar).Count -eq 1
 Assert-Wsj 'the mix reports the economy share' ($mix.economyShare -eq 0.75)
 Assert-Wsj 'a routine-harm share over target is a missed target' (@($mix.targetsMissed) -match 'routine crime').Count
 
+# Whose dead a figure counts (26 Dec 2026): 200 fighters the army said it killed ran as
+# 200 people killed in the attack.
+$ac = [string][char]0x00E9   # e with an acute accent: this file stays ASCII
+$tolls = @(
+  @('fighters told as people (French)', 'The army said more than 200 people were killed.', "Selon le porte-parole de l'arm${ac}e, plus de 200 combattants de Boko Haram, dont 4 hauts responsables, ont ${ac}t${ac} tu${ac}s.", 1),
+  @('neutralised told as dead', "Chad's army reports more than 200 dead.", "Bilan : 200 terroristes neutralis${ac}s, 56 soldats tu${ac}s.", 1),
+  @('a thousands mark in the source', 'The attack left 1,200 dead.', "Plus de 1 200 assaillants ont ${ac}t${ac} tu${ac}s.", 1),
+  @('Portuguese', 'At least 35 people were killed in Cabo Delgado.', 'As tropas abateram 35 terroristas em Cabo Delgado.', 1),
+  @('told as fighters', 'The army said it killed more than 200 Boko Haram fighters.', "plus de 200 combattants de Boko Haram ont ${ac}t${ac} tu${ac}s", 0),
+  @('soldiers killed by militants', 'Militants killed 23 soldiers.', '23 soldiers were killed by militants in the Lake region.', 0),
+  @('people killed, in the source too', 'At least 40 people were killed.', "Des terroristes ont tu${ac} 40 personnes ; 12 assaillants ont ${ac}t${ac} abattus.", 0),
+  @('a bare toll', 'The attack left 40 dead.', "L'attaque a fait 40 morts.", 0),
+  @('no deaths in it', 'The bank lent 200 people money.', '200 combattants', 0),
+  @('wounded are not dead', '56 soldiers were killed and 145 wounded.', "56 militaires tu${ac}s, 145 bless${ac}s ; 200 jihadistes tu${ac}s", 0)
+)
+foreach ($t in $tolls) {
+  $got = @(Get-MiscountedToll $t[1] $t[2])
+  Assert-Wsj ('toll, ' + $t[0] + $(if ($got.Count) { ' (' + ($got -join ',') + ')' })) ($got.Count -eq $t[3])
+}
+
 Write-Host ''
 if ($failed) { Write-Host "[wsj-test] FAIL - $failed failed, $passed passed" -ForegroundColor Red; exit 1 }
 Write-Host "[wsj-test] OK - $passed checks" -ForegroundColor Green
