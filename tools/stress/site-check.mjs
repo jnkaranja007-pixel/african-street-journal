@@ -313,6 +313,27 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (mk.fx < 35) fail('markets page shows ' + mk.fx + ' currencies');
   if (mk.overflow) fail('markets page overflows a phone');
   if (mk.moversOut) fail(mk.moversOut + ' biggest-mover figures run past their box');
+  // The country box: every country keeps its one currency and its exchange (or a line saying
+  // we have no index), the movers step aside, and "All countries" brings everything back.
+  const byCountry = await pg.evaluate(() => {
+    const sel = document.getElementById('mk-cc'), out = { n: 0, bad: [] };
+    if (!sel) return { n: 0, bad: ['no country box'] };
+    const rows = id => [...document.querySelectorAll(id + ' tbody tr')], all = [rows('#mk-idx').length, rows('#mk-fx').length].join();
+    const set = v => { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); };
+    for (const o of [...sel.options].filter(o => o.value)) {
+      set(o.value); out.n++;
+      const idx = rows('#mk-idx'), fx = rows('#mk-fx'), movers = document.getElementById('mk-movers');
+      const named = r => r.innerText.includes(o.textContent) || /We have no share index for /.test(r.innerText);
+      if (fx.length !== 1 || !fx[0].innerText.includes(o.textContent)) out.bad.push(o.value + ' currency rows ' + fx.length);
+      if (!idx.length || !idx.every(named)) out.bad.push(o.value + ' index rows ' + idx.map(r => r.innerText.slice(0, 40)).join(' / '));
+      if (movers && getComputedStyle(movers).display !== 'none') out.bad.push(o.value + ' movers still shown');
+      if (!location.search.includes('country=' + o.value)) out.bad.push(o.value + ' not in the address');
+    }
+    set('');
+    if ([rows('#mk-idx').length, rows('#mk-fx').length].join() !== all || /country=/.test(location.search)) out.bad.push('"All countries" did not bring everything back');
+    return out;
+  });
+  if (byCountry.n !== 55 || byCountry.bad.length) fail('markets country box: ' + byCountry.n + ' countries, ' + byCountry.bad.slice(0, 5).join('; '));
   for (const bad of ['NaN', 'undefined', 'Infinity']) if (mk.text.includes(bad)) fail('markets page shows "' + bad + '"');
   // Story pages on a phone (iPhone 13's 390x664 visible area): Listen on the topic row,
   // share after the body, every outlet in the byline, and the opening sentence on the

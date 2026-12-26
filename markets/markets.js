@@ -52,12 +52,39 @@
   }
   function tone(p) { return !isFinite(p) || Math.abs(p) < 0.005 ? '' : p > 0 ? ' is-up' : ' is-down'; }
 
+  /* -- One country (owner, 26 Dec 2026) -------------------------------------------------
+     The box the Week ahead page has. It narrows both tables to the country's own exchange
+     and currency; the biggest movers compare markets, so they step aside. The address
+     carries the choice (/markets/?country=ke), so it can be shared or saved. */
+  var chosen = '', paints = [];
+  function shown(x) { return !chosen || x.cs.indexOf(chosen) >= 0; }
+  (function countryPicker() {
+    var box = document.getElementById('mk-where'), sel = document.getElementById('mk-cc');
+    if (!box || !sel) return;
+    Object.keys(NAMES).sort(function (a, b) { return collator.compare(NAMES[a], NAMES[b]); }).forEach(function (cc) {
+      var o = document.createElement('option');
+      o.value = cc; o.textContent = NAMES[cc];
+      sel.appendChild(o);
+    });
+    var asked = (/[?&]country=([a-z]{2})(?:&|$)/i.exec(location.search) || [])[1];
+    asked = asked ? asked.toLowerCase() : '';
+    if (Object.prototype.hasOwnProperty.call(NAMES, asked)) { chosen = asked; sel.value = asked; }
+    box.hidden = false;
+    sel.addEventListener('change', function () {
+      chosen = sel.value;
+      paints.forEach(function (paint) { paint(); });
+      var rest = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^country=/i.test(p); });
+      if (chosen) rest.push('country=' + chosen);
+      try { history.replaceState(null, '', location.pathname + (rest.length ? '?' + rest.join('&') : '') + location.hash); } catch (e) {}
+    });
+  }());
+
   /* -- Sortable tables ---------------------------------------------------------------- */
-  function sortable(table, rows, render, initialKey, initialDir) {
+  function sortable(table, rows, render, initialKey, initialDir, none) {
     var state = { key: initialKey, dir: initialDir };
     function paint() {
       var key = state.key, dir = state.dir === 'ascending' ? 1 : -1;
-      var sorted = rows.slice().sort(function (a, b) {
+      var sorted = rows.filter(shown).sort(function (a, b) {
         var x = a.sort[key], y = b.sort[key];
         var xm = x === null || x === undefined || (typeof x === 'number' && !isFinite(x));
         var ym = y === null || y === undefined || (typeof y === 'number' && !isFinite(y));
@@ -65,7 +92,8 @@
         var c = typeof x === 'string' ? collator.compare(x, y) : x - y;
         return c * dir || collator.compare(a.sort.name, b.sort.name);
       });
-      table.querySelector('tbody').innerHTML = sorted.map(render).join('');
+      table.querySelector('tbody').innerHTML = sorted.map(render).join('') ||
+        '<tr><td colspan="3" class="mk-loading">' + esc(none ? none(NAMES[chosen] || '') : '') + '</td></tr>';
       table.querySelectorAll('th').forEach(function (th) {
         var b = th.querySelector('button');
         th.setAttribute('aria-sort', b && b.dataset.sort === state.key ? state.dir : 'none');
@@ -80,6 +108,7 @@
       paint();
     });
     paint();
+    paints.push(paint);
     return paint;
   }
 
@@ -119,7 +148,9 @@
           (line ? '<span class="mk-spark" title="' + esc('Since ' + day(x.points[0].d)) + '">' + line + '</span>' : '') + '</td>' +
       '</tr>';
     }
-    var repaint = sortable(table, rows, render, 'name', 'ascending');
+    var repaint = sortable(table, rows, render, 'name', 'ascending', function (name) {
+      return 'We have no share index for ' + name + '. Its currency is in the next table.';
+    });
     var picker = document.getElementById('mk-period');
     var note = document.getElementById('mk-idx-note');
     var NOTES = {
@@ -182,7 +213,9 @@
       var dates = up.concat(down).map(function (x) { return String(x.r.date).slice(0, 10); }).sort();
       var from = day(dates[0]), to = day(dates[dates.length - 1]);
       box.innerHTML = '<p class="mk-movers-head">Biggest movers, ' + esc(from === to ? to : from + ' and ' + to) + '</p>' + col('Up', up) + col('Down', down);
-      box.hidden = false;
+      function step() { box.classList.toggle('is-off', !!chosen); box.hidden = !!chosen; }
+      paints.push(step);
+      step();
     }());
     var src = document.getElementById('mk-idx-source');
     var fetched = window.ASJ_INDICES.fetchedAt ? day(window.ASJ_INDICES.fetchedAt) : '';
