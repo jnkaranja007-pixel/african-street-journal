@@ -26,7 +26,8 @@
 .mk-name{display:block;font-weight:600;font-size:16.5px;color:var(--c-f2f0ed)}
 .mk-code{font-weight:400;font-size:14.5px;color:var(--c-a8a39d);margin-left:2px}
 .mk-sub{display:block;margin-top:3px;font-size:15px;line-height:1.4;color:var(--c-a8a39d)}
-.mk-sub a{color:var(--c-66bb6a);text-decoration:none;border-bottom:1px solid var(--c-2f5c33)}
+.mk-sub a{position:relative;color:var(--c-66bb6a);text-decoration:none;border-bottom:1px solid var(--c-2f5c33)}
+.mk-sub a::after{content:"";position:absolute;inset:-9px -14px -8px -4px}
 .mk-sub a:hover{border-bottom-color:currentColor}
 .mk-val{display:block;font-weight:600;font-size:16.5px}
 .mk-val.is-up{color:var(--mk-up)}
