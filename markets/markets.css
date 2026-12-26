@@ -57,6 +57,9 @@
   .mk-table tbody td.num .mk-spark{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
   .mk-table tbody td.mk-loading{grid-column:1 / -1}
 }
+/* The country box: looks come from .wa-where (static-pages.css), as on the Week ahead page. */
+.page .mk-where{margin-top:26px}
+.mk-where+.mk-section{margin-top:18px}
 /* 18 Nov 2026: today's biggest moves, and the Day / Week / This year switch. */
 .mk-movers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 20px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--c-2a2a2a);border-radius:10px;font:400 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
 .mk-movers-col{min-width:0}
@@ -90,6 +93,7 @@
    moment, so the tables under them do not jump (is-off: there is nothing to show). */
 @media (scripting:enabled){
 #convert[hidden]:not(.is-off),#mk-movers[hidden]:not(.is-off){display:block!important;visibility:hidden}
+#mk-where[hidden]{display:flex!important;visibility:hidden}
 #mk-convert:empty{min-height:185px}
 #mk-movers:empty{min-height:219px;box-sizing:border-box}
 }
