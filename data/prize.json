@@ -1,0 +1,32 @@
+{
+  "en": {
+    "title": "Student prize",
+    "desc": "$100 for the best student idea that would make African news or data more useful. Free to enter, open to students in all 55 African countries.",
+    "lead": "Have an idea that would make African news or data more useful? The best one wins $100.",
+    "intro": "It can be an app, a website, a WhatsApp tool or anything else a phone or computer can do. You do not need to have built it. Send us the idea.",
+    "facts": [["$100", "for one winner"], ["Free", "to enter"], ["28 Feb", "2027, last day to send it"], ["15 March", "2027, latest day we name the winner"]],
+    "howHead": "How to enter",
+    "how": [
+      ["Write it in an email.", "Use 400 words or fewer, in English, French, Portuguese, Arabic or Swahili."],
+      ["Explain it.", "Say what it does, who it helps, and how it would work on a cheap phone with little data."],
+      ["Tell us who you are.", "Give your name, university, country and subject, and say that you are 18 or over."],
+      ["Send it.", "Write \"Student prize\" as the subject. Please do not attach files, because we do not open them."]
+    ],
+    "button": "Email your idea",
+    "subject": "Student prize",
+    "judgeHead": "How we choose",
+    "judge": "We read every entry and pick one winner. We ask three things: would people in Africa use it, would it work on a cheap phone and a slow connection, and is it clear? We use translation software to help us read entries that are not in English.",
+    "rulesHead": "The rules",
+    "rules": [
+      ["Who can enter.", "Students aged 18 or over at a university or college in any of the 55 African countries. One entry each. A team can enter together and share the prize. People who work on this paper, and their families, cannot enter."],
+      ["Cost.", "There is nothing to buy. We will never ask you to pay a fee or give us a password to receive the prize."],
+      ["Deadline.", "Your email must reach us by 23:59 GMT on 28 February 2027."],
+      ["Your idea stays yours.", "If we want to build it, we will ask you first. Someone else may send a similar idea, or we may already be working on one."],
+      ["Using AI.", "You can use AI tools to help you write, but the idea must be your own."],
+      ["If you win.", "We will email you and ask for proof that you are a student. If we hear nothing for 14 days, the prize goes to the next best idea."],
+      ["How we pay.", "By mobile money, PayPal, Wise or bank transfer, whichever works where you live, within 14 days of seeing your proof. We pay the sending fee. Any tax in your country is yours to pay."],
+      ["Your details.", "We use them only to run this prize. We name the winner only if they agree, and we delete the other entries by 30 April 2027."]
+    ],
+    "who": "The African Street Journal runs this prize. No university or company is a partner in it. Questions:"
+  }
+}
