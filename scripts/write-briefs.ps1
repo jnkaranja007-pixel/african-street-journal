@@ -1284,33 +1284,6 @@ if (-not $NoCache -and (Test-Path $cachePath)) {
   }
 }
 
-# The id each report was published under in the last few editions, by country and source
-# address. An item's id hashes its headline and opening, so when an outlet edits either,
-# the same report came back under a new id and was written up again: nine times in the
-# 14 editions to 5 Nov 2026 ("Potraz shifts to enabling digital innovation" on 31 Oct
-# and again on 1 Nov), each a second page. The story keeps its first id instead, and the
-# new draft replaces it.
-function Get-RecentLeadIds([string]$Root, [int]$Editions = 4) {
-  $ids = @{}
-  $files = @(Get-ChildItem (Join-Path $Root 'data\archive') -Filter '20*.js' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last $Editions)
-  foreach ($file in $files) {
-    try {
-      $raw = [IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8)
-      $m = [regex]::Match($raw, 'byCountry:\s*(\{[\s\S]*\}),\s*markets:')
-      if (-not $m.Success) { continue }
-      $byCountry = $m.Groups[1].Value | ConvertFrom-Json
-      foreach ($p in $byCountry.PSObject.Properties) {
-        foreach ($story in @($p.Value)) {
-          $lead = [string](@($story.sources)[0].url)
-          if ($lead -and $story.articleId) { $ids["$($p.Name) $lead"] = [string]$story.articleId }
-        }
-      }
-    } catch {
-      Write-Host "[write] earlier ids: could not read $($file.Name): $($_.Exception.Message)" -ForegroundColor DarkYellow
-    }
-  }
-  return $ids
-}
 $recentLeadIds = Get-RecentLeadIds $root
 
 # The JSON shape without its length, count and range limits. The rewrite model's route

@@ -224,6 +224,13 @@
         "tier": 2,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "Imparcial Press",
+        "home": "https://imparcialpress.net/",
+        "feed": "https://imparcialpress.net/feed/",
+        "tier": 3,
+        "state": "ok"
       }
     ],
     "match": [
@@ -606,6 +613,13 @@
         "tier": 2,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "Le Renouveau du Burundi",
+        "home": "https://lerenouveau.bi/",
+        "feed": "https://lerenouveau.bi/feed/",
+        "tier": 2,
+        "state": "ok"
       }
     ]
   },
@@ -654,6 +668,13 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mimi Mefo Info",
+        "home": "https://mimimefoinfos.com/",
+        "feed": "https://mimimefoinfos.com/feed/",
+        "tier": 2,
         "state": "ok"
       }
     ]
@@ -1033,6 +1054,13 @@
         "tier": 2,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "Le N'Djam Post",
+        "home": "https://www.lendjampost.com/",
+        "feed": "https://www.lendjampost.com/feed/",
+        "tier": 2,
+        "state": "ok"
       }
     ],
     "match": [
@@ -1246,6 +1274,20 @@
         "name": "Congopage",
         "home": "https://www.congopage.com/",
         "feed": "https://www.congopage.com/spip.php?page=backend",
+        "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "La Semaine Africaine",
+        "home": "https://www.lasemaineafricaine.info/",
+        "feed": "https://www.lasemaineafricaine.info/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Groupe Congo Medias",
+        "home": "https://groupecongomedias.com/",
+        "feed": "https://groupecongomedias.com/feed/",
         "tier": 3,
         "state": "ok"
       }
@@ -1626,6 +1668,13 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Human Village",
+        "home": "https://www.human-village.org/",
+        "feed": "https://www.human-village.org/spip.php?page=backend",
+        "tier": 2,
         "state": "ok"
       }
     ],
@@ -2094,6 +2143,13 @@
         "home": "https://addisfortune.news/",
         "feed": "https://addisfortune.news/feed/",
         "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "Birr Metrics",
+        "home": "https://birrmetrics.com/",
+        "feed": "https://birrmetrics.com/feed/",
+        "tier": 2,
         "state": "ok"
       }
     ],
@@ -2702,6 +2758,13 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "The Reporter Lesotho",
+        "home": "https://www.thereporter.co.ls/",
+        "feed": "https://www.thereporter.co.ls/feed/",
+        "tier": 2,
         "state": "ok"
       }
     ]
@@ -5210,6 +5273,13 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Contramutis",
+        "home": "https://contramutis.com/",
+        "feed": "https://contramutis.com/feed/",
+        "tier": 3,
         "state": "ok"
       }
     ],

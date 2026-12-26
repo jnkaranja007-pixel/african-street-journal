@@ -44,9 +44,13 @@ param(
   # A daily edition is the last day and a half of news. On 18 Nov 2026 sixteen of the
   # 231 stories were older than 36 hours when the desk ran, four of them on the front
   # page or near it, and the site labelled them "2 days ago" under today's date. Items
-  # older than this are dropped once ranked; a country with nothing newer keeps only
-  # its single best older story, so a thin press never leaves a blank page.
+  # older than this are dropped once ranked.
   [double]$MaxAgeHours = 36,
+  # A country with fewer than ThinCount newer stories fills up to that number with ones up
+  # to ThinAgeHours old that have not run here yet (Select-NewsForThinDay). The front page
+  # keeps its own 36-hour rule (write-briefs.ps1).
+  [double]$ThinAgeHours = 72,
+  [int]$ThinCount = 3,
   # Six ranked candidates for five stories. Relevance and event uniqueness are hard
   # gates before selection, so the writer gets a tight desk rather than a noisy inbox.
   [int]$PerCountry = 6,
@@ -467,6 +471,9 @@ $countryLinkRejectedTotal = 0
 $placeRejectedTotal = 0
 $splitFromClusters = 0
 $staleDroppedTotal = 0
+$thinDays = New-Object System.Collections.Generic.List[string]
+# What the last editions printed, by country and source address.
+$ranIds = Get-RecentLeadIds $root
 
 foreach ($code in $codes) {
   $entry = $registry.$code
@@ -687,21 +694,24 @@ foreach ($code in $codes) {
   # without relaxing event uniqueness.
   $eligible = @($scored.ToArray() | Where-Object { $_.score -ge $MinCandidateScore })
   # Today's news only (MaxAgeHours above). An item with no time is kept: the score
-  # already marks it down. With nothing recent, the country keeps one older story.
+  # already marks it down. A thin day is filled with older stories not yet printed.
   # Big countries rank more candidates for their longer column (Get-NewsCountryExtraSlots).
   $countryLimit = $PerCountry + (Get-NewsCountryExtraSlots $code)
+  $spare = @()
   if ($MaxAgeHours -gt 0 -and $eligible.Count) {
-    $recent = @($eligible | Where-Object { $null -eq $_.ageHours -or [double]$_.ageHours -le $MaxAgeHours })
-    if ($recent.Count) {
-      if ($recent.Count -lt $eligible.Count) {
-        Write-Host ("      {0}: dropped {1} item(s) older than {2}h" -f $code, ($eligible.Count - $recent.Count), $MaxAgeHours) -ForegroundColor DarkGray
-        $staleDroppedTotal += $eligible.Count - $recent.Count
-      }
-      $eligible = $recent
-    } else {
-      Write-Host ("      {0}: nothing within {1}h; keeping one older story" -f $code, $MaxAgeHours) -ForegroundColor DarkGray
-      $countryLimit = 1
+    $choice = Select-NewsForThinDay $eligible $MaxAgeHours $ThinAgeHours $ThinCount $ranIds $code
+    $left = $eligible.Count - @($choice.Items).Count
+    if ($choice.Older) {
+      Write-Host ("      {0}: a thin day; {1} older item(s) not run before may fill the column, up to {2} stories" -f $code, $choice.Older, $choice.Limit) -ForegroundColor DarkGray
+      $thinDays.Add($code)
     }
+    if ($left -gt 0) {
+      Write-Host ("      {0}: dropped {1} item(s) older than {2}h" -f $code, $left, $MaxAgeHours) -ForegroundColor DarkGray
+      $staleDroppedTotal += $left
+    }
+    if ($choice.Limit) { $countryLimit = $choice.Limit }
+    $eligible = @($choice.Items)
+    $spare = @($choice.Spare)
   }
   # Keep two no-model-cost reserves until evidence enrichment has run. The published
   # assignment slate remains six, but a thin feed item cannot crowd out a writeable one.
@@ -780,6 +790,15 @@ foreach ($code in $codes) {
     if (-not $turnedAwayIds.Count) { break }
     $pool = @($pool | Where-Object { -not $turnedAwayIds.Contains([string]$_.itemId) })
     $selected = @($selected | Where-Object { -not $turnedAwayIds.Contains([string]$_.itemId) })
+    # All of them turned away: the best of what was left out, one story, rather than none.
+    if (-not $selected.Count -and -not $pool.Count -and $spare.Count) {
+      Write-Host ("      {0}: every pick was turned away; trying the {1} older item(s) left out" -f $code, $spare.Count) -ForegroundColor DarkGray
+      $pool = $spare
+      $spare = @()
+      $countryLimit = 1
+      $shortlistLimit = 3
+      $selectPass = 1
+    }
   }
 
   $selected = @(Select-NewsWriteableCandidates $selected $countryLimit $MinEvidenceWords)
@@ -842,6 +861,7 @@ $payload = [ordered]@{
     durationSeconds = [Math]::Round($runTimer.Elapsed.TotalSeconds, 1)
     editorialRejected = $editorialRejectedTotal
     staleDropped = $staleDroppedTotal
+    thinDays = ($thinDays.ToArray() -join ' ')
     countryLinkRejected = $countryLinkRejectedTotal
     placeRejected = $placeRejectedTotal
     splitFromClusters = $splitFromClusters
