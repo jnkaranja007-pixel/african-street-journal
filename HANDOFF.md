@@ -47,9 +47,9 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
    belong in `data/guides.json`; `scripts/build-lang-pages.ps1` builds the language pages.
 2. Links to those pages from the app's Signals sections (today: the footer, `/markets/` and the
    country pages).
-3. A shared Atlas link on a low laptop window opens with the country's name on top, so the foot
-   of the map and its legend are below the window. The Atlas tab does it right
-   (`showPanelStart` in `app.js`); opening from a link should do the same.
+3. A shared Atlas link on a low laptop window keeps the country's name in view, so the foot of
+   the map and its legend start below the window. The Atlas tab brings the whole map up
+   (`showPanelStart` in `app.js`). Better: a smaller map that fits under the name.
 4. News alerts. Telegram, browser notifications or email: each needs an account or a service
    only the owner can open. Text messages cost money for every reader.
 5. Common names for ports in the app's Atlas, as the country pages have (`ports` in
@@ -70,8 +70,7 @@ Test it again after merging. `test/market-sources` is a trial, not for merging.
 - Which alert service to open, if any.
 - Whether `scripts/build-briefs.ps1`, the old writer nothing runs any more, can be deleted.
 
-**Not yet checked:** Listen with real phone voices; the French front page on a laptop since v186;
-Google's free tier writing a full edition.
+**Not yet checked:** Listen with real phone voices; Google's free tier writing a full edition.
 
 **Readers who come back:** Cloudflare Web Analytics, Top pages: `/readers/new/`,
 `/readers/returning/` and `/readers/regular/` (five or more days in the last 30). Each browser

@@ -2335,6 +2335,8 @@ html.ticker-js .ticker,.ticker{animation:none!important}
 .asj-w-d{display:none}
 @media (min-width:800px){.asj-bar{display:flex}.masthead .asj-w-m,.asj-info-menu .asj-menu-in-bar{display:none!important}.asj-w-d{display:inline}}
 @media (min-width:641px) and (max-width:1180px){.masthead-kicker{visibility:hidden;width:0;overflow:hidden}}
+/* Somali and isiZulu words are the longest: on a narrow computer window they ran under the name. */
+@media (min-width:1080px) and (max-width:1199px){:root:is([lang="so"],[lang="zu"]) :is(.masthead-left,.asj-bar){gap:0 11px}:root:is([lang="so"],[lang="zu"]) .masthead-left :is(.asj-bar a,.asj-info>summary){font-size:12px!important}}
 .lang-pick{position:relative;display:inline-flex;flex:none}
 .lang-pick-btn{position:relative;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0;border:0;background:none;color:var(--text-muted);cursor:pointer;white-space:nowrap}
 .lang-pick-btn::after{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg)}
