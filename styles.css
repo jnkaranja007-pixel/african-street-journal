@@ -577,11 +577,31 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
    whenever the map was small. Its width is the room left between there and the screen edge. */
 #tooltip b{font-weight:700}
 #tooltip .tt-head{display:block;width:max-content;max-width:min(260px,70vw);margin-top:4px;white-space:normal;font-weight:400;line-height:1.35;opacity:.86}
-.map-key{position:absolute;right:59%;bottom:8px;width:max-content;max-width:calc(50vw - 9% - 8px);z-index:1;display:flex;flex-direction:column;gap:3px;margin:0;font:500 11px/1.3 var(--sans);color:var(--text-dim);pointer-events:none}
+.map-key{position:absolute;right:59%;bottom:8px;width:max-content;max-width:calc(50vw - 9% - 8px);z-index:1;display:grid;margin:0;font:500 11px/1.3 var(--sans);color:var(--text-dim);pointer-events:none}
 .map-key span{display:flex;align-items:center;gap:6px}
 .map-key span::before{content:"";width:10px;height:10px;border-radius:2px;background:#86cf55;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 .map-key .mk-quiet::before{background:#2b4a2e}
 :root[data-theme="light"] .map-key .mk-quiet::before{background:#6f8571}
+.map-key .mk-night::before{background:radial-gradient(circle at 60% 40%,#ffe296 0 1.6px,#14322f 2.2px)}
+.map-key .mk-set{grid-area:1/1;display:flex;flex-direction:column;gap:3px;font-style:normal}
+.map-key .mk-up::before{background:linear-gradient(90deg,#74b95c 50%,#1f7a33 50%)}
+.map-key .mk-down::before{background:linear-gradient(90deg,#e2a067 50%,#b9532d 50%)}
+.map-key .mk-flat::before{background:#cfcab9}
+/* News or Money: what the map's colours say. It stands in the open space east of Egypt
+   (Arabia is not on the map), so it covers no country at any size. */
+.map-view{position:absolute;z-index:2;left:79%;top:9%;display:flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--surface)}
+.map-view button{min-width:64px;height:40px;padding:0 12px;border:0;background:transparent;color:var(--text);font:600 13px/1 var(--sans);white-space:nowrap;cursor:pointer}
+.map-view button[aria-pressed="true"]{background:var(--front-green);color:#fff}
+.map-view button:focus-visible{outline:2px solid var(--front-green);outline-offset:-3px}
+/* On a phone it is quieter (the owner's word: discreet but obvious): a thin outline, a soft
+   tint on the one that is on, and a finger's reach beyond the words. */
+@media (max-width:640px){
+  .map-view{left:auto;right:calc((100% - 100vw)/2 + 5px);top:9.5%;flex-direction:column;overflow:visible;border-radius:9px;background:transparent}
+  .map-view button{position:relative;min-width:0;height:27px;padding:0 8px;border-radius:8px;font-size:12px;color:var(--text-dim)}
+  .map-view button::after{content:"";position:absolute;inset:-16px -6px 0 -10px}
+  .map-view button+button::after{inset:0 -6px -16px -10px}
+  .map-view button[aria-pressed="true"]{background:color-mix(in srgb,var(--front-green) 15%,transparent);color:var(--front-green)}
+}
 
 @media (max-width:720px){
   .cv-identity{grid-template-columns:1fr;gap:10px}

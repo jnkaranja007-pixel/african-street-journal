@@ -66,19 +66,55 @@ const FRONT_FITS = () => {
   if (card.bottom > strip.top || card.top < label.bottom) bad.push('the story card overlaps the page');
   if (hits(card, map) || hits(card, key)) bad.push('the story card overlaps the map');
   if (key.left < 0 || key.bottom > strip.top) bad.push('the map key runs off the page');
-  const g = canvas.getContext('2d'), sx = canvas.width / map.width, sy = canvas.height / map.height;
-  let land = 0;
-  for (let x = Math.max(key.left, map.left); x < key.right; x += 2) for (let y = key.top; y < Math.min(key.bottom, map.bottom); y += 2) {
-    const p = g.getImageData((x - map.left) * sx, (y - map.top) * sy, 1, 1).data;
-    if (p[3] > 200 && p[1] > p[0] + 15 && p[1] > p[2] + 15) land++;
-  }
-  if (land) bad.push('the map key sits on the map');
+  // By the countries' own shapes, not by colour: the map is dark at night and has other
+  // colours in the money view.
+  const probe = document.createElement('canvas').getContext('2d');
+  const land = b => {
+    const on = new Set();
+    for (let x = Math.max(b.left, map.left); x < Math.min(b.right, map.right); x += 2) for (let y = Math.max(b.top, map.top); y < Math.min(b.bottom, map.bottom); y += 2) {
+      const p = paths.find(p => probe.isPointInPath(p.shape, (x - map.left) * 1000 / map.width - 0.41, (y - map.top) * 1001 / map.height - 2));
+      if (p) on.add(p.id);
+    }
+    return [...on].join();
+  };
+  if (land(key)) bad.push('the map key sits on ' + land(key));
+  const sw = box('#map-view');
+  if (!sw || !sw.width) bad.push('the News and Money switch is missing');
+  else if (land(sw)) bad.push('the News and Money switch sits on ' + land(sw));
+  else if (hits(sw, key) || hits(sw, label) || hits(sw, card) || sw.left < 0 || sw.right > innerWidth) bad.push('the News and Money switch overlaps the page');
   if (document.documentElement.scrollWidth > innerWidth) bad.push('the page is wider than the window');
   // One screen, nothing to scroll to (25 Dec 2026, the owner's call): the continent, the
   // stories and the country strip are whole in the window as it opens.
   const tall = document.documentElement.scrollHeight - innerHeight;
   if (tall > 1) bad.push('the page is ' + tall + 'px taller than the window');
   if (map.top < 0 || Math.abs(strip.bottom - innerHeight) > 1.5) bad.push('the country strip ends at ' + Math.round(strip.bottom) + ' of ' + innerHeight);
+  return bad;
+};
+
+// The two views of the map (26 Dec 2026): Money colours the countries by their currency's
+// month and comes back to News; nothing changes its place between them; and night falls
+// where the sun is down.
+const MAP_VIEWS = async () => {
+  const bad = [], wait = ms => new Promise(r => setTimeout(r, ms));
+  const at = () => ['#map', '#map-key', '#map-view', '#home-front-side', '.ticker-wrap'].map(s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round).join(); }).join(' ');
+  const press = async v => { document.querySelector('#map-view [data-view=' + v + ']').click(); for (let i = 0; i < 30 && mapView !== v; i++) await wait(100); };
+  const before = at();
+  await press('money');
+  if (mapView !== 'money') return ['the money view did not open'];
+  if (Object.keys(moneyMoves).length < 53) bad.push('only ' + Object.keys(moneyMoves).length + ' countries have a currency');
+  if (!/^\$1 buys [\d,.]+ KES /.test(moneyLine('ke'))) bad.push('Kenya reads "' + moneyLine('ke') + '"');
+  if (at() !== before) bad.push('moved in the money view: ' + before + ' to ' + at());
+  await press('news');
+  if (mapView !== 'news' || at() !== before) bad.push('did not come back to the news');
+  const was = window.ASJ_MAP_TIME, height = (time, x, y) => sunHeight(x, y, sunNow(new Date(time)));
+  // Nairobi, x 754 y 537, on 26 Dec: high sun at 09:30 UTC, dark at 17:00 and up again by 04:00.
+  const nairobi = ['2026-12-26T09:30:00Z', '2026-12-26T17:00:00Z', '2026-12-27T04:00:00Z'].map(t => Math.round(height(t, 754, 537)));
+  if (nairobi[0] < 63 || nairobi[0] > 71 || nairobi[1] > -15 || nairobi[2] < 1) bad.push('the sun over Nairobi stands at ' + nairobi.join(', '));
+  for (const [time, dark] of [['2026-12-26T23:00:00Z', true], ['2026-12-26T11:00:00Z', false]]) {
+    window.ASJ_MAP_TIME = time;
+    if ((buildNight().dark > 0.9) !== dark) bad.push('night is wrong at ' + time);
+  }
+  window.ASJ_MAP_TIME = was;
   return bad;
 };
 
@@ -144,6 +180,7 @@ for (const [w, h, least] of [[1200, 500, 328], [1090, 620, 447], [1273, 551, 379
   await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
   const bad = await pg.evaluate(FRONT_FITS);
   bad.forEach(b => fail(w + 'x' + h + ' front page: ' + b));
+  (await pg.evaluate(MAP_VIEWS)).forEach(b => fail(w + 'x' + h + ' map: ' + b));
   // Locked by the owner (CLAUDE.md): the size measured when they chose it, so that an edit
   // to something else cannot shrink the continent little by little.
   const got = await pg.evaluate(() => document.getElementById('map').getBoundingClientRect().height);

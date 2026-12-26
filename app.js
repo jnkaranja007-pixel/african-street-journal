@@ -2411,7 +2411,7 @@ function leadGlowAlpha() {
   return 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2));
 }
 function drawLeadOutline() {
-  if (mapLeadIdx < 0) return;
+  if (mapLeadIdx < 0 || mapView !== 'news') return;
   const c = paths[mapLeadIdx];
   ctx.save(); ctx.translate(0.41, 2); ctx.lineJoin = 'round';
   ctx.globalAlpha = leadGlowAlpha();
@@ -2433,6 +2433,146 @@ function startLeadGlow() {
   })();
 }
 function mapLabel(english) { return (LANG && LANG.app && LANG.app[english]) || english; }
+
+/* Night on the map, and the money view (both chosen by the owner from six drawings, 26 Dec
+   2026). Neither moves, shrinks or covers a country: night is one more layer over the land,
+   the money view is the same map in other colours.
+   - Night: where the sun is down right now, worked out from the clock (sunNow), with the
+     lights of the big cities. Today's lit countries stay bright through it.
+   - Money: each country coloured by what its currency did against the US dollar in the past
+     month: the same sum as the Markets page and the country's own page (fx-trend.js, from
+     data/fx-history.json, saved daily by the desk), fetched on first use. */
+let mapView = 'news', nightLayer = null, nightSince = 0;
+// Cities of 450,000 and more, up to five a country, and the mainland's capitals: x, y in map
+// units and a size (data/city-populations.json), those on a coast moved just inside it.
+const CITY_LIGHTS = '463,642,3 494,696,2 467,726,1 450,596,1 465,693,1 281,348,2 247,365,2 668,567,1 662,566,1 332,430,1 620,860,1 489,579,3 591,604,2 639,681,2 611,512,2 576,601,2 529,459,2 447,585,2 235,425,1 251,446,3 238,413,1 442,466,2 420,463,2 832,359,1 338,13,3 293,25,2 382,16,1 685,103,3 674,97,3 690,97,1 702,104,1 137,143,1 780,307,1 777,394,3 784,401,1 417,514,2 294,441,2 280,427,3 290,389,1 96,333,1 131,387,2 408,467,1 108,355,1 754,537,3 788,575,2 167,432,2 639,925,1 461,77,2 550,79,1 216,48,2 206,54,3 239,48,2 230,39,2 202,81,2 886,781,2 202,344,3 103,269,2 717,713,2 732,738,2 701,878,2 785,729,1 728,794,1 511,832,1 326,332,2 393,394,2 342,430,3 405,353,3 349,417,3 387,453,2 671,546,2 701,303,3 607,352,1 757,248,1 137,402,2 85,316,3 104,314,1 860,491,2 844,387,1 690,452,1 684,883,1 486,352,2 315,434,2 417,14,1 741,605,1 784,613,3 782,605,1 706,554,1 712,642,1 702,515,2 648,875,2 646,881,3 527,988,3 675,928,3 649,733,2 648,697,1 653,699,1 683,766,2 653,798,1';
+const mapTime = () => new Date(window.ASJ_MAP_TIME || Date.now());
+// Where the sun stands overhead: [latitude, longitude] in radians (good to a tenth of a degree).
+function sunNow(date) {
+  const rad = Math.PI / 180, d = date.getTime() / 864e5 - 10957.5;
+  const g = (357.529 + 0.98560028 * d) * rad, tilt = 23.439 * rad;
+  const l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * rad;
+  const ascension = Math.atan2(Math.cos(tilt) * Math.sin(l), Math.cos(l));
+  return [Math.asin(Math.sin(tilt) * Math.sin(l)), ascension - (18.697374558 + 24.06570982441908 * d) * 15 * rad];
+}
+// The sun's height in degrees over a point of the map (its x and y are plain degrees, scaled).
+function sunHeight(x, y, sun) {
+  const rad = Math.PI / 180, lat = (37.3 - (y - 3) / 13.84) * rad, lon = ((x - 84.41) / 12.33 - 17.5) * rad;
+  return Math.asin(Math.sin(lat) * Math.sin(sun[0]) + Math.cos(lat) * Math.cos(sun[0]) * Math.cos(lon - sun[1])) / rad;
+}
+function buildNight() {
+  const sun = sunNow(mapTime()), n = 84, step = 1000 / n;
+  const small = document.createElement('canvas'); small.width = small.height = n;
+  const sx = small.getContext('2d'), img = sx.createImageData(n, n);
+  let dark = 0;
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const down = Math.max(0, Math.min(1, (3 - sunHeight((i + 0.5) * step, (j + 0.5) * step, sun)) / 15));
+    dark = Math.max(dark, down);
+    img.data.set([7, 24, 36, Math.round(down * 168)], (j * n + i) * 4);
+  }
+  const [c, x] = offscreen();
+  c.dark = dark;
+  if (!dark) return c;
+  sx.putImageData(img, 0, 0);
+  const land = new Path2D();
+  for (const p of paths) land.addPath(p.shape);
+  x.translate(0.41, 2);
+  x.save(); x.clip(land); x.imageSmoothingQuality = 'high'; x.drawImage(small, 0, 0, 1000, 1000);
+  x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,0.62)';
+  for (const p of paths) if (mapLit.has(p.id)) x.fill(p.shape);
+  if (LAKES) { x.fillStyle = '#000'; x.fill(LAKES); }
+  x.restore();
+  for (const row of CITY_LIGHTS.split(' ')) {
+    const [cx, cy, size] = row.split(',').map(Number);
+    const on = Math.max(0, Math.min(1, (-1 - sunHeight(cx, cy, sun)) / 6));
+    if (!on) continue;
+    const r = 1.3 + size * 0.9;
+    x.fillStyle = 'rgba(255,214,120,' + (0.22 * on).toFixed(2) + ')'; x.beginPath(); x.arc(cx, cy, r * 2.6, 0, Math.PI * 2); x.fill();
+    x.fillStyle = 'rgba(255,226,150,' + on.toFixed(2) + ')'; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+  }
+  return c;
+}
+// Night falls over the settled map in about a second; at once with reduced motion.
+function nightAlpha() { return MAP_STATIC || !nightSince ? 1 : Math.min(1, (performance.now() - nightSince) / 1200); }
+function drawNight() {
+  if (mapView !== 'news') return;
+  if (!nightLayer) nightLayer = buildNight();
+  if (!nightLayer.dark) return;
+  ctx.save(); ctx.globalAlpha = nightAlpha(); ctx.drawImage(nightLayer, 0, 0, 1000, 1001); ctx.restore();
+}
+function startNight() {
+  paintMapKey();
+  if (MAP_STATIC || document.hidden) return;
+  nightSince = performance.now();
+  (function fall() { if (nightAlpha() < 1 && !document.hidden) { render(3.5); requestAnimationFrame(fall); } else { nightSince = 0; render(3.5); } })();
+}
+// The edge crosses about 28 km a minute at the equator: a new drawing every five minutes.
+function moveNight() {
+  if (document.hidden || !assemblyDone || mapView !== 'news') return;
+  nightLayer = null; render(3.5); paintMapKey();
+}
+setInterval(moveNight, 300000);
+document.addEventListener('visibilitychange', moveNight);
+
+const MONEY_SHADES = { up2: '#1f7a33', up1: '#74b95c', flat: '#cfcab9', down1: '#e2a067', down2: '#b9532d' };
+let moneyMoves = null;   // country code: its currency's trend; pct is how much more the dollar buys
+function moneyShade(id) {
+  const pct = moneyMoves && moneyMoves[id] ? moneyMoves[id].pct : 0;
+  if (!(Math.abs(pct) >= 0.5)) return MONEY_SHADES.flat;
+  return pct < 0 ? (pct <= -4 ? MONEY_SHADES.up2 : MONEY_SHADES.up1) : (pct >= 4 ? MONEY_SHADES.down2 : MONEY_SHADES.down1);
+}
+function loadMoney() {
+  const kit = window.ASJ_FX_TREND;
+  if (moneyMoves) return Promise.resolve(true);
+  if (!kit) return Promise.resolve(false);
+  window.ASJ_LOAD_WORDS?.();   // the sentence on hover, in the reader's language
+  return kit.load('/').then(history => {
+    const moves = {};
+    for (const p of paths) {
+      const trend = kit.trend(history, investorForCountry(p.id).currency);
+      if (trend && trend.then !== undefined) moves[p.id] = trend;
+    }
+    if (Object.keys(moves).length < 40) return false;
+    moneyMoves = moves;
+    return true;
+  }).catch(() => false);
+}
+// "$1 buys 129.99 KES today, 129.95 a month ago.", the sentence of the country's own page.
+function moneyLine(id) {
+  const say = moneyMoves && window.ASJ_FX_TREND.sentence(moneyMoves[id]);
+  return !say ? '' : window.ASJ_MAP_NAME ? window.ASJ_MAP_NAME(say.head) : say.head;
+}
+function paintMapKey() {
+  const key = document.getElementById('map-key');
+  if (!key) return;
+  if (!mapLit.size && mapView === 'news') return;
+  // Both keys lie in one place and only one shows, so the key never changes its size: on a
+  // phone the question button stands on it.
+  const line = (cls, text) => '<span class="' + cls + '">' + escapeHtml(mapLabel(text)) + '</span>';
+  const set = (view, lines) => '<i class="mk-set"' + (view === mapView ? '' : ' style="visibility:hidden"') + '>' + lines + '</i>';
+  key.innerHTML =
+    set('news', line('mk-lit', 'In today’s top stories') + line('mk-quiet', 'Nothing new in two days') + line('mk-night', 'Night now')) +
+    set('money', line('mk-up', 'Up on the dollar') + line('mk-down', 'Down on the dollar') + line('mk-flat', 'Little change in a month'));
+  key.hidden = false;
+}
+function setMapView(view) {
+  mapView = view;
+  document.querySelectorAll('#map-view button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  baseLayer = null;
+  if (assemblyDone) render(3.5);
+  paintMapKey();
+}
+document.querySelectorAll('#map-view button').forEach(b => {
+  const words = LANG && LANG.app ? LANG.app : {};
+  b.textContent = b.dataset.view === 'money' ? words['Money'] || 'Money' : words['News on the map'] || 'News';
+});
+document.getElementById('map-view')?.setAttribute('aria-label', mapLabel('What the map shows'));
+document.getElementById('map-view')?.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || button.dataset.view === mapView) return;
+  if (button.dataset.view !== 'money') { setMapView('news'); return; }
+  loadMoney().then(ok => { if (ok) setMapView('money'); });
+});
 function setMapToday(leads) {
   const codes = (leads || []).map(it => it && it.code).filter(code => pathById[code]);
   mapLit = new Set(codes);
@@ -2446,13 +2586,8 @@ function setMapToday(leads) {
   const lead = codes[0] ? paths.findIndex(p => p.id === codes[0]) : -1;
   const leadChanged = lead !== mapLeadIdx;
   mapLeadIdx = lead;
-  baseLayer = null;
-  const key = document.getElementById('map-key');
-  if (key && codes.length) {
-    key.innerHTML = '<span class="mk-lit">' + escapeHtml(mapLabel('In today’s top stories')) + '</span>' +
-      (mapQuiet.size ? '<span class="mk-quiet">' + escapeHtml(mapLabel('Nothing new in two days')) + '</span>' : '');
-    key.hidden = false;
-  }
+  baseLayer = nightLayer = null;
+  paintMapKey();
   if (assemblyDone) { if (leadChanged) startLeadGlow(); else render(3.5); }
 }
 window.addEventListener('asj:front-leads', event => setMapToday(event.detail));
@@ -2515,7 +2650,8 @@ function buildBase() {
   for (const p of paths) x.fill(p.shape);
   // Today's map (setMapToday): lit and faded countries.
   for (const p of paths) {
-    if (mapLit.has(p.id)) { x.fillStyle = MAP_LIT; x.fill(p.shape); }
+    if (mapView === 'money') { x.fillStyle = moneyShade(p.id); x.fill(p.shape); }
+    else if (mapLit.has(p.id)) { x.fillStyle = MAP_LIT; x.fill(p.shape); }
     else if (mapQuiet.has(p.id)) { x.fillStyle = mapLight() ? 'rgba(96,104,98,0.42)' : 'rgba(10,16,12,0.45)'; x.fill(p.shape); }
   }
   x.restore();
@@ -2561,7 +2697,8 @@ function render(elapsed) {
   if (assemblyDone && elapsed >= 3.5) {
     if (!baseLayer) buildBase();
     ctx.drawImage(baseLayer, 0, 0, 1000, 1001);
-    if (pulseIdx >= 0 && pulse > 0 && pulseIdx !== hoveredIdx) {
+    drawNight();
+    if (pulseIdx >= 0 && pulse > 0 && pulseIdx !== hoveredIdx && mapView === 'news') {
       ctx.save(); ctx.globalAlpha = pulse;
       drawCountryOverlay(paths[pulseIdx], '#66b56a', false);
       ctx.restore();
@@ -2570,7 +2707,7 @@ function render(elapsed) {
     drawLeadOutline();
     if (hoveredIdx >= 0) {
       const c = paths[hoveredIdx];
-      drawCountryOverlay(c, '#58b25c', true);
+      drawCountryOverlay(c, mapView === 'money' ? moneyShade(c.id) : '#58b25c', true);
       ctx.save(); ctx.translate(0.41, 2);
       ctx.lineJoin = 'round';
       ctx.lineWidth = Math.max(1, 2.2 * HAIR); ctx.strokeStyle = 'rgba(226,244,227,0.95)'; ctx.stroke(c.shape);
@@ -2644,6 +2781,7 @@ function finishAssembly() {
   if (fitPending) { fitPending = false; fitMapResolution(); }
   render(3.5);
   startLeadGlow();
+  startNight();
 }
 function frame(now) {
   if (assemblyDone) return;
@@ -2777,12 +2915,12 @@ function fitMapResolution() {
   canvas.width = Math.round(1000 * dpr);
   canvas.height = Math.round(1001 * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  oceanLayer = shadeLayer = baseLayer = assemblySprites = null;
+  oceanLayer = shadeLayer = baseLayer = nightLayer = assemblySprites = null;
   render(assemblyElapsed());
 }
 // A theme switch repaints the map from scratch: its layers are cached pictures.
 window.addEventListener('asj:themechange', () => {
-  oceanLayer = shadeLayer = baseLayer = assemblySprites = null;
+  oceanLayer = shadeLayer = baseLayer = nightLayer = assemblySprites = null;
   render(assemblyElapsed());
   if (activeCountryMap) drawCountryMap(activeCountryMap.countryId, activeCountryMap.countryPath);
 });
@@ -2857,7 +2995,7 @@ function updateMapPointer(e) {
   canvas.style.cursor = country ? 'pointer' : 'default';
   if (country) {
     const rect = (tooltip.offsetParent || canvas).getBoundingClientRect();
-    const head = mapHeadline[country.id];
+    const head = mapView === 'money' ? moneyLine(country.id) : mapHeadline[country.id];
     tooltip.innerHTML = '<b>' + escapeHtml(country.info.name) + '</b>' + (head ? '<span class="tt-head">' + escapeHtml(head) + '</span>' : '');
     tooltip.style.left = (e.clientX - rect.left) + 'px';
     tooltip.style.top = (e.clientY - rect.top) + 'px';
@@ -8461,7 +8599,8 @@ canvas.addEventListener('click', (e) => {
   pendingPointerEvent = null;
   tooltip.classList.remove('show');
   if (hoveredIdx !== -1) { hoveredIdx = -1; render(3.5); }
-  openCountry(paths[idx].id, canvas);
+  // From the money view a country opens at its money: the rate, the month and the converter.
+  openCountry(paths[idx].id, canvas, mapView === 'money' ? { panel: 1, audience: 'diaspora' } : {});
 });
 // No touchstart handler. It used to open the country the moment a finger landed and
 // cancelled the touch, so a finger meant to scroll or pinch opened a country. A tap
