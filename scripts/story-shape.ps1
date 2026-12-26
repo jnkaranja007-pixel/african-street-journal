@@ -781,6 +781,8 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
   $inv = [Globalization.CultureInfo]::InvariantCulture
   $c = ([string]$Code).ToLowerInvariant()
   $out = $Text
+  # Western Sahara's towns the way the paper writes them, not the Spanish way.
+  $out = $out -creplace '\bDajla\b', 'Dakhla' -creplace ('\bEl Aai[u' + [string][char]0x00FA + ']n\b'), 'Laayoune'
   if ($script:MIL_THOUSAND_CODES -contains $c) {
     $out = [regex]::Replace($out, '(?<![\d.,])(\d{1,3}(?:[.,]\d{1,2})?)\s+mil\s+milh\p{L}{1,3}\b', {
       param($m) ($m.Groups[1].Value -replace ',', '.') + ' billion'
