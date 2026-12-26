@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 194 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 195 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -39,7 +39,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=194"` finds them.
+   `share.js`). `grep -rn "v=195"` finds them.
 3. Run the tests under "How to verify", and `scripts/test-front-lock.ps1`.
 4. Open a pull request. Merge when every check is green (about ten minutes).
 5. Rebuild pages runs by itself. If English page text changed, run Language editions by hand
@@ -88,6 +88,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 | Commit | What |
 |---|---|
 | (26 Dec 2026, prize) | **The student prize page, /prize/** (asked for by the owner: $100 for the best student idea, to go with an email to universities). The words, dates and rules are in data/prize.json, the layout in scripts/prize-page.ps1, and Contact links to it. English at /prize/, and French, Portuguese and Arabic under it (/prize/fr/); no native speaker has read those three. After 15 March 2027 the page should name the winner or go. |
+| (26 Dec 2026, v195) | **Listen above a list plays the recordings.** The owner pressed Listen and still heard the computer: only the button inside a story used the recordings, while the one above a country's stories and on Today's stories read each headline and summary in the phone's own voice. It now plays each story's recording in turn, with pause, Next and stop as before; a story with no recording, or whose file will not load, has its headline and summary read by the phone. A page left open since before the day's recordings were made finds them (a list is kept ten minutes, and one that failed is asked for again), and pressing Listen before the lists have come waits up to three seconds instead of starting the computer voice. Translated stories still use the phone's voice: the recordings are in English only. site-check.mjs plays a list with one recording missing. Not tried on a real iPhone. |
 | (26 Dec 2026, v194) | **Night on the map, and a money view** (the owner chose both from six drawings). Night: the land is dark where the sun is down right now, worked out from the clock (`sunNow`, `buildNight` in `app.js`), with the lights of about 100 cities; it is redrawn every five minutes and today's lit countries stay bright. Money: a News or Money switch in the open space east of Egypt colours each country by its currency against the dollar over a month, the same sum as the Markets page (`fx-trend.js`); a tap there opens the country at its money. Nothing on the front page moved: the continent, the six stories and the key keep their places, and both keys lie on one spot so the key never changes size. For a test, `window.ASJ_MAP_TIME` sets the time. Checks tries both views at six window sizes. |
 | (26 Dec 2026, desk) | **No line that only says what a report left out.** "The report gave no further event date or next step" ended 19 stories of 26 December. The writer was told to leave the gap out without saying so; `Remove-SilenceLines` in `scripts/write-briefs.ps1` now takes such a line out of finished copy, free. It keeps a line about a response, a denial or a check, every line of a story about a report or an audit, and any line whose loss would take a story under 70 words. On that day's edition it changes 11 stories. The run reports the count as `silenceLinesRemoved`. |
 | (26 Dec 2026, v193) | **The line above a country's stories keeps its shape.** On a phone "7 stories from 5 sources" and "Updated 19 hours ago" now have a line each. Run together they took one, two or three lines, depending on the numbers and the language, so in Somali, Zulu and French the stories below moved from country to country. Measured for all 55 countries. |
