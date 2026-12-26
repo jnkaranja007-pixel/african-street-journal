@@ -5,12 +5,17 @@ GitHub Pages serves `main`, so **whatever is on `main` is live**.
 
 ## Start here (26 December 2026)
 
-A new session on any computer needs only this repo: `git clone`, then read `CLAUDE.md` (the
-owner's rules), this section, and `DESIGN.md` before changing how anything looks. The clone is
-large; `git clone --filter=blob:none` is much quicker.
+A new session on any computer needs only this repo: `git clone --depth 1` (200 MB to download, half a
+minute; no login needed to read), then read `CLAUDE.md` (the owner's rules), this section, and
+`DESIGN.md` before changing how anything looks. `git fetch --unshallow` brings the full history.
+Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 26 December.
 
-**Live:** version 187 (`sw.js`, `const V`). `git log origin/main` and the Actions page show
-anything newer.
+To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
+login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
+
+**Live:** version 187 (`sw.js`, `const V`), checked on the live site on 26 December: 42 rate
+pages, 49 farming pages, the file on all 55 country pages, and 218 stories with 218 different
+pictures. `git log origin/main` and the Actions page show anything newer.
 
 **What runs by itself (UTC)**
 
@@ -54,9 +59,10 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
    only the owner can open. Text messages cost money for every reader.
 5. Common names for ports in the app's Atlas, as the country pages have (`ports` in
    `data/guides.json`). The translations are keyed by today's names, so change both together.
-6. `data/country-rail.json` is 46 days old (limit 45). On 10 December the monthly job "Update
-   food and rail" refreshed food prices, but its railway step (OpenStreetMap) failed. Run it by
-   hand; if it fails again, read the log.
+6. Railways (`data/country-rail.json`) are 46 days old (limit 45): the OpenStreetMap step of
+   "Update Food Prices and Railways" failed on 10 December. It was started again by hand on 26
+   December, about 19:00 UTC, and takes up to two hours. Check on the Actions page that it went
+   green; if it failed again, read its log.
 
 **Unmerged work:** `fix/full-test-dec25`, by another session: share prices from the exchanges
 themselves, fact-check fixes for the question desk, phone bars and long names. No pull request
