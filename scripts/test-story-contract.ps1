@@ -21,7 +21,7 @@ $parseErrors = $null
 $writerAst = [Management.Automation.Language.Parser]::ParseInput($writerSource, [ref]$parseTokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'writer could not be parsed for grounding tests' }
 $groundingDefinitions = New-Object System.Collections.Generic.List[string]
-foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-EnglishFigures','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-WordCount','Remove-SilenceLines','Get-OverdueFutureDates','Test-BrokenCharacters')) {
+foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-EnglishFigures','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-WordCount','Remove-SilenceLines','Get-OverdueFutureDates','Test-BrokenCharacters','Test-StreetAddress')) {
   $definition = $writerAst.FindAll({
     param($node)
     $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName
@@ -504,7 +504,7 @@ Write-Host 'PASS a line that says only what the report left out is taken off, an
 $edition = New-Object datetime(2026, 11, 12)
 $late = @(Get-OverdueFutureDates 'Egyptian lawmakers will summon Transport Minister Kamel El-Wazir for an emergency session on Tuesday, November 11, following a deadly train collision on Sunday, November 8.' $edition)
 if ($late.Count -ne 1 -or $late[0] -notmatch 'November 11') { throw "overdue date not found: $($late -join '; ')" }
-foreach ($fine in @(
+foreach ($fine in @("S$([char]0xC3)O PAULO and Irm$([char]0xE3)$([char]0x201D) said", "Banco Amanh$([char]0xE3)$([char]0x2019)s", 
   'Parliament will vote on the budget on 14 November.',
   'The crash on November 8 killed seven people, and the minister was summoned.',
   'The minister said "we will meet on November 10" before the talks collapsed.',
@@ -617,7 +617,7 @@ if (-not @(Get-UngroundedNumbers '370 million people' 'Angola tem 370 mil pessoa
 Write-Host 'PASS a Portuguese thousand grounds its English figure, never a million'
 
 # An accent written as LaTeX reaches us as a tab and "ext{": the draft goes back.
-foreach ($broken in @("F`text{`n}nifoot", "Antalya, T`text$([char]0xFC) rkiye", 'F\text{e}nifoot', "a$([char]0xFFFD)b", "a$([char]7)b")) {
+foreach ($broken in @("$([char]0x00C3)$([char]0x2013)mer Bolat", "it$([char]0x00E2)$([char]0x20AC)$([char]0x2122)s", "F`text{`n}nifoot", "Antalya, T`text$([char]0xFC) rkiye", 'F\text{e}nifoot', "a$([char]0xFFFD)b", "a$([char]7)b")) {
   if (-not (Test-BrokenCharacters $broken)) { throw "broken characters passed: $broken" }
 }
 foreach ($fine in @("F$([char]0xE9)nifoot in T$([char]0xFC)rkiye", "One.`nTwo.", 'Next text: extra time', 'costs $5 {sic}')) {
@@ -625,5 +625,14 @@ foreach ($fine in @("F$([char]0xE9)nifoot in T$([char]0xFC)rkiye", "One.`nTwo.",
 }
 Write-Host 'PASS an accent lost to LaTeX sends the draft back'
 
-Write-Host '[story-contract] OK - 45 checks'
+foreach ($address in @('The property sits at 10501 Bit and Spur Lane.', 'Police searched 14 Kwame Nkrumah Avenue.', 'a house at 7 Hill Road')) {
+  if (-not (Test-StreetAddress $address)) { throw "a street address passed: $address" }
+}
+foreach ($fine in @('The city closed Kenyatta Avenue.', 'They paved 12 kilometres of the Garoua Road.', 'the 2027 Comrades Road Race', 'It will rebuild 40 roads.', 'Work on 3 Lagos Road projects')) {
+  if (Test-StreetAddress $fine) { throw "read as a street address: $fine" }
+}
+if ((ConvertTo-HouseFigures 'A consulate in Dajla' 'eh') -cne 'A consulate in Dakhla') { throw 'Dajla was not written Dakhla' }
+Write-Host 'PASS a house number and street send the draft back; Dajla is Dakhla'
+
+Write-Host '[story-contract] OK - 47 checks'
 exit 0
