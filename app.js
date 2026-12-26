@@ -4159,8 +4159,9 @@ document.addEventListener('fx-ready', () => {
 // (mapLabel), then the longer one that loads for these pages (data/lang-<lang>-words.js).
 function pageWord(english) { const own = mapLabel(english); return own !== english ? own : (LANG && ((LANG.words && LANG.words[english]) || (LANG.places && LANG.places[english]))) || english; }
 
-// Listen to the news (25 Dec 2026): the headline and the summary of each story in a list,
-// one after the other, in the phone's own voice (story-kit.js mountListen). While it reads,
+// Listen to the news (25 Dec 2026): the stories of a list one after the other (story-kit.js
+// mountListen). Since 26 Dec each is its recording, whole; a story without one has its
+// headline and summary read in the phone's own voice. While it reads,
 // a small bar at the foot of the screen names the story and holds pause, next and stop, so
 // the reader can scroll on or put the phone down. For someone driving, cooking or who would
 // rather hear it than read it. In another language it shows only where the phone has that
@@ -4207,6 +4208,7 @@ function mountHearList(hostId, rows) {
     api = window.ASJ_STORY_KIT.mountListen(host, () => { reading = rows(); return reading.flatMap(r => r.texts); }, {
       lang: LANG ? LANG.code : 'en',
       label: 'Listen to these stories',
+      tracks: () => reading.flatMap(r => r.texts.map(() => ({ key: r.key, title: r.title }))),
       onPart: i => {
         const at = starts();
         now = i < 0 ? -1 : at.reduce((n, from, row) => (i >= from ? row : n), 0);
@@ -4219,7 +4221,10 @@ function mountHearList(hostId, rows) {
 }
 const hearRow = (el, title, more) => {
   const text = sel => (el.querySelector(sel)?.textContent || '').trim();
-  return { el, title: text(title), texts: more.concat(title).map(text).filter(Boolean) };
+  // The story's recording is listed as "cc/slug"; a translated story has none.
+  const from = findPublishedStory((el.matches('[data-story-key]') ? el : el.querySelector('[data-story-key]'))?.dataset.storyKey);
+  const key = from?.story.slug && !from.story.lang ? from.context.countryCode + '/' + from.story.slug : '';
+  return { el, key, title: text(title), texts: more.concat(title).map(text).filter(Boolean) };
 };
 function mountCountryListen() {
   mountHearList('cv-listen', () => Array.from(document.querySelectorAll('#cv-cards .cv-news-row')).map(el => {

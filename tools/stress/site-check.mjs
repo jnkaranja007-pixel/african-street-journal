@@ -413,6 +413,23 @@ for (const mode of ['save-data', 'prose-fails']) {
     return stopped && on && off ? '' : 'reading stopped ' + stopped + ', anthem on ' + on + ', then off ' + off;
   });
   if (sound) fail('the anthem and the reading voice play together: ' + sound);
+  // Listen above a list (26 Dec 2026): the recording of each story in turn, and the device
+  // voice only for one that has none.
+  const heard = await late.evaluate(async () => {
+    const said = [], wait = ms => new Promise(r => setTimeout(r, ms)), was = [window.fetch, HTMLMediaElement.prototype.play, SpeechSynthesis.prototype.speak];
+    const slugs = [...document.querySelectorAll('#cv-cards .cv-news-row [data-story-key]')].slice(0, 3).map(b => findPublishedStory(b.dataset.storyKey).story.slug);
+    if (slugs.length < 3) return '';
+    const items = { [slugs[0]]: [9, '2026-12-26', 'a'], [slugs[2]]: [9, '2026-12-26', 'c'] };
+    window.fetch = (u, o) => String(u).includes('/data/audio') ? Promise.resolve(new Response(JSON.stringify(String(u).includes('/ke.json') ? { base: 'https://recordings.test/', items } : { items: {} }))) : was[0](u, o);
+    HTMLMediaElement.prototype.play = function () { const src = this.querySelector('source').src; if (src.startsWith('http')) { said.push(slugs.findIndex(s => src === 'https://recordings.test/2026-12-26/ke-' + s + '.mp3')); setTimeout(() => this.dispatchEvent(new Event('ended')), 20); } return Promise.resolve(); };
+    SpeechSynthesis.prototype.speak = function (u) { if (u.text.trim()) { said.push('voice'); setTimeout(() => u.onend && u.onend(), 20); } };
+    const load = HTMLMediaElement.prototype.load; HTMLMediaElement.prototype.load = () => {};
+    mountCountryListen(); document.querySelector('#cv-listen .asj-listen-play').click(); await wait(900);
+    window.ASJ_STORY_KIT.stopListening(); [window.fetch, HTMLMediaElement.prototype.play, SpeechSynthesis.prototype.speak] = was; HTMLMediaElement.prototype.load = load;
+    const order = said.filter((x, i) => x !== said[i - 1]).slice(0, 3).join();
+    return order === '0,voice,2' ? '' : order || 'silence';
+  });
+  if (heard) fail('Listen above the country list does not play the recordings in turn: ' + heard);
   await late.goto(BASE + 'markets/', { waitUntil: 'load' }); await late.waitForTimeout(1500);
   const typed = await late.evaluate(async () => {
     const top = () => Math.round(document.getElementById('mk-idx-title').getBoundingClientRect().top + scrollY), amt = document.querySelector('#convert .fxc-amt');
