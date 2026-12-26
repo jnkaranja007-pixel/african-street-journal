@@ -1,5 +1,6 @@
 {
   "en": {
+    "name": "English",
     "title": "Student prize",
     "desc": "$100 for the best student idea that would make African news or data more useful. Free to enter, open to students in all 55 African countries.",
     "lead": "Have an idea that would make African news or data more useful? The best one wins $100.",
@@ -28,5 +29,98 @@
       ["Your details.", "We use them only to run this prize. We name the winner only if they agree, and we delete the other entries by 30 April 2027."]
     ],
     "who": "The African Street Journal runs this prize. No university or company is a partner in it. Questions:"
+  },
+  "fr": {
+    "name": "Français",
+    "title": "Prix des étudiants",
+    "desc": "100 dollars pour la meilleure idée d'étudiant qui rendrait l'actualité ou les données africaines plus utiles. Participation gratuite, ouverte aux étudiants des 55 pays africains.",
+    "lead": "Une idée pour rendre l'actualité ou les données africaines plus utiles ? La meilleure gagne 100 dollars.",
+    "intro": "Ce peut être une application, un site, un outil WhatsApp ou toute autre chose qu'un téléphone ou un ordinateur sait faire. Pas besoin de l'avoir déjà créée. Envoyez-nous l'idée.",
+    "facts": [["100 $", "américains, pour un gagnant"], ["Gratuit", "pour participer"], ["28 février", "2027, dernier jour d'envoi"], ["15 mars", "2027, date limite pour annoncer le gagnant"]],
+    "howHead": "Comment participer",
+    "how": [
+      ["Écrivez-la dans un e-mail.", "400 mots au maximum, en français, anglais, portugais, arabe ou swahili."],
+      ["Expliquez-la.", "Dites ce qu'elle fait, qui elle aide et comment elle marcherait sur un téléphone bon marché avec peu de données."],
+      ["Dites-nous qui vous êtes.", "Donnez votre nom, votre université, votre pays et votre filière, et précisez que vous avez 18 ans ou plus."],
+      ["Envoyez-la.", "Mettez « Student prize » en objet. Ne joignez pas de fichier : nous ne les ouvrons pas."]
+    ],
+    "button": "Envoyer votre idée",
+    "subject": "Student prize",
+    "judgeHead": "Comment nous choisissons",
+    "judge": "Nous lisons chaque participation et choisissons un gagnant. Nous posons trois questions : les gens en Afrique s'en serviraient-ils, marcherait-elle sur un téléphone bon marché avec une connexion lente, et est-elle claire ? Un logiciel de traduction nous aide à lire les textes qui ne sont pas en anglais.",
+    "rulesHead": "Le règlement",
+    "rules": [
+      ["Qui peut participer.", "Les étudiants de 18 ans ou plus inscrits dans une université ou une école supérieure de l'un des 55 pays africains. Une seule participation par personne. Une équipe peut participer ensemble et partager le prix. Les personnes qui travaillent pour ce journal et leur famille ne peuvent pas participer."],
+      ["Coût.", "Il n'y a rien à acheter. Nous ne vous demanderons jamais de payer des frais ni de donner un mot de passe pour recevoir le prix."],
+      ["Date limite.", "Votre e-mail doit nous parvenir avant le 28 février 2027 à 23 h 59 GMT."],
+      ["Votre idée reste à vous.", "Si nous voulons la réaliser, nous vous demanderons d'abord. Une autre personne peut envoyer une idée proche, ou nous travaillons peut-être déjà sur une idée semblable."],
+      ["L'IA.", "Vous pouvez vous aider d'outils d'IA pour écrire, mais l'idée doit être la vôtre."],
+      ["Si vous gagnez.", "Nous vous écrirons et vous demanderons une preuve que vous êtes étudiant ou étudiante. Sans réponse sous 14 jours, le prix va à la meilleure idée suivante."],
+      ["Le paiement.", "Par mobile money, PayPal, Wise ou virement bancaire, selon ce qui fonctionne chez vous, dans les 14 jours après réception de votre preuve. Nous payons les frais d'envoi. Les impôts éventuels dans votre pays sont à votre charge."],
+      ["Vos informations.", "Elles servent uniquement à ce prix. Nous ne donnons le nom du gagnant qu'avec son accord, et nous supprimons les autres participations avant le 30 avril 2027."]
+    ],
+    "who": "Ce prix est organisé par The African Street Journal. Aucune université ni entreprise n'en est partenaire. Questions :"
+  },
+  "pt": {
+    "name": "Português",
+    "title": "Prémio para estudantes",
+    "desc": "100 dólares para a melhor ideia de um estudante que torne as notícias ou os dados africanos mais úteis. Participação gratuita, aberta a estudantes dos 55 países africanos.",
+    "lead": "Tens uma ideia para tornar as notícias ou os dados africanos mais úteis? A melhor ganha 100 dólares.",
+    "intro": "Pode ser uma aplicação, um site, uma ferramenta de WhatsApp ou qualquer outra coisa que um telemóvel ou computador faça. Não precisas de a ter criado. Envia-nos a ideia.",
+    "facts": [["100 $", "americanos, para um vencedor"], ["Grátis", "para participar"], ["28 fev.", "de 2027, último dia para enviar"], ["15 março", "de 2027, data-limite para anunciar o vencedor"]],
+    "howHead": "Como participar",
+    "how": [
+      ["Escreve-a num e-mail.", "No máximo 400 palavras, em português, inglês, francês, árabe ou suaíli."],
+      ["Explica-a.", "Diz o que faz, quem ajuda e como funcionaria num telemóvel barato com poucos dados."],
+      ["Diz-nos quem és.", "Indica o nome, a universidade, o país e o curso, e confirma que tens 18 anos ou mais."],
+      ["Envia-a.", "Escreve \"Student prize\" no assunto. Não juntes ficheiros, porque não os abrimos."]
+    ],
+    "button": "Enviar a tua ideia",
+    "subject": "Student prize",
+    "judgeHead": "Como escolhemos",
+    "judge": "Lemos todas as participações e escolhemos um vencedor. Fazemos três perguntas: as pessoas em África usariam a ideia, funcionaria num telemóvel barato com uma ligação lenta, e está clara? Um programa de tradução ajuda-nos a ler os textos que não estão em inglês.",
+    "rulesHead": "O regulamento",
+    "rules": [
+      ["Quem pode participar.", "Estudantes com 18 anos ou mais de uma universidade ou escola superior de qualquer dos 55 países africanos. Uma participação por pessoa. Uma equipa pode participar em conjunto e partilhar o prémio. Quem trabalha neste jornal e a sua família não podem participar."],
+      ["Custo.", "Não há nada a comprar. Nunca pediremos que pagues uma taxa nem que nos dês uma palavra-passe para receber o prémio."],
+      ["Prazo.", "O e-mail tem de chegar até às 23h59 GMT de 28 de fevereiro de 2027."],
+      ["A ideia continua a ser tua.", "Se a quisermos criar, perguntamos-te primeiro. Outra pessoa pode enviar uma ideia parecida, ou já podemos estar a trabalhar numa."],
+      ["Usar IA.", "Podes usar ferramentas de IA para ajudar a escrever, mas a ideia tem de ser tua."],
+      ["Se ganhares.", "Escrevemos-te e pedimos uma prova de que és estudante. Sem resposta em 14 dias, o prémio passa para a melhor ideia seguinte."],
+      ["Como pagamos.", "Por mobile money, PayPal, Wise ou transferência bancária, conforme o que funcionar onde vives, no prazo de 14 dias depois de vermos a prova. Pagamos a taxa de envio. Os impostos no teu país ficam a teu cargo."],
+      ["Os teus dados.", "Usamo-los apenas para este prémio. Só dizemos o nome do vencedor se este aceitar, e apagamos as outras participações até 30 de abril de 2027."]
+    ],
+    "who": "O The African Street Journal organiza este prémio. Nenhuma universidade ou empresa é parceira. Perguntas:"
+  },
+  "ar": {
+    "name": "العربية",
+    "title": "جائزة الطلاب",
+    "desc": "100 دولار لأفضل فكرة من طالب تجعل أخبار أفريقيا أو بياناتها أكثر فائدة. المشاركة مجانية ومفتوحة لطلاب الدول الأفريقية الـ55.",
+    "lead": "هل لديك فكرة تجعل أخبار أفريقيا أو بياناتها أكثر فائدة؟ أفضل فكرة تفوز بـ100 دولار.",
+    "intro": "قد تكون تطبيقاً أو موقعاً أو أداة على واتساب أو أي شيء آخر يعمل على هاتف أو حاسوب. لا يلزم أن تكون قد نفذتها. أرسل إلينا الفكرة.",
+    "facts": [["100 دولار", "أمريكي لفائز واحد"], ["مجاناً", "المشاركة"], ["28 فبراير", "2027، آخر يوم للإرسال"], ["15 مارس", "2027، آخر موعد لإعلان الفائز"]],
+    "howHead": "كيف تشارك",
+    "how": [
+      ["اكتبها في رسالة بريد إلكتروني.", "في 400 كلمة أو أقل، بالعربية أو الإنجليزية أو الفرنسية أو البرتغالية أو السواحيلية."],
+      ["اشرحها.", "ماذا تفعل، ومن تساعد، وكيف تعمل على هاتف رخيص وبيانات قليلة."],
+      ["عرّفنا بنفسك.", "اذكر اسمك وجامعتك وبلدك وتخصصك، وأن عمرك 18 عاماً أو أكثر."],
+      ["أرسلها.", "اكتب \"Student prize\" في عنوان الرسالة. لا ترفق ملفات، فنحن لا نفتحها."]
+    ],
+    "button": "أرسل فكرتك",
+    "subject": "Student prize",
+    "judgeHead": "كيف نختار",
+    "judge": "نقرأ كل مشاركة ونختار فائزاً واحداً. نسأل ثلاثة أسئلة: هل سيستخدمها الناس في أفريقيا، وهل تعمل على هاتف رخيص واتصال بطيء، وهل هي واضحة؟ نستعين ببرنامج ترجمة لقراءة المشاركات غير المكتوبة بالإنجليزية.",
+    "rulesHead": "القواعد",
+    "rules": [
+      ["من يمكنه المشاركة.", "الطلاب والطالبات بعمر 18 عاماً أو أكثر في جامعة أو كلية في أي من الدول الأفريقية الـ55. مشاركة واحدة لكل شخص. يمكن لفريق أن يشارك معاً ويتقاسم الجائزة. لا يحق للعاملين في هذه الصحيفة وأسرهم المشاركة."],
+      ["التكلفة.", "لا يوجد ما تشتريه. لن نطلب منك أبداً دفع رسوم أو إعطاءنا كلمة مرور لتسلّم الجائزة."],
+      ["الموعد النهائي.", "يجب أن تصلنا رسالتك قبل الساعة 23:59 بتوقيت غرينتش يوم 28 فبراير 2027."],
+      ["فكرتك تبقى لك.", "إذا أردنا تنفيذها فسنسألك أولاً. قد يرسل شخص آخر فكرة مشابهة، أو قد نكون نعمل بالفعل على فكرة مماثلة."],
+      ["استخدام الذكاء الاصطناعي.", "يمكنك الاستعانة بأدوات الذكاء الاصطناعي في الكتابة، لكن يجب أن تكون الفكرة فكرتك."],
+      ["إذا فزت.", "سنراسلك ونطلب ما يثبت أنك طالب أو طالبة. إذا لم يصلنا رد خلال 14 يوماً تنتقل الجائزة إلى أفضل فكرة تالية."],
+      ["كيف ندفع.", "عبر الأموال على الهاتف المحمول أو PayPal أو Wise أو تحويل مصرفي، بحسب ما يعمل في بلدك، خلال 14 يوماً من رؤية الإثبات. نحن ندفع رسوم الإرسال. أي ضريبة في بلدك تتحملها أنت."],
+      ["بياناتك.", "نستخدمها لهذه الجائزة فقط. لا نذكر اسم الفائز إلا بموافقته، ونحذف المشاركات الأخرى قبل 30 أبريل 2027."]
+    ],
+    "who": "تنظم The African Street Journal هذه الجائزة. لا توجد جامعة أو شركة شريكة فيها. للأسئلة:"
   }
 }

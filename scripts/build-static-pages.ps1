@@ -1909,21 +1909,26 @@ $contactFollow
 "@ }
 }
 # The student prize (26 Dec 2026): the words are in data/prize.json.
-$prizeWords = (Read-PrizeWords $root).en
-$trustPages['prize'] = @{ title = $prizeWords.title; desc = $prizeWords.desc; body = (Get-PrizeBody -Words $prizeWords) }
+$prizeWords = Read-PrizeWords $root
+foreach ($prizeLang in $prizeWords.PSObject.Properties) {
+  $prizeSlug = if ($prizeLang.Name -eq 'en') { 'prize' } else { "prize/$($prizeLang.Name)" }
+  $prizeTwins = ($prizeWords.PSObject.Properties | ForEach-Object { "<link rel=""alternate"" hreflang=""$($_.Name)"" href=""$(Get-PrizeUrl $_.Name $BaseUrl)"">" }) -join ''
+  $trustPages[$prizeSlug] = @{ title = $prizeLang.Value.title; desc = $prizeLang.Value.desc; lang = $prizeLang.Name; head = $prizeTwins
+    body = (Get-PrizeBody -Words $prizeLang.Value -Lang $prizeLang.Name -All $prizeWords -BaseUrl $BaseUrl) }
+}
 foreach ($slug in $trustPages.Keys) {
   $tp = $trustPages[$slug]
   $tpUrl = "$BaseUrl/$slug/"
   $tpHtml = @"
 <!doctype html>
-<html lang="en">
+<html lang="$(if ($tp.lang) { $tp.lang } else { 'en' })">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="max-image-preview:large">
 <title>$($tp.title) | The African Street Journal</title>
 <meta name="description" content="$(Esc $tp.desc)">
-<link rel="canonical" href="$tpUrl">
+<link rel="canonical" href="$tpUrl">$($tp.head)
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
