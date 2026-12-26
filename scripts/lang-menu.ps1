@@ -11,8 +11,9 @@
 # front page shows (app.js langPicker), written into the page's HTML so it works with no
 # script at all (Opera Mini, data saver). Each language links to this page's
 # translation when there is one, otherwise to that edition's page for the country,
-# otherwise to the edition's front page. Amharic, Hausa, Somali and isiZulu translate
-# their own countries' stories only, so the menu says which countries.
+# otherwise to the edition's front page. The exchange rate and farming pages have twins in
+# French, Portuguese, Swahili and Arabic (26 Dec 2026). Amharic, Hausa, Somali and isiZulu
+# translate their own countries' stories only, so the menu says which countries.
 #
 # Dot-sourced by build-static-pages.ps1 (English pages) and build-lang-pages.ps1 (the
 # editions). info-panel.js builds the same button on pages written before this file.
@@ -43,7 +44,15 @@ function Get-LangEditionList([string]$Root) {
     if (Test-Path $pagesFile) {
       try { foreach ($p in @(([IO.File]::ReadAllText($pagesFile, [Text.Encoding]::UTF8) | ConvertFrom-Json).pages)) { [void]$set.Add("$($p.code)/$($p.slug)") } } catch {}
     }
-    $list.Add([pscustomobject]@{ code = $code; seg = $seg; pages = $set; scope = $scope; name = $name; dir = $dir; label = $label; about = (Test-Path (Join-Path (Join-Path $Root $seg) 'about/index.html')) })
+    # Its exchange rate and farming pages (country-guides.ps1): "rates", "rates/kes", "farming/ke".
+    $guides = New-Object System.Collections.Generic.HashSet[string]
+    foreach ($g in 'rates', 'farming') {
+      $gd = Join-Path (Join-Path $Root $seg) $g
+      if (-not (Test-Path (Join-Path $gd 'index.html'))) { continue }
+      [void]$guides.Add($g)
+      foreach ($sub in @(Get-ChildItem -Path $gd -Directory)) { if (Test-Path (Join-Path $sub.FullName 'index.html')) { [void]$guides.Add("$g/$($sub.Name)") } }
+    }
+    $list.Add([pscustomobject]@{ guides = $guides; code = $code; seg = $seg; pages = $set; scope = $scope; name = $name; dir = $dir; label = $label; about = (Test-Path (Join-Path (Join-Path $Root $seg) 'about/index.html')) })
   }
   return , $list
 }
@@ -93,6 +102,7 @@ function Get-LangMenu {
       $mark = ''
       if ($isStory -and $e.pages.Contains($Path)) { $href = "$BaseUrl/$($e.seg)/$Path/" }
       elseif ($Path -eq 'about' -and $e.about) { $href = "$BaseUrl/$($e.seg)/about/" }
+      elseif ($Path -and $e.guides -and $e.guides.Contains($Path)) { $href = "$BaseUrl/$($e.seg)/$Path/" }
       elseif ($cc -and (-not $regional -or $e.scope -contains $cc)) { $href = "$BaseUrl/$($e.seg)/$cc/" }
       else { $href = "$BaseUrl/$($e.seg)/" }
     }

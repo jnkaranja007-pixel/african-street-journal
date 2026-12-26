@@ -16,8 +16,28 @@
 # keeps (data/fx-history.json, data/country-facts.js, data/facts/<cc>.js) and carries its
 # date and source. A figure that is missing is left out, never guessed. Words that change
 # with the language are in data/guides.json; currency names are in data/currencies.json.
+#
+# The same pages exist in French, Portuguese, Swahili and Arabic (26 Dec 2026): /fr/rates/kes/,
+# /ar/farming/eg/. build-lang-pages.ps1 dot-sources this file too and calls Set-GuideEdition,
+# which swaps in that language's words, country and currency names, way of writing numbers,
+# stories and page frame. With no edition set, everything here is English.
 
 $script:GUIDE_INV = [Globalization.CultureInfo]::InvariantCulture
+# The edition being written: $null for English, else @{ lang; base; rtl; page; converter }:
+# its code, its address, right to left or not, the function that puts a page round a body,
+# and extra settings for the converter's script.
+$script:GUIDE_ED = $null
+$script:GUIDE_SEP = $null      # @(thousands, decimal) where they are not "," and "."
+$script:GUIDE_PCT = '{n}%'
+$script:GUIDE_SIGN = ''        # a left-to-right mark before +/- in a right-to-left page
+function Set-GuideEdition([hashtable]$Edition, $W) {
+  $script:GUIDE_ED = $Edition
+  $script:GUIDE_SEP = if (($W.group -and $W.group -ne ',') -or ($W.decimal -and $W.decimal -ne '.')) { @([string]$W.group, [string]$W.decimal) } else { $null }
+  $script:GUIDE_PCT = if ($W.pct) { [string]$W.pct } else { '{n}%' }
+  $script:GUIDE_SIGN = if ($Edition -and $Edition.rtl) { '&lrm;' } else { '' }
+}
+# Where the pages live: the site's root in English, /fr and so on in a language edition.
+function Get-GuideBase { if ($script:GUIDE_ED) { return [string]$script:GUIDE_ED.base }; return $BaseUrl }
 
 function Read-GuideJson([string]$Path) {
   if (-not (Test-Path $Path)) { return $null }
@@ -65,14 +85,19 @@ function Get-GuideList($Items, $W) {
   return (($a[0..($a.Count - 2)] -join $W.comma) + $W.and + $a[-1])
 }
 
-function Format-GuideNumber([double]$N, [int]$Digits) { return $N.ToString("N$Digits", $script:GUIDE_INV) }
+# 1,234.5 as the page's readers write it: 1 234,5 in French and Portuguese.
+function Format-GuideLocal([string]$S) {
+  if (-not $script:GUIDE_SEP) { return $S }
+  return $S.Replace(',', '|').Replace('.', $script:GUIDE_SEP[1]).Replace('|', $script:GUIDE_SEP[0])
+}
+function Format-GuideNumber([double]$N, [int]$Digits) { return Format-GuideLocal $N.ToString("N$Digits", $script:GUIDE_INV) }
 # What one dollar buys, and what one unit of a small currency is worth.
 function Format-GuideRate([double]$N) {
   if ($N -ge 1000) { return Format-GuideNumber $N 0 }
   if ($N -ge 1) { return Format-GuideNumber $N 2 }
   if ($N -le 0) { return '0' }
   $places = [Math]::Min(9, 2 - [int][Math]::Floor([Math]::Log10($N)))
-  return ([Math]::Round($N, $places)).ToString('0.' + ('#' * $places), $script:GUIDE_INV)
+  return Format-GuideLocal ([Math]::Round($N, $places)).ToString('0.' + ('#' * $places), $script:GUIDE_INV)
 }
 function Format-GuideAmount([double]$N) {
   if ($N -ge 1000) { return Format-GuideNumber $N 0 }
@@ -81,18 +106,28 @@ function Format-GuideAmount([double]$N) {
 }
 function Format-GuideBig([double]$N, $W) {
   $abs = [Math]::Abs($N)
-  if ($abs -ge 1e9) { return (Join-GuideText $W.billion @{ n = ($N / 1e9).ToString('0.#', $script:GUIDE_INV) }) }
-  if ($abs -ge 1e6) { return (Join-GuideText $W.million @{ n = ($N / 1e6).ToString('0.#', $script:GUIDE_INV) }) }
+  # "1,2 milliard" but "2 milliards": some languages have a second form for the first few.
+  if ($abs -ge 1e9) { return (Join-GuideText $(if ($W.billion1 -and [Math]::Round($abs / 1e9, 1) -lt [double]$W.plural) { $W.billion1 } else { $W.billion }) @{ n = (Format-GuideLocal ($N / 1e9).ToString('0.#', $script:GUIDE_INV)) }) }
+  if ($abs -ge 1e6) { return (Join-GuideText $(if ($W.million1 -and [Math]::Round($abs / 1e6, 1) -lt [double]$W.plural) { $W.million1 } else { $W.million }) @{ n = (Format-GuideLocal ($N / 1e6).ToString('0.#', $script:GUIDE_INV)) }) }
   return Format-GuideNumber $N 0
 }
-function Format-GuidePercent([double]$N) { return $N.ToString('0.#', $script:GUIDE_INV) + '%' }
+function Format-GuidePercent([double]$N) { return $script:GUIDE_PCT.Replace('{n}', (Format-GuideLocal $N.ToString('0.#', $script:GUIDE_INV))) }
+# "+5%", "-5%" with a real minus sign, 0% for a move too small to show.
+function Format-GuideChange([double]$N, [double]$Least, [int]$Digits) {
+  if ([Math]::Abs($N) -lt $Least) { return (Format-GuidePercent 0) }
+  return $script:GUIDE_SIGN + $(if ($N -gt 0) { '+' } else { '&minus;' }) + (Format-GuidePercent ([Math]::Round([Math]::Abs($N), $Digits)))
+}
+function Format-GuideUsd([double]$N, $W) {
+  if ([Math]::Abs($N) -ge 1e6) { return (Join-GuideText $W.usdbig @{ n = (Format-GuideBig $N $W) }) }
+  return (Join-GuideText $W.usd @{ n = (Format-GuideBig $N $W) })
+}
 function Format-GuideDay([string]$Day, $W) {
   $d = [datetime]::ParseExact($Day, 'yyyy-MM-dd', $script:GUIDE_INV)
-  return (Join-GuideText $W.day @{ d = $d.Day; m = @($W.months)[$d.Month - 1]; y = $d.Year })
+  return (Join-GuideText $W.day @{ d = $(if ($d.Day -eq 1 -and $W.first) { $W.first } else { $d.Day }); m = @($W.months)[$d.Month - 1]; y = $d.Year })
 }
 function Format-GuideShortDay([string]$Day, $W) {
   $d = [datetime]::ParseExact($Day, 'yyyy-MM-dd', $script:GUIDE_INV)
-  return (Join-GuideText $W.shortday @{ d = $d.Day; m = @($W.mshort)[$d.Month - 1] })
+  return (Join-GuideText $W.shortday @{ d = $(if ($d.Day -eq 1 -and $W.first) { $W.first } else { $d.Day }); m = @($W.mshort)[$d.Month - 1] })
 }
 function Format-GuideMonth([string]$Ym, $W) {
   if ($Ym -notmatch '^(\d{4})-(\d\d)$') { return '' }
@@ -116,8 +151,46 @@ function Format-GuideMonths($List, $W) {
 }
 function Get-GuidePlace([string]$Name) {
   # The two names that need "the" in a sentence.
-  if ($Name -match '^(Central African Republic|Republic of Congo)$') { return "the $Name" }
+  if (-not $script:GUIDE_ED -and $Name -match '^(Central African Republic|Republic of Congo)$') { return "the $Name" }
   return $Name
+}
+# A country's name for a sentence: {place} and {name}, and where the language joins the name to
+# its "in", "of" or "to" (au Kenya, du Kenya; no Quenia, do Quenia), {in}, {of} and {to}.
+function Get-GuidePlaceWords([string]$Code, $W) {
+  $name = [string]$info[$Code].name
+  $v = @{ name = $name; place = (Get-GuidePlace $name) }
+  foreach ($p in @($W.places)) {
+    if (-not $p -or ($p.cc -ne '*' -and ($p.cc -split ' ') -notcontains $Code)) { continue }
+    foreach ($k in 'in', 'of', 'to') { $v[$k] = ([string]$p.$k).Replace('{name}', $name) }
+    break
+  }
+  return $v
+}
+# A list entry starts with a capital: currency names are lower case in French and Portuguese.
+function Format-GuideCap([string]$S) { if ($S) { return $S.Substring(0, 1).ToUpperInvariant() + $S.Substring(1) }; return '' }
+# A crop or a food in the page's language. The crops are the app's own translated labels
+# ("signals" in data/i18n/<lang>.json, handed over as sig); a food name WFP has not used
+# before is put together from its parts, "Rice (imported)", or stays in English.
+function Get-GuideWord([string]$En, $W) {
+  foreach ($from in $W.crops, $W.foods, $W.sig) { if ($from -and $from.$En) { return [string]$from.$En } }
+  if ($W.sig -and $En -match '^(.+?) \(([^()]+)\)$') {
+    $base = [string]$W.sig.($Matches[1]); $kinds = @($Matches[2] -split ', ' | ForEach-Object { [string]$W.sig.$_ })
+    if ($base -and -not @($kinds | Where-Object { -not $_ }).Count) { return "$base ($($kinds -join $W.comma))" }
+  }
+  return $En
+}
+# A price with its currency: "KES 139", or "139 XOF" where the amount comes first.
+function Format-GuidePrice([string]$Ccy, [string]$Amount, $W) {
+  if ($W.amount) { return (Join-GuideText $W.amount @{ c = (Esc $Ccy); n = $Amount }) }
+  return "$(Esc $Ccy) $Amount"
+}
+# "per 400 g": the app's wording again.
+function Get-GuideUnit([string]$Unit, $W) {
+  if ($W.sig) {
+    if ($W.sig."per $Unit") { return [string]$W.sig."per $Unit" }
+    if ($Unit -match '^([\d.]+)\s+(.+)$' -and $W.sig."per {n} $($Matches[2])") { return ([string]$W.sig."per {n} $($Matches[2])").Replace('{n}', (Format-GuideLocal $Matches[1])) }
+  }
+  return (Join-GuideText $W.per @{ unit = $Unit.ToLowerInvariant() })
 }
 
 # --- the rate and how it has moved ---------------------------------------------------
@@ -170,9 +243,11 @@ function Get-GuideChart($Rate, [string]$Many, $W) {
   }
   $data = ($pts | ForEach-Object { $_.day + ':' + (Format-GuideRate $_.v) }) -join '|'
   $label = Join-GuideText $W.chartalt @{ many = $Many; a = (Format-GuideDay $pts[0].day $W); b = (Format-GuideDay $pts[-1].day $W); lo = (Format-GuideRate $lo); hi = (Format-GuideRate $hi) }
-  return "<div class=""gd-chart"" data-p=""$data""><div class=""gd-y""><span>$(Format-GuideRate $hi)</span><span>$(Format-GuideRate $lo)</span></div>" +
-    "<div class=""gd-plot""><svg viewBox=""0 0 600 160"" preserveAspectRatio=""none"" role=""img"" aria-label=""$(Esc $label)""><path d=""M$($xy -join ' L')"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linejoin=""round"" stroke-linecap=""round"" vector-effect=""non-scaling-stroke""/></svg><i class=""gd-x"" hidden></i><b class=""gd-tip"" hidden></b></div>" +
-    "<div class=""gd-days""><span>$(Esc (Format-GuideDay $pts[0].day $W))</span><span>$(Esc (Format-GuideDay $pts[-1].day $W))</span></div></div>"
+  $ltr = ''; $rtl = ''
+  if ($script:GUIDE_ED -and $script:GUIDE_ED.rtl) { $ltr = ' dir="ltr"'; $rtl = ' dir="rtl"' }
+  return "<div class=""gd-chart""$ltr data-p=""$data""><div class=""gd-y""><span>$(Format-GuideRate $hi)</span><span>$(Format-GuideRate $lo)</span></div>" +
+    "<div class=""gd-plot""><svg viewBox=""0 0 600 160"" preserveAspectRatio=""none"" role=""img"" aria-label=""$(Esc $label)""><path d=""M$($xy -join ' L')"" fill=""none"" stroke=""currentColor"" stroke-width=""2"" stroke-linejoin=""round"" stroke-linecap=""round"" vector-effect=""non-scaling-stroke""/></svg><i class=""gd-x"" hidden></i><b class=""gd-tip""$rtl hidden></b></div>" +
+    "<div class=""gd-days""><span$rtl>$(Esc (Format-GuideDay $pts[0].day $W))</span><span$rtl>$(Esc (Format-GuideDay $pts[-1].day $W))</span></div></div>"
 }
 
 # --- the page around it ---------------------------------------------------------------
@@ -195,14 +270,29 @@ function Get-GuideStyle {
 }
 $script:GUIDE_CHART_JS = '<script>(function(){document.querySelectorAll(".gd-chart").forEach(function(c){var p=c.dataset.p.split("|").map(function(x){var i=x.indexOf(":");return[Date.parse(x.slice(0,i)),x.slice(0,i),x.slice(i+1)]}),b=c.querySelector(".gd-plot"),l=c.querySelector(".gd-x"),t=c.querySelector(".gd-tip"),a=p[0][0],z=p[p.length-1][0]-a,f=new Intl.DateTimeFormat(document.documentElement.lang||"en",{day:"numeric",month:"short",timeZone:"UTC"});function off(){l.hidden=t.hidden=true}b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect(),w=(e.clientX-r.left)/r.width*z+a,n=p.reduce(function(m,x){return Math.abs(x[0]-w)<Math.abs(m[0]-w)?x:m}),x=(n[0]-a)/z*r.width;l.hidden=t.hidden=false;l.style.left=x+"px";t.textContent=f.format(n[0])+": "+n[2];t.style.left=Math.max(0,Math.min(r.width-t.offsetWidth,x-t.offsetWidth/2))+"px"});b.addEventListener("pointerleave",off)})})()</script>'
 
+# The same page in the other languages, for search engines. English is the default for readers
+# of any other. An edition is named only once its page is on disk, so no link goes nowhere.
+function Get-GuideTwins([string]$Path, [string]$Url) {
+  $own = if ($script:GUIDE_ED) { [string]$script:GUIDE_ED.lang } else { 'en' }
+  $list = @($langEditions | Where-Object { $_.guides -and $_.code -ne $own -and $_.guides.Contains($Path) })
+  if ($own -eq 'en' -and -not $list.Count) { return '' }
+  $alt = New-Object System.Collections.Generic.List[string]
+  $alt.Add("<link rel=""alternate"" hreflang=""en"" href=""$BaseUrl/$Path/"">")
+  if ($own -ne 'en') { $alt.Add("<link rel=""alternate"" hreflang=""$own"" href=""$Url"">") }
+  foreach ($e in $list) { $alt.Add("<link rel=""alternate"" hreflang=""$($e.code)"" href=""$BaseUrl/$($e.seg)/$Path/"">") }
+  $alt.Add("<link rel=""alternate"" hreflang=""x-default"" href=""$BaseUrl/$Path/"">")
+  return (($alt -join "`n") + "`n")
+}
+
 function Write-GuidePage([string]$Path, [string]$Title, [string]$Desc, [string]$H1, [string]$Body, $Crumbs, [string]$MoreLd = '', [string]$Scripts = '') {
-  $url = "$BaseUrl/$Path/"
+  $url = "$(Get-GuideBase)/$Path/"
   $pos = 1
-  $trail = foreach ($c in @(@{ name = 'The African Street Journal'; url = "$BaseUrl/" }) + @($Crumbs) + @(@{ name = $H1; url = $url })) {
+  $trail = foreach ($c in @(@{ name = 'The African Street Journal'; url = "$(Get-GuideBase)/" }) + @($Crumbs) + @(@{ name = $H1; url = $url })) {
     "{""@type"":""ListItem"",""position"":$pos,""name"":""$(JsonEsc $c.name)"",""item"":""$($c.url)""}"; $pos++
   }
   $ld = "<script type=""application/ld+json"">{""@context"":""https://schema.org"",""@type"":""BreadcrumbList"",""itemListElement"":[$($trail -join ',')]}</script>$MoreLd"
-  $html = @"
+  $twins = Get-GuideTwins $Path $url
+  if ($script:GUIDE_ED) { $html = & $script:GUIDE_ED.page $Path $url $Title $Desc $H1 $Body "$twins$ld" $Scripts } else { $html = @"
 <!doctype html>
 <html lang="en">
 <head>
@@ -212,7 +302,7 @@ function Write-GuidePage([string]$Path, [string]$Title, [string]$Desc, [string]$
 <title>$(Esc $Title)</title>
 <meta name="description" content="$(Esc $Desc)">
 <link rel="canonical" href="$url">
-<meta property="og:site_name" content="The African Street Journal">
+$twins<meta property="og:site_name" content="The African Street Journal">
 <meta property="og:title" content="$(Esc $H1)">
 <meta property="og:description" content="$(Esc $Desc)">
 <meta property="og:type" content="website">
@@ -224,13 +314,13 @@ function Write-GuidePage([string]$Path, [string]$Title, [string]$Desc, [string]$
 $analytics
 $headFont
 $ld
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=188">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $(Get-GuideStyle)
 </head>
 <body>
 <div class="wrap page gd">
-<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu '' $url)</div>
+<div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu $Path $url)</div>
 <h1>$(Esc $H1)</h1>
 $Body
 $footerHtml
@@ -239,7 +329,8 @@ $Scripts
 </body>
 </html>
 "@
-  $dir = Join-Path $root $Path
+  }
+  $dir = Join-Path $root $url.Substring($BaseUrl.Length).Trim('/')
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
   [IO.File]::WriteAllText((Join-Path $dir 'index.html'), $html, (New-Object Text.UTF8Encoding($false)))
   $urls.Add($url)
@@ -248,12 +339,12 @@ $Scripts
 function Get-GuideNews($Codes, $Topics, [int]$Max) {
   $hit = @($storyPages | Where-Object { $Codes -contains $_.code -and $Topics -contains [string]$_.brief.topic } | Select-Object -First $Max)
   if (-not $hit.Count) { return '' }
-  return '<ul class="gd-news">' + (($hit | ForEach-Object { "<li><a href=""$BaseUrl/$($_.code)/$($_.slug)/"">$(Esc $_.brief.headline)</a></li>" }) -join '') + '</ul>'
+  return '<ul class="gd-news">' + (($hit | ForEach-Object { "<li><a href=""$(Get-GuideBase)/$($_.code)/$($_.slug)/"">$(Esc $_.brief.headline)</a></li>" }) -join '') + '</ul>'
 }
 function Get-GuideCountryLinks($Codes, [string]$Base) {
   return '<ul class="gd-links">' + (($Codes | Sort-Object { $info[$_].name } | ForEach-Object {
     $flag = "<img src=""https://flagcdn.com/w40/$_.png"" alt="""" width=""24"" height=""16"" loading=""lazy"" onerror=""this.remove()"">"
-    "<li><a href=""$BaseUrl/$Base$_/"">$flag$(Esc $info[$_].name)</a></li>" }) -join '') + '</ul>'
+    "<li><a href=""$(Get-GuideBase)/$Base$_/"">$flag$(Esc $info[$_].name)</a></li>" }) -join '') + '</ul>'
 }
 
 # --- /rates/ -------------------------------------------------------------------------
@@ -263,8 +354,9 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
   foreach ($c in $codes) { $r = Get-GuideRate $Fx $c; if ($r) { $rates[$c] = $r } }
   $codes = @($codes | Where-Object { $rates.ContainsKey($_) })
   if (-not $codes.Count) { Write-Host '[static] no saved exchange rates; rate pages not built' -ForegroundColor DarkYellow; return 0 }
+  $base = Get-GuideBase
   $eur = Get-GuideRate $Fx 'EUR'; $gbp = Get-GuideRate $Fx 'GBP'
-  $allLinks = '<ul class="gd-links">' + (($codes | ForEach-Object { "<li><a href=""$BaseUrl/rates/$($_.ToLowerInvariant())/"">$(Esc $Money.$_.one)</a></li>" }) -join '') + '</ul>'
+  $allLinks = '<ul class="gd-links">' + (($codes | ForEach-Object { "<li><a href=""$base/rates/$($_.ToLowerInvariant())/"">$(Esc (Format-GuideCap $Money.$_.one))</a></li>" }) -join '') + '</ul>'
   foreach ($c in $codes) {
     $m = $Money.$c; $r = $rates[$c]; $day = Format-GuideDay $r.day $W
     $v = @{ code = $c; one = $m.one; many = $m.many; short = $m.short; rate = (Format-GuideRate $r.now); date = $day }
@@ -277,36 +369,36 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
     [void]$b.Append("<section><h2>$(Esc (Join-GuideText $W.hist $v))</h2>$(Get-GuideChart $r $m.many $W)")
     # The same record as figures: the last saved day of each week.
     $weeks = @($r.points | Group-Object { $d = [datetime]::ParseExact($_.day, 'yyyy-MM-dd', $script:GUIDE_INV); $d.AddDays(-(([int]$d.DayOfWeek + 6) % 7)).ToString('yyyy-MM-dd') } | Sort-Object Name -Descending | Select-Object -First 4 | ForEach-Object { $_.Group[-1] })
-    [void]$b.Append("<p class=""gd-note"">$(Esc (($weeks | ForEach-Object { (Format-GuideShortDay $_.day $W) + ': ' + (Format-GuideRate $_.v) }) -join " $([char]0x00B7) "))</p></section></div>")
+    [void]$b.Append("<p class=""gd-note"">$(Esc (($weeks | ForEach-Object { (Format-GuideShortDay $_.day $W) + $W.colon + ' ' + (Format-GuideRate $_.v) }) -join " $([char]0x00B7) "))</p></section></div>")
     # Common amounts, sized to the currency: about one to a thousand dollars' worth.
     $unit = [Math]::Pow(10, [Math]::Floor([Math]::Log10($r.now)))
     $steps = @(1, 5, 10, 50, 100, 500, 1000)
-    $left = ($steps | ForEach-Object { "<tr><th scope=""row"">US`$$(Format-GuideNumber $_ 0)</th><td class=""n"">$(Format-GuideAmount ($_ * $r.now))</td></tr>" }) -join ''
+    $left = ($steps | ForEach-Object { "<tr><th scope=""row"">$(Join-GuideText $W.usd @{ n = (Format-GuideNumber $_ 0) })</th><td class=""n"">$(Format-GuideAmount ($_ * $r.now))</td></tr>" }) -join ''
     $right = ($steps | ForEach-Object {
       $n = $_ * $unit; $usd = $n / $r.now
-      $cells = '<td class="n">US$' + (Format-GuideAmount $usd) + '</td>'
-      if ($eur) { $cells += '<td class="n">&euro;' + (Format-GuideAmount ($usd * $eur.now)) + '</td>' }
-      if ($gbp) { $cells += '<td class="n">&pound;' + (Format-GuideAmount ($usd * $gbp.now)) + '</td>' }
+      $cells = '<td class="n">' + (Join-GuideText $W.usd @{ n = (Format-GuideAmount $usd) }) + '</td>'
+      if ($eur) { $cells += '<td class="n">' + (Join-GuideText $W.eur @{ n = (Format-GuideAmount ($usd * $eur.now)) }) + '</td>' }
+      if ($gbp) { $cells += '<td class="n">' + (Join-GuideText $W.gbp @{ n = (Format-GuideAmount ($usd * $gbp.now)) }) + '</td>' }
       '<tr><th scope="row">' + (Format-GuideNumber $n 0) + '</th>' + $cells + '</tr>' }) -join ''
     $headMore = ''
     if ($eur) { $headMore += '<th scope="col" class="n">' + (Esc $W.euros) + '</th>' }
     if ($gbp) { $headMore += '<th scope="col" class="n">' + (Esc $W.pounds) + '</th>' }
-    [void]$b.Append("<div class=""gd-two""><section><h2>$(Esc (Join-GuideText $W.toLocal $v))</h2><table><thead><tr><th scope=""col"">$(Esc $W.dollars)</th><th scope=""col"" class=""n"">$(Esc $m.many)</th></tr></thead><tbody>$left</tbody></table></section>")
-    [void]$b.Append("<section><h2>$(Esc (Join-GuideText $W.fromLocal $v))</h2><table><thead><tr><th scope=""col"">$(Esc $c)</th><th scope=""col"" class=""n"">$(Esc $W.dollars)</th>$headMore</tr></thead><tbody>$right</tbody></table></section></div>")
+    [void]$b.Append("<div class=""gd-two""><section><h2>$(Esc (Join-GuideText $W.toLocal $v))</h2><table><thead><tr><th scope=""col"">$(Esc $W.dollars)</th><th scope=""col"" class=""n"">$(Esc (Format-GuideCap $m.many))</th></tr></thead><tbody>$left</tbody></table></section>")
+    [void]$b.Append("<section><h2>$(Esc (Format-GuideCap (Join-GuideText $W.fromLocal $v)))</h2><table><thead><tr><th scope=""col"">$(Esc $c)</th><th scope=""col"" class=""n"">$(Esc $W.dollars)</th>$headMore</tr></thead><tbody>$right</tbody></table></section></div>")
     # The same money across the border: currencies used in the same part of Africa.
     $region = $info[[string]@($m.cc)[0]].region
     $near = @($codes | Where-Object { $_ -ne $c -and $info[[string]@($Money.$_.cc)[0]].region -eq $region } | Select-Object -First 9)
     $n = $unit * 10
-    $nearRows = ($near | ForEach-Object { "<tr><th scope=""row""><a href=""$BaseUrl/rates/$($_.ToLowerInvariant())/"">$(Esc $Money.$_.one)</a></th><td class=""n"">$(Format-GuideAmount ($n / $r.now * $rates[$_].now))</td></tr>" }) -join ''
+    $nearRows = ($near | ForEach-Object { "<tr><th scope=""row""><a href=""$base/rates/$($_.ToLowerInvariant())/"">$(Esc (Format-GuideCap $Money.$_.one))</a></th><td class=""n"">$(Format-GuideAmount ($n / $r.now * $rates[$_].now))</td></tr>" }) -join ''
     [void]$b.Append('<div class="gd-two">')
-    if ($nearRows) { [void]$b.Append("<section><h2>$(Esc (Join-GuideText $W.near @{ n = (Format-GuideNumber $n 0); many = $m.many }))</h2><table><tbody>$nearRows</tbody></table></section>") }
+    if ($nearRows) { [void]$b.Append("<section><h2>$(Esc (Format-GuideCap (Join-GuideText $W.near @{ n = (Format-GuideNumber $n 0); many = $m.many })))</h2><table><tbody>$nearRows</tbody></table></section>") }
     $cc = @($m.cc | ForEach-Object { [string]$_ })
     [void]$b.Append("<section><h2>$(Esc (Join-GuideText $W.used $v))</h2>$(Get-GuideCountryLinks $cc '')")
     # Sending money home: World Bank figures, only where one country uses the currency.
     if ($cc.Count -eq 1 -and $Facts[$cc[0]]) {
-      $wb = $Facts[$cc[0]].wb; $place = Get-GuidePlace $info[$cc[0]].name
-      if ($wb.remitCost -and $null -ne $wb.remitCost.v) { [void]$b.Append("<p>$(Esc (Join-GuideText $W.sendcost @{ place = $place; pct = (Format-GuidePercent $wb.remitCost.v); y = $wb.remitCost.y }))</p>") }
-      if ($wb.remitUsd -and $wb.remitUsd.v -ge 1e6) { [void]$b.Append("<p>$(Esc (Join-GuideText $W.sent @{ place = $place; usd = (Format-GuideBig $wb.remitUsd.v $W); y = $wb.remitUsd.y }))</p>") }
+      $wb = $Facts[$cc[0]].wb; $pv = Get-GuidePlaceWords $cc[0] $W
+      if ($wb.remitCost -and $null -ne $wb.remitCost.v) { [void]$b.Append("<p>$(Esc (Join-GuideText $W.sendcost ($pv + @{ pct = (Format-GuidePercent $wb.remitCost.v); y = $wb.remitCost.y })))</p>") }
+      if ($wb.remitUsd -and $wb.remitUsd.v -ge 1e6) { [void]$b.Append("<p>$(Esc (Join-GuideText $W.sent ($pv + @{ usd = (Format-GuideBig $wb.remitUsd.v $W); y = $wb.remitUsd.y })))</p>") }
     }
     [void]$b.Append('</section></div>')
     $news = Get-GuideNews $cc @('Business', 'Economy', 'Markets') 5
@@ -314,20 +406,20 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
     [void]$b.Append("<h2>$(Esc $W.allrates)</h2>$allLinks<p class=""gd-note"">$(Esc $W.ratenote) <a href=""https://www.exchangerate-api.com"" rel=""noopener"">ExchangeRate-API</a>, $(Esc $day). $(Esc $W.wbnote)</p>")
     $ld = "<script type=""application/ld+json"">{""@context"":""https://schema.org"",""@type"":""ExchangeRateSpecification"",""currency"":""USD"",""currentExchangeRate"":{""@type"":""UnitPriceSpecification"",""price"":$($r.now.ToString('0.######', $script:GUIDE_INV)),""priceCurrency"":""$c"",""validFrom"":""$($r.day)""}}</script>"
     $js = '<script>window.ASJ_GUIDE_RATES=' + '{' + ((@('EUR', 'GBP') + $codes | ForEach-Object { $x = Get-GuideRate $Fx $_; if ($x) { """$_"":$($x.now.ToString('0.######', $script:GUIDE_INV))" } }) -join ',') + '}</script>' +
-      "<script src=""$BaseUrl/converter.js?v=187""></script>" +
-      '<script>(function(){var el=document.getElementById("gd-cv"),r=window.ASJ_GUIDE_RATES;if(!window.ASJ_CONVERTER){el.parentNode.hidden=true;return}var c=window.ASJ_CONVERTER.mount(el,{rates:function(){return r},local:"' + $cc[0] + '",lang:document.documentElement.lang});el.style.minHeight="";fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"}).then(function(x){return x.ok?x.json():null}).then(function(j){if(j&&j.rates&&j.rates.KES>0){r=j.rates;c.update()}}).catch(function(){})})()</script>' + $script:GUIDE_CHART_JS
-    Write-GuidePage "rates/$($c.ToLowerInvariant())" (Join-GuideText $W.rt $v) (Join-GuideText $W.rd $v) (Join-GuideText $W.rh $v) $b.ToString() @(@{ name = [string]$W.rih; url = "$BaseUrl/rates/" }) $ld $js
+      "<script src=""$BaseUrl/converter.js?v=188""></script>" +
+      '<script>(function(){var el=document.getElementById("gd-cv"),r=window.ASJ_GUIDE_RATES;if(!window.ASJ_CONVERTER){el.parentNode.hidden=true;return}var c=window.ASJ_CONVERTER.mount(el,{rates:function(){return r},local:"' + $cc[0] + '",lang:document.documentElement.lang' + $(if ($script:GUIDE_ED) { $script:GUIDE_ED.converter }) + '});el.style.minHeight="";fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"}).then(function(x){return x.ok?x.json():null}).then(function(j){if(j&&j.rates&&j.rates.KES>0){r=j.rates;c.update()}}).catch(function(){})})()</script>' + $script:GUIDE_CHART_JS
+    Write-GuidePage "rates/$($c.ToLowerInvariant())" (Join-GuideText $W.rt $v) (Join-GuideText $W.rd $v) (Join-GuideText $W.rh $v) $b.ToString() @(@{ name = [string]$W.rih; url = "$base/rates/" }) $ld $js
   }
   # Every currency in one table.
   $rows = ($codes | ForEach-Object {
     $m = $Money.$_; $r = $rates[$_]
-    $mv = if ($null -eq $r.month) { '&ndash;' } elseif ([Math]::Abs($r.month) -lt 0.05) { '0%' } else { $(if ($r.month -gt 0) { '+' } else { '&minus;' }) + (Format-GuidePercent ([Math]::Abs([Math]::Round($r.month, 1)))) }
+    $mv = if ($null -eq $r.month) { '&ndash;' } else { Format-GuideChange $r.month 0.05 1 }
     $eu = if ($eur) { '<td class="n">' + (Format-GuideRate ($r.now / $eur.now)) + '</td>' } else { '' }
     $where = Get-GuideList @($m.cc | ForEach-Object { $info[[string]$_].name }) $W
-    "<tr><th scope=""row""><a href=""$BaseUrl/rates/$($_.ToLowerInvariant())/"">$(Esc $m.one)</a><small>$(Esc $where)</small></th><td class=""n"">$(Format-GuideRate $r.now)</td>$eu<td class=""n"">$mv</td></tr>" }) -join ''
-  $euHead = if ($eur) { '<th scope="col" class="n">&euro;1</th>' } else { '' }
+    "<tr><th scope=""row""><a href=""$base/rates/$($_.ToLowerInvariant())/"">$(Esc (Format-GuideCap $m.one))</a><small>$(Esc $where)</small></th><td class=""n"">$(Format-GuideRate $r.now)</td>$eu<td class=""n"">$mv</td></tr>" }) -join ''
+  $euHead = if ($eur) { '<th scope="col" class="n">' + (Join-GuideText $W.eur @{ n = 1 }) + '</th>' } else { '' }
   $day = Format-GuideDay $rates[$codes[0]].day $W
-  $body = "<p>$(Esc (Join-GuideText $W.rip @{ date = $day; n = $codes.Count }))</p><table><thead><tr><th scope=""col"">$(Esc $W.currency)</th><th scope=""col"" class=""n"">US`$1</th>$euHead<th scope=""col"" class=""n"">$(Esc $W.month)</th></tr></thead><tbody>$rows</tbody></table>" +
+  $body = "<p>$(Esc (Join-GuideText $W.rip @{ date = $day; n = $codes.Count }))</p><table><thead><tr><th scope=""col"">$(Esc $W.currency)</th><th scope=""col"" class=""n"">$(Join-GuideText $W.usd @{ n = 1 })</th>$euHead<th scope=""col"" class=""n"">$(Esc $W.month)</th></tr></thead><tbody>$rows</tbody></table>" +
     "<p class=""gd-note"">$(Esc $W.monthnote) $(Esc $W.ratenote) <a href=""https://www.exchangerate-api.com"" rel=""noopener"">ExchangeRate-API</a>, $(Esc $day).</p>"
   Write-GuidePage 'rates' ([string]$W.rit) (Join-GuideText $W.rid @{ date = $day; n = $codes.Count }) ([string]$W.rih) $body @()
   return ($codes.Count + 1)
@@ -350,7 +442,7 @@ function Get-GuideCrops($Fact, $W) {
     $s = @($p.Value.s | Where-Object { $_ }); $h = @($p.Value.h | Where-Object { $_ })
     if (-not ($s.Count + $h.Count)) { continue }
     $at = [array]::IndexOf($staples, $p.Name)
-    [pscustomobject]@{ key = $p.Name; name = $(if ($W.plants.($p.Name)) { [string]$W.plants.($p.Name) } elseif ($W.crops.($p.Name)) { [string]$W.crops.($p.Name) } else { $p.Name }); s = $s; h = $h; order = $(if ($at -ge 0) { $at } else { 100 + $i }) }
+    [pscustomobject]@{ key = $p.Name; name = $(if ($W.plants.($p.Name)) { [string]$W.plants.($p.Name) } else { Get-GuideWord $p.Name $W }); s = $s; h = $h; order = $(if ($at -ge 0) { $at } else { 100 + $i }) }
   }
   return @($all | Sort-Object order)
 }
@@ -361,30 +453,31 @@ function Get-GuideFoodRows($Food, $W, [ref]$Moved) {
     if ($ccy -eq 'SLL') { $ccy = 'SLE'; $price = $price / 1000; if ($null -ne $ago) { $ago = [double]$ago / 1000 } }
     $chg = if ($null -ne $ago -and [double]$ago -gt 0) { ($price / [double]$ago - 1) * 100 } else { $null }
     if ($null -ne $chg -and ($chg -gt 300 -or $chg -lt -75)) { $chg = $null }   # a slip in the record, not a price
-    $sub = @((Join-GuideText $W.per @{ unit = ([string]$_.unit).ToLowerInvariant() }), (Format-GuideMonth ([string]$_.date) $W)) | Where-Object { $_ }
+    $sub = @((Get-GuideUnit ([string]$_.unit) $W), (Format-GuideMonth ([string]$_.date) $W)) | Where-Object { $_ }
     if ($null -ne $chg) { $Moved.Value = $true }
-    $chgText = if ($null -eq $chg) { '&ndash;' } elseif ([Math]::Abs($chg) -lt 0.5) { '0%' } else { $(if ($chg -gt 0) { '+' } else { '&minus;' }) + [Math]::Round([Math]::Abs($chg)) + '%' }
+    $chgText = if ($null -eq $chg) { '&ndash;' } else { Format-GuideChange $chg 0.5 0 }
     $digits = if ($price -ge 100) { 0 } else { 2 }
-    $usd = if ($_.usd -and $ccy -ne 'SDG') { '<small>US$' + (Format-GuideNumber ([double]$_.usd) 2) + '</small>' } else { '' }
-    "<tr><th scope=""row"">$(Esc $_.commodity)<small>$(Esc ($sub -join ', '))</small></th><td class=""n"">$(Esc $ccy) $(Format-GuideNumber $price $digits)$usd</td><td class=""n y"">$chgText</td></tr>"
+    $usd = if ($_.usd -and $ccy -ne 'SDG') { '<small>' + (Join-GuideText $W.usd @{ n = (Format-GuideNumber ([double]$_.usd) 2) }) + '</small>' } else { '' }
+    "<tr><th scope=""row"">$(Esc (Get-GuideWord ([string]$_.commodity) $W))<small>$(Esc ($sub -join $W.comma))</small></th><td class=""n"">$(Format-GuidePrice $ccy (Format-GuideNumber $price $digits) $W)$usd</td><td class=""n y"">$chgText</td></tr>"
   }) -join ''
 }
 function Write-FarmPages($Facts, $W) {
   $month = (Get-Date).ToUniversalTime().Month
   $monthName = @($W.months)[$month - 1]
+  $base = Get-GuideBase
   $codes = @($info.Keys | Where-Object { $Facts[$_] -and ((Get-GuideCrops $Facts[$_] $W).Count -or ($Facts[$_].food -and @($Facts[$_].food.items).Count)) } | Sort-Object { $info[$_].name })
   foreach ($c in $codes) {
-    $f = $Facts[$c]; $name = $info[$c].name; $place = Get-GuidePlace $name
+    $f = $Facts[$c]
     $crops = @(Get-GuideCrops $f $W); $hasFood = [bool]($f.food -and @($f.food.items).Count)
-    $v = @{ place = $place; name = $name; month = $monthName }
+    $v = (Get-GuidePlaceWords $c $W) + @{ month = $monthName }
     $b = New-Object System.Text.StringBuilder
     if ($crops.Count) {
       $plant = @($crops | Where-Object { $_.s -contains $month } | ForEach-Object { $_.name })
       $reap = @($crops | Where-Object { $_.h -contains $month } | ForEach-Object { $_.name })
       if ($plant.Count -or $reap.Count) {
         [void]$b.Append("<h2>$(Esc (Join-GuideText $W.thismonth $v))</h2>")
-        if ($plant.Count) { [void]$b.Append("<p><b>$(Esc $W.plant):</b> $(Esc (Get-GuideCropList $plant $W)).</p>") }
-        if ($reap.Count) { [void]$b.Append("<p><b>$(Esc $W.harvest):</b> $(Esc (Get-GuideCropList $reap $W)).</p>") }
+        if ($plant.Count) { [void]$b.Append("<p><b>$(Esc $W.plant)$($W.colon)</b> $(Esc (Get-GuideCropList $plant $W)).</p>") }
+        if ($reap.Count) { [void]$b.Append("<p><b>$(Esc $W.harvest)$($W.colon)</b> $(Esc (Get-GuideCropList $reap $W)).</p>") }
       }
       $head = (1..12 | ForEach-Object { "<th scope=""col"" class=""m$(if ($_ -eq $month) { ' now' })""><abbr title=""$(Esc @($W.months)[$_ - 1])"" style=""text-decoration:none"">$(Esc @($W.initials)[$_ - 1])</abbr></th>" }) -join ''
       $rows = ($crops | ForEach-Object {
@@ -399,7 +492,8 @@ function Write-FarmPages($Facts, $W) {
     $two = New-Object System.Collections.Generic.List[string]
     if ($hasFood) {
       $market = ([string]$f.food.market) -replace '\bDaadab\b', 'Dadaab' -replace '^IFO\b', 'Ifo'
-      $camp = if ($f.food.camp) { "<p>$(Esc (Join-GuideText $W.camp @{ place = $place; market = $market }))</p>" } else { '' }
+      if ($W.sig.'national average') { $market = $market.Replace('(national average)', "($($W.sig.'national average'))") }
+      $camp = if ($f.food.camp) { "<p>$(Esc (Join-GuideText $W.camp ($v + @{ market = $market })))</p>" } else { '' }
       $moved = $false
       $foodRows = Get-GuideFoodRows $f.food $W ([ref]$moved)
       $yearHead = "<th scope=""col"" class=""n"">$(Esc $W.onyear)</th>"
@@ -408,10 +502,10 @@ function Write-FarmPages($Facts, $W) {
     }
     $sells = @($f.farm.items | Where-Object { $_ -and $_.usd -ge 1e5 })
     $land = New-Object System.Collections.Generic.List[string]
-    foreach ($k in 'agShare', 'agJobs', 'agLand') { $x = $f.wb.$k; if ($x -and $null -ne $x.v) { $land.Add((Join-GuideText $W.$k @{ pct = (Format-GuidePercent $x.v); y = $x.y; place = $place })) } }
+    foreach ($k in 'agShare', 'agJobs', 'agLand') { $x = $f.wb.$k; if ($x -and $null -ne $x.v) { $land.Add((Join-GuideText $W.$k ($v + @{ pct = (Format-GuidePercent $x.v); y = $x.y }))) } }
     if ($sells.Count -or $land.Count) {
       $s = '<section>'
-      if ($sells.Count) { $s += "<h2>$(Esc (Join-GuideText $W.sells $v))</h2><table><tbody>" + (($sells | ForEach-Object { "<tr><th scope=""row"">$(Esc $(if ($W.crops.($_.label)) { $W.crops.($_.label) } else { $_.label }))</th><td class=""n"">US`$$(Format-GuideBig $_.usd $W)</td></tr>" }) -join '') + "</tbody></table><p class=""gd-note"">$(Esc $W.sellsnote)</p>" }
+      if ($sells.Count) { $s += "<h2>$(Esc (Join-GuideText $W.sells $v))</h2><table><tbody>" + (($sells | ForEach-Object { "<tr><th scope=""row"">$(Esc (Get-GuideWord ([string]$_.label) $W))</th><td class=""n"">$(Format-GuideUsd $_.usd $W)</td></tr>" }) -join '') + "</tbody></table><p class=""gd-note"">$(Esc $W.sellsnote)</p>" }
       if ($land.Count) { $s += "<h2>$(Esc (Join-GuideText $W.farmin $v))</h2><p>$(Esc ($land -join ' '))</p>" }
       $two.Add($s + '</section>')
     }
@@ -419,17 +513,18 @@ function Write-FarmPages($Facts, $W) {
     $news = Get-GuideNews @($c) @('Agriculture', 'Climate') 5
     if ($news) { [void]$b.Append("<h2>$(Esc (Join-GuideText $W.farmnews $v))</h2>$news") }
     $src = @($(if ($crops.Count) { $W.srccal }), $(if ($hasFood) { $W.srcfood }), $(if ($sells.Count) { $W.srcsell }), $(if ($land.Count) { $W.srcwb })) | Where-Object { $_ }
-    [void]$b.Append("<ul class=""gd-links""><li><a href=""$BaseUrl/$c/"">$(Esc (Join-GuideText $W.newsfrom $v))</a></li><li><a href=""$BaseUrl/farming/"">$(Esc $W.fih)</a></li></ul><p class=""gd-note"">$(Esc ((Join-GuideText $W.sources @{ list = ($src -join '; ') })))</p>")
+    [void]$b.Append("<ul class=""gd-links""><li><a href=""$base/$c/"">$(Esc (Join-GuideText $W.newsfrom $v))</a></li><li><a href=""$base/farming/"">$(Esc $W.fih)</a></li></ul><p class=""gd-note"">$(Esc ((Join-GuideText $W.sources @{ list = ($src -join $W.semi) })))</p>")
     $top = Get-GuideList @($crops | Select-Object -First 3 | ForEach-Object { $_.name.ToLowerInvariant() }) $W
     $v.crops = $top
-    if ($crops.Count) { Write-GuidePage "farming/$c" (Join-GuideText $W.ft $v) (Join-GuideText $W.fd $v) (Join-GuideText $W.fh $v) $b.ToString() @(@{ name = [string]$W.fih; url = "$BaseUrl/farming/" }) }
-    else { Write-GuidePage "farming/$c" (Join-GuideText $W.pt $v) (Join-GuideText $W.pd $v) (Join-GuideText $W.ph $v) $b.ToString() @(@{ name = [string]$W.fih; url = "$BaseUrl/farming/" }) }
+    $v.croplist = @($crops | Select-Object -First 3 | ForEach-Object { $_.name.ToLowerInvariant() }) -join $W.comma
+    if ($crops.Count) { Write-GuidePage "farming/$c" (Join-GuideText $W.ft $v) (Join-GuideText $W.fd $v) (Join-GuideText $W.fh $v) $b.ToString() @(@{ name = [string]$W.fih; url = "$base/farming/" }) }
+    else { Write-GuidePage "farming/$c" (Join-GuideText $W.pt $v) (Join-GuideText $W.pd $v) (Join-GuideText $W.ph $v) $b.ToString() @(@{ name = [string]$W.fih; url = "$base/farming/" }) }
   }
   $rows = ($codes | ForEach-Object {
     $crops = @(Get-GuideCrops $Facts[$_] $W)
     if (-not $crops.Count) { return }
     $plant = @($crops | Where-Object { $_.s -contains $month } | ForEach-Object { $_.name }); $reap = @($crops | Where-Object { $_.h -contains $month } | ForEach-Object { $_.name })
-    "<tr><th scope=""row""><a href=""$BaseUrl/farming/$_/"">$(Esc $info[$_].name)</a></th><td>$(if ($plant.Count) { Esc (Get-GuideCropList $plant $W) } else { '&ndash;' })</td><td>$(if ($reap.Count) { Esc (Get-GuideCropList $reap $W) } else { '&ndash;' })</td></tr>" }) -join ''
+    "<tr><th scope=""row""><a href=""$base/farming/$_/"">$(Esc $info[$_].name)</a></th><td>$(if ($plant.Count) { Esc (Get-GuideCropList $plant $W) } else { '&ndash;' })</td><td>$(if ($reap.Count) { Esc (Get-GuideCropList $reap $W) } else { '&ndash;' })</td></tr>" }) -join ''
   $only = @($codes | Where-Object { -not @(Get-GuideCrops $Facts[$_] $W).Count })
   $body = "<p>$(Esc (Join-GuideText $W.fip @{ month = $monthName }))</p><table class=""gd-now""><thead><tr><th scope=""col"">$(Esc $W.country)</th><th scope=""col"">$(Esc $W.plant)</th><th scope=""col"">$(Esc $W.harvest)</th></tr></thead><tbody>$rows</tbody></table>"
   if ($only.Count) { $body += "<h2>$(Esc $W.foodonly)</h2><p>$(Esc $W.foodonlyt)</p>$(Get-GuideCountryLinks $only 'farming/')" }
