@@ -5763,6 +5763,12 @@ function renderAlmanacFromGis(countryId, info) {
   // Food prices: WFP's retail prices at its best-covered market, against a year earlier.
   const foodEl = document.getElementById('cv-food');
   if (foodEl) foodEl.innerHTML = foodPricesHtml(countryId);
+  // The same planting months and prices as a page that can be shared or found in a search
+  // (scripts/country-guides.ps1), for the countries that have one.
+  const seasons = countryFacts(countryId)?.cropCal || {};
+  const hasFarmPage = !!countryFacts(countryId)?.food?.items?.length ||
+    Object.keys(seasons).some(k => k[0] !== '_' && ((seasons[k].s || []).length || (seasons[k].h || []).length));
+  linkGuidePage('cv-farm-page', hasFarmPage ? 'farming/' + countryId : '');
 
   // Largest cities: the median of three sources' populations.
   const cities = largestCities(countryId);
@@ -5975,6 +5981,16 @@ function seasonGlanceItem(countryId) {
   if (harvest.length) return { key: 'This month', value: name(harvest), sub: 'Harvest or market season, ' + monthName };
   if (planting.length) return { key: 'This month', value: name(planting), sub: 'Planting season, ' + monthName };
   return { key: 'This month', value: 'Between seasons', sub: 'For ' + name(crops) + ', ' + monthName };
+}
+
+// A link from Signals to the page of its own a rate or a planting calendar has: in the
+// reader's language where the page exists in it (French, Portuguese, Swahili, Arabic).
+function linkGuidePage(id, path) {
+  const a = document.getElementById(id);
+  if (!a) return;
+  a.hidden = !path;
+  const own = LANG && ['fr', 'pt', 'sw', 'ar'].includes(LANG.code) ? '/' + LANG.code : '';
+  if (path) a.href = own + '/' + path + '/';
 }
 
 // WFP retail prices for the four foods it tracks most at one market. Where WFP has no
@@ -8073,6 +8089,7 @@ function renderDiasporaPanel(countryId, info) {
     '<div class="fx-trend" id="cv-dia-trend" hidden></div>' +
     '<div class="cv-dia-note">This is a reference rate, not a quote from a transfer provider. Compare licensed services before you send money. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">Rates by Exchange Rate API</a>.</div>';
   if (Number.isFinite(rate)) mountConverter(countryId);
+  linkGuidePage('cv-rate-page', ccy ? 'rates/' + ccy.toLowerCase() : '');
   // Remittances and connection, from the World Bank, where "Where Capital Goes" listed
   // four sector words.
   if (secEl) secEl.innerHTML = factGridHtml(countryId, 'diaspora');

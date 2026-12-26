@@ -44,10 +44,13 @@
   }
   // "50m" is fifty million and "1.5k" fifteen hundred, however it is written: 50 m, 50mn,
   // 2bn, KSh 3 million. The letter has to be a word of its own, so "5000 KES" stays five thousand.
-  function shorthand(text) {
+  // Portuguese "5 mil" is five thousand, and "5 mil milhoes" five thousand million.
+  function shorthand(text, lang) {
     var m = /^\D*(\d[\d.,\s]*)(k|m|mn|mil|mln|million|millions|b|bn|bln|billion|billions|thousand)(?:\s.*)?$/i.exec(String(text == null ? '' : text));
     if (!m) return '';
-    var n = parseFloat(plain(m[1])) * { k: 1e3, t: 1e3, m: 1e6, b: 1e9 }[m[2].charAt(0).toLowerCase()];
+    var size = { k: 1e3, t: 1e3, m: 1e6, b: 1e9 }[m[2].charAt(0).toLowerCase()];
+    if (lang === 'pt' && /^mil$/i.test(m[2])) size = /mil\s+mi/i.test(text) ? 1e9 : 1e3;
+    var n = parseFloat(plain(m[1])) * size;
     return n > 0 && n < 1e15 ? plain(String(+n.toFixed(6))) : '';
   }
   function commas(digits) {
@@ -62,6 +65,15 @@
     if (n < 1) return n.toLocaleString('en-US', { maximumSignificantDigits: 4, maximumFractionDigits: 12 });
     if (perUsd >= 20 && n >= 100 || Math.abs(n - Math.round(n)) < 0.005) return group(Math.round(n), 0, 0);
     return group(n, 2, 2);
+  }
+  // French and Portuguese readers write 1 234,5. Everything inside stays 1,234.5; opt.decimal
+  // changes only what is shown and what is read back from the boxes.
+  function show(text, dec) { return dec === ',' ? text.replace(/,/g, '\u00a0').replace('.', ',') : text; }
+  function typed(text, dec, pasted) {
+    if (dec !== ',') return text;
+    // "1,234.50" pasted from an English page: the later mark is the decimal one.
+    if (pasted && text.indexOf(',') >= 0 && text.lastIndexOf('.') > text.lastIndexOf(',')) return text.replace(/,/g, '');
+    return pasted && text.indexOf(',') >= 0 ? text.replace(/\./g, '').replace(',', '.') : text.replace(/,/g, '.');
   }
   function rate(n) { return n >= 1000 ? group(n, 0, 0) : n >= 1 ? group(n, 2, 2) : n.toLocaleString('en-US', { maximumSignificantDigits: 3, maximumFractionDigits: 12 }); }
   function convert(n, from, to, rates) { return n / rates[from] * rates[to]; }
@@ -89,7 +101,7 @@
     if (!document.getElementById('fxc-css')) {
       var st = document.createElement('style'); st.id = 'fxc-css'; st.textContent = CSS; document.head.appendChild(st);
     }
-    var t = opt.word || function (w) { return w; }, names = opt.names || {}, lang = opt.lang || 'en';
+    var t = opt.word || function (w) { return w; }, names = opt.names || {}, lang = opt.lang || 'en', dec = opt.decimal, gap = dec === ',' ? '\u00a0' : ',';
     var region = namer(lang, 'region'), money = namer(lang, 'currency');
     var local = CCY[opt.local] ? opt.local : 'ng';
     var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -145,9 +157,9 @@
     function draw() {
       var r = rates(), c = state.v.map(code), i = state.side, j = 1 - i, n = parseFloat(state.n);
       var out = isFinite(n) ? convert(n, c[i], c[j], r) : NaN;
-      var typed = commas(state.n);
-      if (amts[i].value !== typed) amts[i].value = typed;
-      amts[j].value = amount(out, r[c[j]]);
+      var mine = show(commas(state.n), dec);
+      if (amts[i].value !== mine) amts[i].value = mine;
+      amts[j].value = show(amount(out, r[c[j]]), dec);
       state.v.forEach(function (v, k) {
         sels[k].value = v;
         codes[k].textContent = c[k];
@@ -160,7 +172,7 @@
       });
       var both = i ? [out, n] : [n, out];
       box.querySelector('.fxc-say').textContent = isFinite(out) && Math.max(n, out) >= 1e6 ? big(both[0], c[0]) + ' = ' + big(both[1], c[1]) : '';
-      box.querySelector('.fxc-rate').innerHTML = '<span>1 ' + c[0] + ' = ' + rate(convert(1, c[0], c[1], r)) + ' ' + c[1] + '</span> \u00b7 <span>1 ' + c[1] + ' = ' + rate(convert(1, c[1], c[0], r)) + ' ' + c[0] + '</span>';
+      box.querySelector('.fxc-rate').innerHTML = '<span dir="ltr">1 ' + c[0] + ' = ' + show(rate(convert(1, c[0], c[1], r)), dec) + ' ' + c[1] + '</span> \u00b7 <span dir="ltr">1 ' + c[1] + ' = ' + show(rate(convert(1, c[1], c[0], r)), dec) + ' ' + c[0] + '</span>';
     }
     function save() {
       var token = function (v) { return v === local && opt.local ? 'local' : v; };
@@ -170,16 +182,17 @@
     amts.forEach(function (input, k) {
       input.addEventListener('input', function (event) {
         var raw = input.value, at = input.selectionStart == null ? raw.length : input.selectionStart;
+        raw = typed(raw, dec, event.inputType === 'insertFromPaste');
         // A comma that was just typed is a decimal point on many keyboards ("12,5").
         if ((event.data === ',' || event.data === '\u066b') && at > 0 && raw.indexOf('.') < 0) raw = raw.slice(0, at - 1) + '.' + raw.slice(at);
         var before = plain(raw.slice(0, at) + '').length;
         // "50." has its point kept by plain(); a leading zero it adds moves the caret by one.
-        var whole = shorthand(raw);
+        var whole = shorthand(raw, lang);
         state.side = k; state.n = whole || plain(raw);
         draw(); save();
         var text = input.value, pos = 0;
         if (whole) before = text.length;
-        while (before > 0 && pos < text.length) { if (text[pos] !== ',') before--; pos++; }
+        while (before > 0 && pos < text.length) { if (text[pos] !== gap) before--; pos++; }
         if (document.activeElement === input) try { input.setSelectionRange(pos, pos); } catch (e) { /* not a text caret */ }
       });
       // A tap on a box selects the old amount, so typing replaces it. The browser puts its
@@ -202,7 +215,7 @@
     });
     box.querySelector('.fxc-swap').addEventListener('click', function () {
       state.v.reverse();
-      if (state.side) { state.n = plain(amts[0].value); state.side = 0; }
+      if (state.side) { state.n = plain(typed(amts[0].value, dec)); state.side = 0; }
       draw(); save();
     });
     options(); draw();

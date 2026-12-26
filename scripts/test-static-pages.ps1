@@ -70,6 +70,42 @@ $gfacts = Read-GuideFacts $root
 $gold = (Get-Date).ToUniversalTime().Year - 3
 Check 'no figure more than three years old is shown as a fact about today' (-not @($gfacts.Values | ForEach-Object { $_.wb.Values } | Where-Object { $_.y -lt $gold }).Count) ''
 
+# The same pages in French, Portuguese, Swahili and Arabic (build-lang-pages.ps1).
+$gall = Read-GuideJson (Join-Path $root 'data/guides.json')
+# The figures at the top of a country file are English only, and so are their words.
+$gEnglishOnly = @('glance', 'glancesrc', 'geco', 'gpeople', 'gmoney', 'gsells', 'gports', 'gair', 'gnet', 'gfarm', 'gplant', 'gfood', 'gcities', 'pricesup', 'pricesdown', 'grew', 'shrank', 'online', 'ports')
+$gCodes = @($gm.PSObject.Properties | ForEach-Object { $_.Name })
+foreach ($l in 'fr', 'pt', 'sw', 'ar') {
+  $lw = $gall.$l
+  $gone = @($gall.en.PSObject.Properties | Where-Object { $gEnglishOnly -notcontains $_.Name -and -not $lw.PSObject.Properties[$_.Name] } | ForEach-Object { $_.Name })
+  Check "$l has every word its rate and farming pages need" ($gone.Count -eq 0) ($gone -join ', ')
+  $gone = @($gCodes | Where-Object { @($lw.money.$_).Count -lt 2 })
+  Check "$l names all $($gCodes.Count) currencies, one and many" ($gone.Count -eq 0) ($gone -join ', ')
+  # A place holder the sentence needs and the translation dropped would lose a figure.
+  $lost = @(foreach ($p in $gall.en.PSObject.Properties) {
+      if ($p.Value -isnot [string] -or $gEnglishOnly -contains $p.Name) { continue }
+      foreach ($h in [regex]::Matches($p.Value, '\{(n|rate|x|m|y|p|day|pct|usd|market)\}')) { if (-not ([string]$lw.($p.Name)).Contains($h.Value)) { "$($p.Name) $($h.Value)" } }
+    })
+  Check "$l keeps every figure of the English sentences" ($lost.Count -eq 0) ($lost -join ', ')
+  $sig = (Read-GuideJson (Join-Path $root "data/i18n/$l.json")).signals
+  $lw | Add-Member -NotePropertyName sig -NotePropertyValue $sig -Force
+}
+$nb = [string][char]0xA0
+Set-GuideEdition @{ lang = 'fr'; base = 'x'; rtl = $false } $gall.fr
+Check 'French numbers read 1 234,5' ((Format-GuideNumber 1234.5 1) -eq "1${nb}234,5" -and (Format-GuideRate 613.05) -eq '613,05') (Format-GuideNumber 1234.5 1)
+$gOne = Format-GuideBig 1.2e9 $gall.fr; $gTwo = Format-GuideBig 2e9 $gall.fr
+Check 'French has 1,2 milliard but 2 milliards' ($gOne -match 'milliard$' -and $gTwo -match 'milliards$') "$gOne / $gTwo"
+Set-GuideEdition @{ lang = 'sw'; base = 'x'; rtl = $false } $gall.sw
+Check 'Swahili numbers read 1,234.5' ((Format-GuideNumber 1234.5 1) -eq '1,234.5') (Format-GuideNumber 1234.5 1)
+Set-GuideEdition $null $gw
+Check 'English is untouched by the editions' ((Format-GuideNumber 1234.5 1) -eq '1,234.5' -and (Format-GuideBig 2e9 $gw) -eq '2 billion') "$(Format-GuideNumber 1234.5 1) $(Format-GuideBig 2e9 $gw)"
+# A food the World Food Programme adds shows its English name until it is translated.
+$foods = @($gfacts.Values | ForEach-Object { $_.food.items } | Where-Object { $_ } | ForEach-Object { [string]$_.commodity } | Sort-Object -Unique)
+foreach ($l in 'fr', 'pt', 'sw', 'ar') {
+  $new = @($foods | Where-Object { $_ -and (Get-GuideWord $_ $gall.$l) -ceq $_ })
+  if ($new.Count) { Write-Host "  ::warning::$l has no word for: $($new -join ', ')" }
+}
+
 Write-Host '[static-pages] pictures in a list'
 $seen = New-Object 'System.Collections.Generic.HashSet[string]'
 $fig = { param($src) "<figure class=""photo""><img src=""$src"" width=""960"" height=""540"" alt=""x"">" }

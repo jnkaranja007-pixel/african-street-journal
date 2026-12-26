@@ -45,11 +45,13 @@ $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'lang-menu.ps1')     # Get-LangEditionList, Get-LangMenu
 . (Join-Path $PSScriptRoot 'about-page.ps1')    # Read-AboutWords, Get-AboutBody
 . (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord
+. (Join-Path $PSScriptRoot 'country-guides.ps1') # Set-GuideEdition, Write-RatePages, Write-FarmPages
 $inv = [Globalization.CultureInfo]::InvariantCulture
 $utf8 = New-Object Text.UTF8Encoding($false)
 function Read-Json([string]$Path) { return ([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json) }
 function Esc([string]$s) { return [Net.WebUtility]::HtmlEncode($s) }
 function U([string]$s) { return [Uri]::EscapeDataString($s) }
+function JsonEsc([string]$s) { return $s.Replace('\', '\\').Replace('"', '\"').Replace("`r", ' ').Replace("`n", ' ').Replace('<', '\u003c') }
 function Write-Page([string]$Path, [string]$Html) {
   New-Item -ItemType Directory -Force -Path (Split-Path $Path -Parent) | Out-Null
   [IO.File]::WriteAllText($Path, $Html, $utf8)
@@ -137,7 +139,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=187" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=188" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -190,7 +192,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=188">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
@@ -201,13 +203,16 @@ $rtlCss
 # The menu's own "English" link went into the language button (7 Dec 2026), so a page
 # has one place to change language.
 $langEditions = Get-LangEditionList $root
+# The words of the exchange rate and farming pages, in the languages that have them.
+$guideWords = (Read-GuideJson (Join-Path $root 'data/guides.json')).$Lang
 function Get-Masthead([string]$crumbHtml, [string]$englishUrl, [string]$selfUrl) {
   $selfPath = ''
   if ($selfUrl.StartsWith("$BaseUrl/$seg/")) { $selfPath = $selfUrl.Substring("$BaseUrl/$seg/".Length).Trim('/') }
   $langBtn = Get-LangMenu -Editions $langEditions -Current $Lang -Path $selfPath -SelfUrl $selfUrl -EnglishUrl $englishUrl -BaseUrl $BaseUrl -Label ([string]$i18n.app.Language) -AllLabel ([string]$T.langAll) -RegionalLabel ([string]$T.langRegional) -CountryName { param($c) Get-CountryName $c }
   $read = if ($T.menuRead) { "<p class=""asj-menu-h"">$(Esc $T.menuRead)</p>" } else { '' }
   $paper = if ($T.menuPaper) { "<p class=""asj-menu-h"">$(Esc $T.menuPaper)</p>" } else { '' }
-  $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$paper<a href=""$BaseUrl/$seg/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a>"
+  $guideMenu = if ($guideWords) { "<a href=""$BaseUrl/$seg/rates/"">$(Esc $guideWords.menurates)</a><a href=""$BaseUrl/$seg/farming/"">$(Esc $guideWords.menufarming)</a>" } else { '' }
+  $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$guideMenu$paper<a href=""$BaseUrl/$seg/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a>"
   return "<header class=""masthead""><a class=""brand-lockup"" href=""$BaseUrl/$seg/""><em>The</em> African Street <b>Journal</b></a>$crumbHtml<details class=""asj-info asj-info--right""><summary>$(Esc $T.menu)</summary><div class=""asj-info-menu"">$menu</div></details>$langBtn</header>"
 }
 
@@ -738,6 +743,93 @@ foreach ($r in $onDisk) {
 }
 if ($picFixed) { Write-Host "[lang] $Lang : added the picture to $picFixed older pages" }
 
+# --- exchange rates and farming months, in the reader's language (26 Dec 2026) ------------
+# /<lang>/rates/<code>/ and /<lang>/farming/<cc>/, the twins of the English pages, from the
+# same files and the same functions (country-guides.ps1). The words are in data/guides.json;
+# crops, foods and units use the app's own translated labels. A fault here leaves the news
+# pages as they were.
+$urls = New-Object System.Collections.Generic.List[string]
+$guideCcy = @{}    # country code -> the currency whose page this edition has
+$guideFarm = @{}   # country codes with a farming page
+if ($guideWords) {
+  try {
+    $guideWords | Add-Member -NotePropertyName sig -NotePropertyValue $i18n.signals -Force
+    $info = @{}
+    foreach ($m in [regex]::Matches([IO.File]::ReadAllText((Join-Path $root 'app.js'), [Text.Encoding]::UTF8), "(?m)^\s{2}([a-z]{2}):\s*\{\s*name:.*?\bregion:\s*(?:'([^']*)'|""([^""]*)"")")) {
+      $info[$m.Groups[1].Value] = @{ name = (Get-CountryName $m.Groups[1].Value); region = $m.Groups[2].Value + $m.Groups[3].Value }
+    }
+    if ($info.Count -lt 50) { throw "only $($info.Count) countries read from app.js" }
+    $guideMoney = Read-GuideJson (Join-Path $root 'data/currencies.json')
+    foreach ($p in $guideMoney.PSObject.Properties) {
+      $own = @($guideWords.money.($p.Name))
+      if ($own.Count -lt 2) { throw "no $Lang name for $($p.Name)" }
+      $p.Value.one = [string]$own[0]; $p.Value.many = [string]$own[1]; $p.Value.short = ''
+    }
+    $storyPages = @($all | ForEach-Object { [pscustomobject]@{ code = $_.code; slug = $_.slug; brief = [pscustomobject]@{ topic = $_.topic; headline = $_.headline } } })
+    $isRtl = [string]$i18n.dir -eq 'rtl'
+    $labels = (@('Currency', 'Currency converter', 'Swap', 'African countries', 'Most used', 'Other countries') | ForEach-Object {
+      $lw = if ($i18n.app.$_) { [string]$i18n.app.$_ } else { [string]$i18n.signals.$_ }
+      if ($lw) { """$_"":""$(JsonEsc $lw)""" } }) -join ','
+    $conv = ',word:function(w){return{' + $labels + '}[w]||w}' + $(if ([string]$guideWords.decimal -eq ',') { ',decimal:","' })
+    $guidePage = {
+      param($Path, $Url, $Title, $Desc, $H1, $Body, $Head, $Scripts)
+      $enUrl = "$BaseUrl/$Path/"
+      $guideCss = if ($isRtl) { '<style>html[dir=rtl] .gd .gd-lead,html[dir=rtl] .gd a,html[dir=rtl] .gd table{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif}html[dir=rtl] .gd .gd-lead{line-height:1.5}html[dir=rtl] .gd th:not(.n):not(.m),html[dir=rtl] .gd td:not(.n):not(.m){padding-right:0;padding-left:12px}html[dir=rtl] .gd ul{padding-right:0}</style>' } else { '' }
+      return @"
+<!doctype html>
+<html lang="$Lang" dir="$($i18n.dir)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="max-image-preview:large">
+<title>$(Esc $Title)</title>
+<meta name="description" content="$(Esc $Desc)">
+<link rel="canonical" href="$Url">
+$headCommon
+$(Get-GuideStyle)$guideCss
+<meta property="og:site_name" content="The African Street Journal">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="$($i18n.ogLocale)">
+<meta property="og:title" content="$(Esc $H1)">
+<meta property="og:description" content="$(Esc $Desc)">
+<meta property="og:url" content="$Url">
+<meta property="og:image" content="$BaseUrl/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+$Head
+</head>
+<body>
+<div class="wrap page gd">
+  $(Get-Masthead '' $enUrl $Url)
+  <main id="main">
+  <h1>$(Esc $H1)</h1>
+$Body
+  </main>
+  $footer
+</div>
+$Scripts
+</body>
+</html>
+"@
+    }
+    Set-GuideEdition @{ lang = $Lang; base = "$BaseUrl/$seg"; rtl = $isRtl; page = $guidePage; converter = $conv } $guideWords
+    $guideFx = Read-GuideJson (Join-Path $root 'data/fx-history.json')
+    $guideFacts = Read-GuideFacts $root
+    $rateCount = Write-RatePages $guideFx $guideMoney $guideFacts $guideWords
+    foreach ($c in @(Write-FarmPages $guideFacts $guideWords)) { $guideFarm[[string]$c] = 1 }
+    foreach ($p in $guideMoney.PSObject.Properties) { if (Test-Path (Join-Path $langRoot "rates\$($p.Name.ToLowerInvariant())\index.html")) { foreach ($c in @($p.Value.cc)) { $guideCcy[[string]$c] = $p.Name } } }
+    Write-Host "[$Lang] $rateCount exchange rate pages, $($guideFarm.Count + 1) farming pages"
+  } catch { Write-Host "::warning::[$Lang] exchange rate and farming pages: $($_.Exception.Message)" }
+}
+# Two links under a country's name: what the dollar costs there, and when to plant.
+function Get-GuideLinks([string]$Code) {
+  $links = New-Object System.Collections.Generic.List[string]
+  $ccy = [string]$guideCcy[$Code]
+  if ($ccy) { $links.Add("<a href=""$BaseUrl/$seg/rates/$($ccy.ToLowerInvariant())/"">$(Esc (Join-GuideText $guideWords.rh @{ one = $guideMoney.$ccy.one }))</a>") }
+  if ($guideFarm[$Code]) { $links.Add("<a href=""$BaseUrl/$seg/farming/$Code/"">$(Esc (Join-GuideText $(if (@(Get-GuideCrops $guideFacts[$Code] $guideWords).Count) { $guideWords.fh } else { $guideWords.ph }) (Get-GuidePlaceWords $Code $guideWords)))</a>") }
+  if (-not $links.Count) { return '' }
+  return "<ul class=""guide-links""><li>$($links -join '</li><li>')</li></ul>"
+}
+
 # --- country pages -------------------------------------------------------------------
 function Get-ListPage([string]$title, [string]$dek, [string]$url, [string]$enUrl, [string]$crumb, [string]$bodyHtml) {
   return @"
@@ -791,6 +883,7 @@ foreach ($code in $codes) {
   $country = Get-CountryName $code
   $items = if ($byCountry.ContainsKey($code)) { @($byCountry[$code] | Select-Object -First 60) } else { @() }
   $body = if ($items.Count) { Get-StoryList $items } else { "<p>$(Esc $T.countryEmpty)</p>" }
+  $body = (Get-GuideLinks $code) + $body
   # Older stories, and those this edition gives no page of their own, are in English.
   if ($T.englishEdition) { $body += "<p class=""meta""><a href=""$BaseUrl/$code/"" hreflang=""en"" lang=""en"">$(Esc $T.englishEdition) $(if ($i18n.dir -eq 'rtl') { '&larr;' } else { '&rarr;' })</a></p>" }
   Write-Page (Join-Path (Join-Path $langRoot $code) 'index.html') (Get-ListPage (Fill $T.countryTitle $country) (Fill $T.countryDek $country) "$BaseUrl/$seg/$code/" "$BaseUrl/$code/" " <span aria-hidden=""true"">/</span> <a href=""$BaseUrl/$seg/$code/"">$(Esc $country)</a>" $body)
@@ -874,6 +967,7 @@ function Add-Url([string]$loc, [string]$en, [string]$mod) {
 Add-Url "$BaseUrl/$seg/" "$BaseUrl/" ''
 if ($aboutWords) { Add-Url "$BaseUrl/$seg/about/" "$BaseUrl/about/" '' }
 foreach ($code in $codes) { Add-Url "$BaseUrl/$seg/$code/" "$BaseUrl/$code/" '' }
+foreach ($u in $urls) { Add-Url $u $u.Replace("$BaseUrl/$seg/", "$BaseUrl/") '' }
 foreach ($r in $all) {
   $enKey = "$($r.code)/$($r.slug)"
   if ($enMoved.ContainsKey($enKey)) { $enKey = [string]$enMoved[$enKey] }
