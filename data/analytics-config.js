@@ -12,3 +12,45 @@ window.ASJ_ANALYTICS = {
   goatcounter: null,
   cloudflare: '3abb46c7260d4cb5914d98ebbebeb69c'
 };
+
+/* How many readers come back (asked for by the owner, 25 Dec 2026). Nobody signs in and
+   nothing that says who a reader is leaves the page. The browser keeps its own list of the
+   days it was here in the last 30, and once a day it opens one of three small pages out of
+   sight, so Cloudflare's "Top pages" shows how many readers that day were
+     /readers/new/        never here before
+     /readers/returning/  here on an earlier day
+     /readers/regular/    here on five or more earlier days in the last 30
+   Robots keep no list, so they land in "new"; the other two are people. The pages have the
+   site itself as their referrer, so they add page views but no visits.
+   Left out: Do Not Track, Global Privacy Control, ?notrack=1 (which also wipes the list). */
+(function () {
+  var KEY = 'asj-days', DAY = 864e5;
+  function count() {
+    try {
+      if (localStorage.getItem('asj-notrack') === '1') { localStorage.removeItem(KEY); return; }
+      if (navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+      if (navigator.onLine === false) return;
+      var now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
+      var all = (localStorage.getItem(KEY) || '').split(',').filter(function (d) { return /^\d{4}-\d\d-\d\d$/.test(d); });
+      if (all.indexOf(today) !== -1) return;
+      var month = all.filter(function (d) { return now - Date.parse(d) <= 30 * DAY; });
+      var kind = month.length >= 5 ? 'regular' : all.length ? 'returning' : 'new';
+      // The last day here is kept however old it is, so a reader back after two months is not "new".
+      localStorage.setItem(KEY, (month.length ? month : all.slice(-1)).concat(today).join(','));
+      // A browser that cannot keep the list (a private window) is not counted at all.
+      if ((localStorage.getItem(KEY) || '').indexOf(today) === -1) return;
+      var f = document.createElement('iframe');
+      f.src = '/readers/' + kind + '/';
+      f.title = 'Reader count';
+      f.tabIndex = -1;
+      f.setAttribute('aria-hidden', 'true');
+      f.style.display = 'none';
+      document.body.appendChild(f);
+      setTimeout(function () { f.remove(); }, 20000);
+    } catch (e) { /* storage switched off: not counted */ }
+  }
+  if (window.top !== window.self) return;
+  // Well after the page is up, so it never competes with the news.
+  var later = function () { setTimeout(count, 3000); };
+  if (document.readyState === 'complete') later(); else addEventListener('load', later);
+})();

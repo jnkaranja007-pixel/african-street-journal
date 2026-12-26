@@ -1,0 +1,69 @@
+name: Rebuild pages
+
+# The pages search engines read (countries, stories, exchange rates, farming, about) are made
+# by the nightly desk run. A change to how they are made used to wait for the next night. This
+# makes them again within minutes of that change reaching main, from the stories already
+# published: no model is called and nothing is paid for. Run it by hand from Actions as well.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build-static-pages.ps1'
+      - 'scripts/country-guides.ps1'
+      - 'scripts/about-page.ps1'
+      - 'scripts/lang-menu.ps1'
+      - 'scripts/week-ahead.ps1'
+      - 'data/guides.json'
+      - 'data/currencies.json'
+      - '.github/workflows/rebuild-pages.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asj-rebuild-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Make the pages and check them
+        shell: pwsh
+        run: |
+          ./scripts/build-static-pages.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-static-pages.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      # If anything else published meanwhile, its commit goes first and this one is put on top.
+      # When the two do not fit together the pages are left alone: tonight's run makes them.
+      - name: Publish them
+        shell: pwsh
+        run: |
+          git config user.name 'asj-news-bot'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          . ./scripts/edition-files.ps1; Add-EditionFiles
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'The pages are already up to date.'; exit 0 }
+          git diff --cached --shortstat
+          git commit -q -m 'Pages made again after a change to how they are built'
+          for ($i = 1; $i -le 4; $i++) {
+            git push origin HEAD:main
+            if ($LASTEXITCODE -eq 0) { exit 0 }
+            Start-Sleep -Seconds (5 * $i)
+            git pull --rebase origin main
+            if ($LASTEXITCODE) {
+              git rebase --abort
+              Write-Host '::warning::Another job published the same pages first. They are made again tonight.'
+              exit 0
+            }
+          }
+          Write-Host '::error::The pages could not be saved.'
+          exit 1

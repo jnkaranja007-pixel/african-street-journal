@@ -3377,8 +3377,8 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   // A fresh open moves focus to Back. Paging leaves it on the control that paged, so Next
   // can be pressed again; Back sits in the sticky header, and focusing a sticky element
   // scrolls the view to the top - which is what threw readers out of the Atlas.
-  if (!wasOpen) backBtn.focus();
-  else if (!countryView.contains(document.activeElement)) backBtn.focus({ preventScroll: true });
+  if (!wasOpen) focusQuietly(backBtn);
+  else if (!countryView.contains(document.activeElement)) focusQuietly(backBtn, { preventScroll: true });
 }
 
 // Header meta line: growth (with vintage), live USD reference rate, and market code.
@@ -3691,6 +3691,30 @@ dots.forEach(dot => dot.addEventListener('click', () => {
   syncRoute();
   if (y) glide.jump(y); else showPanelStart();
 }));
+
+/* Opening a page puts the keyboard on Back, and a browser draws its thick ring there when
+   the page itself did it (a shared link, a reload). The ring is for people using the keyboard,
+   so until a key has been pressed it is left off; the first key brings it back. */
+let keysInUse = false;
+addEventListener('keydown', () => {
+  keysInUse = true;
+  document.querySelector('.focus-quiet')?.classList.remove('focus-quiet');
+}, { capture: true, passive: true });
+addEventListener('pointerdown', () => { keysInUse = false; }, { capture: true, passive: true });
+function focusQuietly(el, options) {
+  if (!el) return;
+  if (!keysInUse) {
+    el.classList.add('focus-quiet');
+    // Leaving for another window or app blurs it too, but it is still the page's place: stay quiet.
+    const off = () => {
+      if (document.activeElement === el) return;
+      el.classList.remove('focus-quiet');
+      el.removeEventListener('blur', off);
+    };
+    el.addEventListener('blur', off);
+  }
+  el.focus(options);
+}
 
 /* Moving like a good app (24 Dec 2026, after the owner's recording of X).
    - The bars step aside while reading down and come back on the way up: on phones, and
@@ -5066,7 +5090,7 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   const scroll = storyReader.querySelector('.story-reader-scroll');
   if (scroll) scroll.scrollTop = 0;
   readerSwipe?.settle();
-  document.getElementById('story-reader-back').focus();
+  focusQuietly(document.getElementById('story-reader-back'));
   renderYourDesk();
 }
 
@@ -5085,7 +5109,7 @@ function closeStoryReader() {
   updateOverlayAccessibility();
   if (storyReaderLastFocus?.isConnected && storyReaderLastFocus.focus) storyReaderLastFocus.focus();
   else if (wireOpen) document.getElementById('wire-close')?.focus();
-  else if (countryOpen) backBtn.focus();
+  else if (countryOpen) focusQuietly(backBtn);
   const currentUrl = new URL(window.location.href);
   if (currentUrl.searchParams.has('story')) {
     currentUrl.searchParams.delete('story');

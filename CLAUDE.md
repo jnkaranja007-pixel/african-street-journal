@@ -34,7 +34,26 @@ section at a time, with tabs and arrows, on every width. The Atlas and its legen
 window. The top band goes away while a page scrolls down and comes back on the way up. Keep
 headings modest and headers short, and never make text bigger unasked.
 
+## Working with the owner
+
+- **Plain and short.** They read on a phone. One finished picture and a short answer, not a list
+  of fixes to review. Say plainly what was not checked.
+- **All 55 countries, every language.** They use Kenya as the example because they are from
+  there. Never check only Kenya.
+- **Free, without lower quality.** No paid photos. Say what anything costs before using it.
+- **A picture on every story, today's and every future one.** Never an unnamed person beside a
+  story. After a change to the photo search, look at the pictures by eye.
+- **Things readers can use** come before tidying. This is meant to be the main news source for
+  1.5 billion people; never call it a small site.
+- They dislike rows that fold open and closed, white bands, empty space, text made bigger, and
+  the same picture twice. They like swiping to the next story and how smooth the X app feels.
+- **The front page is locked** (above). Anything else may be improved.
+- Opening accounts, spending money, keys and passwords are the owner's to do.
+- This is a personal project and a public repository. Commit with the owner's personal GitHub
+  account or a noreply address, never with an address or login from anywhere else, and put
+  nothing private in it.
+
 ## Also read
 
+- `HANDOFF.md`: start with "Start here": what is live, how to ship, what is next.
 - `DESIGN.md`: how the site looks and why.
-- `HANDOFF.md`: how it runs and what has been done.

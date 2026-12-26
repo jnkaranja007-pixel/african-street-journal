@@ -1,26 +1,87 @@
-# Handoff: The African Street Journal (after the 28 Oct 2026 desktop session)
+# Handoff: The African Street Journal
 
 Site: africanstreetjournal.com. Repo: `jnkaranja007-pixel/african-street-journal`.
 GitHub Pages serves `main`, so **whatever is on `main` is live**.
 
-## Where things stand
+## Start here (26 December 2026)
 
-- After the 28 Oct desktop session: the count-crash fix, the casing fix and the audit batch below
-  were committed together; check `git log origin/main` to see whether they were pushed. To start:
-  `git checkout main && git pull`.
-- CI (`check.yml`) for `307f52da` was queued when this was written. Check it first:
-  `gh run list -L 4`.
-- 5 Nov 2026: the owner said to push finished, tested work without asking. Rebase onto
-  `origin/main` first (the desk and other sessions push too), never force-push, and watch
-  Checks afterwards.
-- Owner's goal: **98-100% confidence that what a reader sees for any country is correct.**
-  The method: check every figure against a second, independent source, then fix it, hide it,
-  or label it plainly. The "Confidence work" section below shows what is done and what is left.
+A new session on any computer needs only this repo: `git clone`, then read `CLAUDE.md` (the
+owner's rules), this section, and `DESIGN.md` before changing how anything looks. The clone is
+large; `git clone --filter=blob:none` is much quicker.
+
+**Live:** version 187 (`sw.js`, `const V`). `git log origin/main` and the Actions page show
+anything newer.
+
+**What runs by itself (UTC)**
+
+| When | Job |
+|---|---|
+| 01:40, again 02:40 | Update ASJ Desk writes the edition, started on the minute by the Cloudflare worker in `tools/asj-cron`; the second run, and GitHub's own late ones, stop if it is out |
+| after the desk | Language editions, then Voice front-page stories |
+| set for 06:43 and 23:17 | Refresh market data |
+| set for 09:20 | Photo library: checks every story has its picture, adds new library photos |
+| set for 09:30 | Data health; it opens an issue when a source goes stale |
+| on a push to `main` | Checks; and Rebuild pages, when a file that builds pages changed |
+
+GitHub often starts its own timed jobs three to seven hours late. That is normal.
+
+A second session, in the cloud, checks each night's run and writes `reports/<date>.md` on the
+branch `claude/night-shift`. Read the newest report first: it says what needs the owner.
+
+**How to ship a change**
+
+1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
+2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
+   (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
+   `share.js`). `grep -rn "v=187"` finds them.
+3. Run the tests under "How to verify", and `scripts/test-front-lock.ps1`.
+4. Open a pull request. Merge when every check is green (about ten minutes).
+5. Rebuild pages runs by itself. If English page text changed, run Language editions by hand
+   (Actions, Run workflow).
+6. Look at the live site yourself, at 1280 by 550 and at phone size. Add `?notrack=1` so your
+   visits are not counted.
+
+**Next, in the order that helps readers most**
+
+1. Rate and farming pages in French, Portuguese, Arabic and Swahili. The words per language
+   belong in `data/guides.json`; `scripts/build-lang-pages.ps1` builds the language pages.
+2. Links to those pages from the app's Signals sections (today: the footer, `/markets/` and the
+   country pages).
+3. A shared Atlas link on a low laptop window keeps the country's name in view, so the foot of
+   the map and its legend start below the window. The Atlas tab brings the whole map up
+   (`showPanelStart` in `app.js`). Better: a smaller map that fits under the name.
+4. News alerts. Telegram, browser notifications or email: each needs an account or a service
+   only the owner can open. Text messages cost money for every reader.
+5. Common names for ports in the app's Atlas, as the country pages have (`ports` in
+   `data/guides.json`). The translations are keyed by today's names, so change both together.
+6. `data/country-rail.json` is 46 days old (limit 45). On 10 December the monthly job "Update
+   food and rail" refreshed food prices, but its railway step (OpenStreetMap) failed. Run it by
+   hand; if it fails again, read the log.
+
+**Unmerged work:** `fix/full-test-dec25`, by another session: share prices from the exchanges
+themselves, fact-check fixes for the question desk, phone bars and long names. No pull request
+yet. It conflicts with v186 in `app.js` and `styles.css`; its other files should merge cleanly.
+Test it again after merging. `test/market-sources` is a trial, not for merging.
+
+**Waiting for the owner**
+
+- The OpenRouter key's monthly cap (issue #15). When it runs out the desk moves to Google's free
+  tier, which has not yet written a whole edition: read that edition by eye.
+- Which alert service to open, if any.
+- Whether `scripts/build-briefs.ps1`, the old writer nothing runs any more, can be deleted.
+
+**Not yet checked:** Listen with real phone voices; Google's free tier writing a full edition.
+
+**Readers who come back:** Cloudflare Web Analytics, Top pages: `/readers/new/`,
+`/readers/returning/` and `/readers/regular/` (five or more days in the last 30). Each browser
+counts once a day; no cookie, no account, nothing that names a person. Robots land in "new".
+Opening the site once with `?notrack=1` takes that browser out of the count.
 
 ## What shipped (newest first)
 
 | Commit | What |
 |---|---|
+| (25 Dec 2026, v187) | **Pages for what people search for, a count of readers who come back, and pages that rebuild themselves.** Google could read the stories but none of the money, farming or city facts: they are drawn by script behind a `#`. (1) `scripts/country-guides.ps1`, called by `build-static-pages.ps1`, now writes them as real pages every night: `/rates/<currency>/` for all 42 African currencies (converter, six weeks of history as a chart and as figures, common amounts both ways, neighbours' money), `/farming/<cc>/` for the 49 countries with an FAO calendar or WFP food prices, an index for each, and "At a glance" on all 55 country pages. Its words are in `data/guides.json`, currencies in `data/currencies.json`. Figures more than three years old are left out; city names carry no populations because the sources disagree by millions; ports get the names people use (`ports` in guides.json); food prices in Sudan show no dollar value because the official rate is far from the street's. Country pages are titled "Kenya news today". (2) **New and returning readers** (`data/analytics-config.js`, `/readers/`): the browser keeps its own list of days and never sends it; once a day it opens one of three tiny pages out of sight, so Cloudflare Web Analytics, Top pages, shows `/readers/new/`, `/readers/returning/` and `/readers/regular/` (five or more earlier days in 30). Robots land in new. They add page views, not visits. Do Not Track, Global Privacy Control and `?notrack=1` leave a reader out. The privacy page says so and has the switch. (3) **Rebuild pages** (`.github/workflows/rebuild-pages.yml`): a change to how pages are made used to wait for the night run; now it is live minutes after the merge. No model is called. (4) Opening a shared link no longer draws the browser's thick ring round Back, and the bars step aside there too (`focusQuietly` in app.js); pressing any key brings the ring back. |
 | (25 Dec 2026, v186) | **Every screen in all eight languages, and five things for readers: Save, Listen, bigger text, Find a country, a map game.** (1) **Save** (`reader-tools.js`, loaded by the app and by `share.js` on every story page): the words go in localStorage, the photo in the cache `asj-saved-photos`, which `sw.js` keeps across versions. "Saved stories" in the Menu (`#saved`) opens without internet. (2) **Text size**, beside Save: three steps, the reader's choice only, normal by default. (3) **Listen to a list** (`app.js` `mountHearList`): a country's stories, or the first ten of Today's stories, read by the phone's own voice, with a bar holding pause, next and stop. (4) **/guess/**, one outline a day out of 55, five guesses; `guess/words.js` is made from `data/i18n`. (5) **Languages.** Signals, Atlas, the converter, notices and past stories no longer fall back to English: `data/i18n/<lang>.json` has `signals`, `places` and `money`, built into `data/lang-<lang>-words.js`; map names in Arabic (all 55) and Amharic (its seven countries); past stories and search in the reader's language (`data/earlier/<lang>/`). Arabic is lined up from the right throughout. `test-lang-words.ps1` fails when one language lacks a word another has. (6) **About** (`about-page.ps1`, `data/about.json`): the mission first, in nine languages, at `/about/` and `/<lang>/about/`. (7) **Menus.** Only one is ever open: the language button used to swallow the tap that would have closed Menu. Escape closes the thing on top and nothing behind it. (8) **Find a country** (`countryFinder` in `app.js`) had been in the code with no button since an old redesign. It opens from the count on a country page (15/55), the Menu and `/#find`; it knows names, capitals and other spellings in all nine languages. (9) **Version bump list** now includes `guess/index.html` and `share.js` (it loads `reader-tools.js` and `story-kit.js` by version). (10) **A lost file no longer leaves half a page.** The map, stories, styles, app or language file lost twice in a second is asked for until it answers, then the page opens again once (end of `index.html`). (11) **Computers.** The owner reads at 100% zoom in a window of about 1280 by 550, where the site "feels super large". The front page is one screen with nothing to scroll to; Signals has the phone's tabs, plus arrows, on every width; Atlas shows the whole map and its legend; the Wire's two rows of controls are one; headings and headers are lower on every page. `tools/stress/site-check.mjs` and `signals-fold.mjs` measure it. (12) **The top band** goes away while a page scrolls down and comes back on the way up, on every scrolling page and width (`barsStepAside` in `app.js`; `bar-away` in `info-panel.js` for the static pages). (13) **Pages no longer jump while they load**: the converter, the movers, and the Listen and Save row have their place kept; `/markets/` went from a shift of 0.75 to 0.001. |
 | (24 Dec 2026, v185) | **A picture on every story, every night; the Atlas on one phone screen.** (1) 87 to 127 stories a night had no photo: the search gave up when its one candidate was turned down. `find-story-photos.ps1` now has the paper's own library to go to, `data/photo-library/<cc>.json`: 3,861 photos picked by eye, about 70 a country, before anything found by a machine (order and reasons in DESIGN.md). New photos are added daily (`build-photo-library.ps1`, `photo-library.yml`, daily at 09:20 UTC, five shares side by side; it uses only Google's free Gemma, so it takes nothing from the translations). It saves after each country, so its time limit loses nothing. "PerDay" in Google's refusals was not recognised; it is now. (2) The Atlas fits one phone screen in all 55 countries; its legend, layers and "Main road" are in all eight languages; labels keep off the lakes' and mountains' dots. A second free model now looks for strangers' faces alone; 22 live photos had one. "The" kept Seychelles at 2 photos; now 59. (2b) Found by testing the whole site: search takes "inflasion" and "mpesa"; 19 broken map names ("Yaound?") read right; Topics and the lists in all eight languages have pictures; one headline font on every page; no "-0.0%". (3) Share prices were 14 days old and hidden: the task "ASJ markets refresh" on the owner's PC last ran on 11 Dec. Refreshed by hand from a desktop; see "Listings without the PC". Slow services: nobody waits for a model past 28 minutes, and a second, short step in `update-news.yml` fills from the library whatever the first left (41 missing pictures: all filled in 1.2 minutes). The job may take 150 minutes. Photos added after the night's run reach the story pages through `photo-library.yml`, which builds them again when `count-late-photos.ps1` finds a page without its picture. (4) Weak connections: every script, style file and picture is asked for again when it does not come (`FILE_AGAIN` and `PICTURE_AGAIN` in `story-shape.ps1`, the head of `index.html`, `pictureAgain` in `app.js`); before, one lost file left an empty page. `sw.js`: when the site answers "busy" the reader gets their saved copy, and offline a page they never opened leads to that country in the app. A shared link in another language, and phones that report 3G, now get the picture (small files on 3G; none on Save-Data or 2G). Photos over 480 KB are left out. |
 | (24 Dec 2026, v184) | **Search finds older stories; addresses, old links and 50m do what a reader means.** (1) The search box only read today's edition: "ruto" found nothing with 20 stories on him on the site. `build-static-pages.ps1` now writes `data/search/<monday>.json`, one small file a week for every kept story, and `weeks.json`; `app.js` loads the last four weeks when a reader stops typing (data saver: on a tap) and lists them under today's results. (2) Words match from their start, every word has to be in the story, countries answer to DRC, Ivory Coast and Cote d'Ivoire with or without marks (`searchStories`). (3) `#/xx` left the last country on screen and `#/constructor` opened a broken one: both are the front page now, and `#/kenya` works. (4) A shared link to a story that has left the edition goes to its own page, or says it has gone. (5) `50m`, `1.5k`, `2bn` in the converter. (6) A country whose data file has not arrived says "Not loaded yet", not 0 seaports. (7) Search in the menu; the Wire's filters in all eight languages. (8) `gemini-2.5-flash-lite` left the free translators: Google answers 404. The self-test covers 2, 3 and 5; `test-static-pages.ps1` checks every row of 1 has a page. |
@@ -68,25 +129,11 @@ GitHub Pages serves `main`, so **whatever is on `main` is live**.
 Asset version is now **81** (`?v=` in `index.html`, `window.ASJ_ASSET_VERSION`, `const V` in
 `sw.js`). `static-pages.css?v=69` is set inside `scripts/build-static-pages.ps1`.
 
-## Do first (in order)
-
-1. **CI for the latest push** (`gh run list -L 4`). The self-test's cold-load race is fixed (it
-   waits for the prose before checking it).
-2. **The first desk run on the new writer** has not happened yet (no `update-news.yml` run since
-   22 Oct 08:54 UTC; GitHub's schedule is running hours late).
-   `gh run list --workflow update-news.yml -L 3`, then `gh run view <id> --log | Select-String '\[write\]'`.
-   Look for `[write] style: N rewrite(s), N fixed, N kept with notes; N off-country story(ies)
-   dropped; N speculative lens score(s) capped` (also in `data/desk-run-metrics.json`).
-   Re-measure against the 22 Oct baseline: stock phrases 68 of 231 stories; investors lens >= 41:
-   157/231 (expect <= 25%); diaspora >= 41: 55 (expect ~5-10%); off-country ~7 (Namibia: Lisbon,
-   Yemen; Burundi: Paris v Barcelona; Sao Tome: Lisbon). If it looks wrong: `git revert 836eae90`.
-3. **Listings task first run**: 23 Oct 18:30 local. Check `%LOCALAPPDATA%\ASJ\markets-refresh.log`
-   and for a commit "chore(markets): refresh exchange listings from desktop". The task has never
-   run yet (`Get-ScheduledTaskInfo -TaskName 'ASJ markets refresh'`).
-4. **Static pages after the desk run**: the About page has the new copy, `/countries/` is titled
-   "Text-only edition", `feed.xml` starts with `<?xml-stylesheet ... /feed.xsl?>`.
-
 ## Confidence work (owner's 98% target): done, and what is left
+
+- Owner's goal: **98-100% confidence that what a reader sees for any country is correct.**
+  The method: check every figure against a second, independent source, then fix it, hide it,
+  or label it plainly.
 
 ### Current honest confidence, by area
 
@@ -297,7 +344,6 @@ banned phrases live in `Get-StockPhraseRules` and are injected into the prompt.
 - `#cv-panel-signals` has blanket `!important` rules matching class fragments (`-cell`, `-card`,
   `-note`, `-chart`...), so new Signals classes can be silently styled away.
 - Bump the asset version (three places) when shipping front-end changes.
-- Commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 
 ## How to verify
 

@@ -286,6 +286,13 @@ html[dir=rtl] .masthead .asj-info--right{margin-left:0;margin-right:auto;padding
    Listen, Save and text size row, and these phone sizes, which story-kit.js used to add late. */
 @media (max-width:560px){.story-head h1{margin-top:8px!important}.story-head .dek{margin-bottom:10px!important}.story-head .byline{margin-bottom:0!important}body .story-head{padding-bottom:14px!important;margin-bottom:16px!important}}
 @media (scripting:enabled){article.story .story-head:not(:has(.asj-toolrow))::after{content:"";display:block;height:58px}}
+/* A country at a glance (25 Dec 2026, country-guides.ps1): money, cities, economy, farming, ports. */
+.cc-file{margin:34px 0 0}.cc-file .section-label{margin:0 0 6px}
+.cc-file dl{display:grid;grid-template-columns:1fr;gap:0 40px;margin:0}
+.cc-file dl>div{display:grid;grid-template-columns:118px 1fr;gap:0 12px;padding:11px 0;border-bottom:1px solid var(--c-2a2a2a);font:400 16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+.cc-file dt{color:var(--c-a8a39d)}.cc-file dd{margin:0;color:var(--c-e8e6e3);font-variant-numeric:tabular-nums}
+.cc-file dd a{display:inline-block;margin:-11px 0;padding:11px 0;text-decoration:none}.cc-file dd a:hover{text-decoration:underline}
+.cc-file .cc-file-src{margin:8px 0 0;font:400 14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
 /* laptop-v1 (25 Dec 2026, the owner's call): on a computer the name of the page is no bigger than it needs to be, so the page itself starts high in a laptop's window; lists of short lines run in two columns. */
 @media (min-width:641px){
 .wrap{padding-top:2px}

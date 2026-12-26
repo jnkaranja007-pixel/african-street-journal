@@ -178,6 +178,20 @@ the map, the country's outline as the picture. Each guess is a bar that fills as
 closer. It ends on the country's own headlines, which is the point of it. On a phone the
 names open above the box, because the keyboard covers what is below.
 
+## Rate, farming and country-file pages (25 Dec 2026)
+
+Pages for people who arrive from a search with one question. Rules:
+
+- **The answer comes first**, in the largest type after the title: "1 US dollar = 129.96
+  Kenyan shillings", "In December: harvest maize". Tables, history and news come after it.
+- **Every figure says when it is from.** Nothing more than three years old is shown as a fact
+  about today; leave the line out instead.
+- **Say what is missing.** "We have no FAO planting calendar for Nigeria", never an empty table.
+- **One line on a chart, one colour,** its lowest and highest value at the side, its first and
+  last day under it, and the same record as figures below for people who cannot use a chart.
+  A currency that is fixed to the dollar gets a sentence, not a flat line.
+- Every page works for all 55 countries or says why it does not.
+
 ## Share cards
 
 A story shared to WhatsApp, X or Telegram shows its own card (`scripts/share-image.ps1`):

@@ -58,6 +58,7 @@ function Get-LangAlternates([string]$Canonical) {
 . (Join-Path $PSScriptRoot 'news-ranking.ps1')  # Get-NewsDeskTerms, Get-StoryPlaceIssue
 . (Join-Path $PSScriptRoot 'story-threads.ps1') # New-StoryThreadIndex, Get-StoryThread
 . (Join-Path $PSScriptRoot 'week-ahead.ps1')    # Get-WeekAhead
+. (Join-Path $PSScriptRoot 'country-guides.ps1') # Write-RatePages, Write-FarmPages, Get-CountryGlance
 $placeRegistry = [IO.File]::ReadAllText((Join-Path $root 'data\sources.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
 $BaseUrl = $BaseUrl.TrimEnd('/')
 
@@ -408,6 +409,13 @@ html[dir=rtl] .masthead .asj-info--right{margin-left:0;margin-right:auto;padding
    Listen, Save and text size row, and these phone sizes, which story-kit.js used to add late. */
 @media (max-width:560px){.story-head h1{margin-top:8px!important}.story-head .dek{margin-bottom:10px!important}.story-head .byline{margin-bottom:0!important}body .story-head{padding-bottom:14px!important;margin-bottom:16px!important}}
 @media (scripting:enabled){article.story .story-head:not(:has(.asj-toolrow))::after{content:"";display:block;height:58px}}
+/* A country at a glance (25 Dec 2026, country-guides.ps1): money, cities, economy, farming, ports. */
+.cc-file{margin:34px 0 0}.cc-file .section-label{margin:0 0 6px}
+.cc-file dl{display:grid;grid-template-columns:1fr;gap:0 40px;margin:0}
+.cc-file dl>div{display:grid;grid-template-columns:118px 1fr;gap:0 12px;padding:11px 0;border-bottom:1px solid var(--c-2a2a2a);font:400 16px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif}
+.cc-file dt{color:var(--c-a8a39d)}.cc-file dd{margin:0;color:var(--c-e8e6e3);font-variant-numeric:tabular-nums}
+.cc-file dd a{display:inline-block;margin:-11px 0;padding:11px 0;text-decoration:none}.cc-file dd a:hover{text-decoration:underline}
+.cc-file .cc-file-src{margin:8px 0 0;font:400 14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
 /* laptop-v1 (25 Dec 2026, the owner's call): on a computer the name of the page is no bigger than it needs to be, so the page itself starts high in a laptop's window; lists of short lines run in two columns. */
 @media (min-width:641px){
 .wrap{padding-top:2px}
@@ -421,7 +429,7 @@ h1{font-size:clamp(30px,3.1vw,40px);line-height:1.08;margin:20px 0 8px}
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=186" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=187" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -480,7 +488,7 @@ $footerHtml = '<footer class="site-foot">' +
   '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
   $(if ($footButtons.Count) { '<div class="foot-follow"><span>Follow the paper</span>' + ($footButtons -join '') + '</div>' } else { '' }) +
   '<nav class="foot-regions" aria-label="Countries by region"><h2>All 55 countries</h2>' + ($footRegions -join '') + '</nav>' +
-  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
+  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/rates/"">Exchange rates</a><a href=""$BaseUrl/farming/"">What to plant</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
   $siteScript + '</footer>'
 
 # The top bar (24 Dec 2026): the sections by name on computers, one Menu button on phones
@@ -776,6 +784,21 @@ function Get-RowPhotoHtml($Brief, [string]$Url, [bool]$Lead) {
   # The story's own page has the caption, the photographer and the licence.
   return "<a class=""$cls"" href=""$Url"" tabindex=""-1"" aria-hidden=""true""><img src=""$(& $at 330)"" srcset=""$(& $at 330) 330w, $(& $at 500) 500w, $(& $at 960) 960w"" sizes=""$sizes"" alt="""" title=""$(Esc ('Photo: ' + $p.credit))"" decoding=""async""$(if (-not $Lead) { ' loading="lazy"' }) $($script:PICTURE_AGAIN)></a>`n"
 }
+# The country file on each country page, and the rate and farming pages (country-guides.ps1).
+# They stand on saved data files, so a fault in one leaves the news pages as they were.
+$guide = $null
+try {
+  $guide = @{ words = (Read-GuideJson (Join-Path $root 'data/guides.json')).en; money = (Read-GuideJson (Join-Path $root 'data/currencies.json'))
+              fx = (Read-GuideJson (Join-Path $root 'data/fx-history.json')); facts = (Read-GuideFacts $root); ccy = @{} }
+  foreach ($gp in $guide.money.PSObject.Properties) { foreach ($gc in @($gp.Value.cc)) { $guide.ccy[[string]$gc] = $gp.Name } }
+  # People today, the way the app counts them: its mid-2025 figure grown by the yearly rate.
+  $guide.people = @{}
+  $gYears = ((Get-Date).ToUniversalTime() - [datetime]'2025-07-01').TotalDays / 365.25
+  foreach ($gm in [regex]::Matches($appJs, "(?m)^\s{2}([a-z]{2}):\s*\{\s*name:.*?\bpop:\s*(\d+),\s*gr:\s*(-?[\d.]+)")) {
+    $guide.people[$gm.Groups[1].Value] = [double]$gm.Groups[2].Value * [Math]::Pow(1 + [double]::Parse($gm.Groups[3].Value, [Globalization.CultureInfo]::InvariantCulture), $gYears)
+  }
+} catch { $guide = $null; Write-Host "[static] country files unreadable, left out: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+
 foreach ($prop in $byCountry.PSObject.Properties) {
   $code = $prop.Name
   $stories = @($prop.Value | Where-Object { Test-StoryIsRenderable $_ })
@@ -823,17 +846,25 @@ foreach ($prop in $byCountry.PSObject.Properties) {
   }
 
   $canonical = "$BaseUrl/$code/"
-  # Google shows roughly 60 characters of a title. "Central African Republic news and
-  # country file | The African Street Journal" is 75, so the masthead - the part that
-  # builds recognition in a results page - was the half being cut. Long names drop the
-  # "and country file" clause and keep the brand.
-  $titleText = if ($name.Length -gt 10) { "$name news | The African Street Journal" }
-               else { "$name news and country file | The African Street Journal" }
+  # "kenya news today" is what readers type (25 Dec 2026; it was "news and country file").
+  # Google shows roughly 60 characters of a title, so the longest names drop "today" and
+  # the masthead - the part that builds recognition in a results page - still shows.
+  $titleText = if ($name.Length -gt 22) { "$name news | The African Street Journal" }
+               else { "$name news today | The African Street Journal" }
+  $glanceHtml = ''
+  if ($guide -and $guide.facts[$code]) {
+    $gf = $guide.facts[$code]; $gCcy = [string]$guide.ccy[$code]
+    try {
+      $gRate = if ($gCcy) { Get-GuideRate $guide.fx $gCcy } else { $null }
+      $gFarm = [bool](@(Get-GuideCrops $gf $guide.words).Count -or ($gf.food -and @($gf.food.items).Count))
+      $glanceHtml = Get-CountryGlance $code $gf $gRate $(if ($gCcy) { $guide.money.$gCcy } else { $null }) $gCcy $gFarm $guide.people[$code] $guide.words
+    } catch { Write-Host "[static] $code`: country file left out: $($_.Exception.Message)" -ForegroundColor DarkYellow }
+  }
 
   # Structured data describes the country edition and links each original ASJ article.
   $ld = New-Object System.Text.StringBuilder
   [void]$ld.Append('{"@context":"https://schema.org","@type":"CollectionPage",')
-  [void]$ld.Append("""name"":""$(JsonEsc ("$name news and country file"))"",")
+  [void]$ld.Append("""name"":""$(JsonEsc ("$name news today"))"",")
   [void]$ld.Append("""url"":""$canonical"",")
   [void]$ld.Append("""description"":""$(JsonEsc $desc)"",")
   if ($when) { [void]$ld.Append("""dateModified"":""$when"",") }
@@ -885,7 +916,7 @@ $(Get-LangAlternates $canonical)
 $analytics
 $headFont
 <meta property="og:site_name" content="The African Street Journal">
-<meta property="og:title" content="$(Esc $name) news and country file">
+<meta property="og:title" content="$(Esc $name) news today">
 <meta property="og:description" content="$(Esc $desc)">
 <meta property="og:type" content="website">
 <meta property="og:url" content="$canonical">
@@ -894,7 +925,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -905,6 +936,7 @@ $headFont
 <nav class="cc-tabs" aria-label="$(Esc $name) sections"><a href="$canonical" aria-current="page">News</a><a href="$BaseUrl/#/$code/signals">Signals</a><a href="$BaseUrl/#/$code/atlas">Atlas</a></nav>
 <p class="cc-when"><span>$($stories.Count) $(if($stories.Count -eq 1){'story'}else{'stories'})$(if($srcCount){" from $srcCount $(if($srcCount -eq 1){'source'}else{'sources'})"})$(if($whenShown){" &middot; updated $whenShown"})</span><a href="$BaseUrl/$code/feed.xml" title="Add this address to a news reader app such as Feedly">RSS</a></p>
 $($body.ToString())
+$glanceHtml
 $earlierHtml
 $footerHtml
 </div>
@@ -1587,7 +1619,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1797,7 +1829,9 @@ $trustPages = [ordered]@{
 <p>We do not use cookies, we do not ask you to sign in, and we do not run advertising trackers.</p>
 <h2>Analytics</h2>
 <p>We count visits with <a href="https://www.cloudflare.com/web-analytics/" rel="noopener">Cloudflare Web Analytics</a>. It sets no cookies, stores nothing on your device to identify you and builds no profile of you across sites. It reports totals only: pages viewed, referring sites, browsers and countries.</p>
-<p>If your browser sends a Do Not Track signal, the analytics script does not load.</p>
+<p>We also like to know whether readers come back. Your browser keeps a list of the days you were here in the last 30 days. The list stays on your device and is never sent to us. Once a day your browser adds one to a total: a new reader, a returning reader or a regular one. Nothing in the total says who you are.</p>
+<p>If your browser sends a Do Not Track signal, none of this happens. You can also <a href="$BaseUrl/privacy/?notrack=1">leave your visits out</a>, which wipes the list, or <a href="$BaseUrl/privacy/?notrack=0">put them back in</a>. <b id="nt"></b></p>
+<script>(function(){var m=/[?&]notrack=([01])(&|`$)/.exec(location.search);if(m)document.getElementById('nt').textContent=m[1]==='1'?'Done: your visits are left out in this browser.':'Done: your visits are counted again.'})()</script>
 <h2>Hosting</h2>
 <p>GitHub Pages serves the site, and Cloudflare manages its domain. Like any host, they may keep short-lived server logs, including IP addresses, for security and reliability. Our typefaces come from Google Fonts, which sees your IP address when it delivers them. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub privacy statement</a>.</p>
 <h2>On your device</h2>
@@ -1874,7 +1908,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1955,7 +1989,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1994,7 +2028,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2106,7 +2140,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2126,6 +2160,13 @@ $footerHtml
 [IO.File]::WriteAllText((Join-Path $waRoot 'index.html'), $waHtml, (New-Object Text.UTF8Encoding($false)))
 $urls.Add($waUrl)
 Write-Host "[static] week ahead: $($waEntries.Count) dated entries" -ForegroundColor DarkGray
+
+# --- exchange rates and farming months (country-guides.ps1) --------------------------
+if ($guide) {
+  $rateCount = Write-RatePages $guide.fx $guide.money $guide.facts $guide.words
+  $farmCodes = @(Write-FarmPages $guide.facts $guide.words)
+  Write-Host "[static] $rateCount exchange rate pages, $($farmCodes.Count + 1) farming pages" -ForegroundColor DarkGray
+}
 
 # --- digest: the edition as posts to paste -----------------------------------------
 # /digest/ (noindex, not in the sitemap). WhatsApp and Facebook are where most readers
@@ -2196,7 +2237,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2265,7 +2306,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=186">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=187">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
