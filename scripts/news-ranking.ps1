@@ -1028,6 +1028,60 @@ function Test-NewsClusterNamesCountry($Members, [string[]]$Terms) {
   return $false
 }
 
+# The id each report was published under in the last few editions, by country and source
+# address. An item's id hashes its headline and opening, so when an outlet edits either,
+# the same report came back under a new id and was written up again: nine times in the
+# 14 editions to 5 Nov 2026 ("Potraz shifts to enabling digital innovation" on 31 Oct
+# and again on 1 Nov), each a second page. The story keeps its first id instead, and the
+# new draft replaces it.
+function Get-RecentLeadIds([string]$Root, [int]$Editions = 4) {
+  $ids = @{}
+  $files = @(Get-ChildItem (Join-Path $Root 'data\archive') -Filter '20*.js' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last $Editions)
+  foreach ($file in $files) {
+    try {
+      $raw = [IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8)
+      $m = [regex]::Match($raw, 'byCountry:\s*(\{[\s\S]*\}),\s*markets:')
+      if (-not $m.Success) { continue }
+      $byCountry = $m.Groups[1].Value | ConvertFrom-Json
+      foreach ($p in $byCountry.PSObject.Properties) {
+        foreach ($story in @($p.Value)) {
+          $lead = [string](@($story.sources)[0].url)
+          if ($lead -and $story.articleId) { $ids["$($p.Name) $lead"] = [string]$story.articleId }
+        }
+      }
+    } catch {
+      Write-Host "[ranking] earlier ids: could not read $($file.Name): $($_.Exception.Message)" -ForegroundColor DarkYellow
+    }
+  }
+  return $ids
+}
+
+# Which of a country's scored items the desk chooses from, and how many it may keep.
+# A daily paper prints the last day and a half ($MaxAgeHours). Where that leaves fewer than
+# $ThinCount, stories up to $ThinAgeHours old that this paper has not run yet fill the
+# column up to $ThinCount. On 26 Dec 2026 Madagascar's four papers had skipped Christmas
+# Day: it kept one story, its third day running, while 15 it had never printed were dropped
+# for being a few hours too old. With none of those either, the best older story stands
+# alone, one the paper has not run if there is one. Limit 0 means the usual number. Spare
+# is what is left, for the caller to try when every item above is turned away later.
+# $Items is untyped on purpose (see Test-NewsClusterNamesCountry).
+function Select-NewsForThinDay($Items, [double]$MaxAgeHours, [double]$ThinAgeHours, [int]$ThinCount, $RanIds, [string]$Code) {
+  $all = @($Items | ForEach-Object { $_ })
+  $recent = @($all | Where-Object { $null -eq $_.ageHours -or [double]$_.ageHours -le $MaxAgeHours })
+  if ($recent.Count -ge $ThinCount) { return [pscustomobject]@{ Items = $recent; Limit = 0; Older = 0; Spare = @() } }
+  $newToUs = @($all | Where-Object { $null -ne $_.ageHours -and [double]$_.ageHours -gt $MaxAgeHours -and -not $RanIds["$Code $($_.url)"] } | Sort-Object -Property @{ Expression = { [double]$_.score }; Descending = $true })
+  # Two more than are wanted, for a finalist that is turned away or has too little to write from.
+  $older = @($newToUs | Where-Object { [double]$_.ageHours -le $ThinAgeHours } | Select-Object -First ($ThinCount - $recent.Count + 2))
+  if ($older.Count)       { $use = @($recent) + @($older); $limit = $ThinCount; $count = $older.Count }
+  elseif ($recent.Count)  { $use = $recent; $limit = 0; $count = 0 }
+  elseif ($newToUs.Count) { $use = $newToUs; $limit = 1; $count = 1 }
+  else                    { $use = $all; $limit = 1; $count = [Math]::Min(1, $all.Count) }
+  $used = @{}
+  foreach ($x in $use) { $used[[string]$x.url] = $true }
+  $spare = @($all | Where-Object { -not $used[[string]$_.url] } | Sort-Object -Property @{ Expression = { if ($RanIds["$Code $($_.url)"]) { 1 } else { 0 } } }, @{ Expression = { [double]$_.score }; Descending = $true })
+  return [pscustomobject]@{ Items = @($use); Limit = $limit; Older = $count; Spare = $spare }
+}
+
 function Select-NewsWriteableCandidates([object[]]$Items, [int]$Limit, [int]$MinEvidenceWords = 45) {
   return @($Items | Sort-Object -Property `
     @{ Expression = { if ([int]$_.evidenceWords -ge $MinEvidenceWords) { 1 } else { 0 } }; Descending = $true },
