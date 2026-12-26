@@ -46,6 +46,24 @@ Check 'an unreachable source changes nothing' ([IO.File]::ReadAllText($out) -eq 
 Run (Write-Answer 'g.json' ($d1 + 2 * 86400) 131) 2
 $h = Read-Out
 Check 'history is trimmed from the front' ((@($h.days).Count -eq 2) -and ($h.days[0] -eq '2025-11-13') -and (@($h.rates.KES).Count -eq 2))
+# A slip in the feed: 129 shillings read as 2. It is held back, not kept, and a real change is kept
+# once the source has said it for ten days.
+Run (Write-Answer 'h.json' ($d1 + 3 * 86400) 2)
+$h = Read-Out
+Check 'a rate far from the last one is held back' (($null -eq $h.rates.KES[-1]) -and ([double]$h.held.KES.v -eq 2) -and (@($h.held.KES.days).Count -eq 1))
+Run (Write-Answer 'h2.json' ($d1 + 3 * 86400 + 3600) 2)
+$h = Read-Out
+Check 'the same day again is still one day' (@($h.held.KES.days).Count -eq 1)
+Run (Write-Answer 'i.json' ($d1 + 4 * 86400) 132)
+$h = Read-Out
+Check 'the right rate comes back and nothing is held' (([double]$h.rates.KES[-1] -eq 132) -and -not $h.PSObject.Properties['held'])
+for ($n = 5; $n -le 13; $n++) { Run (Write-Answer "j$n.json" ($d1 + $n * 86400) (210 + $n)) }
+$h = Read-Out
+Check 'nine days of a new level are held' (($null -eq $h.rates.KES[-1]) -and (@($h.held.KES.days).Count -eq 9))
+Run (Write-Answer 'k.json' ($d1 + 14 * 86400) 224)
+$h = Read-Out
+Check 'the tenth day is kept' (([double]$h.rates.KES[-1] -eq 224) -and -not $h.PSObject.Properties['held'])
+Check 'the other currencies were never held' (@($h.rates.ZAR | Where-Object { $null -eq $_ }).Count -eq 0)
 Remove-Item -Recurse -Force $tmp
 if ($fails) { Write-Host "[fx-history] $fails failed"; exit 1 }
 Write-Host '[fx-history] OK'

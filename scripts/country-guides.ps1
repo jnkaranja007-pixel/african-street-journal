@@ -215,7 +215,13 @@ function Get-GuideRate($Fx, [string]$Code) {
     if (($want - [datetime]::ParseExact($p.day, 'yyyy-MM-dd', $script:GUIDE_INV)).TotalDays -gt $Slack) { return $null }
     return ($last.v / $p.v - 1) * 100
   }
-  return [pscustomobject]@{ now = $last.v; day = $last.day; points = $pts.ToArray(); week = (& $back 7 3); month = (& $back 30 5) }
+  # A rate that jumps between levels in the source has no honest change: see unsteady() in fx-trend.js.
+  $jumps = 0
+  for ($i = 1; $i -lt $pts.Count; $i++) {
+    if (($asOf - [datetime]::ParseExact($pts[$i].day, 'yyyy-MM-dd', $script:GUIDE_INV)).TotalDays -le 35 -and [Math]::Abs($pts[$i].v / $pts[$i - 1].v - 1) -gt 0.08) { $jumps++ }
+  }
+  $steady = $jumps -lt 3
+  return [pscustomobject]@{ now = $last.v; day = $last.day; points = $pts.ToArray(); week = $(if ($steady) { & $back 7 3 } else { $null }); month = $(if ($steady) { & $back 30 5 } else { $null }) }
 }
 
 function Get-GuideMove($Pct, [string]$Up, [string]$Down, [string]$Flat) {

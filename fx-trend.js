@@ -53,6 +53,14 @@
     out.pct = (last.v / best.v - 1) * 100;
     return out;
   }
+  // Some rates jump between levels in the source: Sudan's pound read 449, 544, 511 and 459 to
+  // the dollar within two weeks of December 2026. Three moves of over 8% in the last 35 days
+  // and any change drawn from it depends on the day picked, so the page shows none.
+  function unsteady(points) {
+    var pts = points || [], end = pts.length ? t(pts[pts.length - 1].d) : 0, n = 0;
+    for (var i = 1; i < pts.length; i++) if (end - t(pts[i].d) <= 35 * DAY && Math.abs(pts[i].v / pts[i - 1].v - 1) > 0.08) n++;
+    return n >= 3;
+  }
   // "today" while the newest point is from the last two days; otherwise its date.
   function when(tr) {
     var age = (Date.now() - t(tr.nowDay)) / DAY;
@@ -88,5 +96,5 @@
       : 'The dollar buys ' + (pct < 10 ? pct.toFixed(1) : Math.round(pct)) + '% ' + dir + ' than ' + tr.ago + '.';
     return { head: head + ', ' + fmt(tr.then) + ' ' + tr.ago + '.', sub: sub };
   }
-  window.ASJ_FX_TREND = { load: load, series: series, trend: trend, spark: spark, sentence: sentence, fmt: fmt, dayLabel: dayLabel };
+  window.ASJ_FX_TREND = { load: load, series: series, trend: trend, spark: spark, sentence: sentence, unsteady: unsteady, fmt: fmt, dayLabel: dayLabel };
 }());

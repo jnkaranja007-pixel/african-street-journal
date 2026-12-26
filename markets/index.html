@@ -41,45 +41,67 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <body>
 <div class="wrap page markets-page">
 <div class="masthead"><a class="brand-lockup" href="/"><em>The</em> African Street <b>Journal</b></a><nav class="asj-bar" aria-label="Sections"><a href="/markets/" aria-current="page">Markets</a><a href="/week-ahead/">Week ahead</a><a href="/countries/">Countries</a></nav><details class="asj-info asj-info--right"><summary><span class="asj-w-m">Menu</span><span class="asj-w-d">About</span></summary><div class="asj-info-menu"><p class="asj-menu-h">Read</p><a class="asj-menu-in-bar" href="/markets/">Markets</a><a class="asj-menu-in-bar" href="/week-ahead/">Week ahead</a><a href="/topics/">Topics</a><a href="/countries/">All countries (text only)</a><p class="asj-menu-h">The paper</p><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a></div></details></div>
-<h1>Markets</h1>
-<p class="mk-intro">Africa&rsquo;s stock markets and currencies, in one place. Tap any column heading to sort.</p>
+<div class="mk-top"><h1>Markets</h1>
+<div class="mk-tabs" role="tablist" aria-label="Markets"><button type="button" role="tab" id="mk-tab-stocks" aria-controls="stocks" aria-selected="true">Stocks</button><button type="button" role="tab" id="mk-tab-companies" aria-controls="companies" aria-selected="false" tabindex="-1">Companies</button><button type="button" role="tab" id="mk-tab-currencies" aria-controls="currencies" aria-selected="false" tabindex="-1">Currencies</button><button type="button" role="tab" id="mk-tab-convert" aria-controls="convert" aria-selected="false" tabindex="-1">Converter</button></div>
+<p class="wa-where mk-where" id="mk-where" hidden><label for="mk-cc">Country</label><select id="mk-cc" aria-controls="mk-idx mk-co mk-fx"><option value="">All countries</option></select></p></div>
 
-<section class="mk-section" id="convert" aria-labelledby="mk-cv-title" hidden>
-  <h2 id="mk-cv-title">Currency converter</h2>
-  <p class="mk-note">Any currency into any other. Type in either box.</p>
-  <div id="mk-convert"></div>
-</section>
-
-<p class="wa-where mk-where" id="mk-where" hidden><label for="mk-cc">Country</label><select id="mk-cc" aria-controls="mk-idx mk-fx"><option value="">All countries</option></select></p>
-<section class="mk-section" aria-labelledby="mk-idx-title">
-  <h2 id="mk-idx-title">Stock markets</h2>
-  <p class="mk-note" id="mk-idx-note">Each exchange&rsquo;s main index at its latest close, and the day&rsquo;s move.</p>
-  <div class="mk-movers" id="mk-movers" hidden></div>
-  <div class="mk-period" id="mk-period" role="group" aria-label="Show the move over" hidden><button type="button" data-period="day" aria-pressed="true">Day</button><button type="button" data-period="week" aria-pressed="false">Week</button><button type="button" data-period="ytd" aria-pressed="false">This year</button></div>
-  <div class="mk-table-wrap"><table class="mk-table" id="mk-idx">
+<section class="mk-section" id="stocks" role="tabpanel" aria-labelledby="mk-tab-stocks">
+  <h2 class="mk-h" id="mk-idx-title">Stock markets</h2>
+  <div class="mk-board" id="mk-board-idx"></div>
+  <div class="mk-period" role="group" aria-label="Show the change over"><button type="button" data-move="day" aria-pressed="true">Day</button><button type="button" data-move="week" aria-pressed="false">Week</button><button type="button" data-move="month" aria-pressed="false">Month</button><button type="button" data-move="usd" aria-pressed="false" aria-label="Month in US dollars">In $</button><button type="button" data-move="ytd" aria-pressed="false">Year</button></div>
+  <div class="mk-table-wrap"><table class="mk-table" id="mk-idx" data-move="day">
     <thead><tr>
       <th scope="col" aria-sort="none"><button type="button" data-sort="name">Market</button></th>
       <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="level">Level</button></th>
-      <th scope="col" class="num" aria-sort="descending"><button type="button" data-sort="move">Day</button></th>
+      <th scope="col" class="num mk-move" data-col="day" aria-sort="none"><button type="button" data-sort="day">Day</button></th>
+      <th scope="col" class="num mk-move" data-col="week" aria-sort="none"><button type="button" data-sort="week">Week</button></th>
+      <th scope="col" class="num mk-move" data-col="month" aria-sort="none"><button type="button" data-sort="month">Month</button></th>
+      <th scope="col" class="num mk-move" data-col="usd" aria-sort="none"><button type="button" data-sort="usd">Month in $</button></th>
+      <th scope="col" class="num mk-move" data-col="ytd" aria-sort="none"><button type="button" data-sort="ytd">This year</button></th>
+      <th scope="col" class="num mk-trend"><span>Trend</span></th>
     </tr></thead>
-    <tbody><tr><td colspan="3" class="mk-loading">Loading market data&hellip;</td></tr></tbody>
+    <tbody><tr><td colspan="8" class="mk-loading">Loading market data&hellip;</td></tr></tbody>
   </table></div>
   <p class="mk-source" id="mk-idx-source"></p>
 </section>
 
-<section class="mk-section" aria-labelledby="mk-fx-title">
-  <h2 id="mk-fx-title">Currencies against the US dollar</h2>
-  <p class="mk-note" id="mk-fx-note">What one US dollar buys in each currency.</p>
-  <p class="mk-note"><a href="/rates/">Every African currency, with its history and common amounts</a></p>
-  <div class="mk-table-wrap"><table class="mk-table" id="mk-fx">
+<section class="mk-section" id="companies" role="tabpanel" aria-labelledby="mk-tab-companies">
+  <h2 class="mk-h">Companies</h2>
+  <div class="mk-bar"><input type="search" id="mk-find" class="mk-find" placeholder="Find a company or exchange" aria-label="Find a company or exchange" autocomplete="off" spellcheck="false"><div class="mk-seg mk-side" role="group" aria-label="Show"><button type="button" data-side="all" aria-pressed="true">All</button><button type="button" data-side="up" aria-pressed="false">Up</button><button type="button" data-side="down" aria-pressed="false">Down</button></div></div>
+  <div class="mk-table-wrap"><table class="mk-table" id="mk-co" data-move="day">
+    <thead><tr>
+      <th scope="col" aria-sort="none"><button type="button" data-sort="name">Company</button></th>
+      <th scope="col" class="num"><span>Price</span></th>
+      <th scope="col" class="num mk-usd" aria-sort="none"><button type="button" data-sort="price">In dollars</button></th>
+      <th scope="col" class="num mk-move" data-col="day" aria-sort="descending"><button type="button" data-sort="day">Day</button></th>
+    </tr></thead>
+    <tbody><tr><td colspan="4" class="mk-loading">Loading share prices&hellip;</td></tr></tbody>
+  </table></div>
+  <button type="button" class="mk-more" id="mk-more" hidden>Show all</button>
+  <p class="mk-source" id="mk-co-source"></p>
+</section>
+
+<section class="mk-section" id="currencies" role="tabpanel" aria-labelledby="mk-tab-currencies">
+  <h2 class="mk-h">Currencies</h2>
+  <div class="mk-board" id="mk-board-fx"></div>
+  <div class="mk-period" role="group" aria-label="Show the change over"><button type="button" data-move="week" aria-pressed="false">Week</button><button type="button" data-move="month" aria-pressed="true">Month</button><button type="button" data-move="all" aria-pressed="false" data-since>All</button></div>
+  <div class="mk-table-wrap"><table class="mk-table" id="mk-fx" data-move="month">
     <thead><tr>
       <th scope="col" aria-sort="ascending"><button type="button" data-sort="name">Currency</button></th>
-      <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="rate">$1 buys</button></th>
-      <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="change">Change</button></th>
+      <th scope="col" class="num" aria-sort="none"><button type="button" data-sort="level">$1 buys</button></th>
+      <th scope="col" class="num mk-move" data-col="week" aria-sort="none"><button type="button" data-sort="week">Week</button></th>
+      <th scope="col" class="num mk-move" data-col="month" aria-sort="none"><button type="button" data-sort="month">Month</button></th>
+      <th scope="col" class="num mk-move" data-col="all" aria-sort="none"><button type="button" data-sort="all" data-since>All</button></th>
+      <th scope="col" class="num mk-trend"><span>Trend</span></th>
     </tr></thead>
-    <tbody><tr><td colspan="3" class="mk-loading">Loading exchange rates&hellip;</td></tr></tbody>
+    <tbody><tr><td colspan="6" class="mk-loading">Loading exchange rates&hellip;</td></tr></tbody>
   </table></div>
   <p class="mk-source" id="mk-fx-source"></p>
+</section>
+
+<section class="mk-section" id="convert" role="tabpanel" aria-labelledby="mk-tab-convert">
+  <h2 class="mk-h">Currency converter</h2>
+  <div class="mk-two"><div id="mk-convert"></div><div class="mk-pair" id="mk-pair"></div></div>
 </section>
 
 <noscript><p>This page needs JavaScript to show the latest figures. Each <a href="/countries/">country page</a> lists its own market and exchange rate.</p></noscript>
@@ -89,6 +111,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script src="/fx-trend.js?v=196"></script>
 <script src="/converter.js?v=196"></script>
 <script src="/data/indices.js?v=196" onerror="window.ASJ_INDICES=null"></script>
+<script src="/markets/board.js?v=196"></script>
 <script src="/markets/markets.js?v=196"></script>
 </body>
 </html>

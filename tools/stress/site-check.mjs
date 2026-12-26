@@ -342,16 +342,12 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (!/compare=ke,ug,tz/.test(cmp.search)) fail('Compare address lost its countries ' + cmp.search);
   await pg.goto(BASE + 'markets/', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
   const mk = await pg.evaluate(() => ({ idx: document.querySelectorAll('#mk-idx tbody tr').length, fx: document.querySelectorAll('#mk-fx tbody tr').length,
-    overflow: document.documentElement.scrollWidth > innerWidth, text: document.body.innerText,
-    // The box clips: a figure past its edge does not widen the page, so the overflow test misses it.
-    moversOut: (() => { const box = document.getElementById('mk-movers'); if (!box || box.hidden) return 0; const r = box.getBoundingClientRect().right;
-      return [...box.querySelectorAll('.mk-val')].filter(v => v.getBoundingClientRect().right > r + 0.5).length; })() }));
+    overflow: document.documentElement.scrollWidth > innerWidth, text: document.querySelector('main').textContent }));
   if (mk.idx < 10) fail('markets page shows ' + mk.idx + ' indices');
   if (mk.fx < 35) fail('markets page shows ' + mk.fx + ' currencies');
   if (mk.overflow) fail('markets page overflows a phone');
-  if (mk.moversOut) fail(mk.moversOut + ' biggest-mover figures run past their box');
-  // The country box: every country keeps its one currency and its exchange (or a line saying
-  // we have no index), the movers step aside, and "All countries" brings everything back.
+  // The country box: every country keeps its one currency, its exchange (or a line saying
+  // we have no index) and its companies (or a line saying we have none), and "All countries" brings everything back.
   const byCountry = await pg.evaluate(() => {
     const sel = document.getElementById('mk-cc'), out = { n: 0, bad: [] };
     if (!sel) return { n: 0, bad: ['no country box'] };
@@ -359,11 +355,11 @@ for (const mode of ['save-data', 'prose-fails']) {
     const set = v => { sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true })); };
     for (const o of [...sel.options].filter(o => o.value)) {
       set(o.value); out.n++;
-      const idx = rows('#mk-idx'), fx = rows('#mk-fx'), movers = document.getElementById('mk-movers');
+      const idx = rows('#mk-idx'), fx = rows('#mk-fx');
       const named = r => r.innerText.includes(o.textContent) || /We have no share index for /.test(r.innerText);
       if (fx.length !== 1 || !fx[0].innerText.includes(o.textContent)) out.bad.push(o.value + ' currency rows ' + fx.length);
       if (!idx.length || !idx.every(named)) out.bad.push(o.value + ' index rows ' + idx.map(r => r.innerText.slice(0, 40)).join(' / '));
-      if (movers && getComputedStyle(movers).display !== 'none') out.bad.push(o.value + ' movers still shown');
+      if (!rows('#mk-co').length) out.bad.push(o.value + ' companies table is blank');
       if (!location.search.includes('country=' + o.value)) out.bad.push(o.value + ' not in the address');
     }
     set('');
@@ -371,6 +367,35 @@ for (const mode of ['save-data', 'prose-fails']) {
     return out;
   });
   if (byCountry.n !== 55 || byCountry.bad.length) fail('markets country box: ' + byCountry.n + ' countries, ' + byCountry.bad.slice(0, 5).join('; '));
+  // The four views (26 Dec 2026): each tab shows its own part and no other, the chart draws,
+  // the ranking has every exchange, dollars change the figures, and the list matches the table.
+  const views = await pg.evaluate(async () => {
+    const out = [], wait = ms => new Promise(r => setTimeout(r, ms)), $ = s => document.querySelector(s);
+    const tabs = [...document.querySelectorAll('.mk-tabs [role=tab]')];
+    if (tabs.length !== 4) return ['there are ' + tabs.length + ' tabs'];
+    for (const t of tabs) {
+      t.click(); await wait(400);
+      const shown = tabs.filter(x => document.getElementById(x.getAttribute('aria-controls')).offsetHeight > 0);
+      if (shown.length !== 1 || shown[0] !== t) out.push(t.textContent + ' shows ' + (shown.map(x => x.textContent).join(' and ') || 'nothing'));
+      if (document.documentElement.scrollWidth > innerWidth) out.push(t.textContent + ' overflows a phone');
+    }
+    if (document.querySelectorAll('#mk-co tbody tr').length < 50) out.push('only ' + document.querySelectorAll('#mk-co tbody tr').length + ' companies');
+    tabs[0].click(); await wait(200);
+    const box = $('#mk-board-idx'), key = k => box.querySelector('.mk-seg button[data-key="' + k + '"]');
+    const list = () => Object.fromEntries([...box.querySelectorAll('.mk-rank button')].map(b => [b.dataset.id, b.querySelector('.mk-v').textContent]));
+    if (box.querySelectorAll('.mk-plot path.mk-main').length < 3) out.push('the chart has no lines');
+    if (Object.keys(list()).length !== document.querySelectorAll('#mk-idx tbody tr').length) out.push('the ranking and the table hold different markets');
+    key('month').click(); const local = JSON.stringify(list());
+    const modes = box.querySelectorAll('.mk-seg')[1].querySelectorAll('button');
+    modes[1].click(); if (JSON.stringify(list()) === local) out.push('US dollars changes nothing');
+    modes[0].click();
+    for (const k of ['week', 'all', 'month']) { key(k).click(); if (!/ rose\. Best /.test(box.querySelector('.mk-say').textContent)) out.push('no sentence for ' + k); }
+    const off = box.querySelector('.mk-rank button[aria-pressed=false]'); const id = off.dataset.id; off.click();
+    if (box.querySelector('.mk-rank button[data-id="' + id + '"]').getAttribute('aria-pressed') !== 'true') out.push('a tap on the ranking does not put a market on the chart');
+    if (box.querySelectorAll('.mk-rank button[aria-pressed=true]').length > 4) out.push('more than four markets in colour');
+    return out;
+  });
+  if (views.length) fail('markets views: ' + views.slice(0, 5).join('; '));
   for (const bad of ['NaN', 'undefined', 'Infinity']) if (mk.text.includes(bad)) fail('markets page shows "' + bad + '"');
   // Nothing jumps (26 Dec 2026, the owner's call). Paging through the 55 countries keeps the
   // name, the flag, the figures and the tabs in one place, with the phone's file folded and
@@ -432,8 +457,9 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (heard) fail('Listen above the country list does not play the recordings in turn: ' + heard);
   await late.goto(BASE + 'markets/', { waitUntil: 'load' }); await late.waitForTimeout(1500);
   const typed = await late.evaluate(async () => {
-    const top = () => Math.round(document.getElementById('mk-idx-title').getBoundingClientRect().top + scrollY), amt = document.querySelector('#convert .fxc-amt');
-    if (!amt) return '';
+    document.getElementById('mk-tab-convert')?.click(); await new Promise(r => setTimeout(r, 600));
+    const top = () => Math.round(document.querySelector('.mk-foot').getBoundingClientRect().top + scrollY), amt = document.querySelector('#convert .fxc-amt');
+    if (!amt) return 'the converter is missing';
     const type = async v => { amt.value = v; amt.dispatchEvent(new InputEvent('input', { bubbles: true })); await new Promise(r => setTimeout(r, 60)); return top(); };
     const small = await type('5'), large = await type('5000000'); await type('100');
     return small === large ? '' : small + ' then ' + large;
