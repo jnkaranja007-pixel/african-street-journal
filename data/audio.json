@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-25T11:07:38Z",
+ "updated": "2026-12-26T03:10:11Z",
  "items": {
   "bw/stanbic-bank-botswana-lists-after-ipo-draws-2-7-times-demand-1a984a": {
    "s": 104,
@@ -48,6 +48,10 @@
    "s": 58,
    "on": "2026-12-18"
   },
+  "ci/ivory-coast-court-suspends-pdci-rda-leadership-s-political-277060": {
+   "s": 103,
+   "on": "2026-12-26"
+  },
   "ci/ouattara-s-election-bill-replaces-independent-commission-317ea0": {
    "s": 89,
    "on": "2026-12-20"
@@ -59,6 +63,14 @@
   "eg/egypt-s-central-bank-holds-key-rates-as-inflation-reaches-b6d36c": {
    "s": 75,
    "on": "2026-12-19"
+  },
+  "eg/egypt-s-poverty-rate-reaches-36-6-as-household-costs-strain-13b354": {
+   "s": 109,
+   "on": "2026-12-26"
+  },
+  "eg/ethiopia-seeks-22-5-billion-from-egypt-over-nile-projects-3ab88a": {
+   "s": 82,
+   "on": "2026-12-26"
   },
   "eg/madbouly-says-115-private-sector-partnerships-will-return-95a066": {
    "s": 84,
@@ -96,6 +108,10 @@
    "s": 76,
    "on": "2026-12-23"
   },
+  "et/sudan-s-army-says-fighters-from-ethiopia-attacked-its-cc05dc": {
+   "s": 66,
+   "on": "2026-12-26"
+  },
   "ga/gabon-notifies-18-missions-of-plan-to-remove-foreign-7c4e56": {
    "s": 74,
    "on": "2026-12-22"
@@ -128,6 +144,10 @@
    "s": 85,
    "on": "2026-12-20"
   },
+  "gw/guinea-bissau-foreign-minister-resigns-as-election-set-for-b76d9c": {
+   "s": 61,
+   "on": "2026-12-26"
+  },
   "gw/guinea-bissau-foreign-minister-submits-resignation-to-prime-f59065": {
    "s": 54,
    "on": "2026-12-25"
@@ -135,6 +155,10 @@
   "ke/kenya-opens-tender-for-nairobi-mombasa-highway-dualling-29b5d9": {
    "s": 80,
    "on": "2026-12-23"
+  },
+  "ke/kenya-opposition-coalition-rejects-january-12-talks-with-f41c33": {
+   "s": 137,
+   "on": "2026-12-26"
   },
   "ke/kenya-s-appeals-court-keeps-us-health-agreements-nullified-9ce4a4": {
    "s": 128,
@@ -172,6 +196,10 @@
    "s": 62,
    "on": "2026-12-22"
   },
+  "ly/imf-urges-libya-to-unify-2027-budget-and-end-parallel-65cb2b": {
+   "s": 87,
+   "on": "2026-12-26"
+  },
   "ly/libyan-lawmakers-appoint-saddam-haftar-as-army-commander-3d086c": {
    "s": 48,
    "on": "2026-12-23"
@@ -207,6 +235,10 @@
   "na/namibia-s-government-debt-reaches-n-193-1-billion-above-6f81e6": {
    "s": 120,
    "on": "2026-12-20"
+  },
+  "na/namibia-s-november-inflation-rises-to-6-5-as-fuel-costs-f112f3": {
+   "s": 95,
+   "on": "2026-12-26"
   },
   "ng/nigeria-cancels-licences-of-nicon-insurance-and-nigeria-7eb316": {
    "s": 88,
@@ -248,6 +280,10 @@
    "s": 69,
    "on": "2026-12-21"
   },
+  "sd/sudan-s-army-says-it-repelled-paramilitary-attack-from-5fb52b": {
+   "s": 111,
+   "on": "2026-12-26"
+  },
   "sl/imf-releases-us-76-9-million-to-sierra-leone-after-two-74fa61": {
    "s": 93,
    "on": "2026-12-19"
@@ -255,6 +291,10 @@
   "sl/sierra-leone-finance-minister-faces-calls-for-dismissal-c955ed": {
    "s": 74,
    "on": "2026-12-21"
+  },
+  "sn/african-development-bank-approves-300-million-loan-for-227f95": {
+   "s": 86,
+   "on": "2026-12-26"
   },
   "sn/official-creditors-back-senegal-s-2-2-billion-imf-programme-e0ce20": {
    "s": 74,
@@ -304,9 +344,17 @@
    "s": 149,
    "on": "2026-12-22"
   },
+  "st/sao-tome-parliament-removes-four-constitutional-judges-f3c4b3": {
+   "s": 69,
+   "on": "2026-12-26"
+  },
   "sz/eswatini-finance-minister-warns-debt-repayments-squeeze-e2ea71": {
    "s": 88,
    "on": "2026-12-21"
+  },
+  "td/france-backs-chad-after-boko-haram-attack-in-lake-province-6e2073": {
+   "s": 55,
+   "on": "2026-12-26"
   },
   "tg/world-bank-approves-119-8-million-dollars-for-togo-jobs-ff218f": {
    "s": 86,
