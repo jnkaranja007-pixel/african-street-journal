@@ -3350,7 +3350,9 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   flag.srcset = 'https://flagcdn.com/w160/' + info.cc + '.png 2x, https://flagcdn.com/w320/' + info.cc + '.png 3x';
   flag.src = 'https://flagcdn.com/w80/' + info.cc + '.png';
   flag.alt = info.name + ' flag';
-  flag.onerror = () => { flag.hidden = true; };
+  // A flag that cannot load keeps its place: hidden outright, the rows under it jumped up.
+  flag.style.visibility = '';
+  flag.onerror = () => { flag.style.visibility = 'hidden'; };
 
   renderAlmanacFromGis(countryId, info);
   if (countryPopTimer) clearInterval(countryPopTimer);
