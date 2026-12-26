@@ -12,7 +12,43 @@
 function Read-AboutWords([string]$Root) {
   $file = Join-Path $Root 'data/about.json'
   if (-not (Test-Path $file)) { throw "data/about.json is missing" }
-  return ([IO.File]::ReadAllText($file, [Text.Encoding]::UTF8) | ConvertFrom-Json)
+  $all = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  # {pop}: the front page's own counter, rounded down to a tenth of a billion (26 Dec 2026).
+  # "1.5 billion" was typed into nine languages and would have been wrong within the year.
+  $billions = ([Math]::Floor((Get-AfricaPopulation $Root ([datetime]::UtcNow)) / 1e8) / 10).ToString('0.#', [Globalization.CultureInfo]::InvariantCulture)
+  foreach ($language in $all.PSObject.Properties) {
+    $shown = if (@('fr', 'pt') -contains $language.Name) { $billions.Replace('.', ',') } else { $billions }
+    foreach ($line in $language.Value.PSObject.Properties) { if (([string]$line.Value).Contains('{pop}')) { $line.Value = ([string]$line.Value).Replace('{pop}', $shown) } }
+  }
+  return $all
+}
+
+# Everyone in the 55 countries on a day, worked out as app.js does for the counter: the
+# World Bank's latest figure and growth for each country (worldBankEconomy, refreshed every
+# month by build-economy.ps1), and the figure in app.js where it has none.
+function Get-AfricaPopulation([string]$Root, [datetime]$Day) {
+  $inv = [Globalization.CultureInfo]::InvariantCulture
+  $core = [IO.File]::ReadAllText((Join-Path $Root 'data/app-core.js'), [Text.Encoding]::UTF8)
+  $m = [regex]::Match($core, 'worldBankEconomy\s*=\s*(\{.*?\});', 'Singleline')
+  $bank = if ($m.Success) { $m.Groups[1].Value | ConvertFrom-Json } else { $null }
+  $app = [IO.File]::ReadAllText((Join-Path $Root 'app.js'), [Text.Encoding]::UTF8)
+  $rows = [regex]::Matches($app, '(?m)^\s+([a-z]{2}): \{ name: .*?\bpop: (\d+),\s*gr: ([\d.]+)')
+  if ($rows.Count -ne 55) { throw "app.js: $($rows.Count) countries with a population, expected 55" }
+  $years = ($Day - [datetime]::new(2025, 7, 1, 0, 0, 0, [DateTimeKind]::Utc)).TotalDays / 365.25
+  $sum = 0.0
+  foreach ($row in $rows) {
+    $people = [double]::Parse($row.Groups[2].Value, $inv)
+    $rate = [double]::Parse($row.Groups[3].Value, $inv)
+    $since = $years
+    $own = if ($bank) { $bank.($row.Groups[1].Value) } else { $null }
+    if ($own -and [double]$own.pop -gt 0 -and $null -ne $own.popGrowth -and [int]$own.popYear -gt 2018) {
+      $people = [double]$own.pop
+      $rate = [double]$own.popGrowth / 100
+      $since = $years - ([int]$own.popYear - 2025)
+    }
+    $sum += $people * [Math]::Pow(1 + $rate, $since)
+  }
+  return $sum
 }
 
 # $Words: one language's block. $Links: ordered list of @{ head; text; href } for "What you

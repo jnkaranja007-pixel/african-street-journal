@@ -579,6 +579,17 @@ const COUNTRY_INFO = {
   sc: { name: 'Seychelles',               region: 'East Africa',     capital: 'Victoria',       pop: 120000,    gr: 0.006, cc: 'sc' }
 };
 
+// Population is the World Bank's yearly figure (data/app-core.js, refreshed every month by
+// update-economy.yml), so nobody keeps these numbers by hand; the ones above stand in where
+// it has none (Western Sahara). Each is carried to mid-2025, the day the counter runs from.
+// The About page's "more than ... billion" is worked out the same way (about-page.ps1).
+for (const [id, info] of Object.entries(COUNTRY_INFO)) {
+  const wb = WORLD_BANK_ECONOMY[id];
+  if (!(wb?.pop > 0) || !Number.isFinite(wb.popGrowth) || !(wb.popYear > 2018)) continue;
+  info.gr = wb.popGrowth / 100;
+  info.pop = Math.round(wb.pop / Math.pow(1 + info.gr, wb.popYear - 2025));
+}
+
 const drawableCountries = COUNTRIES.map(country => ({
   ...country,
   info: COUNTRY_INFO[country.id]

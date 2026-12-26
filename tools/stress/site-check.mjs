@@ -371,8 +371,8 @@ for (const mode of ['save-data', 'prose-fails']) {
     const kit = window.ASJ_STORY_KIT, was = kit?.stopListening; let stopped = 0;
     if (!kit) return 'no story kit';
     kit.stopListening = () => { stopped++; };
-    document.getElementById('cv-anthem-btn').click(); await new Promise(r => setTimeout(r, 300));
-    const on = !!audioChannel; window.dispatchEvent(new CustomEvent('asj:sound')); const off = !audioChannel; kit.stopListening = was;
+    document.getElementById('cv-anthem-btn').click();
+    const on = audioChannel.type === 'anthem'; window.dispatchEvent(new CustomEvent('asj:sound')); const off = !audioChannel.type; kit.stopListening = was;
     return stopped && on && off ? '' : 'reading stopped ' + stopped + ', anthem on ' + on + ', then off ' + off;
   });
   if (sound) fail('the anthem and the reading voice play together: ' + sound);
