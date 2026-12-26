@@ -48,6 +48,19 @@ foreach ($l in $langs) {
   if (((Get-Keys $about.$l | Sort-Object) -join ',') -cne $want) { Fail "data/about.json: [$l] does not have the same lines as English" }
   foreach ($p in $about.$l.PSObject.Properties) { $checked++; if (-not ([string]$p.Value).Trim()) { Fail "data/about.json: [$l] '$($p.Name)' is empty" } }
 }
+# The number of people in Africa is filled in from the counter's figures, never typed.
+. (Join-Path $PSScriptRoot 'about-page.ps1')
+$people = Get-AfricaPopulation $Root ([datetime]::UtcNow)
+$later = Get-AfricaPopulation $Root ([datetime]::UtcNow.AddYears(6))
+if ($people -lt 1.5e9 -or $people -gt 3e9 -or $later -le $people) { Fail "the number of people in Africa reads $people, and $later six years on" }
+$read = Read-AboutWords $Root
+foreach ($l in @('en') + $langs) {
+  foreach ($k in 'desc', 'lead') {
+    $checked++
+    if (-not ([string]$about.$l.$k).Contains('{pop}')) { Fail "data/about.json: [$l] '$k' has a typed number of people; write {pop}" }
+    if (([string]$read.$l.$k).Contains('{pop}') -or ([string]$read.$l.$k) -notmatch '\d[.,]\d|\b[2-9]\b') { Fail "data/about.json: [$l] '$k' has no number once filled in" }
+  }
+}
 
 # The map game: the same words everywhere, {name} and the rest kept, and each country named
 # as the rest of the site names it.

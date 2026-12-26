@@ -122,6 +122,16 @@ function JsonEsc($s) {
 }
 
 $css = @'
+/* steady-v1 (26 Dec 2026): the headline font arrives a moment after the words. Until then
+   the phone's own serif stands in, set to Playfair's width (measured on our headlines), so a
+   headline keeps its lines and nothing under it jumps. Georgia: iPhone, Mac, Windows; Noto
+   Serif: Android. Nothing is downloaded. */
+@font-face{font-family:'Playfair Georgia';font-weight:700;src:local('Georgia Bold'),local('Georgia-Bold');size-adjust:88.5%}
+@font-face{font-family:'Playfair Georgia';font-weight:400;font-style:italic;src:local('Georgia Italic'),local('Georgia-Italic');size-adjust:94%}
+@font-face{font-family:'Playfair Georgia';font-weight:700;font-style:italic;src:local('Georgia Bold Italic'),local('Georgia-BoldItalic');size-adjust:86.2%}
+@font-face{font-family:'Playfair Noto';font-weight:700;src:local('Noto Serif Bold'),local('NotoSerif-Bold');size-adjust:90.7%}
+@font-face{font-family:'Playfair Noto';font-weight:400;font-style:italic;src:local('Noto Serif Italic'),local('NotoSerif-Italic');size-adjust:91.8%}
+@font-face{font-family:'Playfair Noto';font-weight:700;font-style:italic;src:local('Noto Serif Bold Italic'),local('NotoSerif-BoldItalic');size-adjust:89.2%}
 /* Colours are variables named after their dark-theme value; the light theme, set on
    <html data-theme="light"> by the inline script in the page head, swaps them. */
 :root{color-scheme:dark;--c-0c0c0c:#0c0c0c;--c-131313:#131313;--c-161616:#161616;--c-181818:#181818;--c-1d3a24:#1d3a24;--c-1f1f1f:#1f1f1f;--c-1f241f:#1f241f;--c-232323:#232323;--c-2a2a2a:#2a2a2a;--c-2c2c2c:#2c2c2c;--c-2e2e2e:#2e2e2e;--c-2f5c33:#2f5c33;--c-2f6b3b:#2f6b3b;--c-3a3733:#3a3733;--c-4caf50:#4caf50;--c-66615b:#66615b;--c-66bb6a:#66bb6a;--c-8a847b:#8a847b;--c-8f8a83:#8f8a83;--c-948e85:#948e85;--c-9a958e:#9a958e;--c-a8a39d:#a8a39d;--c-b4aea6:#b4aea6;--c-c9c5c0:#c9c5c0;--c-cfcac3:#cfcac3;--c-cfcbc6:#cfcbc6;--c-d3cfc9:#d3cfc9;--c-d6d2cc:#d6d2cc;--c-dcd8d2:#dcd8d2;--c-dff3e1:#dff3e1;--c-e2dfda:#e2dfda;--c-e8e6e3:#e8e6e3;--c-ebe8e4:#ebe8e4;--c-f2f0ed:#f2f0ed;--c-f3efe8:#f3efe8}
@@ -132,11 +142,11 @@ body{margin:0;background:var(--c-131313);color:var(--c-e8e6e3);font:16px/1.6 sys
 a{color:var(--c-66bb6a)}
 .masthead{display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:baseline;gap:0 8px;font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.24em;text-transform:uppercase;color:var(--c-8a847b);padding-bottom:28px;border-bottom:1px solid var(--c-2a2a2a)}
 .masthead a{color:var(--c-8a847b);text-decoration:none}
-h1{font:700 clamp(34px,7vw,56px)/1 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;margin:34px 0 10px;letter-spacing:0}
+h1{font:700 clamp(34px,7vw,56px)/1 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif;margin:34px 0 10px;letter-spacing:0}
 .meta{font:700 11px/1.7 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--c-8a847b);margin-bottom:8px}
 .open{display:inline-block;margin:18px 0 6px;font:700 11px/1 ui-monospace,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid var(--c-4caf50);padding-bottom:5px}
 article{padding:26px 0;border-bottom:1px solid var(--c-232323)}
-h2{font:700 clamp(22px,3.2vw,28px)/1.2 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;margin:0 0 10px;color:var(--c-f2f0ed)}
+h2{font:700 clamp(22px,3.2vw,28px)/1.2 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif;margin:0 0 10px;color:var(--c-f2f0ed)}
 h2 a{color:inherit;text-decoration:none}
 h2 a:hover,h2 a:focus-visible{color:var(--c-66bb6a);outline:none}
 .kicker{font:700 10px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--c-66bb6a);margin-bottom:9px}
@@ -178,7 +188,7 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .guide-links li{margin:0}
 .guide-links a{display:inline-flex;align-items:center;min-height:44px;font:500 16px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;text-decoration:none}
 .guide-links a:hover{text-decoration:underline}
-.related li a{display:block;padding:10px 0;border-bottom:1px solid var(--c-1f1f1f);color:var(--c-ebe8e4);text-decoration:none;font:700 17px/1.3 'Playfair Display','Playfair',Georgia,serif}
+.related li a{display:block;padding:10px 0;border-bottom:1px solid var(--c-1f1f1f);color:var(--c-ebe8e4);text-decoration:none;font:700 17px/1.3 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,serif}
 .related li a:hover{color:var(--c-66bb6a)}
 .rel-topic{display:block;font:700 10px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--c-66bb6a);margin-bottom:2px}
 /* Related coverage (story-threads.ps1): a dated line of the stories on one subject. */
@@ -263,7 +273,7 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .read{font-size:15px!important;font-weight:600!important}
 footer{font-size:13px!important;font-weight:400!important;line-height:1.8!important;color:var(--c-8a847b)}
 article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI',sans-serif!important}
-.story-head h1{font:700 clamp(30px,5.6vw,46px)/1.12 'Playfair Display','Playfair',Georgia,'Times New Roman',serif!important;letter-spacing:0!important}
+.story-head h1{font:700 clamp(30px,5.6vw,46px)/1.12 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif!important;letter-spacing:0!important}
 .related li a{font:650 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif!important}
 .hub-intro{color:var(--c-a8a39d)!important}
 .country-hub{list-style:none;padding:0!important;margin:24px 0 0}
@@ -286,7 +296,7 @@ article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI
 .story-head{padding-bottom:18px;margin-bottom:22px}
 /* 18 Nov 2026: the name in the masthead is set as the app sets its wordmark, and a
    country page opens with one clear button into the app and a quiet RSS link. */
-.masthead>a:first-child{font:700 19px/1.15 'Playfair Display','Playfair',Georgia,'Times New Roman',serif!important;color:var(--c-f2f0ed)!important}
+.masthead>a:first-child{font:700 19px/1.15 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif!important;color:var(--c-f2f0ed)!important}
 /* The brand lockup, the same in the app's headers and on every generated page: Playfair,
    "The" in light italic, "Journal" in green. It always links to the front page. */
 .brand-lockup em{font-style:italic;font-weight:400}
@@ -337,7 +347,7 @@ article.cc-row .dek{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--c-
 /* Dec 2026: the footer (site-foot), set as a paper sets one, and tap targets of 44px or
    more for the topic and country links that were 14-24px tall. */
 footer.site-foot{margin-top:44px;padding-top:24px;border-top:2px solid var(--c-2f5c33);font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
-.site-foot .foot-mark{display:block;font:700 clamp(30px,8.5vw,56px)/1.02 'Playfair Display','Playfair',Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--c-f2f0ed);text-decoration:none}
+.site-foot .foot-mark{display:block;font:700 clamp(30px,8.5vw,56px)/1.02 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--c-f2f0ed);text-decoration:none}
 .site-foot .foot-promise{margin:10px 0 18px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
 .site-foot h2{margin:0 0 8px;font:650 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-8a847b)}
 .site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px}
@@ -435,7 +445,7 @@ h1{font-size:clamp(30px,3.1vw,40px);line-height:1.08;margin:20px 0 8px}
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=190" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=193" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -931,7 +941,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=190">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=193">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1625,7 +1635,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=190">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=193">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1914,7 +1924,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=190">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=193">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1995,7 +2005,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=190">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=193">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2034,7 +2044,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=190">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=193">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2146,7 +2156,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=190">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=193">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2243,7 +2253,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=190">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=193">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2312,7 +2322,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=190">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=193">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

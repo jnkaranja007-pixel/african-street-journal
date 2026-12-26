@@ -130,7 +130,7 @@
     };
     el.innerHTML = '<div class="fxc" role="group" aria-label="' + esc(t('Currency converter')) + '">' + row(0) +
       '<button type="button" class="fxc-swap" aria-label="' + esc(t('Swap')) + '" title="' + esc(t('Swap')) + '"><span aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13V3M2.5 5.5 5 3l2.5 2.5M11 3v10M8.5 10.5 11 13l2.5-2.5"/></svg></span></button>' + row(1) +
-      '<p class="fxc-say" aria-live="polite"></p><p class="fxc-rate"></p></div>';
+      '<p class="fxc-rate"></p><p class="fxc-say" aria-live="polite"></p></div>';
     var box = el.firstChild, amts = box.querySelectorAll('.fxc-amt'), sels = box.querySelectorAll('select'),
       codes = box.querySelectorAll('.fxc-code'), labels = box.querySelectorAll('.fxc-name'), listed = '';
 

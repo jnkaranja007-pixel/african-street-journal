@@ -7,7 +7,7 @@
 .mk-note{font-size:16px;color:var(--c-a8a39d);margin:0 0 14px}
 .mk-source,.mk-foot{font-size:15px;color:var(--c-a8a39d);margin-top:12px}
 .mk-section{margin-top:36px}
-.mk-section h2{font:700 clamp(22px,3.4vw,28px)/1.2 'Playfair Display','Playfair',Georgia,serif!important;margin:0 0 6px;color:var(--c-f2f0ed)}
+.mk-section h2{font:700 clamp(22px,3.4vw,28px)/1.2 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,serif!important;margin:0 0 6px;color:var(--c-f2f0ed)}
 .mk-table-wrap{border:1px solid var(--c-2a2a2a);border-radius:10px;overflow:hidden}
 .mk-table{width:100%;border-collapse:collapse;font:400 16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-e8e6e3);font-variant-numeric:tabular-nums}
 .mk-table thead th{background:var(--mk-head);padding:0;text-align:left;border-bottom:1px solid var(--c-2a2a2a)}
@@ -94,9 +94,14 @@
 @media (scripting:enabled){
 #convert[hidden]:not(.is-off),#mk-movers[hidden]:not(.is-off){display:block!important;visibility:hidden}
 #mk-where[hidden]{display:flex!important;visibility:hidden}
-#mk-convert:empty{min-height:185px}
+#mk-convert:empty{min-height:214px}
 #mk-movers:empty{min-height:219px;box-sizing:border-box}
 }
+/* "1.5 thousand USD = 2.09 million NGN" comes and goes as an amount is typed. Its line is
+   always there, in what was the gap under the converter, so the page below stays put. */
+#convert .fxc-say:empty{display:block;visibility:hidden}
+#convert .fxc-say{min-height:22px}
+#convert+.mk-where{margin-top:8px}
 @media (scripting:enabled) and (max-width:640px){#mk-movers:empty{min-height:342px}}
-@media (scripting:enabled) and (max-width:374px){#mk-convert:empty{min-height:206px}}
+@media (scripting:enabled) and (max-width:374px){#mk-convert:empty{min-height:235px}}
 @media (scripting:enabled) and (min-width:900px){#convert[hidden]:not(.is-off){display:grid!important}}

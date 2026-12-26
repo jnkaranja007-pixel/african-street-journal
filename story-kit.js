@@ -553,8 +553,9 @@
   }
   /* Recorded voice: after each desk run, scripts/voice-stories.py reads the front-page
      stories with the Kokoro voice "Heart" and lists them in data/audio.json as
-     "cc/slug". A story on that list plays its MP3; every other story keeps the device
-     voice above. The list is fetched once per page. */
+     "cc/slug". Every other story is read later the same night (scripts/voice-all.py): its
+     country's list, data/audio/<cc>.json, says which release holds the file. A story on
+     neither list keeps the device voice above. Each list is fetched once per page. */
   var audioIndex = null;
   function loadAudioIndex() {
     if (!audioIndex) {
@@ -565,6 +566,29 @@
         : Promise.resolve(null));
     }
     return audioIndex;
+  }
+  var audioLists = {};
+  function loadAudioList(cc) {
+    if (!audioLists[cc]) {
+      audioLists[cc] = fetch('/data/audio/' + cc + '.json', { credentials: 'same-origin', cache: 'no-cache' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+    return audioLists[cc];
+  }
+  // The recording of "cc/slug": { url, s }, or null when there is none.
+  function findRecording(key) {
+    if (typeof fetch !== 'function') return Promise.resolve(null);
+    return loadAudioIndex().then(function (idx) {
+      var item = idx && idx.items && idx.items[key];
+      if (item) return { url: (typeof idx.base === 'string' && /^(\/|https:\/\/)/.test(idx.base) ? idx.base : '/audio/') + key + '.mp3', s: item.s };
+      var cc = key.slice(0, 2), slug = key.slice(3);
+      return loadAudioList(cc).then(function (list) {
+        var row = list && list.items && list.items[slug];
+        if (!Array.isArray(row) || !/^https:\/\//.test(String(list.base)) || !/^\d{4}-\d\d-\d\d$/.test(String(row[1]))) return null;
+        return { url: list.base + row[1] + '/' + cc + '-' + slug + '.mp3', s: row[0] };
+      });
+    });
   }
   function clockLabel(s) {
     s = Math.max(0, Math.round(Number(s) || 0));
@@ -609,6 +633,8 @@
     // mode: 'speech' (the device voice) or 'audio' (the recorded voice, once found).
     var mode = 'speech', clip = null, clipLen = 0;
     function paint() {
+      // One sound at a time: app.js stops a playing anthem when a reading starts or resumes.
+      if (state === 'playing') { try { window.dispatchEvent(new CustomEvent('asj:sound')); } catch (e) {} }
       var label = state === 'playing' ? 'Pause' : state === 'paused' ? 'Resume' : 'Listen';
       var len = mode === 'audio' && state === 'idle' && clipLen ? ' <small>' + clockLabel(clipLen) + '</small>' : '';
       play.innerHTML = (state === 'playing' ? LISTEN_ICONS.pause : LISTEN_ICONS.play) + '<span>' + label + len + '</span>';
@@ -630,9 +656,16 @@
       mode = 'audio'; clipLen = Number(seconds) || 0;
       clip = new Audio();
       clip.preload = 'none';
-      clip.src = url;
+      // Named as sound: a release hands its files out as plain downloads, and Safari goes by
+      // the type it is told.
+      var from = document.createElement('source');
+      from.type = 'audio/mpeg';
+      from.src = url;
       clip.addEventListener('ended', function () { if (mode === 'audio') { state = 'idle'; paint(); } });
-      clip.addEventListener('error', function () {
+      clip.addEventListener('error', lost);
+      from.addEventListener('error', lost);
+      clip.appendChild(from);
+      function lost() {
         // The file is missing or will not play: back to the device voice, if there is one.
         if (mode !== 'audio') return;
         var wasPlaying = state !== 'idle';
@@ -640,7 +673,7 @@
         if (!hasSpeech) { host.hidden = true; return; }
         paint();
         if (wasPlaying) start();
-      });
+      }
       host.hidden = false;
       paint();
     }
@@ -731,12 +764,7 @@
     var api = { host: host, stop: stop, toggle: function () { play.click(); }, skip: skip };
     paint();
     if (audioKey) {
-      loadAudioIndex().then(function (idx) {
-        var item = idx && idx.items && idx.items[audioKey];
-        if (!item) return;
-        var base = typeof idx.base === 'string' && /^(\/|https:\/\/)/.test(idx.base) ? idx.base : '/audio/';
-        useRecording(base + audioKey + '.mp3', item.s);
-      });
+      findRecording(audioKey).then(function (found) { if (found) useRecording(found.url, found.s); });
     }
     return api;
   }

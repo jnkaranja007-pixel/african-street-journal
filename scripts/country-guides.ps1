@@ -253,8 +253,8 @@ function Get-GuideChart($Rate, [string]$Many, $W) {
 # --- the page around it ---------------------------------------------------------------
 function Get-GuideStyle {
   $sans = "system-ui,-apple-system,'Segoe UI',sans-serif"
-  return "<style>.gd h2{margin:30px 0 10px!important;font:700 22px/1.25 'Playfair Display','Playfair',Georgia,serif}.gd p{max-width:64ch}" +
-    ".gd .gd-lead{margin:6px 0 10px;font:700 clamp(26px,3.4vw,34px)/1.2 'Playfair Display','Playfair',Georgia,serif;color:var(--c-f2f0ed);font-variant-numeric:lining-nums tabular-nums}.gd .gd-lead b{color:var(--c-66bb6a)}" +
+  return "<style>.gd h2{margin:30px 0 10px!important;font:700 22px/1.25 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,serif}.gd p{max-width:64ch}" +
+    ".gd .gd-lead{margin:6px 0 10px;font:700 clamp(26px,3.4vw,34px)/1.2 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,serif;color:var(--c-f2f0ed);font-variant-numeric:lining-nums tabular-nums}.gd .gd-lead b{color:var(--c-66bb6a)}" +
     ".gd .gd-note{margin:8px 0 0;font:400 15px/1.5 $sans;color:var(--c-a8a39d)}" +
     ".gd table{width:100%;border-collapse:collapse;font:400 16px/1.4 $sans;font-variant-numeric:tabular-nums}.gd th,.gd td{padding:10px 12px 10px 0;border-bottom:1px solid var(--c-2a2a2a);text-align:start;vertical-align:top;color:var(--c-e8e6e3)}" +
     ".gd thead th{font-weight:600;font-size:15px;color:var(--c-a8a39d)}.gd tbody th{font-weight:600}.gd .n{text-align:end;padding-inline-end:0;padding-inline-start:12px}.gd td small,.gd th small{display:block;font-weight:400;font-size:14px;color:var(--c-a8a39d)}" +
@@ -314,7 +314,7 @@ $twins<meta property="og:site_name" content="The African Street Journal">
 $analytics
 $headFont
 $ld
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=190">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=193">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $(Get-GuideStyle)
 </head>
@@ -406,7 +406,7 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
     [void]$b.Append("<h2>$(Esc $W.allrates)</h2>$allLinks<p class=""gd-note"">$(Esc $W.ratenote) <a href=""https://www.exchangerate-api.com"" rel=""noopener"">ExchangeRate-API</a>, $(Esc $day). $(Esc $W.wbnote)</p>")
     $ld = "<script type=""application/ld+json"">{""@context"":""https://schema.org"",""@type"":""ExchangeRateSpecification"",""currency"":""USD"",""currentExchangeRate"":{""@type"":""UnitPriceSpecification"",""price"":$($r.now.ToString('0.######', $script:GUIDE_INV)),""priceCurrency"":""$c"",""validFrom"":""$($r.day)""}}</script>"
     $js = '<script>window.ASJ_GUIDE_RATES=' + '{' + ((@('EUR', 'GBP') + $codes | ForEach-Object { $x = Get-GuideRate $Fx $_; if ($x) { """$_"":$($x.now.ToString('0.######', $script:GUIDE_INV))" } }) -join ',') + '}</script>' +
-      "<script src=""$BaseUrl/converter.js?v=190""></script>" +
+      "<script src=""$BaseUrl/converter.js?v=193""></script>" +
       '<script>(function(){var el=document.getElementById("gd-cv"),r=window.ASJ_GUIDE_RATES;if(!window.ASJ_CONVERTER){el.parentNode.hidden=true;return}var c=window.ASJ_CONVERTER.mount(el,{rates:function(){return r},local:"' + $cc[0] + '",lang:document.documentElement.lang' + $(if ($script:GUIDE_ED) { $script:GUIDE_ED.converter }) + '});el.style.minHeight="";fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"}).then(function(x){return x.ok?x.json():null}).then(function(j){if(j&&j.rates&&j.rates.KES>0){r=j.rates;c.update()}}).catch(function(){})})()</script>' + $script:GUIDE_CHART_JS
     Write-GuidePage "rates/$($c.ToLowerInvariant())" (Join-GuideText $W.rt $v) (Join-GuideText $W.rd $v) (Join-GuideText $W.rh $v) $b.ToString() @(@{ name = [string]$W.rih; url = "$base/rates/" }) $ld $js
   }

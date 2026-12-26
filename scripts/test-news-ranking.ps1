@@ -314,6 +314,33 @@ $writeable = Select-NewsWriteableCandidates @(
 Assert-Desk 'writeable candidates fill assignment slots before thin feeds' `
   ($writeable.Count -eq 2 -and $writeable[0].title -eq 'Ready middle score' -and $writeable[1].title -eq 'Ready lower score')
 
+# A thin day (26 Dec 2026): four papers had skipped Christmas Day, and Madagascar kept one
+# story, its third day running, while 15 the paper had never printed were a few hours too old.
+Write-Host '[ranking-test] a thin day' -ForegroundColor Cyan
+function New-AgedItem([string]$Title, $AgeHours, [double]$Score) { return [pscustomobject]@{ title = $Title; url = "https://example.mg/$Title"; ageHours = $AgeHours; score = $Score } }
+function Get-ThinDay($Items, $Ran = @{}) {
+  $list = New-Object System.Collections.Generic.List[object]
+  foreach ($x in $Items) { $list.Add($x) }
+  return Select-NewsForThinDay $list 36 72 3 $Ran 'mg'
+}
+function Get-Titles($Choice) { return (@($Choice.Items) | ForEach-Object { $_.title } | Sort-Object) -join ' ' }
+$ran = @{ 'mg https://example.mg/police' = 'aaaa'; 'ke https://example.mg/vote' = 'bbbb' }
+$thin = Get-ThinDay @((New-AgedItem 'police' 40 20), (New-AgedItem 'vote' 41 12), (New-AgedItem 'rice' 47 11), (New-AgedItem 'port' 70 9), (New-AgedItem 'old' 90 18)) $ran
+Assert-Desk 'nothing new: three may run, none of them printed before or over 72 hours old' ($thin.Limit -eq 3 -and (Get-Titles $thin) -eq 'port rice vote')
+$thin = Get-ThinDay @((New-AgedItem 'today' 5 8), (New-AgedItem 'vote' 41 12), (New-AgedItem 'police' 40 20)) $ran
+Assert-Desk 'one new story: it stays, and unprinted older ones fill the column' ($thin.Limit -eq 3 -and (Get-Titles $thin) -eq 'today vote')
+$thin = Get-ThinDay @((New-AgedItem 'a' 5 8), (New-AgedItem 'b' 6 8), (New-AgedItem 'c' $null 8), (New-AgedItem 'vote' 41 30)) $ran
+Assert-Desk 'three new stories: no older one is let in' ($thin.Limit -eq 0 -and (Get-Titles $thin) -eq 'a b c')
+$thin = Get-ThinDay @((New-AgedItem 'police' 40 20), (New-AgedItem 'old' 90 9)) $ran
+Assert-Desk 'only much older ones left: one story, one not printed before' ($thin.Limit -eq 1 -and (Get-Titles $thin) -eq 'old')
+Assert-Desk 'the ones left out are kept in reserve' (@($thin.Spare).Count -eq 1 -and $thin.Spare[0].title -eq 'police')
+$thin = Get-ThinDay @((New-AgedItem 'police' 40 20)) $ran
+Assert-Desk 'all of it printed before: the page still keeps one story' ($thin.Limit -eq 1 -and (Get-Titles $thin) -eq 'police')
+$thin = Get-ThinDay @((New-AgedItem 'today' 5 8), (New-AgedItem 'police' 40 20)) $ran
+Assert-Desk 'one new story and nothing unprinted: the new one stands' ($thin.Limit -eq 0 -and (Get-Titles $thin) -eq 'today')
+$ranFor = Get-RecentLeadIds (Split-Path $PSScriptRoot -Parent)
+Assert-Desk 'the last editions say what has run' ($ranFor.Count -gt 100)
+
 # Commentary must not be laundered into the paper as reporting. The URL path is the
 # tell: outlets file columns under a section of their own. The negative cases matter as
 # much - "company-analysis-tools" is a business story, not an analysis column.

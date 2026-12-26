@@ -8,8 +8,8 @@
     '.ip-back.ip-on{opacity:1}' +
     '.ip{position:relative;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px);overflow:auto;background:var(--c-161616,var(--surface,#171717));border:1px solid var(--c-2a2a2a,var(--rule,#2a2a2a));color:var(--c-e8e6e3,var(--text,#e8e6e3));padding:28px 28px 24px;box-shadow:0 24px 64px rgba(0,0,0,.5);transform:translateY(8px);transition:transform .2s;font:15.5px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}' +
     '.ip-back.ip-on .ip{transform:none}' +
-    '.ip h2{margin:0 0 14px;font:700 30px/1.1 "Playfair Display","Playfair",Georgia,serif;color:var(--c-f2f0ed,var(--text,#f2f0ed))}' +
-    '.ip h3{margin:20px 0 6px;font:700 18px/1.3 "Playfair Display","Playfair",Georgia,serif;color:var(--c-f2f0ed,var(--text,#f2f0ed))}' +
+    '.ip h2{margin:0 0 14px;font:700 30px/1.1 "Playfair Display","Playfair","Playfair Georgia","Playfair Noto",Georgia,serif;color:var(--c-f2f0ed,var(--text,#f2f0ed))}' +
+    '.ip h3{margin:20px 0 6px;font:700 18px/1.3 "Playfair Display","Playfair","Playfair Georgia","Playfair Noto",Georgia,serif;color:var(--c-f2f0ed,var(--text,#f2f0ed))}' +
     '.ip *{text-transform:none;letter-spacing:normal}.ip p,.ip li{font:inherit;color:var(--c-c9c5c0,var(--text-body,#c9c5c0));margin:0 0 10px}.ip ul{padding-left:20px;margin:0 0 10px}.ip a{color:var(--c-66bb6a,var(--green-bright,#66bb6a))}' +
     '.ip-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border:0;background:none;color:var(--c-a8a39d,var(--text-muted,#a8a39d));font:22px/1 system-ui;cursor:pointer}' +
     '.ip-x:hover,.ip-x:focus-visible{color:var(--c-f2f0ed,var(--text,#fff));outline:2px solid var(--c-66bb6a,var(--green-bright,#66bb6a));outline-offset:-4px}' +
@@ -562,7 +562,9 @@
   // phone the byline is already low, and a line above the story pushed the opening
   // sentence off the first screen (Checks, 30 Nov 2026). Under the opening it is still
   // on the first screen for most stories.
-  function note(e, href) {
+  // One found later (offerTranslations asks for it) must not push the words being read, so
+  // it goes after the story.
+  function note(e, href, late) {
     var head = document.querySelector('article.story .story-head');
     var by = document.querySelector('article.story .byline');
     var lede = head && head.nextElementSibling && head.nextElementSibling.tagName === 'P' ? head.nextElementSibling : null;
@@ -571,6 +573,7 @@
     var p = document.querySelector('.asj-lang-note');
     if (!p) {
       p = document.createElement('p'); p.className = 'meta asj-lang-note';
+      if (late) while (after.nextElementSibling && after.nextElementSibling.tagName === 'P') after = after.nextElementSibling;
       after.parentNode.insertBefore(p, after.nextSibling);
     }
     if (p.querySelector('[lang="' + e.code + '"]')) return;
@@ -597,7 +600,7 @@
       var url = '/' + e.path + path;
       fetch(url, { method: 'HEAD', credentials: 'same-origin' }).then(function (r) {
         if (!r.ok) return;
-        note(e, url);
+        note(e, url, true);
         Array.prototype.forEach.call(document.querySelectorAll('.asj-lang a[data-lang="' + e.code + '"]'), function (a) { a.href = url; });
       }).catch(function () {});
     });

@@ -335,6 +335,57 @@ for (const mode of ['save-data', 'prose-fails']) {
   });
   if (byCountry.n !== 55 || byCountry.bad.length) fail('markets country box: ' + byCountry.n + ' countries, ' + byCountry.bad.slice(0, 5).join('; '));
   for (const bad of ['NaN', 'undefined', 'Infinity']) if (mk.text.includes(bad)) fail('markets page shows "' + bad + '"');
+  // Nothing jumps (26 Dec 2026, the owner's call). Paging through the 55 countries keeps the
+  // name, the flag, the figures and the tabs in one place, with the phone's file folded and
+  // open; a story's photo that comes late lands in a place already kept for it; and an
+  // amount past a million in the converter does not push the page.
+  await pg.goto(BASE + '#/ke/news', { waitUntil: 'load' }); await pg.waitForTimeout(2500);
+  for (const [w, h, open] of [[1536, 730], [1280, 550], [820, 1100], [390, 844], [390, 844, true], [360, 740, true]]) {
+    await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(300);
+    const steady = await pg.evaluate(async open => {
+      const file = document.querySelector('.cv-file-toggle'), at = {}, cut = [];
+      if (file && file.offsetHeight && (file.getAttribute('aria-expanded') === 'true') !== !!open) file.click();
+      await new Promise(r => setTimeout(r, 400));
+      for (const { id } of paths) {
+        location.hash = '#/' + id + '/news'; await new Promise(r => setTimeout(r, 60));
+        const place = ['.cv-file-toggle', '.cv-identity', '.cv-almanac', '.cv-dots'].map(s => { const b = document.querySelector(s)?.getBoundingClientRect(); return b ? Math.round(b.top) + '+' + Math.round(b.height) : '-'; }).join(' ');
+        (at[place] = at[place] || []).push(id);
+        const name = document.querySelector(file && file.offsetHeight ? '.cv-file-title strong' : '.cv-id-main .cv-name');
+        if (name && name.scrollWidth > name.clientWidth + 1) cut.push(id);
+      }
+      const sets = Object.entries(at).sort((a, b) => b[1].length - a[1].length);
+      return { n: paths.length, odd: sets.slice(1).map(([place, ids]) => ids.join(',') + ' at ' + place), usual: sets[0][0], cut };
+    }, open);
+    if (steady.n !== 55 || steady.odd.length) fail('country header jumps at ' + w + (open ? ' (open)' : '') + ': ' + steady.odd.slice(0, 4).join('; ') + '; the others at ' + steady.usual);
+    if (steady.cut.length) fail('country name cut off at ' + w + ': ' + steady.cut.join(','));
+  }
+  const late = await ctx.newPage(); await late.setViewportSize({ width: 390, height: 844 });
+  await late.route(/story-photos\.json/, async r => { await new Promise(done => setTimeout(done, 3000)); await r.continue(); });
+  await late.goto(BASE + '#/ke/news', { waitUntil: 'load' }); await late.waitForTimeout(1800);
+  const rowsAt = () => late.evaluate(() => { const top = document.querySelector('.cv-dots').getBoundingClientRect().top; return { photos: document.querySelectorAll('.cv-row-photo img').length, at: [...document.querySelectorAll('#cv-cards .cv-brief-title')].slice(0, 3).map(t => Math.round(t.getBoundingClientRect().top - top)).join() }; });
+  const before = await rowsAt(); await late.waitForTimeout(4000); const after = await rowsAt();
+  if (before.photos || !after.photos) fail('the late-photo check did not see photos come late (' + before.photos + ', then ' + after.photos + ')');
+  if (before.at !== after.at) fail('headlines jump when the photos come: ' + before.at + ' then ' + after.at);
+  // One sound at a time: a reading that starts stops the anthem, and the anthem stops a reading.
+  const sound = await late.evaluate(async () => {
+    const kit = window.ASJ_STORY_KIT, was = kit?.stopListening; let stopped = 0;
+    if (!kit) return 'no story kit';
+    kit.stopListening = () => { stopped++; };
+    document.getElementById('cv-anthem-btn').click();
+    const on = audioChannel.type === 'anthem'; window.dispatchEvent(new CustomEvent('asj:sound')); const off = !audioChannel.type; kit.stopListening = was;
+    return stopped && on && off ? '' : 'reading stopped ' + stopped + ', anthem on ' + on + ', then off ' + off;
+  });
+  if (sound) fail('the anthem and the reading voice play together: ' + sound);
+  await late.goto(BASE + 'markets/', { waitUntil: 'load' }); await late.waitForTimeout(1500);
+  const typed = await late.evaluate(async () => {
+    const top = () => Math.round(document.getElementById('mk-idx-title').getBoundingClientRect().top + scrollY), amt = document.querySelector('#convert .fxc-amt');
+    if (!amt) return '';
+    const type = async v => { amt.value = v; amt.dispatchEvent(new InputEvent('input', { bubbles: true })); await new Promise(r => setTimeout(r, 60)); return top(); };
+    const small = await type('5'), large = await type('5000000'); await type('100');
+    return small === large ? '' : small + ' then ' + large;
+  });
+  if (typed) fail('a large amount in the converter moves the page: ' + typed);
+  await late.close();
   // Story pages on a phone (iPhone 13's 390x664 visible area): Listen on the topic row,
   // share after the body, every outlet in the byline, and the opening sentence on the
   // first screen. Pages name their scripts by absolute URL; serve those from this checkout.
