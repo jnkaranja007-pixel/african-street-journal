@@ -555,35 +555,27 @@
      stories with the Kokoro voice "Heart" and lists them in data/audio.json as
      "cc/slug". Every other story is read later the same night (scripts/voice-all.py): its
      country's list, data/audio/<cc>.json, says which release holds the file. A story on
-     neither list keeps the device voice above. Each list is fetched once per page. */
-  var audioIndex = null;
-  function loadAudioIndex() {
-    if (!audioIndex) {
-      audioIndex = (typeof fetch === 'function'
-        ? fetch('/data/audio.json', { credentials: 'same-origin', cache: 'no-cache' })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .catch(function () { return null; })
-        : Promise.resolve(null));
-    }
-    return audioIndex;
-  }
+     neither list keeps the device voice above. A list is kept ten minutes, and one that could
+     not be had is asked for again: a page left open since morning finds the day's recordings. */
   var audioLists = {};
-  function loadAudioList(cc) {
-    if (!audioLists[cc]) {
-      audioLists[cc] = fetch('/data/audio/' + cc + '.json', { credentials: 'same-origin', cache: 'no-cache' })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; });
-    }
-    return audioLists[cc];
+  function loadAudioList(url) {
+    var kept = audioLists[url];
+    if (kept && Date.now() - kept.at < 600000) return kept.list;
+    var list = fetch(url, { credentials: 'same-origin', cache: 'no-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    audioLists[url] = { at: Date.now(), list: list };
+    list.then(function (v) { if (!v && audioLists[url] && audioLists[url].list === list) delete audioLists[url]; });
+    return list;
   }
   // The recording of "cc/slug": { url, s }, or null when there is none.
   function findRecording(key) {
     if (typeof fetch !== 'function') return Promise.resolve(null);
-    return loadAudioIndex().then(function (idx) {
+    return loadAudioList('/data/audio.json').then(function (idx) {
       var item = idx && idx.items && idx.items[key];
       if (item) return { url: (typeof idx.base === 'string' && /^(\/|https:\/\/)/.test(idx.base) ? idx.base : '/audio/') + key + '.mp3', s: item.s };
       var cc = key.slice(0, 2), slug = key.slice(3);
-      return loadAudioList(cc).then(function (list) {
+      return loadAudioList('/data/audio/' + cc + '.json').then(function (list) {
         var row = list && list.items && list.items[slug];
         if (!Array.isArray(row) || !/^https:\/\//.test(String(list.base)) || !/^\d{4}-\d\d-\d\d$/.test(String(row[1]))) return null;
         return { url: list.base + row[1] + '/' + cc + '-' + slug + '.mp3', s: row[0] };
@@ -594,8 +586,11 @@
     s = Math.max(0, Math.round(Number(s) || 0));
     return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
   }
+  // A hundredth of a second of silence (warmUp, below).
+  var SILENCE = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
   // host: an element to fill. getParts(): the text to read, as an array of strings.
   // opts.audioKey: "cc/slug", to play the recorded voice when the story has one.
+  // opts.tracks(): for a list of stories, { key: "cc/slug", title } for each text of getParts().
   function mountListen(host, getParts, opts) {
     if (!host) return null;
     opts = opts || {};
@@ -604,9 +599,10 @@
     var hasSpeech = speechSupported();
     var lang = /^[a-z]{2}$/.test(String(opts.lang || '')) ? String(opts.lang) : 'en';
     var audioKey = lang === 'en' && /^[a-z]{2}\/[a-z0-9-]+$/.test(String(opts.audioKey || '')) ? String(opts.audioKey) : '';
-    if (!hasSpeech && !audioKey) { host.hidden = true; host.innerHTML = ''; return null; }
+    var inTracks = lang === 'en' && typeof opts.tracks === 'function';
+    if (!hasSpeech && !audioKey && !inTracks) { host.hidden = true; host.innerHTML = ''; return null; }
     ensureCss();
-    host.hidden = !hasSpeech;
+    host.hidden = !hasSpeech && !inTracks;
     // Another language: shown only once the phone offers a voice for it (the list of
     // voices often arrives a moment after the page).
     if (hasSpeech && lang !== 'en' && !pickVoice(lang)) {
@@ -630,13 +626,18 @@
     host.querySelector('.asj-listen-play').setAttribute('aria-label', says);
     var play = host.querySelector('.asj-listen-play'), stopBtn = host.querySelector('.asj-listen-stop'), note = host.querySelector('.asj-listen-note');
     var synth = hasSpeech ? window.speechSynthesis : null, state = 'idle', queue = [], at = 0, run = 0;
-    // mode: 'speech' (the device voice) or 'audio' (the recorded voice, once found).
-    var mode = 'speech', clip = null, clipLen = 0;
+    // Every text belongs to a track, the story it comes from. A story with a recording is
+    // played from it, whole; one without is read by the device voice. sounding: the track
+    // whose recording is on, '' while the device voice reads. spoken: the track the device
+    // voice has begun, so a recording never starts in the middle of it. waiting: the lists
+    // of recordings are still on their way. session: one press of Listen.
+    var tracks = [], found = {}, clip = null, clipLen = 0, sounding = '', spoken = '', waiting = false, begun = false, session = 0;
+    function trackOf(n) { return tracks[n] || { key: audioKey, title: '' }; }
     function paint() {
       // One sound at a time: app.js stops a playing anthem when a reading starts or resumes.
       if (state === 'playing') { try { window.dispatchEvent(new CustomEvent('asj:sound')); } catch (e) {} }
       var label = state === 'playing' ? 'Pause' : state === 'paused' ? 'Resume' : 'Listen';
-      var len = mode === 'audio' && state === 'idle' && clipLen ? ' <small>' + clockLabel(clipLen) + '</small>' : '';
+      var len = state === 'idle' && clipLen ? ' <small>' + clockLabel(clipLen) + '</small>' : '';
       play.innerHTML = (state === 'playing' ? LISTEN_ICONS.pause : LISTEN_ICONS.play) + '<span>' + label + len + '</span>';
       play.setAttribute('aria-label', state === 'playing' ? 'Pause reading' : state === 'paused' ? 'Resume reading' : says + (len ? ', ' + clockLabel(clipLen) : ''));
       stopBtn.hidden = state === 'idle';
@@ -644,68 +645,82 @@
       if (state === 'idle') part(-1);
       if (typeof opts.onState === 'function') { try { opts.onState(state); } catch (e) {} }
     }
-    function mediaSession() {
+    function mediaSession(title) {
       try {
         if (!('mediaSession' in navigator) || typeof window.MediaMetadata !== 'function') return;
-        var title = String((getParts() || [])[0] || '').trim();
+        title = String(title || (getParts() || [])[0] || '').trim();
         navigator.mediaSession.metadata = new window.MediaMetadata({ title: title, artist: 'The African Street Journal', artwork: [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] });
       } catch (e) {}
     }
-    function useRecording(url, seconds) {
-      if (state !== 'idle') return;
-      mode = 'audio'; clipLen = Number(seconds) || 0;
-      clip = new Audio();
-      clip.preload = 'none';
+    // One player for every track: Safari lets a page start a player by itself only after a
+    // tap has started that same player once.
+    function loadClip(url, type) {
+      if (!clip) {
+        clip = new Audio();
+        clip.preload = 'none';
+        clip.addEventListener('ended', function () { if (sounding && state === 'playing') { at = afterTrack(); sounding = ''; step(run); } });
+        clip.addEventListener('error', lost);
+      }
       // Named as sound: a release hands its files out as plain downloads, and Safari goes by
       // the type it is told.
       var from = document.createElement('source');
-      from.type = 'audio/mpeg';
+      from.type = type;
       from.src = url;
-      clip.addEventListener('ended', function () { if (mode === 'audio') { state = 'idle'; paint(); } });
-      clip.addEventListener('error', lost);
-      from.addEventListener('error', lost);
-      clip.appendChild(from);
-      function lost() {
-        // The file is missing or will not play: back to the device voice, if there is one.
-        if (mode !== 'audio') return;
-        var wasPlaying = state !== 'idle';
-        mode = 'speech'; clip = null; state = 'idle';
-        if (!hasSpeech) { host.hidden = true; return; }
-        paint();
-        if (wasPlaying) start();
-      }
-      host.hidden = false;
-      paint();
+      from.addEventListener('error', function () { if (from.parentNode === clip) lost(); });
+      clip.replaceChildren(from);
+      clip.load();
     }
-    function speakNext(myRun) {
-      if (myRun !== run || state === 'idle') return;
-      if (at >= queue.length) { state = 'idle'; paint(); return; }
+    function lost() {
+      // The file is missing or will not play: this story goes to the device voice.
+      if (!sounding) return;
+      delete found[sounding];
+      if (sounding === audioKey) clipLen = 0;
+      sounding = ''; begun = false;
+      if (state === 'playing') step(run);
+    }
+    function afterTrack() {
+      var key = trackOf(partOf[at]).key, i = at;
+      while (i < queue.length && trackOf(partOf[i]).key === key) i++;
+      return i;
+    }
+    function step(myRun) {
+      if (myRun !== run || state !== 'playing') return;
+      if (at >= queue.length) { stop(); return; }
+      begun = true;
       part(partOf[at]);
+      var track = trackOf(partOf[at]), recording = track.key && track.key !== spoken ? found[track.key] : null;
+      if (recording) {
+        sounding = track.key; spoken = '';
+        loadClip(recording.url, 'audio/mpeg');
+        mediaSession(track.title);
+        var p = clip.play();
+        // A phone that will not start sound by itself waits for one more tap.
+        if (p && p.catch) p.catch(function (e) { if (myRun === run && state === 'playing' && sounding === track.key && e && e.name === 'NotAllowedError') { state = 'paused'; paint(); } });
+        return;
+      }
+      if (!synth) { at = track.key ? afterTrack() : at + 1; step(myRun); return; }
+      spoken = track.key;
       var u = new window.SpeechSynthesisUtterance(queue[at]);
       var voice = pickVoice(lang);
       if (voice) { u.voice = voice; u.lang = voice.lang; }
-      else if (lang !== 'en') { state = 'idle'; paint(); return; }
+      else if (lang !== 'en') { stop(); return; }
       else u.lang = 'en';
       u.rate = 0.98;
-      u.onend = function () { if (myRun !== run) return; at++; speakNext(myRun); };
+      u.onend = function () { if (myRun !== run) return; at++; step(myRun); };
       u.onerror = function (e) {
         if (myRun !== run) return;
         if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
-        state = 'idle'; paint(); note.textContent = 'Your browser could not read this aloud.';
+        stop(); note.textContent = 'Your browser could not read this aloud.';
       };
       synth.speak(u);
     }
+    // The tap that starts a reading also starts the player (on silence) and the device voice
+    // (on nothing), so either may begin when the lists of recordings arrive.
+    function warmUp() {
+      try { loadClip(SILENCE, 'audio/wav'); var p = clip.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+      try { if (synth) { var hush = new window.SpeechSynthesisUtterance(' '); hush.volume = 0; synth.speak(hush); } } catch (e) {}
+    }
     function start() {
-      if (mode === 'audio' && clip) {
-        if (listenCurrent && listenCurrent !== api) listenCurrent.stop();
-        listenCurrent = api;
-        try { clip.currentTime = 0; } catch (e) {}
-        state = 'playing'; paint(); mediaSession();
-        var p = clip.play();
-        if (p && p.catch) p.catch(function () { if (mode === 'audio' && state === 'playing') { state = 'idle'; paint(); } });
-        return;
-      }
-      if (!synth) return;
       queue = []; partOf = [];
       (getParts() || []).forEach(function (t, n) {
         t = String(t || '').replace(/\s+/g, ' ').trim();
@@ -720,51 +735,62 @@
         while (partOf.length < queue.length) partOf.push(n);
       });
       if (!queue.length) return;
+      tracks = inTracks ? (opts.tracks() || []) : [];
       if (listenCurrent && listenCurrent !== api) listenCurrent.stop();
       listenCurrent = api;
-      try { synth.cancel(); } catch (e) {}
-      at = 0; run++; state = 'playing'; paint();
-      speakNext(run);
+      try { if (synth) synth.cancel(); } catch (e) {}
+      at = 0; run++; session++; spoken = ''; sounding = ''; begun = false; state = 'playing';
+      var missing = {}, mine = session;
+      partOf.forEach(function (n) { var key = trackOf(n).key; if (key && !found[key]) missing[key] = 1; });
+      missing = Object.keys(missing);
+      if (!missing.length) { paint(); step(run); return; }
+      waiting = true;
+      warmUp();
+      paint(); part(partOf[0]);
+      function ready() { if (mine !== session || !waiting) return; waiting = false; step(run); }
+      Promise.all(missing.map(function (key) { return findRecording(key).then(function (r) { if (r) found[key] = r; }); })).then(ready, ready);
+      setTimeout(ready, 3000);
     }
     function stop() {
-      run++; state = 'idle';
+      run++; session++; state = 'idle'; waiting = false; begun = false; sounding = ''; spoken = '';
       if (clip) { try { clip.pause(); clip.currentTime = 0; } catch (e) {} }
       if (synth) { try { synth.cancel(); } catch (e) {} }
       paint();
     }
     play.addEventListener('click', function () {
-      if (state === 'idle') start();
-      else if (mode === 'audio' && clip) {
-        if (state === 'playing') { try { clip.pause(); } catch (e) {} state = 'paused'; }
-        else { state = 'playing'; var p = clip.play(); if (p && p.catch) p.catch(function () {}); }
-        paint();
+      if (state === 'idle') { start(); return; }
+      if (state === 'playing') {
+        try { if (sounding) clip.pause(); else if (synth && !waiting) synth.pause(); } catch (e) {}
+        state = 'paused'; paint(); return;
       }
-      else if (state === 'playing') { try { synth.pause(); } catch (e) {} state = 'paused'; paint(); }
-      else {
-        state = 'playing'; paint();
-        try { synth.resume(); } catch (e) {}
-        // Some engines (Android Chrome) drop a paused queue: speak from this paragraph.
-        setTimeout(function () { if (state === 'playing' && !synth.speaking) { var r = ++run; try { synth.cancel(); } catch (e) {} speakNext(r); } }, 350);
-      }
+      state = 'playing'; paint();
+      if (waiting) return;
+      if (sounding) { var p = clip.play(); if (p && p.catch) p.catch(function () {}); return; }
+      try { if (synth) synth.resume(); } catch (e) {}
+      if (!begun || !synth) { step(run); return; }
+      // Some engines (Android Chrome) drop a paused queue: speak from this paragraph.
+      setTimeout(function () { if (state === 'playing' && !sounding && !synth.speaking) { var r = ++run; try { synth.cancel(); } catch (e) {} step(r); } }, 350);
     });
     stopBtn.addEventListener('click', stop);
     // toggle: play, pause or carry on. skip(n): go straight to the n-th text, or stop when
     // there is none (the player bar of a list of stories, app.js mountHearList).
     function skip(n) {
-      if (state === 'idle' || !synth) return;
+      if (state === 'idle') return;
       var to = -1;
       for (var i = 0; i < partOf.length; i++) if (partOf[i] >= n) { to = i; break; }
       if (to < 0) { stop(); return; }
-      at = to; state = 'playing';
+      at = to; state = 'playing'; spoken = '';
+      if (sounding) { sounding = ''; try { clip.pause(); } catch (e) {} }
+      if (waiting) { paint(); part(partOf[at]); return; }
       var r = ++run;
-      try { synth.cancel(); } catch (e) {}
+      try { if (synth) { synth.cancel(); synth.resume(); } } catch (e) {}
       paint(); part(partOf[at]);
-      setTimeout(function () { speakNext(r); }, 60);
+      setTimeout(function () { step(r); }, 60);
     }
     var api = { host: host, stop: stop, toggle: function () { play.click(); }, skip: skip };
     paint();
     if (audioKey) {
-      findRecording(audioKey).then(function (found) { if (found) useRecording(found.url, found.s); });
+      findRecording(audioKey).then(function (r) { if (!r) return; found[audioKey] = r; clipLen = Number(r.s) || 0; host.hidden = false; if (state === 'idle') paint(); });
     }
     return api;
   }
