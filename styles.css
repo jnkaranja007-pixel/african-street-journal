@@ -591,7 +591,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
    (Arabia is not on the map), so it covers no country at any size. */
 .map-view{position:absolute;z-index:2;left:79%;top:9%;display:flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--surface)}
 .map-view button{min-width:64px;height:40px;padding:0 12px;border:0;background:transparent;color:var(--text);font:600 13px/1 var(--sans);white-space:nowrap;cursor:pointer}
-.map-view button[aria-pressed="true"]{background:var(--front-green);color:#fff}
+.map-view button[aria-pressed="true"]{background:var(--front-green);color:var(--on-green)}
 .map-view button:focus-visible{outline:2px solid var(--front-green);outline-offset:-3px}
 /* On a phone it is quieter (the owner's word: discreet but obvious): a thin outline, a soft
    tint on the one that is on, and a finger's reach beyond the words. */
@@ -600,7 +600,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
   .map-view button{position:relative;min-width:0;height:27px;padding:0 8px;border-radius:8px;font-size:12px;color:var(--text-dim)}
   .map-view button::after{content:"";position:absolute;inset:-16px -6px 0 -10px}
   .map-view button+button::after{inset:0 -6px -16px -10px}
-  .map-view button[aria-pressed="true"]{background:color-mix(in srgb,var(--front-green) 15%,transparent);color:var(--front-green)}
+  .map-view button[aria-pressed="true"]{background:color-mix(in srgb,var(--front-green) 15%,transparent);color:var(--green-ink)}
 }
 
 @media (max-width:720px){
