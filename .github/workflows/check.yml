@@ -71,6 +71,9 @@ jobs:
           node tools/ask-desk/test-worker.mjs; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tools/test-workers.mjs;         if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+      - name: Narration shares its work out
+        run: python3 scripts/voice-all.py check
+
       - name: Pipeline scripts parse
         shell: pwsh
         run: |

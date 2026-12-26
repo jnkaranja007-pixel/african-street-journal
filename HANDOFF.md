@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 189 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 190 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -23,7 +23,7 @@ Rebuild pages), the file on all 55 country pages, and 218 stories with 218 diffe
 | When | Job |
 |---|---|
 | 01:40, again 02:40 | Update ASJ Desk writes the edition, started on the minute by the Cloudflare worker in `tools/asj-cron`; the second run, and GitHub's own late ones, stop if it is out |
-| after the desk | Language editions, then Voice front-page stories |
+| after the desk | Language editions, and Voice front-page stories, then Voice every story (about half an hour) |
 | set for 06:43 and 23:17 | Refresh market data |
 | set for 09:20 | Photo library: checks every story has its picture, adds new library photos |
 | set for 09:30 | Data health; it opens an issue when a source goes stale |
@@ -49,10 +49,9 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 
 **Next, in the order that helps readers most**
 
-1. A free recording of every story, not only the twelve on the front page (asked for by the
-   owner on 26 December). GitHub's machines record at about twice speaking speed, so a day's
-   150 stories is about two hours, or half an hour over four machines. The recordings cannot
-   live in the repository (about 50 MB a day against a 1 GB site): GitHub release files can.
+1. The translated stories read aloud too. Kokoro, the free voice, also speaks French and
+   Brazilian Portuguese. A good free voice for Swahili and Arabic still has to be found, and its
+   licence checked.
 2. A native reader's look at the rate and farming pages in French, Portuguese, Swahili and
    Arabic. The words are in `data/guides.json`; nobody who speaks them has read them yet.
 3. A shared Atlas link on a low laptop window keeps the country's name in view, so the foot of
@@ -88,6 +87,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (26 Dec 2026, v190) | **Every story read aloud, free.** Until now the twelve front-page stories had a recording and the rest the phone's own voice. `.github/workflows/voice-all.yml` runs after the front page is recorded: up to four of GitHub's free machines share the day's other stories (`scripts/voice-all.py`, same voice and same rules for money and names as `voice-stories.py`). GitHub records at about twice speaking speed, so 150 stories take about half an hour. The files are **not** in the repository, because a day is about 50 MB and the site may hold 1 GB: they are files of a GitHub release named `audio-<date>`, a new one every four days, removed after 80 days. The site carries only `data/audio/<cc>.json`, one small list per country, which the Listen button reads (`findRecording` in `story-kit.js`). A story whose text changes is recorded again. A reading much too fast or slow for its words is thrown away. When a file will not play, the button falls back to the phone's voice. |
 | (26 Dec 2026, v189) | **Share prices from the exchanges themselves, and the question desk's fact check tightened** (`fix/full-test-dec25`, written on 25 December, merged now). `scripts/update-markets.ps1` reads Lagos, Abidjan, Blantyre, Harare and Gaborone from their own sites, which answer GitHub; AFX is the backup and every page of it is read, not only the first 100 companies. Half lists, open sessions, older dates and changed units are refused (`scripts/test-markets.ps1`). The question desk's worker changed too (`tools/ask-desk/worker.js`, live as `asj-ask`): **merging does not put it live, the owner pastes it into Cloudflare.** (`tools/asj-cron` is not deployed; the live trigger is `tools/desk-trigger`, which already starts nothing when its address is opened.) Where the branch and v186 had fixed the same thing twice, v186's phone bars stayed; the Signals buttons keep v186's widths and now also let a long name take two lines. |
 | (26 Dec 2026, v188) | **The rate and farming pages in four more languages, and links to them from the app.** `scripts/country-guides.ps1` now writes for a language edition too: `Set-GuideEdition` picks the language, its number style (French and Portuguese "1 234,5"), and right-to-left for Arabic. The words are in `data/guides.json` (`fr`, `pt`, `sw`, `ar`); crop, unit and most food names come from `data/i18n/<lang>.json`. `scripts/build-lang-pages.ps1` calls it, so Language editions writes 43 rate pages and 50 farming pages per language, links two of them at the top of every country page and lists them in the menu and sitemap. The pages name each other as translations, and only a page that is on disk is ever linked. The converter takes a decimal comma on those pages, and its bottom line no longer comes out scrambled in Arabic. In the app, Signals has a link under the planting calendar and one under the converter, in the reader's language where the page exists. English pages come out word for word as before (all 93 compared). A food name the World Food Programme adds shows in English until it is translated; `test-static-pages.ps1` prints a warning. |
 | (25 Dec 2026, v187) | **Pages for what people search for, a count of readers who come back, and pages that rebuild themselves.** Google could read the stories but none of the money, farming or city facts: they are drawn by script behind a `#`. (1) `scripts/country-guides.ps1`, called by `build-static-pages.ps1`, now writes them as real pages every night: `/rates/<currency>/` for all 42 African currencies (converter, six weeks of history as a chart and as figures, common amounts both ways, neighbours' money), `/farming/<cc>/` for the 49 countries with an FAO calendar or WFP food prices, an index for each, and "At a glance" on all 55 country pages. Its words are in `data/guides.json`, currencies in `data/currencies.json`. Figures more than three years old are left out; city names carry no populations because the sources disagree by millions; ports get the names people use (`ports` in guides.json); food prices in Sudan show no dollar value because the official rate is far from the street's. Country pages are titled "Kenya news today". (2) **New and returning readers** (`data/analytics-config.js`, `/readers/`): the browser keeps its own list of days and never sends it; once a day it opens one of three tiny pages out of sight, so Cloudflare Web Analytics, Top pages, shows `/readers/new/`, `/readers/returning/` and `/readers/regular/` (five or more earlier days in 30). Robots land in new. They add page views, not visits. Do Not Track, Global Privacy Control and `?notrack=1` leave a reader out. The privacy page says so and has the switch. (3) **Rebuild pages** (`.github/workflows/rebuild-pages.yml`): a change to how pages are made used to wait for the night run; now it is live minutes after the merge. No model is called. (4) Opening a shared link no longer draws the browser's thick ring round Back, and the bars step aside there too (`focusQuietly` in app.js); pressing any key brings the ring back. |
