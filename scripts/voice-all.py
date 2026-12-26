@@ -8,10 +8,13 @@ The recordings are files of a GitHub release, not of the repository: a day is ab
 50 MB, and the site may hold 1 GB in all. What the site carries is one small list per
 country, data/audio/<cc>.json, which the Listen button reads (story-kit.js):
 
-    {"base": "https://github.com/<repo>/releases/download/audio-",
+    {"base": "https://ask.africanstreetjournal.com/audio/",
      "items": {"<slug>": [seconds, "<release date>", "<fingerprint of the text>"]}}
 
-and the file is base + date + "/" + cc + "-" + slug + ".mp3". A story whose text changes
+and the file is base + date + "/" + cc + "-" + slug + ".mp3". That address is the question
+desk's Cloudflare worker (tools/ask-desk/worker.js), which fetches the file from release
+audio-<date>: a release's own address carries the owner's account name, and the site never
+publishes that (tools/stress/site-check.mjs, "private detail"). A story whose text changes
 is recorded again. A release holds at most 1,000 files, so one serves a few days.
 
   plan    choose what to record, make sure there is a release, share the work out
@@ -38,6 +41,7 @@ vs = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(vs)
 
 LISTS = os.path.join(vs.ROOT, 'data', 'audio')
+BASE = 'https://ask.africanstreetjournal.com/audio/'
 REPO = os.environ.get('GITHUB_REPOSITORY', 'jnkaranja007-pixel/african-street-journal')
 RELEASE_DAYS = 4      # a new release every four days: fewer of them to look after
 RELEASE_FILES = 950   # GitHub stops at 1,000 files in one release
@@ -235,7 +239,7 @@ def merge(args):
         total += len(items)
         rows = ',\n'.join(' %s: %s' % (json.dumps(k), json.dumps(v, separators=(',', ':'))) for k, v in items.items())
         with open(os.path.join(LISTS, cc + '.json'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write('{"base":"https://github.com/%s/releases/download/audio-","items":{\n%s\n}}\n' % (REPO, rows))
+            f.write('{"base":"%s","items":{\n%s\n}}\n' % (BASE, rows))
     print('[voice-all] %d new recordings, %d listed in %d countries' % (sum(map(len, new.values())), total, len(codes)))
     if args.prune:
         for r in list_releases():
@@ -255,6 +259,8 @@ def check():
         ('a recording past the cutoff leaves the list', merged({'a': [60, '2026-09-01', 'x'], 'b': [61, '2026-12-01', 'y']}, [], '2026-10-07') == {'b': [61, '2026-12-01', 'y']}),
         ('a story recorded again replaces the old one', merged({'a': [60, '2026-12-20', 'x']}, [{'slug': 'a', 's': 70, 'on': '2026-12-24', 'h': 'z'}], '2026-10-07') == {'a': [70, '2026-12-24', 'z']}),
     ]
+    lists = glob.glob(os.path.join(LISTS, '*.json'))
+    ok.append(('every list gives the site\'s own address, never GitHub\'s', all('"base":"%s"' % BASE in open(p, encoding='utf-8').read() and 'github' not in open(p, encoding='utf-8').read() for p in lists)))
     shares = share_out([{'cc': 'ke', 'slug': str(i), 'words': 100 + i} for i in range(10)], 3)
     ok.append(('the work is shared out evenly and nothing is lost', sum(map(len, shares)) == 10 and max(map(len, shares)) - min(map(len, shares)) <= 1))
     todo = choose(vs.load_stories())
