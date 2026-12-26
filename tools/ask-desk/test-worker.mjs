@@ -2,6 +2,7 @@
 // no cost, a second or two. Run: node tools/ask-desk/test-worker.mjs
 // (test-live.mjs is the one that asks the real models.) ASCII only.
 const { default: W } = await import(process.argv[2] || './worker.js');
+let files = () => new Response('no', { status: 404 });
 let model = () => 'ok', calls = [], site = () => new Response('no', { status: 404 }), ipn = 0;
 globalThis.fetch = async (url, init = {}) => {
   url = String(url); calls.push({ url, init, body: init.body ? JSON.parse(init.body) : null });
@@ -11,6 +12,7 @@ globalThis.fetch = async (url, init = {}) => {
     return new Response(JSON.stringify({ model: JSON.parse(init.body).model, choices: [{ message: { content: r } }] }), { status: 200 });
   }
   if (url.startsWith('https://africanstreetjournal.com/')) return site(url);
+  if (url.startsWith('https://github.com/')) return files(url, init);
   throw new Error('unexpected ' + url);
 };
 const env = { OPENROUTER_API_KEY: 'k' };
@@ -102,4 +104,19 @@ model = b => b.model.includes('claude') ? new Response('<html>', { status: 200 }
 r = await ask('Both rose \u30103\u3011.'); t('full-width brackets read as citations', r.answer === 'Both rose [1].', r);
 r = await ask('\u0627\u0631\u062a\u0641\u0639 [' + ar(3) + '].', { lang: 'ar' }); t('Arabic-digit citation read', r.used[0] === 2, r);
 r = await ask('In 2026 200 shillings became 210 [1].', { stories: [S(1, { text: 'In 2026 the 200 shilling price rose.' })] }); t('a year before a price is not one number', !!r.answer, r);
+// The recordings: the file named, the part asked for, and nothing else
+const mp3 = '/audio/2026-12-26/ke-fuel-price-rises-1a2b3c.mp3';
+const hear = (path, o = {}) => { calls = []; return W.fetch(new Request('https://x.dev' + path, { method: o.method || 'GET', headers: o.range ? { Range: o.range } : {} }), o.env || {}); };
+files = (u, i) => new Response(i.method === 'HEAD' ? null : 'sound', { status: i.headers.Range ? 206 : 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Disposition': 'attachment; filename=x', 'Content-Length': '5', ...(i.headers.Range ? { 'Content-Range': 'bytes 0-4/9' } : {}) } });
+r = await hear(mp3); t('recording: whole file, named as an MP3', r.status === 200 && r.headers.get('Content-Type') === 'audio/mpeg' && !r.headers.get('Content-Disposition') && await r.text() === 'sound', [...r.headers]);
+t('recording: needs no key and asks for that one file', calls.length === 1 && calls[0].url.endsWith('/releases/download/audio-2026-12-26/ke-fuel-price-rises-1a2b3c.mp3'), calls.map(c => c.url));
+t('recording: the reader never sees where it is kept', !/github/i.test(JSON.stringify([...r.headers])), [...r.headers]);
+r = await hear(mp3, { range: 'bytes=0-4' }); t('recording: part of a file', r.status === 206 && r.headers.get('Content-Range') === 'bytes 0-4/9' && calls[0].init.headers.Range === 'bytes=0-4', r.status);
+r = await hear(mp3, { range: 'bytes=0-4, 6-8' }); t('recording: an odd Range is not passed on', !calls[0].init.headers.Range, calls[0].init);
+r = await hear(mp3, { method: 'HEAD' }); t('recording: HEAD', r.status === 200 && r.headers.get('Content-Length') === '5' && await r.text() === '', r.status);
+r = await hear(mp3, { method: 'POST' }); t('recording: POST 405', r.status === 405 && !calls.length, r.status);
+for (const p of ['/audio/', '/audio/2026-12-26/', '/audio/2026-12-26/ke-a.exe', '/audio/2026-12-26/../../x.mp3', '/audio/2026-12-26/KE-a.mp3', '/audio/2026-12-26/ke-a%2f..%2fb.mp3', '/audio/test/ke-a.mp3', mp3 + '/x']) { r = await hear(p); t('recording: fetches nothing for ' + p, !calls.length && r.status >= 400, r.status); }
+files = () => new Response('gone', { status: 404 }); r = await hear(mp3); t('recording: missing is 404, not kept', r.status === 404 && r.headers.get('Cache-Control') === 'no-store', r.status);
+files = () => new Response('busy', { status: 503 }); t('recording: a fault there is 502', (await hear(mp3)).status === 502);
+files = () => { throw new Error('net'); }; t('recording: network error is 502', (await hear(mp3)).status === 502);
 console.log(pass + ' passed, ' + fail + ' failed'); bad.forEach(b => console.log(b)); process.exit(fail ? 1 : 0);
