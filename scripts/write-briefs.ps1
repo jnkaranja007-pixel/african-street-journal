@@ -1188,6 +1188,30 @@ function Get-UngroundedMonths([string]$StoryText, [string]$EvidenceText, $Publis
   return @($missing | Select-Object -Unique)
 }
 
+# French and Portuguese figures left standing in English copy. The week to 26 Dec 2026
+# printed "37,6 per thousand", "148,4 milhoes de kwanza" and "cerca de 9.2 billion
+# kwanzas": the grounding check passes them, because the source does say so. Only the
+# writing changes, never the value. A comma with one or two digits after it is never
+# English grouping; "12,13 and 14" is left alone, since that may be a list. A money word
+# is translated only straight after a number, so a name that contains one is safe.
+# (S{1,2} in the patterns stands for the accented letter: scripts here are plain ASCII.)
+function ConvertTo-EnglishFigures([string]$Text) {
+  if (-not $Text) { return $Text }
+  $t = [regex]::Replace($Text, '(?<![\d.,])\d{1,3}(?:\.\d{3})+,\d{1,2}(?![\d,]|\.\d)', {
+    param($m)
+    $whole, $part = $m.Value -split ','
+    return ($whole -replace '\.', ',') + '.' + $part
+  })
+  $t = [regex]::Replace($t, '(?<![\d.,])(\d{1,3}),(\d{1,2})(?![\d,]|\.\d|\s*(?:and|or|&)\s+\d)', '$1.$2')
+  $t = [regex]::Replace($t, '(?<n>\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten))\s+(?<w>mil\s+milh\S{1,2}es|milh\S{1,2}es|milh\S{1,2}o|bilh\S{1,2}es|bili\S{1,2}es|milliards?)\b(?<of>\s+(?:de|do|da|of)(?=\s+(?!the\b|its\b|their\b|this\b|these\b|those\b)))?', {
+    param($m)
+    $w = $m.Groups['w'].Value.ToLowerInvariant()
+    $english = if ($w -match '^mil\s') { 'billion' } elseif ($w -match '^milh') { 'million' } elseif ($w -match '^bili') { 'trillion' } else { 'billion' }
+    return $m.Groups['n'].Value + ' ' + $english
+  }, 'IgnoreCase')
+  return [regex]::Replace($t, '\b(?:(C)|c)erca de(?=\s+[\p{Sc}\d])', { param($m) if ($m.Groups[1].Success) { 'About' } else { 'about' } })
+}
+
 # House style: numerals for 10 and above. The writer is told to turn a number the source
 # wrote in words into English words, because the grounding check matches digits against
 # the evidence and a model asked to convert words to digits can convert them wrongly.
@@ -1198,6 +1222,7 @@ function Get-UngroundedMonths([string]$StoryText, [string]$EvidenceText, $Publis
 # left exactly as written.
 function ConvertTo-NumeralStyle([string]$Text) {
   if (-not $Text) { return $Text }
+  $Text = ConvertTo-EnglishFigures $Text
   $word = '(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)'
   $ordinal = '(?:first|second|third|(?:four|fif|six|seven|eigh|nin|ten|eleven|twelf|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)th|(?:twen|thir|for|fif|six|seven|eigh|nine)tieth|hundredth|thousandth)\b'
   $pattern = "(?<![\w-])$word(?:(?:-|\s+(?:and\s+)?)$word)*(?!\w)(?!-$ordinal)"
