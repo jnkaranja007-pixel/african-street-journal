@@ -53,7 +53,7 @@ param(
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path $PSScriptRoot -Parent
-. (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord, Get-SwappedCountry
+. (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord, Get-SwappedCountry, Get-SpellingFault
 $inv = [Globalization.CultureInfo]::InvariantCulture
 if (-not $StateFile) { $StateFile = Join-Path $root 'data\briefs-state.json' }
 if (-not $OutFile) { $OutFile = Join-Path $root "data\briefs-$Lang.json" }
@@ -128,6 +128,8 @@ function Test-Translation($en, $fr, [string]$Own = "") {
   if ($stray) { return "stray letters: $stray" }
   $swapped = Get-SwappedCountry $fr $en $i18n.countries $Own
   if ($swapped) { return "wrong country: $swapped" }
+  $spelling = Get-SpellingFault $fr $Lang
+  if ($spelling) { return $spelling }
   # The headline's own figures must survive in the headline, not only somewhere below.
   $hlNums = Get-Numbers ([string]$fr.headline)
   $hlCores = @($hlNums | ForEach-Object { $_.TrimEnd('0') } | Where-Object { $_.Length -ge 3 })
@@ -288,8 +290,8 @@ try {
       $fp = Get-Fingerprint $b
       $live[$id] = $true
       if ($store.Contains($id) -and [string]$store[$id].fp -eq $fp) {
-        if (-not (Test-HasMarkup $store[$id]) -and -not (Get-StoryStrayWord $store[$id] $Lang $b) -and -not (Get-SwappedCountry $store[$id] $b $i18n.countries $prop.Name)) { continue }
-        $store.Remove($id)   # a stored translation with markup, stray letters or the wrong country is done again
+        if (-not (Test-HasMarkup $store[$id]) -and -not (Get-StoryStrayWord $store[$id] $Lang $b) -and -not (Get-SwappedCountry $store[$id] $b $i18n.countries $prop.Name) -and -not (Get-SpellingFault $store[$id] $Lang)) { continue }
+        $store.Remove($id)   # a stored translation with markup, stray letters, the wrong country or no accents is done again
       }
       $score = 0.0; [void][double]::TryParse([string]$b.selectionScore, [Globalization.NumberStyles]::Float, $inv, [ref]$score)
       $todo.Add([pscustomobject]@{ id = $id; code = $prop.Name; fp = $fp; b = $b; score = $score; rank = $(if ([int]$b.countryRank -gt 0) { [int]$b.countryRank } else { 9 }); pub = $(if ($b.published -is [datetime]) { $b.published.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } else { [string]$b.published }) })

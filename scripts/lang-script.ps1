@@ -130,3 +130,18 @@ function Get-CountryNameLine($Names) {
   if (-not $pairs.Count) { return '' }
   return 'Never swap one country for another. Country names (change an ending or a prefix only as grammar needs): ' + ($pairs -join '; ') + '.'
 }
+
+# A translation that lost its accents, or whose accents came through a wrong encoding
+# (26 Dec 2026). Seven of 217 French stories had not one accent ("l'hopital", "derobe"),
+# and one had "partage" with its last letter broken in two. French and Portuguese carry an
+# accent on about four letters in a hundred; the fewest in any sound story was 1.3.
+function Get-SpellingFault($Story, [string]$Lang) {
+  $text = (@($Story.headline, $Story.dek, $Story.why) + @($Story.paragraphs) | ForEach-Object { [string]$_ }) -join "`n"
+  if ($text -cmatch '\u00C3[\u0080-\u00BF\u2013-\u2026\u0152\u0153\u0160\u0161\u0178\u017D\u017E\u0192\u02C6\u02DC\u20AC\u2122]|\u00E2\u20AC') { return 'broken letters' }
+  if ($Lang -ne 'fr' -and $Lang -ne 'pt') { return '' }
+  $letters = [regex]::Matches($text, '\p{L}').Count
+  if ($letters -lt 200) { return '' }
+  $marked = [regex]::Matches($text, '[\u00C0-\u00FF\u0152\u0153]').Count
+  if ($marked / $letters -lt 0.007) { return 'the accents are missing' }
+  return ''
+}
