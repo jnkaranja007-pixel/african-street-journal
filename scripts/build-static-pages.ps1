@@ -39,6 +39,7 @@ $root = Split-Path $PSScriptRoot -Parent
 # one language button in every masthead (lang-menu.ps1).
 . (Join-Path $PSScriptRoot 'lang-menu.ps1')     # Get-LangEditionList, Get-LangMenu
 . (Join-Path $PSScriptRoot 'about-page.ps1')    # Read-AboutWords, Get-AboutBody
+. (Join-Path $PSScriptRoot 'prize-page.ps1')    # Read-PrizeWords, Get-PrizeBody
 $langEditions = Get-LangEditionList $root
 function Get-LangAlternates([string]$Canonical) {
   $path = $Canonical.Substring($BaseUrl.Length).Trim('/')
@@ -1870,6 +1871,7 @@ $trustPages = [ordered]@{
 <li><b>Corrections.</b> Send the link to the story and tell us what is wrong. Our <a href="$BaseUrl/corrections/">corrections policy</a> explains what happens next.</li>
 <li><b>Outlets and publishers.</b> If we have summarised or credited your reporting inaccurately, or you would like your feed removed, tell us. We will act promptly.</li>
 <li><b>Partnerships.</b> Newsrooms, data providers and organisations interested in working with us.</li>
+<li><b>Students.</b> We pay `$100 for the best idea that would make African news or data more useful. See the <a href="$BaseUrl/prize/">student prize</a>.</li>
 <li><b>Tips.</b> Sources we should be reading, countries where our coverage is thin, and features you would like to see.</li>
 </ul>
 $contactFollow
@@ -1906,19 +1908,27 @@ $contactFollow
 <p>If a figure looks wrong, email <a href="mailto:hello@africanstreetjournal.com?subject=Data%20correction">hello@africanstreetjournal.com</a> with the country and the figure. We will check it against the source and correct it.</p>
 "@ }
 }
+# The student prize (26 Dec 2026): the words are in data/prize.json.
+$prizeWords = Read-PrizeWords $root
+foreach ($prizeLang in $prizeWords.PSObject.Properties) {
+  $prizeSlug = if ($prizeLang.Name -eq 'en') { 'prize' } else { "prize/$($prizeLang.Name)" }
+  $prizeTwins = ($prizeWords.PSObject.Properties | ForEach-Object { "<link rel=""alternate"" hreflang=""$($_.Name)"" href=""$(Get-PrizeUrl $_.Name $BaseUrl)"">" }) -join ''
+  $trustPages[$prizeSlug] = @{ title = $prizeLang.Value.title; desc = $prizeLang.Value.desc; lang = $prizeLang.Name; head = $prizeTwins
+    body = (Get-PrizeBody -Words $prizeLang.Value -Lang $prizeLang.Name -All $prizeWords -BaseUrl $BaseUrl) }
+}
 foreach ($slug in $trustPages.Keys) {
   $tp = $trustPages[$slug]
   $tpUrl = "$BaseUrl/$slug/"
   $tpHtml = @"
 <!doctype html>
-<html lang="en">
+<html lang="$(if ($tp.lang) { $tp.lang } else { 'en' })">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="max-image-preview:large">
 <title>$($tp.title) | The African Street Journal</title>
 <meta name="description" content="$(Esc $tp.desc)">
-<link rel="canonical" href="$tpUrl">
+<link rel="canonical" href="$tpUrl">$($tp.head)
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
