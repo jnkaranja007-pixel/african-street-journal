@@ -111,7 +111,12 @@
      (/markets/?country=ke), so it can be shared or saved. */
   var chosen = '', paints = [], boards = [];
   function shown(x) { return !chosen || x.cs.indexOf(chosen) >= 0; }
-  function chart() { if (chosen) boards.forEach(function (b) { if (b.of[chosen]) b.board.pick(b.of[chosen]); }); else boards.forEach(function (b) { b.board.reset(); }); }
+  function onChart(b) {
+    if (!chosen) return b.board.reset();
+    if (b.of[chosen]) b.board.pick(b.of[chosen]);
+    b.board.note(b.of[chosen] || !b.none ? '' : b.none(NAMES[chosen]));
+  }
+  function chart() { boards.forEach(function (b) { if (!chosen) b.board.note(''); onChart(b); }); }
   (function countryPicker() {
     var box = document.getElementById('mk-where'), sel = document.getElementById('mk-cc');
     if (!box || !sel) return;
@@ -239,7 +244,8 @@
           modeName: 'Count in', modes: [{ key: 'local', text: 'Local money', short: 'Local', say: 'in local money' }, { key: 'usd', text: 'US dollars', short: 'US $', say: 'in US dollars' }] });
         var of = {};
         items.forEach(function (i) { i.cs.forEach(function (c) { of[c] = i.id; }); });
-        boards.push({ board: board, of: of }); if (chosen && of[chosen]) board.pick(of[chosen]);
+        boards.push({ board: board, of: of, none: function (name) { return 'We have no share index for ' + name + '. These are the other markets.'; } });
+        if (chosen) onChart(boards[boards.length - 1]);
       });
     });
     var src = document.getElementById('mk-idx-source');

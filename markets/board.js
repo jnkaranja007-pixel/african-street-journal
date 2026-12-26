@@ -121,6 +121,7 @@
 
     function sentence(c, have) {
       say.textContent = '';
+      if (state.note) { say.textContent = state.note; return; }
       if (!have.length) { say.textContent = 'We do not have enough closes for this period yet.'; return; }
       var mode = opt.modes.filter(function (m) { return m.key === state.mode; })[0];
       var over = c.range.key === 'week' ? 'Over a week' : c.range.key === 'month' ? 'Over a month' : 'Since ' + label(c.from);
@@ -250,6 +251,8 @@
     if (window.ResizeObserver) new ResizeObserver(function () { var w = plot.clientWidth; if (w && w !== seen) { seen = w; var c = compute(); chart(c, c.rows.filter(function (x) { return x.cut; })); } }).observe(plot);
     draw();
     return { pick: function (id) { if (opt.items.some(function (x) { return x.id === id; })) { pick(id); draw(); } }, draw: draw,
+      // A sentence in place of the usual one, for a country that is not on this chart.
+      note: function (text) { if ((state.note || '') !== text) { state.note = text; draw(); } },
       reset: function () { state.picks = []; slots = {}; (opt.picks || []).forEach(pick); draw(); } };
   }
 
