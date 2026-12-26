@@ -53,7 +53,7 @@ param(
 
 $ErrorActionPreference = 'Continue'
 $root = Split-Path $PSScriptRoot -Parent
-. (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord
+. (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord, Get-SwappedCountry
 $inv = [Globalization.CultureInfo]::InvariantCulture
 if (-not $StateFile) { $StateFile = Join-Path $root 'data\briefs-state.json' }
 if (-not $OutFile) { $OutFile = Join-Path $root "data\briefs-$Lang.json" }
@@ -72,7 +72,7 @@ $i18n = [IO.File]::ReadAllText($i18nPath, [Text.Encoding]::UTF8) | ConvertFrom-J
 if (-not $i18n.desk) { Write-Host "$tag $i18nPath has no translation brief (desk); nothing to do."; exit 0 }
 $LANGNAME = [string]$i18n.englishName
 $SCRIPT_CLASS = [string]$i18n.script
-$SYSTEM = ([string]$i18n.desk) + "`n- Finish every word in the script it began in. Never use a letter from any other alphabet, and never join an English word to one in ${LANGNAME}: translate it.`n`n" + 'Answer with JSON only: {"stories":[{"id":"...","headline":"...","dek":"...","why":"...","paragraphs":["...", "..."]}]}'
+$SYSTEM = ([string]$i18n.desk) + "`n- Finish every word in the script it began in. Never use a letter from any other alphabet, and never join an English word to one in ${LANGNAME}: translate it.`n" + $($line = Get-CountryNameLine $i18n.countries; if ($line) { "- $line`n" }) + "`n" + 'Answer with JSON only: {"stories":[{"id":"...","headline":"...","dek":"...","why":"...","paragraphs":["...", "..."]}]}'
 # A language for one country's readers translates only that country's stories.
 if (-not $Only -and $i18n.scope) { $Only = (@($i18n.scope) -join ',') }
 
@@ -119,13 +119,15 @@ function Test-HasMarkup($t) {
   return $false
 }
 
-function Test-Translation($en, $fr) {
+function Test-Translation($en, $fr, [string]$Own = "") {
   foreach ($f in 'headline', 'dek', 'why') {
     if ([string]$en.$f -and -not ([string]$fr.$f).Trim()) { return "empty $f" }
   }
   if (Test-HasMarkup $fr) { return 'markup in the text' }
   $stray = Get-StoryStrayWord $fr $Lang $en
   if ($stray) { return "stray letters: $stray" }
+  $swapped = Get-SwappedCountry $fr $en $i18n.countries $Own
+  if ($swapped) { return "wrong country: $swapped" }
   # The headline's own figures must survive in the headline, not only somewhere below.
   $hlNums = Get-Numbers ([string]$fr.headline)
   $hlCores = @($hlNums | ForEach-Object { $_.TrimEnd('0') } | Where-Object { $_.Length -ge 3 })
@@ -286,8 +288,8 @@ try {
       $fp = Get-Fingerprint $b
       $live[$id] = $true
       if ($store.Contains($id) -and [string]$store[$id].fp -eq $fp) {
-        if (-not (Test-HasMarkup $store[$id]) -and -not (Get-StoryStrayWord $store[$id] $Lang $b)) { continue }
-        $store.Remove($id)   # a stored translation with markup or stray letters is done again
+        if (-not (Test-HasMarkup $store[$id]) -and -not (Get-StoryStrayWord $store[$id] $Lang $b) -and -not (Get-SwappedCountry $store[$id] $b $i18n.countries $prop.Name)) { continue }
+        $store.Remove($id)   # a stored translation with markup, stray letters or the wrong country is done again
       }
       $score = 0.0; [void][double]::TryParse([string]$b.selectionScore, [Globalization.NumberStyles]::Float, $inv, [ref]$score)
       $todo.Add([pscustomobject]@{ id = $id; code = $prop.Name; fp = $fp; b = $b; score = $score; rank = $(if ([int]$b.countryRank -gt 0) { [int]$b.countryRank } else { 9 }); pub = $(if ($b.published -is [datetime]) { $b.published.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } else { [string]$b.published }) })
@@ -322,7 +324,7 @@ try {
     $failsInRow = 0
     foreach ($c in $chunk) {
       $fr = @($got | Where-Object { [string]$_.id -eq $c.id }) | Select-Object -First 1
-      $why = if ($fr) { Test-Translation $c.b $fr } else { 'missing from the answer' }
+      $why = if ($fr) { Test-Translation $c.b $fr $c.code } else { 'missing from the answer' }
       if ($why -and -not $again.ContainsKey($c.id)) {
         $again[$c.id] = $script:answeredBy; $queue.Add($c)
         Write-Host "$tag $($c.code)/$($c.id): $why; asking once more"; continue

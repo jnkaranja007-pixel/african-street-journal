@@ -722,7 +722,11 @@ THE PAPER'S LINE
 - Crime, crashes and killings are reported plainly and briefly, never as spectacle.
   Tell a violent event through what it changes: for the government, the economy,
   aid, trade, travel, or the people forced from their homes. State a death toll once,
-  attributed, in plain words ("killed", "died"). No graphic detail: nothing about
+  attributed, in plain words ("killed", "died"). Say whose dead they are, as the
+  packet does: civilians, soldiers or fighters. The fighters an army says it killed are
+  its claim about the other side: never the toll of the attack, never "people killed".
+  A toll the packet does not break down is given as the number and who gave it, and
+  nothing is guessed about who died. No graphic detail: nothing about
   wounds, bodies or how a person was killed beyond the plain fact.
 - A headline opens with a death toll only for a war, a disaster or an attack that
   changes the country. Otherwise it leads with the actor and the consequence the
@@ -779,6 +783,8 @@ THE STORY
   by its role in the event ("the state power company", "an opposition party") when the
   packet does not say what the initials stand for. A foreign club, league or
   company gets its country: "Trabzonspor, a club in Turkey's top division".
+- Never print the street address of a home or any private building; the town is enough.
+  Western Sahara's towns are written Laayoune, Dakhla and Smara.
 - Name only the people and bodies the story needs. A run of names the reader cannot
   place (a festival line-up, a committee's members, every official present) is a list,
   not a story: keep the two or three who acted and say what each did.
@@ -1956,6 +1962,8 @@ function Get-EditedDraftIssue($Candidate, $Item, [int]$Index, $PlaceTerms) {
   $evidence = Get-ItemEvidenceText $Item
   $figures = @(Get-UngroundedNumbers (Get-DraftFactText $Candidate) $evidence)
   if ($figures.Count) { return 'unsupported number: ' + (($figures | Select-Object -First 3) -join ', ') }
+  $tolls = @(Get-MiscountedToll (Get-DraftFactText $Candidate) $evidence)
+  if ($tolls.Count) { return 'fighters counted as people killed: ' + ($tolls -join ', ') }
   $months = @(Get-ItemUngroundedMonths (Get-DraftFactText $Candidate) $Item)
   if ($months.Count) { return 'unsupported date: ' + (($months | Select-Object -First 3) -join ', ') }
   if (([string]$Candidate.countryLink).Trim().ToLowerInvariant() -eq 'none') { return 'not about the country' }
@@ -2196,7 +2204,16 @@ function Get-LensGroundingIssues($Brief) {
 # 9 Nov 2026) and broke their pages' data for search engines. It cannot be repaired here, so
 # the draft goes back. Zero-width characters are only dropped by the page, never seen.
 function Test-BrokenCharacters([string]$Text) {
+  # UTF-8 read as Windows text: an O with two dots became an A with a tilde and a dash
+  # (Libya, December 2026). Capital A only: a small one before a quotation mark is Portuguese.
+  if ($Text -cmatch '\u00C3[\u0080-\u00BF\u2013-\u2026\u0152\u0153\u0160\u0161\u0178\u017D\u017E\u0192\u02C6\u02DC\u20AC\u2122]|\u00E2\u20AC') { return $true }
   return ($Text -match '[\x00-\x08\x0B\x0C\x0E-\x1F]|\t(ext|extbf|extit|ilde|imes)|\\(text|textbf|textit|mathrm|tilde|acute|hat)\b|\uFFFD')
+}
+
+# A house number and a street name. On 26 Dec 2026 a story about a lawsuit printed the
+# address of the care home it was about; a reader needs the town, not the door.
+function Test-StreetAddress([string]$Text) {
+  return [regex]::IsMatch($Text, '(?<![\d.,])(?!(?:19|20)\d\d\s)\d{1,5}\s+(?:(?:[A-Z][\w''-]*|and|of|de|du)\s+){1,5}(?:Street|Lane|Avenue|Road|Drive|Close|Crescent|Boulevard|Terrace)\b(?!\s+(?:Race|Safety|Fund|Authority|Agency|projects?|works))')
 }
 
 function Get-DraftContractIssues($Brief) {
@@ -2206,6 +2223,7 @@ function Get-DraftContractIssues($Brief) {
     return $issues.ToArray()
   }
   if (Test-BrokenCharacters (Get-DraftFactText $Brief)) { $issues.Add('broken characters: write accented letters as they are, never as LaTeX or escape codes') }
+  if (Test-StreetAddress (Get-DraftFactText $Brief)) { $issues.Add('a house number and street are printed: leave the address out, the town is enough') }
   if (([string]$Brief.headline).Trim().Length -gt 100) { $issues.Add('headline over 100 characters') }
   if (([string]$Brief.dek).Trim().Length -gt 200) { $issues.Add('dek over 200 characters') }
   # A dek ending on a preposition, article or conjunction is a fragment, whatever
@@ -2399,7 +2417,7 @@ in total; aim for about $deepAim. Everything else in the house style still appli
       # now is written again rather than dropped in final validation.
       if ($cachedStories.Count) {
         $cachedFacts = Get-DraftFactText $cachedStories[0]
-        if (@(Get-ItemUngroundedMonths $cachedFacts $it).Count -or @(Get-UngroundedNumbers $cachedFacts (Get-ItemEvidenceText $it)).Count -or @(Get-OverdueFutureDates $cachedFacts $script:editionDay).Count) {
+        if (@(Get-ItemUngroundedMonths $cachedFacts $it).Count -or @(Get-UngroundedNumbers $cachedFacts (Get-ItemEvidenceText $it)).Count -or @(Get-MiscountedToll $cachedFacts (Get-ItemEvidenceText $it)).Count -or @(Get-OverdueFutureDates $cachedFacts $script:editionDay).Count) {
           Write-Host ("      {0}#{1}: cached story fails a fact check now, or promises a date that has passed; writing it again" -f $code, $i) -ForegroundColor DarkYellow
           $cachedStories = @()
         }
@@ -2524,6 +2542,19 @@ Rewrite from the same packet. Copy every number, magnitude word, date, time and 
 exactly as it appears. Do not convert 1000 billion to 1 trillion or change numeric
 formatting. When the source gives a number in words, translate it into English words
 rather than digits. If a figure is not needed, omit it. Do not add facts while repairing.
+"@
+          continue
+        }
+        $tolls = @(Get-MiscountedToll (Get-DraftFactText $candidate) (Get-ItemEvidenceText $it))
+        if ($tolls.Count) {
+          $badTolls = $tolls -join ', '
+          $lastErr = "item $i fighters counted as people killed: $badTolls"
+          $repairNote = @"
+
+REPAIR: The previous draft gave $badTolls as people killed. In the packet that is the
+number of fighters or attackers killed. Rewrite from the same packet: say who claims it
+and that these were fighters, and give the dead among civilians or soldiers only as the
+packet counts them. Lead with what the attack cost the country, not with that claim.
 "@
           continue
         }

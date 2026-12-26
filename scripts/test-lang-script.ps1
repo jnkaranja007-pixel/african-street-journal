@@ -66,6 +66,26 @@ foreach ($field in 'headline', 'dek', 'why', 'paragraphs') {
   if (-not (Get-StoryStrayWord $bad 'am' $en)) { $failed++; Write-Host "[lang-script] FAIL a stray letter in $field was missed" -ForegroundColor Red }
 }
 
+# One country in place of another (26 Dec 2026): Chad's army told as Niger's, a story from
+# Guinea given to Equatorial Guinea.
+$names = [pscustomobject]@{ td = 'Cadi'; ne = 'Nijar'; ng = 'Najeriya'; gn = 'Gini'; gq = 'Gini ta Ikwaita'; gw = 'Gini Bissau'; ss = 'Sudan ta Kudu'; mr = 'Muritaniya' }
+function New-Told([string]$Head, [string]$Body) { return [pscustomobject]@{ headline = $Head; dek = $Head; why = $Body; paragraphs = @($Body) } }
+$chad = New-Told 'France backs Chad after an attack near the Niger border' 'The army of Chad gave the figures.'
+$swaps = @(
+  @('Chad told as Niger',              (New-Told 'Faransa ta goyi bayan Nijar' 'Rundunar sojin Nijar'), $chad, 'td', $true),
+  @('Chad told as Chad',               (New-Told 'Faransa ta goyi bayan Cadi kusa da Nijar' 'Sojin Cadi'), $chad, 'td', $false),
+  @('the English name kept',           (New-Told 'Faransa ta goyi bayan Chadi' 'kusa da Nijar'), $chad, 'td', $false),
+  @('a country nobody mentioned',      (New-Told 'Matasan Gini ta Ikwaita' 'Gini'), (New-Told 'Guinean youths build associations' 'They live in Cavally.'), 'gn', $true),
+  @('Guinea itself',                   (New-Told 'Matasan Gini' 'Gini'), (New-Told 'Guinean youths build associations' 'They live in Cavally.'), 'gn', $false),
+  @('its own country, to place a club', (New-Told 'Alu Star ta Gini' 'Gini'), (New-Told 'Alu Star climb to fourth' 'They won.'), 'gn', $false),
+  @('Niger is not found inside Nigeria', (New-Told 'Gwamnatin Najeriya' 'Najeriya'), (New-Told 'Niger pays teachers' 'Niamey said so.'), 'ne', $true)
+)
+foreach ($s in $swaps) {
+  $got = Get-SwappedCountry $s[1] $s[2] $names $s[3]
+  if ([bool]$got -ne $s[4]) { $failed++; Write-Host "[lang-script] FAIL $($s[0]): '$got'" -ForegroundColor Red }
+}
+if ((Get-CountryNameLine $names) -notmatch 'Chad = Cadi; Niger = Nijar') { $failed++; Write-Host '[lang-script] FAIL the translator is not told the country names' -ForegroundColor Red }
+
 # The words each edition adds. PowerShell's JSON reader treats "Read" and "read" as one key
 # and refuses the whole file, which would stop that edition (24 Dec 2026).
 $wordFiles = @(Get-ChildItem (Join-Path (Split-Path $PSScriptRoot -Parent) 'data/i18n') -Filter '*.json')
@@ -76,6 +96,6 @@ foreach ($f in $wordFiles) {
 }
 
 if ($failed) { Write-Host "[lang-script] $failed checks failed" -ForegroundColor Red; exit 1 }
-Write-Host "[lang-script] OK - $($cases.Count + 5 + $wordFiles.Count) checks" -ForegroundColor Green
+Write-Host "[lang-script] OK - $($cases.Count + 6 + $swaps.Count + $wordFiles.Count) checks" -ForegroundColor Green
 $global:LASTEXITCODE = 0
 exit 0

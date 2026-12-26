@@ -280,3 +280,48 @@ function Get-WsjEditionMix($ByCountry) {
   $mix['targetsMissed'] = $missed.ToArray()
   return $mix
 }
+
+# Whose dead a figure counts (26 Dec 2026). Chad's army said it had killed more than 200
+# Boko Haram fighters and lost about 56 soldiers; our story said "more than 200 people
+# were killed" in the attack. The figure was in the source, so the figure check passed.
+# Returns the figures a draft gives as people killed that the source only ever gives as
+# fighters killed. Sources are read in English, French, Portuguese and Spanish.
+$script:TOLL_FIGHTERS = 'fighters?|militants?|insurgents?|terrorists?|jihadists?|attackers?|assailants?|gunmen|bandits?|rebels?|extremists?|islamists?|' +
+  'terroristes?|d?jihadistes?|assaillants?|combattants?|insurges?|rebelles?|neutralis\w*|neutrali[sz]ed|elements? (?:de|du) (?:boko|groupe|l.?eiao?|jnim|gsim)|' +
+  'terroristas?|combatentes?|insurgentes?|jihadistas?|yihadistas?|milicianos?|combatientes?|rebeldes?|atacantes?'
+$script:TOLL_VICTIMS = 'people|persons?|civilians?|villagers?|soldiers?|troops|servicemen|personnel|officers?|policem[ae]n|residents?|worshippers?|farmers?|students?|children|women|passengers?|miners?|' +
+  'personnes|civils?|villageois|soldats?|militaires?|policiers?|gendarmes?|agents?|habitants?|enfants|femmes|fideles|eleves|passagers|' +
+  'pessoas|civis|soldados?|militares?|policias?|aldeoes|criancas|mulheres|personas|civiles|aldeanos|ninos|mujeres'
+function Get-MiscountedToll([string]$StoryText, [string]$EvidenceText) {
+  $wrong = New-Object System.Collections.Generic.List[string]
+  if (-not $StoryText -or -not $EvidenceText) { return @() }
+  $flat = [regex]::Replace($EvidenceText.Normalize([Text.NormalizationForm]::FormD), '\p{Mn}', '').ToLowerInvariant()
+  # A full stop between digits is a thousands mark, not the end of a sentence.
+  $sourceLines = @([regex]::Split($flat, '(?<!\d)[.!?]+|[.!?]+(?!\d)|[\r\n;]+') | Where-Object { $_ -match '\d' })
+  $word = "[\p{L}'\u2019-]+"
+  foreach ($sentence in [regex]::Split($StoryText, '(?<=[.!?])\s+|[\r\n]+')) {
+    if ([regex]::IsMatch($sentence, "\b(?:$script:TOLL_FIGHTERS)\b", 'IgnoreCase')) { continue }
+    $counted = New-Object System.Collections.Generic.List[string]
+    foreach ($m in [regex]::Matches($sentence, "(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d{2,6})(?![\d%])\s+(?:$word\s+){0,5}?(?:killed|dead|died|deaths?|fatalities)\b", 'IgnoreCase')) { $counted.Add($m.Groups[1].Value) }
+    foreach ($m in [regex]::Matches($sentence, "\b(?:killed|killing|kills|kill|dead|deaths?|toll)\s+(?:$word\s+){0,5}?(\d{1,3}(?:,\d{3})+|\d{2,6})(?![\d%])", 'IgnoreCase')) { $counted.Add($m.Groups[1].Value) }
+    foreach ($figure in $counted) {
+      if ($wrong.Contains($figure)) { continue }
+      $digits = $figure -replace ',', ''
+      $shape = if ($digits.Length -gt 3) { $digits.Substring(0, $digits.Length - 3) + '[ .,\u00A0\u202F]?' + $digits.Substring($digits.Length - 3) } else { $digits }
+      $asFighters = 0; $asVictims = 0
+      foreach ($line in $sourceLines) {
+        foreach ($at in [regex]::Matches($line, "(?<![\d.,])$shape(?!\d)")) {
+          # What is counted stands right after the figure: "200 combattants tues",
+          # "23 soldiers killed by militants".
+          $after = $line.Substring($at.Index + $at.Length, [Math]::Min(60, $line.Length - $at.Index - $at.Length))
+          $f = [regex]::Match($after, "\b(?:$script:TOLL_FIGHTERS)\b")
+          $v = [regex]::Match($after, "\b(?:$script:TOLL_VICTIMS)\b")
+          if ($v.Success -and (-not $f.Success -or $v.Index -lt $f.Index)) { $asVictims++ }
+          elseif ($f.Success) { $asFighters++ }
+        }
+      }
+      if ($asFighters -and -not $asVictims) { $wrong.Add($figure) }
+    }
+  }
+  return $wrong.ToArray()
+}

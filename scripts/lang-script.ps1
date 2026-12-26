@@ -63,3 +63,70 @@ function Get-StoryStrayWord($Story, [string]$Lang, $En = $null) {
   $english = if ($En) { (@($En.headline, $En.dek, $En.why) + @($En.paragraphs) | ForEach-Object { [string]$_ }) -join "`n" } else { '' }
   return (Get-StrayWord $text $Lang $english)
 }
+
+# Countries whose names are easily taken for one another (26 Dec 2026). The Hausa edition
+# told a story about Chad's army as Niger's, and the Arabic one gave a story from Guinea
+# to Equatorial Guinea; numbers, paragraphs and letters were all in order, so both ran.
+# en: the name to look for in the English headline and dek; any: every English form that
+# lets the name stand in the translation.
+$script:EasilySwapped = [ordered]@{
+  gq = @{ en = 'Equatorial Guinea'; any = 'Equatorial Guinea|Equatoguinean|Malabo|Bata' }
+  gw = @{ en = 'Guinea-Bissau'; any = 'Bissau' }
+  ss = @{ en = 'South Sudan'; any = 'South Sudan' }
+  gn = @{ en = ''; any = 'Guinea|Conakry' }
+  ng = @{ en = 'Nigeria'; any = 'Nigeria|Naira|Lagos|Abuja' }
+  ne = @{ en = 'Niger'; any = 'Niger(?!ia)|Niamey' }
+  td = @{ en = 'Chad'; any = 'Chad|Djamena' }
+  mr = @{ en = ''; any = 'Mauritania|Nouakchott' }
+}
+function Get-FoldedName([string]$Text) {
+  $flat = [regex]::Replace($Text.Normalize([Text.NormalizationForm]::FormD), '\p{Mn}|[\u2019\u02BC''`-]', '')
+  return $flat.ToLowerInvariant()
+}
+
+# The first country a translation gets wrong, or ''. $Names is the "countries" table of
+# data/i18n/<lang>.json. Two ways to be wrong: Chad, Niger or Nigeria stands in the
+# English headline or dek and nowhere in the translation; or the translation names one
+# of the countries above and the English never does. $Own is the country the story is
+# filed under: a translation may name it to place a town or a club.
+function Get-SwappedCountry($Story, $En, $Names, [string]$Own = "") {
+  if (-not $Names) { return '' }
+  $text = (@($Story.headline, $Story.dek, $Story.why) + @($Story.paragraphs) | ForEach-Object { [string]$_ }) -join "`n"
+  $lead = ([string]$En.headline) + "`n" + ([string]$En.dek)
+  $english = (@($En.headline, $En.dek, $En.why) + @($En.paragraphs) | ForEach-Object { [string]$_ }) -join "`n"
+  $flat = Get-FoldedName $text
+  foreach ($code in 'td', 'ne', 'ng') {
+    $rule = $script:EasilySwapped[$code]
+    if (-not [regex]::IsMatch($lead, '(?<![\p{L}-])' + $rule.en + '(?!\p{L})')) { continue }
+    $found = $false
+    foreach ($name in @([string]$Names.$code, [string]$rule.en)) {
+      # Arabic joins "to" and "and" to the article, so the article is left out.
+      $stem = (Get-FoldedName $name) -replace '^\u0627\u0644', '' -replace '^i(?=[a-z]{4})', ''
+      if ($stem.Length -gt 4) { $stem = $stem.Substring(0, $stem.Length - 1) }
+      if ($stem -and $flat.IndexOf($stem, [StringComparison]::Ordinal) -ge 0) { $found = $true; break }
+    }
+    if (-not $found) { return "$($rule.en) is missing" }
+  }
+  # Longer names first, each taken out once read: "Guinea" is also inside two others.
+  $left = $text
+  foreach ($code in $script:EasilySwapped.Keys) {
+    $name = [string]$Names.$code
+    if ($name.Length -lt 4) { continue }
+    $pattern = '(?<!\p{L})' + [regex]::Escape($name) + '(?!\p{L})'
+    if (-not [regex]::IsMatch($left, $pattern)) { continue }
+    $left = [regex]::Replace($left, $pattern, ' ')
+    if ($code -ne $Own -and -not [regex]::IsMatch($english, $script:EasilySwapped[$code].any)) { return "$name is not in the English" }
+  }
+  return ''
+}
+
+# One line for the translator: what this language calls the countries that get mixed up.
+function Get-CountryNameLine($Names) {
+  if (-not $Names) { return '' }
+  $pairs = @(foreach ($p in @('td=Chad', 'ne=Niger', 'ng=Nigeria', 'gn=Guinea', 'gq=Equatorial Guinea', 'gw=Guinea-Bissau', 'ml=Mali', 'mw=Malawi', 'mr=Mauritania', 'mu=Mauritius', 'sd=Sudan', 'ss=South Sudan', 'cg=Congo Republic', 'cd=DR Congo')) {
+    $code, $english = $p -split '=', 2
+    if ([string]$Names.$code) { "$english = $([string]$Names.$code)" }
+  })
+  if (-not $pairs.Count) { return '' }
+  return 'Never swap one country for another. Country names (change an ending or a prefix only as grammar needs): ' + ($pairs -join '; ') + '.'
+}
