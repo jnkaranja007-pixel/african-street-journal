@@ -21,7 +21,7 @@ $parseErrors = $null
 $writerAst = [Management.Automation.Language.Parser]::ParseInput($writerSource, [ref]$parseTokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'writer could not be parsed for grounding tests' }
 $groundingDefinitions = New-Object System.Collections.Generic.List[string]
-foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-EnglishFigures','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-OverdueFutureDates','Test-BrokenCharacters')) {
+foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-EnglishFigures','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-WordCount','Remove-SilenceLines','Get-OverdueFutureDates','Test-BrokenCharacters')) {
   $definition = $writerAst.FindAll({
     param($node)
     $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName
@@ -480,6 +480,25 @@ if ((Remove-DeskLanguage 'The packet of measures takes effect in March.' 'The go
 $leak = [pscustomobject]@{ headline = 'Naira slides against dollar as Thursday trading opens'; dek = 'Official and street rates diverge as importers buy dollars.'; why = 'Importers paying in dollars face a wider gap of 68 naira, as the packet reports.'; paragraphs = @('The naira opened lower in Lagos on Thursday.', 'Dealers quoted higher rates.', 'Analysts cited importer demand.') }
 if (-not @((Get-DraftStyleIssues $leak $noEvidence).Issues -match 'desk language').Count) { throw 'a draft that says "the packet" passed the style check' }
 Write-Host 'PASS the desk''s working words are flagged in a draft and taken out of finished copy'
+
+# A line that says only what the report left out is taken off. The lines are from 26 Dec 2026.
+$body = @('The port of Maputo cut its working hours on Friday because of the holiday.', 'Trucks carrying food go first, the port company said.', 'Normal hours return on Monday.')
+foreach ($gone in @('The report gave no further event date or next step.', 'The reports gave no details on routes or service schedules for the new aircraft.', 'The report did not give a date for the departure or name a replacement.')) {
+  $got = @(Remove-SilenceLines @($body[0], $body[1], ($body[2] + ' ' + $gone)) 'Port of Maputo cuts hours' 10)
+  if (($got -join '|') -cne ($body -join '|')) { throw "kept a line about what the report left out: $gone" }
+  $got = @(Remove-SilenceLines ($body + @($gone)) 'Port of Maputo cuts hours' 10)
+  if (($got -join '|') -cne ($body -join '|')) { throw "kept a paragraph about what the report left out: $gone" }
+}
+foreach ($stay in @('The report does not say whether the government has responded to the appeal.', 'The statement did not announce an agreement or a return.', 'The ministry did not say when hiring starts.')) {
+  if (@(Remove-SilenceLines ($body + @($stay)) 'Port of Maputo cuts hours' 10).Count -ne 4) { throw "took off a line the reader needs: $stay" }
+}
+$last = 'The report did not give a figure for the losses.'
+if (@(Remove-SilenceLines ($body + @($last)) 'Audit report finds losses at the port' 10).Count -ne 4) { throw 'a story about a report lost its finding' }
+if (@(Remove-SilenceLines ($body + @($last)) 'Port of Maputo cuts hours' 40).Count -ne 4) { throw 'a story was cut under its fewest words' }
+if (@(Remove-SilenceLines @($body[0], $body[1], $last) 'Port of Maputo cuts hours' 10)[2] -cne $last) { throw 'a story was cut under three paragraphs' }
+$got = @(Remove-SilenceLines @(($body[0] + ' Traffic at the gate fell 6.5 percent, Gen. Paulo Sitoe said.'), $body[1], $last) 'Port of Maputo cuts hours' 10)
+if (($got -join '|') -cne ($body[0] + '|Traffic at the gate fell 6.5 percent, Gen. Paulo Sitoe said.|' + $body[1])) { throw "the longest paragraph was parted in the wrong place: $($got -join '|')" }
+Write-Host 'PASS a line that says only what the report left out is taken off, and the ones a reader needs stay'
 
 # A date the story says something will happen on, already past on the edition day.
 $edition = New-Object datetime(2026, 11, 12)

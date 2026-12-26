@@ -458,6 +458,49 @@ function Remove-DeskLanguage([string]$Text, [string]$EvidenceText, [switch]$Repl
   return ([regex]::Replace($t, '\s{2,}', ' ')).Trim()
 }
 
+# A sentence that only tells the reader what the report left out ("The report gave no
+# further event date or next step"). 24 of the 218 stories of 26 Dec 2026 had one, 19 of
+# them as the last line. The writer is told to leave the gap out without saying so; this
+# takes the line out of finished copy, free. Kept: a line about a response, a denial or a
+# check, which is fairness to the people in the story; every line of a story that is
+# itself about a report or an audit; and any line whose loss would take the story under
+# its fewest words. Most of these lines were a third paragraph written only to reach
+# three: the longest paragraph left is then parted between two of its sentences.
+function Remove-SilenceLines($Paragraphs, [string]$StoryHead, [int]$FewestWords, [int]$FewestParagraphs = 3) {
+  $paras = @($Paragraphs | ForEach-Object { [string]$_ })
+  if ([regex]::IsMatch($StoryHead, '\b(?:reports?|audits?|auditors?|study|studies|survey|surveys|inquiry|probe|investigation)\b', 'IgnoreCase')) { return $paras }
+  $silent = '^(?:The|This|These|Those) (?:[\w-]+ )?(?:reports?|articles?) (?:(?:gave|gives?|provided?|provides|offered|offers?|included?|includes) no\b|(?:did|does|do) not (?:say|give|specify|name|identify|detail|describe|state|provide|include|indicate|mention)\b)'
+  $fair = '\b(?:respon(?:d|ded|se|ses)|repl(?:y|ied|ies)|comment(?:s|ed)?|den(?:y|ied|ies|ial)|confirm(?:s|ed|ation)?|verif(?:y|ied|ication)|independent(?:ly)?|appeal(?:s|ed)?|charge[sd]?|plea|lawyers?)\b'
+  for ($pi = $paras.Count - 1; $pi -ge 0; $pi--) {
+    $lines = @([regex]::Split($paras[$pi], '(?<=[.!?])\s+'))
+    $kept = @($lines | Where-Object { -not ([regex]::IsMatch($_, $silent) -and -not [regex]::IsMatch($_, $fair, 'IgnoreCase')) })
+    if ($kept.Count -eq $lines.Count) { continue }
+    $next = @($paras)
+    $next[$pi] = ($kept -join ' ').Trim()
+    $next = @($next | Where-Object { $_ })
+    if ($next.Count -lt [Math]::Min($FewestParagraphs, $paras.Count)) {
+      $longest = 0
+      for ($li = 1; $li -lt $next.Count; $li++) { if ($next[$li].Length -gt $next[$longest].Length) { $longest = $li } }
+      if (-not $next.Count) { continue }
+      # A full stop after a title or an initial ("Gen. Muhoozi", "J. Doe") ends no sentence.
+      $breaks = @([regex]::Matches($next[$longest], '(?<=[a-z0-9%)\u201d]{2}[.!?]["\u201d]?)(?<!\b(?:Mrs|Gen|Prof|Hon|Col|Capt|Sen|Gov|Rev|Maj|Brig|Sgt|Eng|vs)\.)\s+(?=["\u201c]?[A-Z])'))
+      if (-not $breaks.Count) { continue }
+      $half = $next[$longest].Length / 2.0
+      $cutAt = @($breaks | Sort-Object { [Math]::Abs($_.Index - $half) })[0]
+      $parted = New-Object System.Collections.Generic.List[string]
+      for ($li = 0; $li -lt $next.Count; $li++) {
+        if ($li -ne $longest) { $parted.Add($next[$li]); continue }
+        $parted.Add($next[$li].Substring(0, $cutAt.Index))
+        $parted.Add($next[$li].Substring($cutAt.Index + $cutAt.Length))
+      }
+      $next = @($parted.ToArray())
+    }
+    if ((Get-WordCount ($next -join ' ')) -lt $FewestWords) { continue }
+    $paras = $next
+  }
+  return $paras
+}
+
 # A date the story says something "will" happen on, that had already passed when the
 # edition went out. Reports are a day or two old when the desk reads them: on 12 Nov
 # 2026 the front page said lawmakers "will summon" a minister "on Tuesday, November 11".
@@ -2213,6 +2256,7 @@ $keptWhyRestating = 0
 $keptWhyGuessing = 0
 $keptWhyGeneric = 0
 $deskLanguageRemoved = 0
+$silenceLinesRemoved = 0
 $houseFiguresFixed = 0
 $weakAssignmentsSkipped = 0
 $deksRepaired = 0
@@ -2778,6 +2822,12 @@ weekday, write that instead of a month. Do not add facts while repairing.
       $paragraphs.Clear()
       foreach ($cp in $cleanParagraphs) { $paragraphs.Add([string]$cp) }
     }
+    $saidLess = @(Remove-SilenceLines $paragraphs.ToArray() ($headline + ' ' + $dek) $MinStoryWords)
+    if (($saidLess -join "`n") -cne ($paragraphs.ToArray() -join "`n")) {
+      $silenceLinesRemoved++
+      $paragraphs.Clear()
+      foreach ($cp in $saidLess) { $paragraphs.Add([string]$cp) }
+    }
     if ($deskTouched) { $deskLanguageRemoved++ }
     # Some providers serialize the requested paragraph array as one long string. Split
     # that prose at sentence boundaries rather than rejecting grounded copy for shape alone.
@@ -3020,6 +3070,7 @@ $metrics = [ordered]@{
   keptWhyGuessing = $keptWhyGuessing
   keptWhyGeneric = $keptWhyGeneric
   deskLanguageRemoved = $deskLanguageRemoved
+  silenceLinesRemoved = $silenceLinesRemoved
   houseFiguresFixed = $houseFiguresFixed
   weakAssignmentsSkipped = $weakAssignmentsSkipped
   # Long-packet assignments offered the deeper form, and how many stories used it.
