@@ -1914,12 +1914,14 @@ $prizeWords = Read-PrizeWords $root
 foreach ($prizeLang in $prizeWords.PSObject.Properties) {
   $prizeSlug = if ($prizeLang.Name -eq 'en') { 'prize' } else { "prize/$($prizeLang.Name)" }
   $prizeTwins = ($prizeWords.PSObject.Properties | ForEach-Object { "<link rel=""alternate"" hreflang=""$($_.Name)"" href=""$(Get-PrizeUrl $_.Name $BaseUrl)"">" }) -join ''
-  $trustPages[$prizeSlug] = @{ title = $prizeLang.Value.title; desc = $prizeLang.Value.desc; lang = $prizeLang.Name; head = $prizeTwins
+  $trustPages[$prizeSlug] = @{ title = $prizeLang.Value.title; desc = $prizeLang.Value.desc; lang = $prizeLang.Name; head = $prizeTwins; share = $prizeLang.Value.lead; image = $(if ($prizeLang.Name -eq 'en') { 'og/prize.jpg' } else { "og/prize-$($prizeLang.Name).jpg" })
     body = (Get-PrizeBody -Words $prizeLang.Value -Lang $prizeLang.Name -All $prizeWords -BaseUrl $BaseUrl) }
 }
 foreach ($slug in $trustPages.Keys) {
   $tp = $trustPages[$slug]
   $tpUrl = "$BaseUrl/$slug/"
+  # What WhatsApp, Facebook and X show when the page is shared. The prize has its own picture.
+  $tpImage = if ($tp.image) { $tp.image } else { 'og-image.png' }
   $tpHtml = @"
 <!doctype html>
 <html lang="$(if ($tp.lang) { $tp.lang } else { 'en' })">
@@ -1930,6 +1932,15 @@ foreach ($slug in $trustPages.Keys) {
 <title>$($tp.title) | The African Street Journal</title>
 <meta name="description" content="$(Esc $tp.desc)">
 <link rel="canonical" href="$tpUrl">$($tp.head)
+<meta property="og:site_name" content="The African Street Journal">
+<meta property="og:type" content="website">
+<meta property="og:title" content="$(Esc $(if ($tp.share) { $tp.share } else { "$($tp.title) | The African Street Journal" }))">
+<meta property="og:description" content="$(Esc $tp.desc)">
+<meta property="og:url" content="$tpUrl">
+<meta property="og:image" content="$BaseUrl/$tpImage">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
