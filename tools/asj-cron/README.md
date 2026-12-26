@@ -27,8 +27,9 @@ or its token expires the paper still publishes, just later in the day.
    `secret put` prompts for the token. It is stored encrypted by Cloudflare and is never
    in this repository.
 
-3. Test it immediately rather than waiting for 02:10: open the Worker URL that `deploy`
-   prints. A `204` means GitHub accepted the dispatch and the run has started.
+3. Test it with the dashboard's **Trigger** button (Settings > Triggers), then look for
+   "ASJ desk dispatched" in the Worker's logs. Opening the Worker's address starts nothing:
+   a run costs money, and until 25 Dec 2026 anyone who found the address could start one.
 
 ## Times
 
