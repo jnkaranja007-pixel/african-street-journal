@@ -249,7 +249,7 @@
   });
   function version() {
     if (window.ASJ_ASSET_VERSION) return 'v' + window.ASJ_ASSET_VERSION;
-    var s = document.querySelector('script[src*="info-panel.js"]');
+    var s = document.querySelector('script[src*="info-panel."]');
     var m = s && /[?&]v=([\w.]+)/.exec(s.getAttribute('src') || '');
     return m ? 'info-panel v' + m[1] : 'unknown';
   }

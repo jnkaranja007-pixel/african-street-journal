@@ -56,7 +56,7 @@ function Expect-Ok([string]$Url, [string]$Label, [switch]$Head) {
 Write-Host "[live] $BaseUrl"
 
 # Core files: the app shell, its data, the feeds and sitemaps, the menu pages.
-foreach ($path in '/', '/app.js', '/styles.css', '/data/briefs.js', '/data/app-core.js', '/manifest.json', '/sw.js',
+foreach ($path in '/', '/app.min.js', '/styles.min.css', '/data/briefs.js', '/data/app-core.js', '/manifest.json', '/sw.js',
                   '/sitemap.xml', '/news-sitemap.xml', '/feed.xml', '/robots.txt', '/countries/', '/topics/', '/digest/', '/about/', '/static-pages.css') {
   [void](Expect-Ok "$BaseUrl$path" 'core file')
 }

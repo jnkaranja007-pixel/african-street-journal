@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 205 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 206 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -39,7 +39,10 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=205"` finds them.
+   `share.js`). `grep -rn "v=206"` finds them.
+   Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
+   `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
+   After a merge conflict in a `.min` file, run it again.
 3. Run the tests under "How to verify", and `scripts/test-front-lock.ps1`.
 4. Open a pull request. Merge when every check is green (about ten minutes).
 5. Rebuild pages runs by itself. If English page text changed, run Language editions by hand
@@ -79,6 +82,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (27 Dec 2026, v206) | **The site's code is a quarter lighter to download.** `app.js`, `styles.css` and nine more files reached readers with their notes and indentation. `scripts/shrink-code.ps1` now writes a small copy of each beside it (`app.min.js` and so on) and the pages load those: 329 KB compressed became about 240. Nothing is renamed or rewritten, and the full files stay where they were, for editing and for pages built earlier. Checks fail when a small copy is behind its full file, and an outside tool (esbuild) reads both and must come to the same code. |
 | (27 Dec 2026, v205) | **Photos leave no cookie, and Markets fits the narrowest phones.** Lighthouse found that Wikimedia's picture server set two cookies on every page with a photo, while Privacy says a reader gets none. Every photo is now asked for with `crossorigin="anonymous"` (`PICTURE_AGAIN` in `story-shape.ps1`, two places in `app.js`), so none is kept. The anthems cannot be asked for that way (their server sends no permission), so Privacy says that Wikimedia may set one when a reader presses play. `/markets/` ran 15 px past a 320 px screen: smaller tabs there, and the summary line may wrap. Measured the same day: loading the styles before the scripts made no difference; minifying the code would save about 100 KB on a first visit. |
 | (27 Dec 2026, v204) | **The Atlas shows where the news is, and what lies around the country.** A pin marks each town in today's stories; tapping a town, port, airport, river, lake or neighbour opens a card with its people, distance from the capital, weather now, rain in the next seven days and its stories (`atlas.js`, loaded when a country opens). "Find a place" goes to any town on the map. The sea, neighbours, big lakes, Equator, tropics and a scale bar are drawn round every country: `data/atlas-around.json` (land beyond Africa and Africa's lakes, Natural Earth, built by hand with `scripts/build-atlas-around.ps1`) with the neighbours from `data/locator.json`. A story is pinned by its headline, then its summary, then its opening paragraph; the capital only by the first two, because most stories name it. Towns use today's names: Musanze, Dolisie, Adama, Port Said (`currentTownName`). |
 | (27 Dec 2026, v203) | **The Atlas opens whole from a shared link, and every count of people agrees.** On a low laptop window a shared Atlas link cut the map off at the foot; it now opens on the whole map and its key, and the tab row says which country it is whenever the name above has scrolled away (also while paging from country to country, and in News and Signals). The People line on the 55 country pages used the hand-written figures in `app.js`; it now uses the World Bank count the app shows (`Get-CountryPeople`, `about-page.ps1`): Tanzania was 6 million apart, Nigeria 7 million. Foreign investment is the World Bank's latest year everywhere: the strip above the tabs still showed 27 hand-typed older figures (Nigeria $1.9B, with $4.0B in the card below) and "Not published" for the rest. "Sao Tome and Principe" is no longer listed as a topic. |
