@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 200 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 201 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -39,7 +39,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=200"` finds them.
+   `share.js`). `grep -rn "v=201"` finds them.
 3. Run the tests under "How to verify", and `scripts/test-front-lock.ps1`.
 4. Open a pull request. Merge when every check is green (about ten minutes).
 5. Rebuild pages runs by itself. If English page text changed, run Language editions by hand
@@ -87,6 +87,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (27 Dec 2026, v201) | **A story on a laptop shows its photo beside the headline; a corrected headline reaches its page.** From 1000 px wide a story page is as wide as a country page: text on the left, photo and "More from ..." on the right (`laptop-v3` in `build-static-pages.ps1`; the photo keeps its place in the page for phones). A headline corrected in `data/archive/<day>.js` used to leave the wrong page up, because the address is made from the headline: the builder now writes the story at its new address and forwards the old one (`Get-ArchiveAddresses`). 22 headlines of early December that were cut off or half in Portuguese, and sums left in Portuguese or French, are put right in the archive. Week-ahead lines no longer start in the middle of a sentence. |
 | (27 Dec 2026, v200) | **French and Portuguese stories are read aloud too.** `scripts/voice-all.py` now plans English, French and Portuguese together: the voices are Kokoro's `ff_siwis` and `pf_dora` (Brazilian; there is no European Portuguese one), on the same free machines. Lists in `data/audio/fr/<cc>.json` and `data/audio/pt/<cc>.json`, files `fr-ci-<slug>.mp3` in the same releases. Money and units are said from `data/speech-words.json`. It runs after the front page is recorded and again after Language editions. Tried first with a speech recogniser: everything but the names came back as written. Nobody has listened to a whole day of them; a native reader's ear is still wanted. |
 | (27 Dec 2026, v199) | **Planting months for 13 more countries, and a story's big number says what it counts.** FAO's calendar service leaves out Nigeria, South Africa, DR Congo and ten others, so their pages had no months. They now come from the crop calendar in FAO's own country briefs: `data/crop-calendar-briefs.json`, joined by `scripts/build-crop-calendar.ps1 -BriefsOnly`. Comoros and Seychelles have no brief. Beside a story, the words under the number (`caption` in story-kit.js) are the thing counted or the whole statement, never the few words after it; no good words, no number. A World Bank figure steps aside when the story has its own for the same thing. The currency and planting lists run in two columns on a laptop. A translation with lost letters is refused and done again (five French stories had them). |
 | (27 Dec 2026, v198) | **A shared link shows the story's picture, and a laptop's window is used.** On WhatsApp, X and Facebook four stories in five showed the same plain card of their country, though each had a photo on its page: the share picture is now that photo (960 px, under WhatsApp's 600 KB; a tall one or a map keeps the card, a lead story keeps its drawn one), in the language editions too, and the feed says its real size. From 1,000 px wide (`laptop-v2` in `scripts/build-static-pages.ps1`): a country's page has its news on the left and its facts beside it, and lists on topic pages, the week ahead and the language editions run in two columns. Topics have a picture each. The countries page was called "Text-only edition" and showed six countries on a laptop: it is "All 55 countries" and starts with every name. Phones look the same. |

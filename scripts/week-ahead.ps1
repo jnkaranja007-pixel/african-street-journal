@@ -115,9 +115,10 @@ function Get-WeekDates([string]$Sentence, [datetime]$Published, [switch]$Headlin
 }
 
 # The line as the page prints it. It leads the entry, so it is kept short, and it always
-# still says the date: a long sentence ends at the first clause after the date, or, where
-# the date comes late ("deadlines are X on 15 December, Y on 20 December ..."), starts
-# near it.
+# still says the date: a long sentence ends at the first clause after the date. Where the date
+# comes late, the line runs on to it: a line that began in the middle of a sentence ("...
+# wristband before entering the concerts") read as a mistake (27 Dec 2026). Only a very long
+# sentence still starts near its date.
 function Get-WeekLine([string]$Text, [datetime]$Date) {
   $t = $Text.Trim()
   if ($t.Length -le 180) { return $t }
@@ -136,6 +137,8 @@ function Get-WeekLine([string]$Text, [datetime]$Date) {
     if ($end -gt 175) { return $t.Substring(0, $end) + ' ...' }
     return ($t.Substring(0, 177) -replace '\s+\S*$', '') + ' ...'
   }
+  if ($t.Length -le 300) { return $t }
+  if ($end -le 280) { return $t.Substring(0, $end).TrimEnd('.') + ' ...' }
   $tail = $t.Substring($end)
   $stop = [regex]::Match($tail, '[;,.]\s|\.$')
   $last = if ($stop.Success -and $stop.Index -lt 60) { $end + $stop.Index } else { $end }

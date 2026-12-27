@@ -53,6 +53,11 @@ Check 'unparseable yields empty' ((Get-IsoDay 'not a date') -eq '') 'expected em
 $us = Get-IsoDay '08/28/2026 17:56:13'
 Check 'a US-format stamp is rejected, not passed through' ($us -eq '') "got '$us'"
 
+Write-Host '[static-pages] a headline corrected in the archive'
+$arch = @(Get-ArchiveAddresses '{"byCountry": {"cd": [{"articleId":"4486ccae909392bc0a77","headline":"Patients flee \"clinics\" in South Kivu","dek":"x"}], "ke":[{"articleId": "aaaaaabbbbbbbbbbbbbb", "headline": "Nairobi\u2019s day"}]}}')
+Check 'both stories are read, each with its country' ($arch.Count -eq 2 -and $arch[0].code -eq 'cd' -and $arch[1].code -eq 'ke') "got $($arch.Count)"
+Check 'with the address its headline gives' ($arch[0].slug -eq 'patients-flee-clinics-in-south-kivu-4486cc' -and $arch[1].slug -eq 'nairobi-s-day-aaaaaa') "got $($arch[0].slug), $($arch[1].slug)"
+
 Write-Host '[static-pages] exchange rates, planting months and the country file (country-guides.ps1)'
 . (Join-Path $PSScriptRoot 'country-guides.ps1')
 $gw = (Read-GuideJson (Join-Path $root 'data/guides.json')).en
