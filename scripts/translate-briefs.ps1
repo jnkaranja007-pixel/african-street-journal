@@ -115,6 +115,9 @@ function Test-NumberCrossed([string]$n, $other) {
 function Test-HasMarkup($t) {
   foreach ($s in @(@($t.headline, $t.dek, $t.why) + @($t.paragraphs))) {
     if ([string]$s -match '<\s*/?\s*[A-Za-z][^<>]{0,30}>') { return $true }
+    # Or a letter lost on the way (27 Dec 2026): a French headline held eight invisible
+    # control characters where its accents and apostrophes should be.
+    if ([string]$s -match '[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\uFFFD]') { return $true }
   }
   return $false
 }
@@ -123,7 +126,7 @@ function Test-Translation($en, $fr, [string]$Own = "") {
   foreach ($f in 'headline', 'dek', 'why') {
     if ([string]$en.$f -and -not ([string]$fr.$f).Trim()) { return "empty $f" }
   }
-  if (Test-HasMarkup $fr) { return 'markup in the text' }
+  if (Test-HasMarkup $fr) { return 'markup or lost letters in the text' }
   $stray = Get-StoryStrayWord $fr $Lang $en
   if ($stray) { return "stray letters: $stray" }
   $swapped = Get-SwappedCountry $fr $en $i18n.countries $Own

@@ -3,7 +3,7 @@
    with a modifier-click, they still go to the standalone pages. Deep-linkable: #about. */
 (function () {
   'use strict';
-  var PAGES = { about: 'About', privacy: 'Privacy', contact: 'Contact', corrections: 'Corrections', methods: 'How we check our figures' };
+  var PAGES = { about: 'About', privacy: 'Privacy', terms: 'Terms of use', contact: 'Contact', corrections: 'Corrections', methods: 'How we check our figures' };
   var css = '.ip-back{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}' +
     '.ip-back.ip-on{opacity:1}' +
     '.ip{position:relative;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px);overflow:auto;background:var(--c-161616,var(--surface,#171717));border:1px solid var(--c-2a2a2a,var(--rule,#2a2a2a));color:var(--c-e8e6e3,var(--text,#e8e6e3));padding:28px 28px 24px;box-shadow:0 24px 64px rgba(0,0,0,.5);transform:translateY(8px);transition:transform .2s;font:15.5px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}' +
@@ -112,7 +112,7 @@
     if (!a || a.closest('.ip')) return;
     var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
     var sameSite = u.origin === location.origin || /(^|\.)africanstreetjournal\.com$/.test(u.hostname);
-    var m = sameSite && u.pathname.match(/^\/(about|privacy|contact|corrections|methods)\/?$/);
+    var m = sameSite && u.pathname.match(/^\/(about|privacy|terms|contact|corrections|methods)\/?$/);
     if (!m || u.hash) return;
     if (location.pathname === '/' + m[1] + '/') return;
     e.preventDefault();
@@ -249,7 +249,7 @@
   });
   function version() {
     if (window.ASJ_ASSET_VERSION) return 'v' + window.ASJ_ASSET_VERSION;
-    var s = document.querySelector('script[src*="info-panel.js"]');
+    var s = document.querySelector('script[src*="info-panel."]');
     var m = s && /[?&]v=([\w.]+)/.exec(s.getAttribute('src') || '');
     return m ? 'info-panel v' + m[1] : 'unknown';
   }
@@ -304,10 +304,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('.masthead > .asj-info'), function (info) {
       var menu = info.querySelector('.asj-info-menu'), sum = info.querySelector('summary');
       if (!menu || !sum || menu.querySelector('.asj-menu-h')) return;
-      Array.prototype.forEach.call(menu.querySelectorAll(':scope > a'), function (a) { if (/^\/(countries|topics|week-ahead|markets|about|contact|corrections|privacy|methods)\/$/.test(a.pathname)) a.remove(); });
+      Array.prototype.forEach.call(menu.querySelectorAll(':scope > a'), function (a) { if (/^\/(countries|topics|week-ahead|markets|about|contact|corrections|privacy|terms|methods)\/$/.test(a.pathname)) a.remove(); });
       sum.innerHTML = '<span class="asj-w-m">Menu</span><span class="asj-w-d">About</span>';
       menu.insertAdjacentHTML('afterbegin', '<p class="asj-menu-h">Read</p><a class="asj-menu-in-bar" href="/markets/">Markets</a><a class="asj-menu-in-bar" href="/week-ahead/">Week ahead</a><a href="/topics/">Topics</a><a href="/countries/">All countries (text only)</a>' +
-        '<p class="asj-menu-h">The paper</p><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a>');
+        '<p class="asj-menu-h">The paper</p><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a>');
       var bar = document.createElement('nav');
       bar.className = 'asj-bar'; bar.setAttribute('aria-label', 'Sections');
       bar.innerHTML = '<a href="/markets/">Markets</a><a href="/week-ahead/">Week ahead</a><a href="/countries/">Countries</a>';
@@ -446,14 +446,14 @@
   ];
   var WORDS = {
     en: { languages: 'Languages' },
-    fr: { languages: 'Langues', 'Report a problem': 'Signaler un probl\u00e8me', 'Dark theme': 'Th\u00e8me sombre', 'Light theme': 'Th\u00e8me clair', 'Follow': 'Suivre', 'Saved stories': 'Articles enregistr\u00e9s', 'Guess the country': 'Devinez le pays', 'Find a country': 'Trouver un pays' },
-    pt: { languages: 'L\u00ednguas', 'Report a problem': 'Reportar um problema', 'Dark theme': 'Tema escuro', 'Light theme': 'Tema claro', 'Follow': 'Seguir', 'Saved stories': 'Not\u00edcias guardadas', 'Guess the country': 'Adivinhe o pa\u00eds', 'Find a country': 'Encontrar um pa\u00eds' },
-    sw: { languages: 'Lugha', 'Report a problem': 'Ripoti tatizo', 'Dark theme': 'Mandhari meusi', 'Light theme': 'Mandhari meupe', 'Follow': 'Tufuate', 'Saved stories': 'Habari ulizohifadhi', 'Guess the country': 'Bashiri nchi', 'Find a country': 'Tafuta nchi' },
-    ar: { languages: '\u0627\u0644\u0644\u063a\u0627\u062a', 'Report a problem': '\u0627\u0644\u0625\u0628\u0644\u0627\u063a \u0639\u0646 \u0645\u0634\u0643\u0644\u0629', 'Dark theme': '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062f\u0627\u0643\u0646', 'Light theme': '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0641\u0627\u062a\u062d', 'Follow': '\u062a\u0627\u0628\u0639\u0646\u0627', 'Saved stories': '\u0627\u0644\u0623\u062e\u0628\u0627\u0631 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629', 'Guess the country': '\u062e\u0645\u0651\u0646 \u0627\u0644\u0628\u0644\u062f', 'Find a country': '\u0627\u0628\u062d\u062b \u0639\u0646 \u0628\u0644\u062f' },
-    am: { languages: '\u124b\u1295\u124b\u12ce\u127d', 'Report a problem': '\u127d\u130d\u122d \u122a\u1356\u122d\u1275 \u12eb\u12f5\u122d\u1309', 'Dark theme': '\u1328\u1208\u121b \u1308\u133d\u1273', 'Light theme': '\u1265\u1229\u1205 \u1308\u133d\u1273', 'Follow': '\u12ed\u12a8\u1270\u1209\u1295', 'Saved stories': '\u12e8\u1270\u1240\u1218\u1321 \u12dc\u1293\u12ce\u127d', 'Guess the country': '\u12a0\u1308\u1229\u1295 \u12ed\u1308\u121d\u1271', 'Find a country': '\u1200\u1308\u122d \u1348\u120d\u130d' },
-    ha: { languages: 'Harsuna', 'Report a problem': 'Bayar da rahoton matsala', 'Dark theme': 'Jigo mai duhu', 'Light theme': 'Jigo mai haske', 'Follow': 'Bi mu', 'Saved stories': 'Labaran da aka ajiye', 'Guess the country': 'Gane \u0199asar', 'Find a country': 'Nemo \u0199asa' },
-    so: { languages: 'Luqadaha', 'Report a problem': 'Soo sheeg dhibaato', 'Dark theme': 'Muuqaal madow', 'Light theme': 'Muuqaal iftiin', 'Follow': 'Na raac', 'Saved stories': 'Wararka la kaydiyey', 'Guess the country': 'Qiyaas dalka', 'Find a country': 'Raadi dal' },
-    zu: { languages: 'Izilimi', 'Report a problem': 'Bika inkinga', 'Dark theme': 'Itimu emnyama', 'Light theme': 'Itimu ekhanyayo', 'Follow': 'Silandele', 'Saved stories': 'Izindaba ezilondoloziwe', 'Guess the country': 'Qagela izwe', 'Find a country': 'Thola izwe' }
+    fr: { languages: 'Langues', 'Report a problem': 'Signaler un probl\u00e8me', 'Dark theme': 'Th\u00e8me sombre', 'Light theme': 'Th\u00e8me clair', 'Follow': 'Suivre', 'Saved stories': 'Articles enregistr\u00e9s', 'Listen to the news': '\u00c9couter l\u2019actualit\u00e9', 'Guess the country': 'Devinez le pays', 'Find a country': 'Trouver un pays' },
+    pt: { languages: 'L\u00ednguas', 'Report a problem': 'Reportar um problema', 'Dark theme': 'Tema escuro', 'Light theme': 'Tema claro', 'Follow': 'Seguir', 'Saved stories': 'Not\u00edcias guardadas', 'Listen to the news': 'Ouvir as not\u00edcias', 'Guess the country': 'Adivinhe o pa\u00eds', 'Find a country': 'Encontrar um pa\u00eds' },
+    sw: { languages: 'Lugha', 'Report a problem': 'Ripoti tatizo', 'Dark theme': 'Mandhari meusi', 'Light theme': 'Mandhari meupe', 'Follow': 'Tufuate', 'Saved stories': 'Habari ulizohifadhi', 'Listen to the news': 'Sikiliza habari', 'Guess the country': 'Bashiri nchi', 'Find a country': 'Tafuta nchi' },
+    ar: { languages: '\u0627\u0644\u0644\u063a\u0627\u062a', 'Report a problem': '\u0627\u0644\u0625\u0628\u0644\u0627\u063a \u0639\u0646 \u0645\u0634\u0643\u0644\u0629', 'Dark theme': '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062f\u0627\u0643\u0646', 'Light theme': '\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u0641\u0627\u062a\u062d', 'Follow': '\u062a\u0627\u0628\u0639\u0646\u0627', 'Saved stories': '\u0627\u0644\u0623\u062e\u0628\u0627\u0631 \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629', 'Listen to the news': '\u0627\u0633\u062a\u0645\u0639 \u0625\u0644\u0649 \u0627\u0644\u0623\u062e\u0628\u0627\u0631', 'Guess the country': '\u062e\u0645\u0651\u0646 \u0627\u0644\u0628\u0644\u062f', 'Find a country': '\u0627\u0628\u062d\u062b \u0639\u0646 \u0628\u0644\u062f' },
+    am: { languages: '\u124b\u1295\u124b\u12ce\u127d', 'Report a problem': '\u127d\u130d\u122d \u122a\u1356\u122d\u1275 \u12eb\u12f5\u122d\u1309', 'Dark theme': '\u1328\u1208\u121b \u1308\u133d\u1273', 'Light theme': '\u1265\u1229\u1205 \u1308\u133d\u1273', 'Follow': '\u12ed\u12a8\u1270\u1209\u1295', 'Saved stories': '\u12e8\u1270\u1240\u1218\u1321 \u12dc\u1293\u12ce\u127d', 'Listen to the news': '\u12dc\u1293\u12cd\u1295 \u12eb\u12f3\u121d\u1321', 'Guess the country': '\u12a0\u1308\u1229\u1295 \u12ed\u1308\u121d\u1271', 'Find a country': '\u1200\u1308\u122d \u1348\u120d\u130d' },
+    ha: { languages: 'Harsuna', 'Report a problem': 'Bayar da rahoton matsala', 'Dark theme': 'Jigo mai duhu', 'Light theme': 'Jigo mai haske', 'Follow': 'Bi mu', 'Saved stories': 'Labaran da aka ajiye', 'Listen to the news': 'Saurari labarai', 'Guess the country': 'Gane \u0199asar', 'Find a country': 'Nemo \u0199asa' },
+    so: { languages: 'Luqadaha', 'Report a problem': 'Soo sheeg dhibaato', 'Dark theme': 'Muuqaal madow', 'Light theme': 'Muuqaal iftiin', 'Follow': 'Na raac', 'Saved stories': 'Wararka la kaydiyey', 'Listen to the news': 'Dhegeyso wararka', 'Guess the country': 'Qiyaas dalka', 'Find a country': 'Raadi dal' },
+    zu: { languages: 'Izilimi', 'Report a problem': 'Bika inkinga', 'Dark theme': 'Itimu emnyama', 'Light theme': 'Itimu ekhanyayo', 'Follow': 'Silandele', 'Saved stories': 'Izindaba ezilondoloziwe', 'Listen to the news': 'Lalela izindaba', 'Guess the country': 'Qagela izwe', 'Find a country': 'Thola izwe' }
   };
   var W = WORDS[lang] || WORDS.en;
   var codes = EDITIONS.map(function (e) { return e.code; });
@@ -497,14 +497,14 @@
     if (e.code === 'en') return twin('en') || path;
     return twin(e.code) || (country && (!e.regional || e.countries.indexOf(country) >= 0) ? '/' + e.path + '/' + country + '/' : '/' + e.path + '/');
   }
-  // Two things to do, in every page's Menu: the stories kept on this device
-  // (reader-tools.js) and the day's map game (/guess/). In another language the list opens
+  // Things to do, in every page's Menu: the stories kept on this device (reader-tools.js),
+  // the day's recording (/listen/) and its map game (/guess/). In another language the list opens
   // in that language's front page.
   function extras() {
     Array.prototype.forEach.call(document.querySelectorAll('.asj-info-menu'), function (menu) {
       if (menu.querySelector('[data-saved]')) return;
       var before = menu.querySelector(':scope > a[href$="/countries/"]') || menu.querySelectorAll(':scope > .asj-menu-h')[1] || menu.firstChild;
-      [['Saved stories', (HOME ? '' : lang === 'en' ? '/' : '/?lang=' + lang) + '#saved', 'data-saved'], ['Guess the country', '/guess/' + (lang === 'en' ? '' : '?lang=' + lang), 'data-guess'], ['Find a country', (HOME ? '' : lang === 'en' ? '/' : '/?lang=' + lang) + '#find', 'data-find']].forEach(function (x) {
+      [['Saved stories', (HOME ? '' : lang === 'en' ? '/' : '/?lang=' + lang) + '#saved', 'data-saved'], ['Listen to the news', '/listen/' + (lang === 'en' ? '' : '?lang=' + lang), 'data-listen'], ['Guess the country', '/guess/' + (lang === 'en' ? '' : '?lang=' + lang), 'data-guess'], ['Find a country', (HOME ? '' : lang === 'en' ? '/' : '/?lang=' + lang) + '#find', 'data-find']].forEach(function (x) {
         var a = document.createElement('a');
         a.textContent = x[0]; a.href = x[1]; a.setAttribute(x[2], '');
         menu.insertBefore(a, before);

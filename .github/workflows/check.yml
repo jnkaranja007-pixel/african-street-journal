@@ -16,6 +16,7 @@ on:
       - 'feed.xsl'
       - 'markets/**'
       - 'guess/**'
+      - 'listen/**'
       - 'data/**'
       - 'tools/**'
   pull_request:
@@ -29,6 +30,7 @@ on:
       - 'feed.xsl'
       - 'markets/**'
       - 'guess/**'
+      - 'listen/**'
       - 'data/**'
       - 'tools/**'
   workflow_dispatch: {}
@@ -48,10 +50,30 @@ jobs:
         run: |
           # Every script a page loads, not only app.js: a slip in sw.js or info-panel.js
           # breaks the site just the same.
-          foreach ($f in @(Get-ChildItem -File -Filter '*.js') + @(Get-ChildItem markets, guess -File -Filter '*.js')) {
+          foreach ($f in @(Get-ChildItem -File -Filter '*.js') + @(Get-ChildItem markets, guess, listen -File -Filter '*.js')) {
             node --check $f.FullName; if ($LASTEXITCODE) { exit $LASTEXITCODE }
             Write-Host "OK   $($f.Name)"
           }
+
+      - name: The small copies match the full files
+        shell: pwsh
+        # Readers download app.min.js, not app.js (scripts/shrink-code.ps1). First: was the
+        # copy made from today's file? Then a second opinion: an outside tool reads both, and
+        # must come to the same code.
+        run: |
+          ./scripts/shrink-code.ps1 -Check; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $small = @(Get-ChildItem *.min.js, *.min.css, markets/*.min.js, markets/*.min.css)
+          if ($small.Count -lt 11) { Write-Host "FAIL only $($small.Count) small copies"; exit 1 }
+          $full = @($small | ForEach-Object { $_.FullName -replace '\.min\.', '.' })
+          $t = Join-Path $env:RUNNER_TEMP 'same'
+          npx --yes esbuild@0.25.0 @full --minify-whitespace --minify-syntax --log-level=error "--outbase=$PWD" "--outdir=$t/full"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          npx --yes esbuild@0.25.0 @($small.FullName) --minify-whitespace --minify-syntax --log-level=error "--outbase=$PWD" "--outdir=$t/small"; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $bad = 0
+          foreach ($s in Get-ChildItem "$t/small" -Recurse -File) {
+            $o = $s.FullName.Replace("$([IO.Path]::DirectorySeparatorChar)small$([IO.Path]::DirectorySeparatorChar)", "$([IO.Path]::DirectorySeparatorChar)full$([IO.Path]::DirectorySeparatorChar)") -replace '\.min\.', '.'
+            if ((Get-FileHash $s.FullName).Hash -eq (Get-FileHash $o).Hash) { Write-Host "OK   $($s.Name) is the same code" } else { $bad++; Write-Host "FAIL $($s.Name) is not the same code as its full file" }
+          }
+          if ($bad) { exit 1 }
 
       - name: The continent and the sliding stories are untouched
         shell: pwsh
@@ -72,7 +94,9 @@ jobs:
           node tools/test-workers.mjs;         if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Narration shares its work out
-        run: python3 scripts/voice-all.py check
+        run: |
+          python3 scripts/voice-all.py check
+          python3 scripts/voice-daily.py check
 
       - name: Pipeline scripts parse
         shell: pwsh

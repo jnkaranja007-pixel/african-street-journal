@@ -470,34 +470,34 @@ const WORLD_BANK_ECONOMY = APP_DATA.worldBankEconomy || {};
 
 // pop: mid-2025 estimate, gr: annual growth rate (fraction), cc: ISO 3166-1 alpha-2
 const INVESTOR_INFO = {
-  ng: { gdp: '$377B', gdp_growth: 3.4, fdi: '$1.9B', currency: 'NGN', sectors: ['Oil & Gas', 'Fintech', 'Agriculture', 'Telecoms'], risk: 'med', climate: 131, access: 'Open' },
-  za: { gdp: '$480B', gdp_growth: 1.5, fdi: '$5.2B', currency: 'ZAR', sectors: ['Mining', 'Finance', 'Manufacturing', 'Tourism'], risk: 'med', climate: 84, access: 'Open' },
-  ke: { gdp: '$147B', gdp_growth: 5.0, fdi: '$1.5B', currency: 'KES', sectors: ['Tech', 'Agriculture', 'Tourism', 'Logistics'], risk: 'low', climate: 56, access: 'Open' },
-  eg: { gdp: '$430B', gdp_growth: 4.0, fdi: '$10B', currency: 'EGP', sectors: ['Energy', 'Tourism', 'Construction', 'ICT'], risk: 'med', climate: 114, access: 'Open' },
-  et: { gdp: '$122B', gdp_growth: 7.5, fdi: '$3.3B', currency: 'ETB', sectors: ['Manufacturing', 'Agriculture', 'Textiles', 'Energy'], risk: 'high', climate: 159, access: 'Restricted' },
-  ma: { gdp: '$194B', gdp_growth: 3.8, fdi: '$1.6B', currency: 'MAD', sectors: ['Automotive', 'Tourism', 'Renewables', 'Aerospace'], risk: 'low', climate: 53, access: 'Open' },
-  gh: { gdp: '$118B', gdp_growth: 5.0, fdi: '$1.5B', currency: 'GHS', sectors: ['Cocoa', 'Gold', 'Oil', 'Fintech'], risk: 'med', climate: 118, access: 'Open' },
-  ci: { gdp: '$112B', gdp_growth: 6.3, fdi: '$1.7B', currency: 'XOF', sectors: ['Cocoa', 'Cashew', 'Energy', 'Banking'], risk: 'med', climate: 110, access: 'Open' },
-  tz: { gdp: '$95B', gdp_growth: 6.0, fdi: '$1.2B', currency: 'TZS', sectors: ['Mining', 'Tourism', 'Agriculture', 'Energy'], risk: 'med', climate: 141, access: 'Open' },
-  rw: { gdp: '$16B', gdp_growth: 8.5, fdi: '$0.4B', currency: 'RWF', sectors: ['Services', 'Tourism', 'ICT', 'Construction'], risk: 'low', climate: 38, access: 'Open' },
-  sn: { gdp: '$40B', gdp_growth: 8.0, fdi: '$2.6B', currency: 'XOF', sectors: ['Energy', 'Mining', 'Fisheries', 'Agriculture'], risk: 'low', climate: 123, access: 'Open' },
-  dz: { gdp: '$317B', gdp_growth: 3.5, fdi: '$1.1B', currency: 'DZD', sectors: ['Energy', 'Construction', 'Agriculture', 'Telecoms'], risk: 'med', climate: 143, access: 'Restricted' },
-  ao: { gdp: '$152B', gdp_growth: 3.0, fdi: '$4.6B', currency: 'AOA', sectors: ['Oil & Gas', 'Construction', 'Agriculture', 'Logistics'], risk: 'high', climate: 162, access: 'Open' },
-  ug: { gdp: '$73B', gdp_growth: 6.0, fdi: '$2.9B', currency: 'UGX', sectors: ['Agriculture', 'Oil & Gas', 'Tourism', 'ICT'], risk: 'med', climate: 142, access: 'Open' },
-  tn: { gdp: '$61B', gdp_growth: 1.6, fdi: '$0.6B', currency: 'TND', sectors: ['Automotive', 'Tourism', 'Manufacturing', 'ICT'], risk: 'med', climate: 103, access: 'Open' },
-  cm: { gdp: '$65B', gdp_growth: 4.0, fdi: '$0.8B', currency: 'XAF', sectors: ['Oil & Gas', 'Agriculture', 'Timber', 'Telecoms'], risk: 'high', climate: 154, access: 'Open' },
-  zm: { gdp: '$41B', gdp_growth: 6.0, fdi: '$0.4B', currency: 'ZMW', sectors: ['Copper Mining', 'Agriculture', 'Tourism', 'Energy'], risk: 'med', climate: 147, access: 'Open' },
-  mz: { gdp: '$23B', gdp_growth: 3.0, fdi: '$2.9B', currency: 'MZN', sectors: ['LNG', 'Mining', 'Agriculture', 'Ports'], risk: 'high', climate: 168, access: 'Open' },
-  bw: { gdp: '$21B', gdp_growth: 3.0, fdi: '$0.3B', currency: 'BWP', sectors: ['Diamonds', 'Tourism', 'Finance', 'Beef'], risk: 'low', climate: 89, access: 'Open' },
-  mu: { gdp: '$16B', gdp_growth: 5.0, fdi: '$0.4B', currency: 'MUR', sectors: ['Tourism', 'Finance', 'Ports', 'ICT'], risk: 'low', climate: 72, access: 'Open' },
-  sc: { gdp: '$2.3B', gdp_growth: 4.0, fdi: '$0.2B', currency: 'SCR', sectors: ['Tourism', 'Fisheries', 'Finance', 'Ports'], risk: 'low', climate: 58, access: 'Open' },
-  cv: { gdp: '$3B', gdp_growth: 5.0, fdi: '$0.1B', currency: 'CVE', sectors: ['Tourism', 'Ports', 'Renewables', 'Fisheries'], risk: 'med', climate: 91, access: 'Open' },
-  cd: { gdp: '$123B', gdp_growth: 5.5, fdi: '$2.0B', currency: 'CDF', sectors: ['Copper', 'Cobalt', 'Mining', 'Agriculture'], risk: 'high', climate: 180, access: 'Open' },
-  zw: { gdp: '$57B', gdp_growth: 3.0, fdi: '$0.4B', currency: 'ZWG', sectors: ['Mining', 'Agriculture', 'Tobacco', 'Tourism'], risk: 'high', climate: 150, access: 'Restricted' },
-  ly: { gdp: '$52B', gdp_growth: 8.0, fdi: '$0.5B', currency: 'LYD', sectors: ['Oil & Gas', 'Construction', 'Energy', 'Logistics'], risk: 'high', climate: 170, access: 'Restricted' },
-  sd: { gdp: '$45B', gdp_growth: -5.0, fdi: '$0.3B', currency: 'SDG', sectors: ['Agriculture', 'Gold', 'Livestock', 'Oil'], risk: 'high', climate: 176, access: 'Restricted' },
+  ng: { gdp: '$377B', gdp_growth: 3.4, currency: 'NGN', sectors: ['Oil & Gas', 'Fintech', 'Agriculture', 'Telecoms'], risk: 'med', climate: 131, access: 'Open' },
+  za: { gdp: '$480B', gdp_growth: 1.5, currency: 'ZAR', sectors: ['Mining', 'Finance', 'Manufacturing', 'Tourism'], risk: 'med', climate: 84, access: 'Open' },
+  ke: { gdp: '$147B', gdp_growth: 5.0, currency: 'KES', sectors: ['Tech', 'Agriculture', 'Tourism', 'Logistics'], risk: 'low', climate: 56, access: 'Open' },
+  eg: { gdp: '$430B', gdp_growth: 4.0, currency: 'EGP', sectors: ['Energy', 'Tourism', 'Construction', 'ICT'], risk: 'med', climate: 114, access: 'Open' },
+  et: { gdp: '$122B', gdp_growth: 7.5, currency: 'ETB', sectors: ['Manufacturing', 'Agriculture', 'Textiles', 'Energy'], risk: 'high', climate: 159, access: 'Restricted' },
+  ma: { gdp: '$194B', gdp_growth: 3.8, currency: 'MAD', sectors: ['Automotive', 'Tourism', 'Renewables', 'Aerospace'], risk: 'low', climate: 53, access: 'Open' },
+  gh: { gdp: '$118B', gdp_growth: 5.0, currency: 'GHS', sectors: ['Cocoa', 'Gold', 'Oil', 'Fintech'], risk: 'med', climate: 118, access: 'Open' },
+  ci: { gdp: '$112B', gdp_growth: 6.3, currency: 'XOF', sectors: ['Cocoa', 'Cashew', 'Energy', 'Banking'], risk: 'med', climate: 110, access: 'Open' },
+  tz: { gdp: '$95B', gdp_growth: 6.0, currency: 'TZS', sectors: ['Mining', 'Tourism', 'Agriculture', 'Energy'], risk: 'med', climate: 141, access: 'Open' },
+  rw: { gdp: '$16B', gdp_growth: 8.5, currency: 'RWF', sectors: ['Services', 'Tourism', 'ICT', 'Construction'], risk: 'low', climate: 38, access: 'Open' },
+  sn: { gdp: '$40B', gdp_growth: 8.0, currency: 'XOF', sectors: ['Energy', 'Mining', 'Fisheries', 'Agriculture'], risk: 'low', climate: 123, access: 'Open' },
+  dz: { gdp: '$317B', gdp_growth: 3.5, currency: 'DZD', sectors: ['Energy', 'Construction', 'Agriculture', 'Telecoms'], risk: 'med', climate: 143, access: 'Restricted' },
+  ao: { gdp: '$152B', gdp_growth: 3.0, currency: 'AOA', sectors: ['Oil & Gas', 'Construction', 'Agriculture', 'Logistics'], risk: 'high', climate: 162, access: 'Open' },
+  ug: { gdp: '$73B', gdp_growth: 6.0, currency: 'UGX', sectors: ['Agriculture', 'Oil & Gas', 'Tourism', 'ICT'], risk: 'med', climate: 142, access: 'Open' },
+  tn: { gdp: '$61B', gdp_growth: 1.6, currency: 'TND', sectors: ['Automotive', 'Tourism', 'Manufacturing', 'ICT'], risk: 'med', climate: 103, access: 'Open' },
+  cm: { gdp: '$65B', gdp_growth: 4.0, currency: 'XAF', sectors: ['Oil & Gas', 'Agriculture', 'Timber', 'Telecoms'], risk: 'high', climate: 154, access: 'Open' },
+  zm: { gdp: '$41B', gdp_growth: 6.0, currency: 'ZMW', sectors: ['Copper Mining', 'Agriculture', 'Tourism', 'Energy'], risk: 'med', climate: 147, access: 'Open' },
+  mz: { gdp: '$23B', gdp_growth: 3.0, currency: 'MZN', sectors: ['LNG', 'Mining', 'Agriculture', 'Ports'], risk: 'high', climate: 168, access: 'Open' },
+  bw: { gdp: '$21B', gdp_growth: 3.0, currency: 'BWP', sectors: ['Diamonds', 'Tourism', 'Finance', 'Beef'], risk: 'low', climate: 89, access: 'Open' },
+  mu: { gdp: '$16B', gdp_growth: 5.0, currency: 'MUR', sectors: ['Tourism', 'Finance', 'Ports', 'ICT'], risk: 'low', climate: 72, access: 'Open' },
+  sc: { gdp: '$2.3B', gdp_growth: 4.0, currency: 'SCR', sectors: ['Tourism', 'Fisheries', 'Finance', 'Ports'], risk: 'low', climate: 58, access: 'Open' },
+  cv: { gdp: '$3B', gdp_growth: 5.0, currency: 'CVE', sectors: ['Tourism', 'Ports', 'Renewables', 'Fisheries'], risk: 'med', climate: 91, access: 'Open' },
+  cd: { gdp: '$123B', gdp_growth: 5.5, currency: 'CDF', sectors: ['Copper', 'Cobalt', 'Mining', 'Agriculture'], risk: 'high', climate: 180, access: 'Open' },
+  zw: { gdp: '$57B', gdp_growth: 3.0, currency: 'ZWG', sectors: ['Mining', 'Agriculture', 'Tobacco', 'Tourism'], risk: 'high', climate: 150, access: 'Restricted' },
+  ly: { gdp: '$52B', gdp_growth: 8.0, currency: 'LYD', sectors: ['Oil & Gas', 'Construction', 'Energy', 'Logistics'], risk: 'high', climate: 170, access: 'Restricted' },
+  sd: { gdp: '$45B', gdp_growth: -5.0, currency: 'SDG', sectors: ['Agriculture', 'Gold', 'Livestock', 'Oil'], risk: 'high', climate: 176, access: 'Restricted' },
   ss: {
-    gdp:'$12B', gdpYear:2015, gdp_growth:-10.8, growthYear:2015, fdi:'$83M', fdiYear:2024,
+    gdp:'$12B', gdpYear:2015, gdp_growth:-10.8, growthYear:2015,
     currency:'SSP', sectors:['Oil & Gas','Agriculture','Infrastructure','Telecoms'],
     risk:'high', climate:175, access:'Selective', estimated:false, source:'World Bank',
     gdpSeries:[
@@ -860,7 +860,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const seen = new Map();
   // The country page's own parts (Signals, Atlas, the country file) and Compare: labels and
   // figures only, never a headline.
-  const PANELS = '#cv-panel-signals,#cv-panel-atlas,#cv-country-file,.cv-rail-fact,.cv-rail-index,.cv-deskfile,#wire-compare-body,.wire-movement-line';
+  const PANELS = '#cv-panel-signals,#cv-panel-atlas,#cv-map-portal,#cv-country-file,.cv-rail-fact,.cv-rail-index,.cv-deskfile,#wire-compare-body,.wire-movement-line';
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   function setWord(en, local, panel) {
     exact.set(en, { local, panel });
@@ -3488,6 +3488,7 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   if (!wasOpen) lastFocus = sourceElement;
   document.getElementById('cv-region').textContent = info.region;
   document.getElementById('cv-name').textContent = info.name;
+  document.getElementById('cv-dots-name').textContent = info.name;
   document.getElementById('cv-capital').textContent = info.capital;
   updateCountryFileSummary(info);
   renderAnthem(countryId, info);
@@ -3549,6 +3550,16 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   // scrolls the view to the top - which is what threw readers out of the Atlas.
   if (!wasOpen) focusQuietly(backBtn);
   else if (!countryView.contains(document.activeElement)) focusQuietly(backBtn, { preventScroll: true });
+  // A shared Atlas link on a low window opens on the whole map, as the Atlas tab does.
+  if (!wasOpen && options.panel === 2 && !mobileDossierMedia.matches) showPanelStart(true);
+}
+
+// On a computer the tab row says which country this is once its name has scrolled away.
+if (window.IntersectionObserver) {
+  new IntersectionObserver(seen => {
+    const last = seen[seen.length - 1];
+    document.getElementById('cv-dots').classList.toggle('name-away', !last.isIntersecting && last.boundingClientRect.height > 0);
+  }, { root: countryView, rootMargin: '-56px 0px 0px 0px' }).observe(document.getElementById('cv-name'));
 }
 
 // Header meta line: growth (with vintage), live USD reference rate, and market code.
@@ -3859,13 +3870,13 @@ function panelStartScrollTop() {
 // A tab opens at its top, as the next country does. Phones always bring the panels up
 // under the tab row (they start below the fold); a computer when the reader is already down
 // in a panel, or when the section or the map they picked would end below the window.
-function showPanelStart() {
+function showPanelStart(atOnce) {
   if (!countryView.classList.contains('open')) return;
   requestAnimationFrame(() => {
     if (activePanelIndex === 2 && activeCountryMap) syncMobileAtlasStage(activeCountryMap.countryId, activeCountryMap.countryPath, false);
     const above = !mobileDossierMedia.matches && countryView.scrollTop < panelStartScrollTop() - 8;
     if (above && !cutOff()) return;
-    countryView.scrollTo({ top: panelStartScrollTop(), behavior: above && !calmMotion() ? 'smooth' : 'auto' });
+    countryView.scrollTo({ top: panelStartScrollTop(), behavior: above && !atOnce && !calmMotion() ? 'smooth' : 'auto' });
   });
 }
 
@@ -4233,9 +4244,9 @@ function mountHearList(hostId, rows) {
 }
 const hearRow = (el, title, more) => {
   const text = sel => (el.querySelector(sel)?.textContent || '').trim();
-  // The story's recording is listed as "cc/slug"; a translated story has none.
+  // The story's recording is listed as "cc/slug", in the language it is shown in.
   const from = findPublishedStory((el.matches('[data-story-key]') ? el : el.querySelector('[data-story-key]'))?.dataset.storyKey);
-  const key = from?.story.slug && !from.story.lang ? from.context.countryCode + '/' + from.story.slug : '';
+  const key = from?.story.slug && (from.story.lang || '') === (LANG ? LANG.code : '') ? from.context.countryCode + '/' + from.story.slug : '';
   return { el, key, title: text(title), texts: more.concat(title).map(text).filter(Boolean) };
 };
 function mountCountryListen() {
@@ -4988,7 +4999,7 @@ function ownPhotoFigure(id) {
   const what = !LANG || person ? ' <bdi>' + escapeHtml(photo.subject || '') + (photo.year ? ', ' + escapeHtml(photo.year) : '') + '</bdi>.' : '';
   const figure = document.createElement('figure');
   figure.className = 'photo photo--own' + (person ? ' photo--person' : '');
-  figure.innerHTML = '<img src="' + escapeHtml(photoNet() === 'small' ? photo.url.replace(/\/960px-/, '/500px-') : photo.url) + '" width="960" height="' + Math.round(960 * (Number(photo.h) || 540) / Math.max(1, Number(photo.w) || 960)) + '" alt="' + escapeHtml(photo.subject || '') + '" decoding="async">' +
+  figure.innerHTML = '<img src="' + escapeHtml(photoNet() === 'small' ? photo.url.replace(/\/960px-/, '/500px-') : photo.url) + '" width="960" height="' + Math.round(960 * (Number(photo.h) || 540) / Math.max(1, Number(photo.w) || 960)) + '" alt="' + escapeHtml(photo.subject || '') + '" crossorigin="anonymous" decoding="async">' +
     '<figcaption><span class="photo-kind">' + escapeHtml(mapLabel('File photo')) + '</span>' + what + (LANG ? ' ' : ' Photo: ') +
     '<bdi>' + link(photo.source, photo.credit || 'Wikimedia Commons') + ', ' + link(photo.licenseUrl, photo.license || '') + '</bdi>' + (LANG ? ' \u00b7 ' : ', via ') + 'Wikimedia Commons</figcaption>';
   const img = figure.querySelector('img');
@@ -5101,10 +5112,10 @@ function mountReaderKit(args) {
   // Listen (story-kit.js mountListen): the browser reads the story aloud. Hidden where
   // the browser has no speech.
   const listen = document.getElementById('story-reader-listen');
-  // A translated story has no recording; it is read by the phone's own voice for that
-  // language, and Listen stays hidden on a phone without one.
+  // A French or Portuguese story has a recording of its own (story-kit.js RECORDED); in the
+  // other languages the phone's own voice reads it, and Listen stays hidden without one.
   if (listen && window.ASJ_STORY_KIT.mountListen) {
-    const opts = o.translated && LANG ? { audioKey: '', lang: LANG.code } : { audioKey: o.slug ? o.cc + '/' + o.slug : '', lang: 'en' };
+    const opts = o.translated && LANG ? { audioKey: o.slug ? o.cc + '/' + o.slug : '', lang: LANG.code } : { audioKey: o.slug ? o.cc + '/' + o.slug : '', lang: 'en' };
     try { window.ASJ_STORY_KIT.mountListen(listen, () => [o.headline, o.dek].concat(o.paragraphs || []), opts); } catch {}
   }
 }
@@ -5631,7 +5642,7 @@ function rowPhotoHtml(id, lead) {
   const sizes = lead ? '(max-width:720px) 94vw, 176px' : '(max-width:720px) 112px, 176px';
   // The full caption, with who took it and its licence, is on the story itself.
   return '<span class="cv-row-photo' + (photo.shape === 'portrait' ? ' is-portrait' : '') + '">' +
-    '<img ' + (photoNet() === 'small' ? 'loading="lazy" src="' + at(lead ? 500 : 330) + '"' : 'src="' + at(330) + '" srcset="' + at(330) + ' 330w, ' + at(500) + ' 500w, ' + at(960) + ' 960w" sizes="' + sizes + '"') + ' alt="' + escapeHtml(photo.subject || '') + '" title="' + escapeHtml('Photo: ' + (photo.credit || 'Wikimedia Commons')) + '" decoding="async"></span>';
+    '<img ' + (photoNet() === 'small' ? 'loading="lazy" src="' + at(lead ? 500 : 330) + '"' : 'src="' + at(330) + '" srcset="' + at(330) + ' 330w, ' + at(500) + ' 500w, ' + at(960) + ' 960w" sizes="' + sizes + '"') + ' alt="' + escapeHtml(photo.subject || '') + '" title="' + escapeHtml('Photo: ' + (photo.credit || 'Wikimedia Commons')) + '" crossorigin="anonymous" decoding="async"></span>';
 }
 document.addEventListener('error', event => {
   const slot = event.target?.closest?.('.cv-row-photo');
@@ -6488,6 +6499,8 @@ function rawCountryFact(countryId, key) {
   const fact = countryFacts(countryId)?.wb?.[key];
   if (!fact || !Number.isFinite(Number(fact.v)) || !Number(fact.y)) return null;
   const v = Number(fact.v);
+  // The World Bank's 2025 file gives Sudan's foreign investment as $1,900: a slip, not a figure.
+  if (key === 'fdi' && Math.abs(v) < 1e5) return null;
   const [lo, hi] = FACT_LIMITS[key] || [-Infinity, Infinity];
   return v < lo || v > hi ? null : { v, y: Number(fact.y) };
 }
@@ -6615,7 +6628,7 @@ function renderInvestorKpis(countryId, info) {
   setKpiCells([
     { key: 'GDP', value: inv.gdp || '—', sub: gdpSubLabel(inv), green: !!inv.gdp, explain: 'Gross domestic product in current US dollars.' },
     { key: 'GDP growth', value: hasGrowth ? (inv.gdp_growth > 0 ? '+' : '') + inv.gdp_growth + '%' : '—', sub: hasGrowth ? growthSubLabel(inv) : 'Not published', green: inv.gdp_growth >= 4, explain: 'Annual real GDP growth.' },
-    { key: 'FDI inflows', value: inv.fdi || '—', sub: !inv.fdi ? 'Not published' : inv.fdiYear ? 'World Bank ' + inv.fdiYear : 'UNCTAD, 2023–24', explain: 'Foreign direct investment flowing into the country in a year.' },
+    kpiFact(countryId, 'fdi', '', 'Foreign direct investment in a year: money coming in, less money taken out, World Bank.'),
     kpiFact(countryId, 'inflation', 'Inflation', 'Annual change in consumer prices, World Bank.')
   ]);
 }
@@ -6678,12 +6691,10 @@ function investorEstimate(countryId, info = COUNTRY_INFO[countryId]) {
   const growthPct = Number(((info?.gr || 0.018) * 100).toFixed(1));
   const gdpPerCapita = region.includes('north') ? 3900 : region.includes('southern') ? 5200 : region.includes('east') ? 2400 : region.includes('west') ? 2600 : 2100;
   const gdpB = Math.max(1.2, popM * gdpPerCapita / 1000);
-  const fdiB = Math.max(0.1, gdpB * (region.includes('north') ? 0.018 : 0.012));
   const risk = gdpB > 40 && growthPct >= 2 ? 'med' : gdpB > 12 || growthPct >= 2.5 ? 'med' : 'high';
   return {
     gdp: formatBillions(gdpB),
     gdp_growth: growthPct,
-    fdi: '$' + (fdiB >= 1 ? fdiB.toFixed(1) : fdiB.toFixed(2)) + 'B',
     currency: COUNTRY_CURRENCY[countryId] || '',
     sectors: inferredSectors(countryId, region),
     risk,
@@ -6714,12 +6725,11 @@ function investorForCountry(countryId, info = COUNTRY_INFO[countryId]) {
     merged.source = '';
   }
   // investorEstimate is a regional per-person average, kept for the currency and sector
-  // words only. Its GDP, growth and FDI were shown as figures (Eritrea's "growth" was its
+  // words only. Its GDP and growth were shown as figures (Eritrea's "growth" was its
   // population growth); with no published number the cell now says so.
   if (!listed) {
     if (!worldBank || !Number.isFinite(worldBank.gdp)) merged.gdp = '';
     if (!worldBank || !Number.isFinite(worldBank.gdp_growth)) merged.gdp_growth = NaN;
-    merged.fdi = '';
   }
   return merged;
 }
@@ -6976,10 +6986,22 @@ function atlasInfraForCountry(countryId) {
 // Natural Earth places, minus any that fall in a neighbour. The capital is the one the
 // country file names: Natural Earth flags the old or biggest city (Bujumbura, Cotonou,
 // Dar es Salaam), all three of South Africa's, and none for Juba or Laayoune.
+// Natural Earth's spellings are old or its own: Ruhengeri (Musanze since 2006), Loubomo
+// (Dolisie since 1991), Nazret, Banghazi, Bur Said. The checked list of cities behind
+// Signals has the name in use, so the map says Adama and Port Said as the stories do.
+// aka keeps the other spelling, for stories and searches that use it.
+function currentTownName(countryId, place) {
+  const near = (countryFacts(countryId)?.cities || []).find(c => Math.abs(c.lon - place.lon) < 0.02 && Math.abs(c.lat - place.lat) < 0.02);
+  const id = normalizeName(place.name), now = near && normalizeName(near.name);
+  if (!now || now === id || now === id + 'city' || id === 'gedaref') return place;
+  // A language that knows only the old spelling keeps it, and Somali has its own.
+  if (LANG && (LANG.code === countryId || (window.ASJ_MAP_NAME && window.ASJ_MAP_NAME(near.name) === near.name && window.ASJ_MAP_NAME(place.name) !== place.name))) return place;
+  return { ...place, name: near.name, aka: place.name };
+}
 function atlasPlaces(countryId) {
   const capital = normalizeName(COUNTRY_INFO[countryId]?.capital);
   const isCapital = place => { const key = normalizeName(place.name); return key === capital || key + 'city' === capital; };
-  const places = (COUNTRY_GIS[countryId]?.places || []).filter(place => insideCountry(countryId, place.lon, place.lat, 5));
+  const places = (COUNTRY_GIS[countryId]?.places || []).filter(place => insideCountry(countryId, place.lon, place.lat, 5)).map(place => currentTownName(countryId, place));
   if (!capital || !places.some(isCapital)) return places;
   // The capital is spelled as in the heading: "N'Djamena", "Yaoundé".
   const spelled = place => normalizeName(place.name) === capital ? COUNTRY_INFO[countryId].capital : place.name;
@@ -7070,7 +7092,7 @@ function drawCountryMap(countryId, countryPath) {
     view.k, view.ux, view.uy, JSON.stringify(mapLayers), !!window.ASJ_SAVE_DATA, !!RELIEF.index,
     reliefReady(RELIEF.images.get(countryId)), reliefReady(RELIEF.images.get(countryId + '-s')),
     reliefReady(RELIEF.images.get(countryId + '-focus')), !!COUNTRY_GIS[countryId],
-    !!countryFacts(countryId), document.fonts?.status || ''].join('|');
+    !!countryFacts(countryId), document.fonts?.status || '', window.ASJ_ATLAS?.stamp() || ''].join('|');
   if (signature === lastAtlasSignature && countryMapCanvas.width === width * mapDpr) return;
   lastAtlasSignature = '';
   countryMapCanvas.width = width * mapDpr;
@@ -7099,8 +7121,13 @@ function drawCountryMap(countryId, countryPath) {
     return [offsetX + x * scale, offsetY + y * scale];
   };
   const placedLabels = [];
+  // What is around the country, today's stories and the places a tap can open (atlas.js).
+  const extras = window.ASJ_ATLAS;
+  const frame = { countryId, project, ox: offsetX, oy: offsetY, scale, width, height, locator: null, shape: mapPath.shape };
+  atlasHits = [];
 
   fillMapBackdrop(width, height);
+  extras?.under(countryMapCtx, frame);
   countryMapCtx.save();
   applyMapClip(mapPath, offsetX, offsetY, scale, mapDpr);
   countryMapCtx.fillStyle = FRONT_GREEN;
@@ -7111,6 +7138,7 @@ function drawCountryMap(countryId, countryPath) {
   countryMapCtx.restore();
 
   drawCountryOutline(mapPath, offsetX, offsetY, scale);
+  extras?.lines(countryMapCtx, frame);
   // The part of the country on screen, in map units. Wherever some of the country is off
   // it - an island crop, or the reader zoomed in - a locator inset shows the whole. Reserved
   // before the labels are placed, so none lands under it; drawn over them.
@@ -7118,17 +7146,26 @@ function drawCountryMap(countryId, countryPath) {
   const locator = atlasLocatorBox(mapPath, visible, width, height, offsetX, offsetY, scale);
   if (locator) placedLabels.push({ left: locator.x - 4, top: locator.y - 4, right: locator.x + locator.w + 4, bottom: locator.y + locator.h + 4, reserved: true });
   // So are the buttons over the map (fullscreen, zoom): a label under one could not be read.
-  for (const button of countryMapCanvas.parentElement?.querySelectorAll('button') || []) {
+  for (const button of countryMapCanvas.closest('.cv-map-wrap')?.querySelectorAll('.cv-map-fs,.cv-map-zoom button,.cv-find-btn,.cv-layer-menu summary') || []) {
     const b = button.getBoundingClientRect();
     if (b.width) placedLabels.push({ left: b.left - rect.left - 4, top: b.top - rect.top - 4, right: b.right - rect.left + 4, bottom: b.bottom - rect.top + 4, reserved: true });
   }
-  drawGisLayers(countryId, project, placedLabels, width, height, mapPath, offsetX, offsetY, scale, mapDpr);
+  frame.locator = locator;
+  const namedInNews = extras?.reserve(countryMapCtx, frame, placedLabels);
+  drawGisLayers(countryId, project, placedLabels, width, height, mapPath, offsetX, offsetY, scale, mapDpr, namedInNews);
+  extras?.over(countryMapCtx, frame, placedLabels);
   if (locator) drawAtlasLocator(countryId, mapPath, visible, locator);
   ATLAS_FRAME.width = width; ATLAS_FRAME.height = height; ATLAS_FRAME.dpr = mapDpr;
+  atlasGesture.map = frame;
   // Set only once the draw has completed: one that threw part-way is not taken as done.
   lastAtlasSignature = signature;
 }
 let lastAtlasSignature = '';
+// The places on the map as last drawn, for a tap: { kind, name, lon, lat, x, y, box }.
+let atlasHits = [];
+function noteAtlasHit(kind, item, name, x, y, box) {
+  atlasHits.push({ kind, name, lon: item.lon, lat: item.lat, x, y, box: box || null });
+}
 // The last full draw's size, for the gesture preview.
 const ATLAS_FRAME = { width: 0, height: 0, dpr: 1 };
 
@@ -7184,7 +7221,7 @@ function syncAtlasZoomControls() {
 // While a gesture runs, each frame redraws the last full draw moved and scaled - one image
 // copy, where a full draw is 6-75 ms on a laptop and more on a phone - and the full draw
 // follows when the gesture ends.
-const atlasGesture = { snapshot: null, from: null, frame: 0, settle: 0 };
+const atlasGesture = { snapshot: null, from: null, frame: 0, settle: 0, map: null };
 function beginAtlasGesture() {
   if (atlasGesture.from || !countryMapCanvas.width) return;
   const snap = atlasGesture.snapshot || (atlasGesture.snapshot = document.createElement('canvas'));
@@ -7203,6 +7240,12 @@ function previewAtlasGesture() {
     const r = atlasView.k / from.k;
     countryMapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fillMapBackdrop(w, h);
+    const tx = (atlasView.ux - from.ux * r) * w, ty = (atlasView.uy - from.uy * r) * h;
+    if (atlasGesture.map && window.ASJ_ATLAS) {
+      const m = atlasGesture.map;
+      window.ASJ_ATLAS.under(countryMapCtx, { countryId: m.countryId, ox: m.ox * r + tx, oy: m.oy * r + ty, scale: m.scale * r, width: w, height: h, shape: m.shape });
+      window.ASJ_ATLAS.follow(r, tx, ty);
+    }
     countryMapCtx.setTransform(dpr * r, 0, 0, dpr * r, dpr * (atlasView.ux - from.ux * r) * w, dpr * (atlasView.uy - from.uy * r) * h);
     countryMapCtx.drawImage(atlasGesture.snapshot, 0, 0, w, h);
     countryMapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -7361,15 +7404,16 @@ function drawAtlasLocator(countryId, mapPath, view, box) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect ? ctx.roundRect(box.x, box.y, box.w, box.h, 6) : ctx.rect(box.x, box.y, box.w, box.h);
-  ctx.fillStyle = 'rgba(10,14,11,0.9)';
+  const light = mapLight();
+  ctx.fillStyle = light ? 'rgba(251,249,244,0.94)' : 'rgba(10,14,11,0.9)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(230,248,231,0.18)';
+  ctx.strokeStyle = light ? 'rgba(40,46,40,0.22)' : 'rgba(230,248,231,0.18)';
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.font = '600 10px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(230,248,231,0.72)';
+  ctx.fillStyle = light ? 'rgba(40,46,40,0.8)' : 'rgba(230,248,231,0.72)';
   ctx.fillText(pageWord('Whole country'), box.x + pad, box.y + cap / 2 + 3);
   ctx.save();
   ctx.translate(ox, oy);
@@ -7390,7 +7434,7 @@ function drawAtlasLocator(countryId, mapPath, view, box) {
   const cx = ox + (view.minX + view.maxX) / 2 * s, cy = oy + (view.minY + view.maxY) / 2 * s;
   const left = Math.max(box.x + 3, cx - rw / 2), right = Math.min(box.x + box.w - 3, cx + rw / 2);
   const top = Math.max(box.y + cap, cy - rh / 2), bottom = Math.min(box.y + box.h - 3, cy + rh / 2);
-  ctx.strokeStyle = 'rgba(244,250,244,0.92)';
+  ctx.strokeStyle = light ? 'rgba(20,28,21,0.85)' : 'rgba(244,250,244,0.92)';
   ctx.lineWidth = 1.25;
   if (right > left && bottom > top) ctx.strokeRect(left, top, right - left, bottom - top);
   ctx.restore();
@@ -7518,16 +7562,17 @@ function boxesOverlap(a, b) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-function drawGisLayers(countryId, project, placedLabels, width, height, mapPath, offsetX, offsetY, scale, mapDpr) {
+function drawGisLayers(countryId, project, placedLabels, width, height, mapPath, offsetX, offsetY, scale, mapDpr, namedInNews) {
   const gis = COUNTRY_GIS[countryId] || { places: [], rivers: [], lakes: [] };
 
   if (mapLayers.water) {
     countryMapCtx.save();
     applyMapClip(mapPath, offsetX, offsetY, scale, mapDpr);
+    countryMapCtx.fillStyle = 'rgba(74,163,199,0.58)';
+    countryMapCtx.strokeStyle = 'rgba(17,72,98,0.88)';
+    window.ASJ_ATLAS?.water(countryMapCtx, { countryId, ox: offsetX, oy: offsetY, scale });
+    countryMapCtx.lineWidth = 0.8;
     for (const lake of gis.lakes || []) {
-      countryMapCtx.fillStyle = 'rgba(74,163,199,0.58)';
-      countryMapCtx.strokeStyle = 'rgba(17,72,98,0.88)';
-      countryMapCtx.lineWidth = 0.8;
       for (const ring of lake.rings || []) {
         countryMapCtx.beginPath();
         ring.forEach(([lon, lat], index) => {
@@ -7587,6 +7632,7 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
     countryMapCtx.font = '700 13px system-ui, -apple-system, "Segoe UI", sans-serif';
     drawSmartLabel(capitalPlace.name, x, y, '#f1f7ef', placedLabels, width, height, 'right', true);
     labelledPlaces.add(capitalPlace);
+    noteAtlasHit('capital', capitalPlace, capitalPlace.name, x, y, placedLabels[placedLabels.length - 1]);
   }
   // Label order: capital, cities of a million or more, the main port and gateway
   // airports, landmarks, other cities, small towns. Cape Town lost its name to "Cape Town
@@ -7620,12 +7666,15 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
     countryMapCtx.stroke();
   };
   const drawPlace = (place, town = false) => {
+    // A town in today's news has its pin and its name already (atlas.js).
+    if (!place.capital && namedInNews?.has(normalizeName(place.name))) return;
     const [x, y] = project(place.lon, place.lat);
     let labelDrawn = labelledPlaces.has(place);
     const shouldLabel = (!town && majorPlace(place)) || labelCount() < minorBudget;
     if (mapLayers.labels && shouldLabel && !labelDrawn) {
       countryMapCtx.font = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif';
       labelDrawn = drawSmartLabel(place.name, x, y, '#e0ecdf', placedLabels, width, height, 'top');
+      if (labelDrawn) noteAtlasHit('town', place, place.name, x, y, placedLabels[placedLabels.length - 1]);
     }
     // A small dot under every labelled town, so a label nudged aside by a
     // neighbour still shows which point it names.
@@ -7666,6 +7715,7 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
         const labelDrawn = drawSmartLabel(landmark.name, x, y, '#eef6ec', placedLabels, width, height, landmark.kind === 'water' ? 'left' : 'right');
         if (!labelDrawn) continue;
       }
+      noteAtlasHit(landmark.kind, landmark, landmark.name, x, y, mapLayers.labels ? placedLabels[placedLabels.length - 1] : null);
       const color = landmark.kind === 'water' ? '#55b8df' : '#e7eadf';
       countryMapCtx.beginPath();
       countryMapCtx.arc(x, y, 5.5, 0, Math.PI * 2);
@@ -7701,6 +7751,7 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
     for (const item of infraItems) {
       if (!Number.isFinite(item.lon) || !Number.isFinite(item.lat)) continue;
       const [x, y] = project(item.lon, item.lat);
+      noteAtlasHit(item.kind, item, item.label, x, y);
       if (mapLayers.labels && !labelledInfra.has(item) && !besideNamesake(item, x, y)) {
         countryMapCtx.font = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif';
         drawSmartLabel(item.label, x, y, '#fff0a9', placedLabels, width, height, 'right') ||
@@ -7833,9 +7884,22 @@ const reliefReady = img => !!img && img.__ready && img.naturalWidth > 0;
 // appeared flat and the relief arrived a beat later (and an island crop a beat after
 // that). Not in data-saver mode or on a slow connection, where relief is not drawn.
 function prefetchRelief(countryId) {
+  loadAtlasExtras();
   if (window.ASJ_SAVE_DATA) return;
   RELIEF.waitStart.set(countryId, performance.now());
   startReliefLoad(countryId);
+}
+// atlas.js: the sea, the neighbours, today's stories on the map, the card of a place. Not
+// needed by a reader who never opens a country, so it is not part of the page.
+let atlasExtras = '';
+function loadAtlasExtras() {
+  if (atlasExtras && atlasExtras !== 'failed') return;
+  atlasExtras = 'loading';
+  const script = document.createElement('script');
+  script.src = 'atlas.min.js?v=' + (window.ASJ_ASSET_VERSION || '1');
+  script.async = true;
+  script.onerror = () => { atlasExtras = 'failed'; script.remove(); };
+  document.head.appendChild(script);
 }
 function prefetchReliefPreview(countryId) {
   if (window.ASJ_SAVE_DATA) return;
@@ -7870,7 +7934,9 @@ function reliefDrawable(countryId) {
 }
 function holdAtlasForRelief(countryId) {
   if (!RELIEF.waitStart.has(countryId)) RELIEF.waitStart.set(countryId, performance.now());
-  const waiting = mapLayers.terrain && !window.ASJ_SAVE_DATA && !reliefDrawable(countryId);
+  loadAtlasExtras();
+  // The land around arrives with it, so the map does not change under the reader.
+  const waiting = !window.ASJ_SAVE_DATA && ((mapLayers.terrain && !reliefDrawable(countryId)) || !(window.ASJ_ATLAS_READY || atlasExtras === 'failed'));
   const waited = performance.now() - RELIEF.waitStart.get(countryId);
   const left = RELIEF_WAIT_MS - waited;
   if (waiting && left > 0) {
@@ -8348,18 +8414,18 @@ function renderInvestorPanel(countryId, info) {
 
   const summary = economySeriesSummary(inv);
   const gdpB = parseMoneyToBillions(inv.gdp);
-  const fdiB = parseMoneyToBillions(inv.fdi);
+  const fdi = countryFact(countryId, 'fdi');
   // Today's population over an old GDP is not GDP per person: Eritrea's 2011 figure over
   // 2025 people gave $568. Five years is as far apart as the two may be.
   const gdpYearShown = inv.gdpYear || economySeriesSummary(inv).latest.year;
   const perPersonOk = !!inv.gdp && (!gdpYearShown || gdpYearShown >= new Date().getUTCFullYear() - 5);
   const perResident = perPersonOk ? formatPerResident((gdpB * 1000000000) / Math.max(1, info?.pop || 1)) : '—';
-  const fdiShare = gdpB && Number.isFinite(fdiB) ? (fdiB / gdpB) * 100 : NaN;
+  const fdiShare = gdpB && fdi ? (fdi.v / 1e9 / gdpB) * 100 : NaN;
   const gdpYear = inv.gdpYear || summary.latest.year;
-  const fdiAligned = !inv.fdiYear || !gdpYear || inv.fdiYear === gdpYear;
-  const fdiMetric = !inv.fdi ? '—' : fdiAligned ? formatPct(fdiShare).replace('+', '') : inv.fdi;
-  const fdiKey = fdiAligned ? 'Foreign investment' : 'FDI inflows';
-  const fdiSub = !inv.fdi ? 'Not published' : fdiAligned ? 'Share of GDP' : 'World Bank ' + inv.fdiYear;
+  // A share of GDP only when both are for the same year; otherwise the amount itself.
+  const fdiAligned = !!fdi && (!gdpYear || fdi.y === gdpYear) && Number.isFinite(fdiShare);
+  const fdiMetric = !fdi ? '—' : fdiAligned ? formatPct(fdiShare).replace('+', '') : formatFactValue('usd', fdi.v);
+  const fdiSub = !fdi ? 'Not published' : fdiAligned ? 'Share of GDP' : 'World Bank ' + fdi.y;
   const years = summary.hasTrend ? summary.first.year + '–' + summary.latest.year : (summary.latest.year || '');
 
   if (econMeta) {
@@ -8370,7 +8436,7 @@ function renderInvestorPanel(countryId, info) {
   econWrap.innerHTML =
     '<div class="cv-econ">' +
       '<div class="cv-econ-cell"><div class="cv-econ-key">GDP per person</div><div class="cv-econ-val">' + perResident + '</div><div class="cv-econ-sub">' + (perPersonOk ? (gdpYear ? gdpYear + ' GDP ÷ population' : 'GDP ÷ population') : inv.gdp ? 'GDP figure is from ' + gdpYear : 'Not published') + '</div></div>' +
-      '<div class="cv-econ-cell"><div class="cv-econ-key">' + fdiKey + '</div><div class="cv-econ-val">' + fdiMetric + '</div><div class="cv-econ-sub">' + fdiSub + '</div></div>' +
+      '<div class="cv-econ-cell"><div class="cv-econ-key">Foreign investment</div><div class="cv-econ-val">' + fdiMetric + '</div><div class="cv-econ-sub">' + fdiSub + '</div></div>' +
       '<div class="cv-econ-cell"><div class="cv-econ-key">GDP change</div><div class="cv-econ-val ' + trendClass + '">' + (summary.hasTrend ? signedBillions(summary.delta) : '—') + '</div><div class="cv-econ-sub">' + (summary.hasTrend ? 'Since ' + summary.first.year : 'No series') + '</div></div>' +
       '<div class="cv-econ-cell"><div class="cv-econ-key">Source</div><div class="cv-econ-val">' + escapeHtml(inv.source || '—') + '</div><div class="cv-econ-sub">' + (inv.source ? 'Annual figures' : 'No published series') + '</div></div>' +
     '</div>' +

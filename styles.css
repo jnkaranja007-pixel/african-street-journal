@@ -321,6 +321,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 /* Atlas panel body fills, map fills its panel */
 .cv-panel[data-panel="2"] .cv-panel-body{overflow:hidden}
 .cv-panel[data-panel="1"] .cv-panel-body{overflow:hidden;padding:14px 18px 16px}
+.cv-dots-name{display:none}
 .cv-dots{order:3;flex-shrink:0;display:flex;justify-content:center;align-items:center;gap:0;padding:0;position:relative;border-top:1px solid var(--rule);background:var(--surface)}
 .cv-dot{display:inline-flex;align-items:center;justify-content:center;gap:0;background:none;border:0;padding:12px 24px 10px;cursor:pointer;font:700 11px/1 var(--mono);letter-spacing:0.1em;color:var(--text-muted);text-transform:uppercase;transition:color 200ms;position:relative;flex:1}
 .cv-dot:hover{color:var(--text-muted)}
@@ -1430,6 +1431,8 @@ main{position:relative}
   .cv-dot{flex:none!important;width:auto!important;padding:0 2px!important;min-height:52px!important;font-size:16px!important;background:none!important;border:0!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;color:var(--text-muted)!important}
   .cv-dot[aria-current="true"]{color:var(--text)!important;border-bottom-color:var(--front-green)!important}
   .cv-dot i{display:none!important}
+  .cv-dots .cv-dots-name{display:block;margin-inline-start:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 18px/1.3 var(--serif);color:var(--text);opacity:0;transition:opacity .16s}
+  .cv-dots.name-away .cv-dots-name{opacity:1}
   .cv-almanac{order:0}
   .cv-carousel{order:2!important;flex:none!important;overflow:visible!important}
   .cv-carousel-track{display:block!important;width:100%!important;height:auto!important;transform:none!important}
@@ -2702,4 +2705,63 @@ a.ask-story{text-decoration:none}
   .cv-id-main .cv-id-meta{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;min-height:34px}
   .cv-id-main .cv-id-meta>.cv-anthem{flex:0 1 auto}
   .cv-alm-val{font-family:var(--sans);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* ---------------------------------------------------------------------------
+   The Atlas's places (atlas.js, 27 Dec 2026): pins for today's stories, a ring round the
+   place chosen, its card, and the box that finds a town. All lie over the map, so nothing
+   on the page moves when they come and go.
+   --------------------------------------------------------------------------- */
+.cv-atlas-pins{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.cv-pin,.cv-atlas-ring{position:absolute;transform:translate(-50%,-50%)}
+.cv-pin{pointer-events:auto;box-sizing:border-box;width:18px;height:18px;padding:0;border:4px solid #fff;border-radius:50%;background:#1b7f3b;box-shadow:0 0 0 1.5px rgba(8,20,11,.75),0 2px 7px rgba(0,0,0,.4);color:#fff;font:700 11px/1 var(--sans);cursor:pointer}
+.cv-pin:not(:empty){width:22px;height:22px;border-width:2.5px}
+.cv-pin::after{content:"";position:absolute;inset:-16px}
+.cv-pin:hover,.cv-pin:focus-visible{background:#0f5f2a;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 2px 7px rgba(0,0,0,.4)}
+.cv-pin.is-off,.cv-atlas-ring.is-off,.cv-atlas-ring[hidden]{display:none}
+.cv-atlas-ring{width:30px;height:30px;box-sizing:border-box;border:2.5px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px rgba(8,20,11,.7),inset 0 0 0 1.5px rgba(8,20,11,.45)}
+.cv-country-map.cv-map-over{cursor:pointer}
+.cv-place{position:absolute;left:10px;bottom:10px;z-index:7;box-sizing:border-box;width:min(340px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;padding:12px 14px 13px;border:1px solid var(--rule);border-radius:8px;background:var(--pop,#141714);box-shadow:0 12px 34px rgba(0,0,0,.38);color:var(--text);font:400 14px/1.4 var(--sans)}
+.cv-place[hidden],.cv-find[hidden]{display:none}
+.cv-place.is-right{left:auto;right:10px}
+.cv-place-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.cv-place h4{margin:0;font:700 20px/1.2 var(--serif);color:var(--text)}
+.cv-place-close{flex:none;width:44px;height:44px;margin:-10px -12px -10px 0;padding:0;border:0;background:none;color:var(--text-muted);font:400 24px/1 var(--sans);cursor:pointer}
+.cv-place-close:hover{color:var(--text)}
+.cv-place p{margin:3px 0 0;color:var(--text-muted)}
+.cv-place-facts span:not(:last-child)::after{content:"\00b7";margin-inline:.4em}
+.cv-place-sky{min-height:40px}
+.cv-place-sky span{display:block}
+.cv-place-stories{list-style:none;margin:9px 0 0;padding:0;border-top:1px solid var(--rule)}
+.cv-place-stories button{display:block;width:100%;min-height:44px;padding:9px 0 7px;border:0;background:none;color:var(--text);font:700 15px/1.3 var(--serif);text-align:start;cursor:pointer}
+.cv-place-stories button:hover{text-decoration:underline;text-underline-offset:3px}
+.cv-place-stories li+li{border-top:1px solid var(--rule)}
+.cv-place-stories li:last-child button{padding-bottom:0}
+.cv-place-go{min-height:44px;margin-top:8px;padding:0 16px;border:1px solid rgba(76,175,80,.52);border-radius:999px;background:rgba(76,175,80,.1);color:var(--green-bright);font:700 14px/1 var(--sans);cursor:pointer}
+.cv-layers .cv-find-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border:1px solid rgba(76,175,80,.52);border-radius:999px;background:var(--surface);color:var(--green-bright);font:700 14px/1 var(--sans);cursor:pointer}
+.cv-find-btn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cv-find{position:absolute;top:8px;right:50px;z-index:8;box-sizing:border-box;width:min(300px,calc(100% - 58px));padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--pop,#141714);box-shadow:0 12px 34px rgba(0,0,0,.38)}
+.cv-find input{box-sizing:border-box;width:100%;height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--text);font:400 16px/1 var(--sans)}
+.cv-find ul{list-style:none;margin:6px 0 0;padding:0}
+.cv-find li button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;padding:0 10px;border:0;border-radius:5px;background:none;color:var(--text);font:400 15px/1.2 var(--sans);text-align:start;cursor:pointer}
+.cv-find li button:hover,.cv-find li button:focus-visible{background:rgba(76,175,80,.13)}
+.cv-find li b{font-weight:600}
+.cv-find li span{color:var(--text-muted);font-size:13px}
+.cv-find .has-news b::before{content:"";display:inline-block;box-sizing:border-box;width:11px;height:11px;margin-inline-end:8px;border:2.5px solid #fff;border-radius:50%;background:#1b7f3b;box-shadow:0 0 0 1px rgba(8,20,11,.6);vertical-align:-1px}
+.cv-find-none{padding:11px 10px;color:var(--text-muted);font:400 14px/1.4 var(--sans)}
+.cv-map-legend .story i{width:11px;height:11px;box-sizing:border-box;border:2.5px solid #fff;background:#1b7f3b;box-shadow:0 0 0 1px rgba(8,20,11,.7)}
+:root[data-theme="light"] .cv-place,:root[data-theme="light"] .cv-find{box-shadow:0 12px 30px rgba(40,36,28,.24)}
+:root[data-theme="light"] .cv-find-btn,:root[data-theme="light"] .cv-place-go{color:#1f6d2c}
+.cv-place[dir="rtl"] .cv-place-close{margin:-10px 0 -10px -12px}
+@media (max-width:720px){
+  .cv-place{width:auto;right:10px;max-height:min(62%,280px)}
+  .cv-place.is-top{bottom:auto;top:10px}
+  /* The country's name is right above: the bar needs the room for Find and Layers. */
+  #cv-panel-atlas .cv-map-title{display:none}
+  #cv-panel-atlas .cv-map-toolbar{grid-template-columns:auto}
+  #cv-panel-atlas .cv-map-toolbar .cv-layers{display:flex;gap:8px;align-items:center;justify-content:flex-start}
+  #cv-panel-atlas .cv-find-btn{min-height:36px;padding:0 12px;background:var(--surface)}
+  .cv-find{top:8px;left:8px;right:8px;width:auto}
+  .cv-map-portal.active .cv-find-btn{width:44px;height:44px;justify-content:center;padding:0}
+  .cv-map-portal.active .cv-find-btn span{display:none}
 }

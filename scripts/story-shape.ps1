@@ -362,6 +362,18 @@ function Merge-DeferredHalf($ByCountry, [string]$FullPath) {
   }
   return $merged
 }
+# Every story of one archived edition (data/archive/<day>.js): country, id, headline and the
+# address that headline gives. Read as text, because parsing 90 editions takes minutes.
+function Get-ArchiveAddresses([string]$Raw) {
+  $cc = ''
+  foreach ($m in [regex]::Matches($Raw, '"([a-z]{2})"\s*:\s*\[|"articleId"\s*:\s*"([0-9a-f]{20})"\s*,\s*"headline"\s*:\s*"((?:[^"\\]|\\.)*)"')) {
+    if ($m.Groups[1].Success) { $cc = $m.Groups[1].Value; continue }
+    if (-not $cc) { continue }
+    $headline = $m.Groups[3].Value
+    if ($headline.Contains('\')) { $headline = [regex]::Unescape($headline) }
+    [pscustomobject]@{ code = $cc; id = $m.Groups[2].Value; headline = $headline; slug = (Get-StorySlug $headline $m.Groups[2].Value) }
+  }
+}
 function Get-StorySlug([string]$Headline, [string]$ArticleId) {
   # Readable, stable, and short enough to survive being pasted into a chat window.
   # The id tail is there because two countries can and do run the same headline on the
@@ -515,7 +527,9 @@ function Repair-LineCase([string]$Line, [string]$Reference) {
 # Asked for twice more, after two and four seconds, before its place closes: on a weak
 # connection, or when Wikimedia is busy for a moment, one miss is not the end (25 Dec 2026;
 # pictureAgain in app.js does the same). No angle brackets: pages are searched for "<img".
-$script:PICTURE_AGAIN = 'onerror="var i=this;if(i.n==2)i.parentNode.remove();else{i.n=i.n?2:1;setTimeout(function(){if(i.srcset)i.srcset=i.srcset;i.src=i.src},i.n*2000)}"'
+# crossorigin: Wikimedia sets two cookies with every picture, and the Privacy page says a
+# reader gets none; asked for this way, none is kept (27 Dec 2026, app.js likewise).
+$script:PICTURE_AGAIN = 'crossorigin="anonymous" onerror="var i=this;if(i.n==2)i.parentNode.remove();else{i.n=i.n?2:1;setTimeout(function(){if(i.srcset)i.srcset=i.srcset;i.src=i.src},i.n*2000)}"'
 
 # --- the page's own files --------------------------------------------------------------
 # The styles, the menu and the share buttons are asked for once more when they do not come.
@@ -798,6 +812,21 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
       return ([Math]::Round($value)).ToString('N0', [Globalization.CultureInfo]::InvariantCulture)
     })
   }
+  # A magnitude word left in Portuguese or French means the number is written their way too:
+  # the comma is a decimal point even with three figures after it. "545,208 milliards" is
+  # 545.208 billion; with the comma kept it read as a thousand times more (27 Dec 2026). One or
+  # two figures after the comma are mended further down, with the spaced amounts.
+  $gap = '[ \u00a0\u2009\u202f]+'
+  $out = [regex]::Replace($out, '(?<![\d.,])(\d{1,3}),(\d{3})(?=' + $gap + '(?:mil' + $gap + ')?(?:milh\p{L}{1,3}|milliards?)\b)', '$1.$2')
+  $out = [regex]::Replace($out, '(\d)' + $gap + 'mil' + $gap + 'milh\p{L}{1,3}\b', '$1 billion')
+  $out = [regex]::Replace($out, '(\d)' + $gap + '(?:milh\p{L}{1,3}|millions)\b', '$1 million')
+  $out = [regex]::Replace($out, '(\d(?:\s(?:million|billion))?)\s+(?:de\s+)?toneladas\b', '$1 tonnes')
+  $out = [regex]::Replace($out, '(\d(?:\s(?:million|billion))?)\s+(?:de\s+)?quilates\b', '$1 carats')
+  # "3.466.515,72" is written their way whichever word follows, and one or two figures after
+  # a comma are never an English thousand before a unit ("76,89 dollars", "2,6 tonnes").
+  $out = [regex]::Replace($out, '(?<![\d.,])(\d{1,3}(?:\.\d{3})+),(\d{1,2})(?!\d)', { param($m) ($m.Groups[1].Value -replace '\.', ',') + '.' + $m.Groups[2].Value })
+  $out = [regex]::Replace($out, '(?<![\d.,])(\d{1,3}),(\d{1,2})(?=\s(?:dollars|euros|francs|tonnes|carats|hectares|kilomet|km\b|metres|kilos|kilograms|degrees|points)\p{L}*)', '$1.$2')
+  $out = [regex]::Replace($out, '(?i)\bcerca de\s+(?=\d)', 'about ')
   # Portuguese and Spanish currency words left in an English story: "Angola signs 1.45
   # billion de dolares" ran on the front page (30 Nov 2026). Built from a code point: the
   # file must stay ASCII.

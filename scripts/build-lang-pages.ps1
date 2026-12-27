@@ -119,6 +119,11 @@ if (-not (Test-Path $storePath)) { Write-Host "[$Lang] no translations yet ($sto
 $store = Read-Json $storePath
 $state = Read-Json (Join-Path $root 'data\briefs-state.json')
 
+# The words of the Listen button on a story page (story-kit.js mountListen).
+$listenWords = @(foreach ($lw in @('Listen', 'Pause', 'Resume', 'Stop', 'Listen to this story', 'Pause reading', 'Resume reading', 'Reading aloud')) {
+  $said = if ($i18n.app.$lw) { $i18n.app.$lw } else { $i18n.signals.$lw }
+  if ($said) { """$lw"":""$(JsonEsc ([string]$said))""" }
+}) -join ','
 function Get-CountryName([string]$code) { $n = [string]$i18n.countries.$code; if ($n) { return $n }; return $code.ToUpperInvariant() }
 function Get-Topic([string]$t) { $n = [string]$i18n.topics.$t; if ($n) { return $n }; return $t }
 function Format-Day([string]$iso) {
@@ -139,7 +144,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.js?v=197" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.min.js?v=207" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -192,7 +197,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
@@ -212,7 +217,7 @@ function Get-Masthead([string]$crumbHtml, [string]$englishUrl, [string]$selfUrl)
   $read = if ($T.menuRead) { "<p class=""asj-menu-h"">$(Esc $T.menuRead)</p>" } else { '' }
   $paper = if ($T.menuPaper) { "<p class=""asj-menu-h"">$(Esc $T.menuPaper)</p>" } else { '' }
   $guideMenu = if ($guideWords) { "<a href=""$BaseUrl/$seg/rates/"">$(Esc $guideWords.menurates)</a><a href=""$BaseUrl/$seg/farming/"">$(Esc $guideWords.menufarming)</a>" } else { '' }
-  $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$guideMenu$paper<a href=""$BaseUrl/$seg/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a>"
+  $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$guideMenu$paper<a href=""$BaseUrl/$seg/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a><a href=""$BaseUrl/terms/"">$(Esc $T.menuTerms)</a>"
   return "<header class=""masthead""><a class=""brand-lockup"" href=""$BaseUrl/$seg/""><em>The</em> African Street <b>Journal</b></a>$crumbHtml<details class=""asj-info asj-info--right""><summary>$(Esc $T.menu)</summary><div class=""asj-info-menu"">$menu</div></details>$langBtn</header>"
 }
 
@@ -581,13 +586,21 @@ foreach ($f in $fresh) {
   # 24 Dec 2026, 13 of 250 were on these pages and not on the English ones.
   $showWhy = [string]$fr.why -and -not (Test-WhyRestatesDek $b) -and -not (Test-WhyGuesses ([string]$b.why)) -and -not (Test-WhyGeneric ([string]$b.why))
   $photoHtml = Get-LangPhoto $r
-  $image =if (Test-Path (Join-Path $root "og\$($r.code).jpg")) { "$BaseUrl/og/$($r.code).jpg" } else { "$BaseUrl/og-image.png" }
+  $image = if (Test-Path (Join-Path $root "og\$($r.code).jpg")) { "$BaseUrl/og/$($r.code).jpg" } else { "$BaseUrl/og-image.png" }
+  $images = @($image)
+  # A shared link shows the story's own picture, as on the English page (27 Dec 2026); a tall
+  # one or a map of the country leaves the country's card.
+  $pm = [regex]::Match($photoHtml, '^<figure class="photo[^"]*"><img src="(https://(?:upload|thumb)\.wikimedia\.org/[^"]+)" width="(\d+)" height="(\d+)"')
+  if ($pm.Success -and [int]$pm.Groups[2].Value -ge 1.25 * [int]$pm.Groups[3].Value) {
+    $image = [Net.WebUtility]::HtmlDecode($pm.Groups[1].Value)
+    $images = @($image) + $images
+  }
   $more = @($byCountry[$r.code] | Where-Object { $_.slug -ne $r.slug } | Select-Object -First 3)
   # The rest of Africa only where the country itself has fewer than three more stories.
   $latest = if ($more.Count -ge 3) { @() } else { @($all | Where-Object { $_.code -ne $r.code } | Select-Object -First 3) }
   $ld = [ordered]@{
     '@context' = 'https://schema.org'; '@type' = 'NewsArticle'; headline = $r.headline; description = $r.dek; inLanguage = $Lang
-    datePublished = $r.published; url = $url; mainEntityOfPage = $url; image = @($image)
+    datePublished = $r.published; url = $url; mainEntityOfPage = $url; image = $images
     translationOfWork = @{ '@type' = 'NewsArticle'; '@id' = $enUrl; url = $enUrl; inLanguage = 'en' }
     publisher = [ordered]@{ '@type' = 'NewsMediaOrganization'; name = 'The African Street Journal'; url = "$BaseUrl/"; logo = @{ '@type' = 'ImageObject'; url = "$BaseUrl/icon-512.png" } }
     isAccessibleForFree = $true
@@ -617,11 +630,11 @@ $headCommon
 <meta property="og:title" content="$(Esc $r.headline)">
 <meta property="og:description" content="$(Esc $r.dek)">
 <meta property="og:url" content="$url">
-<meta property="og:image" content="$image">
+<meta property="og:image" content="$(Esc $image)">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="$(Esc $r.headline)">
 <meta name="twitter:description" content="$(Esc $r.dek)">
-<meta name="twitter:image" content="$image">
+<meta name="twitter:image" content="$(Esc $image)">
 <script type="application/ld+json">$ldJson</script>
 </head>
 <body>
@@ -659,7 +672,7 @@ $(Get-FeedbackBox $url $enUrl ([string]$b.headline))
   </main>
   $footer
 </div>
-<script>window.ASJ_STORY_KIT=true</script>
+<script>window.ASJ_STORY_KIT=true;window.ASJ_LISTEN={"key":"$($r.code)/$($r.slug)","words":{$listenWords}}</script>
 <script src="$BaseUrl/share.js" defer></script>
 </body>
 </html>
@@ -875,7 +888,7 @@ function Get-StoryList($items, [switch]$CountryLabel) {
     $pic = Get-ListPhotoHtml ([string]$listHtml["$($r.code)/$($r.slug)"]) $seen
     "<li><a href=""$BaseUrl/$seg/$($r.code)/$($r.slug)/"">$pic<span class=""rel-topic"">$(Esc $label) &middot; $(Esc (Format-Day $r.published))</span>$(Esc $r.headline)</a></li>"
   }
-  return "<nav class=""related""><ul>$($li -join '')</ul></nav>"
+  return "<nav class=""related tp-list""><ul>$($li -join '')</ul></nav>"
 }
 
 $codes = @($state.byCountry.PSObject.Properties.Name | Where-Object { -not $scope.Count -or $scope -contains $_ } | Sort-Object { Get-CountryName $_ })

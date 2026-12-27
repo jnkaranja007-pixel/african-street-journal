@@ -53,6 +53,43 @@ Check 'unparseable yields empty' ((Get-IsoDay 'not a date') -eq '') 'expected em
 $us = Get-IsoDay '08/28/2026 17:56:13'
 Check 'a US-format stamp is rejected, not passed through' ($us -eq '') "got '$us'"
 
+Write-Host '[static-pages] a headline corrected in the archive'
+$arch = @(Get-ArchiveAddresses '{"byCountry": {"cd": [{"articleId":"4486ccae909392bc0a77","headline":"Patients flee \"clinics\" in South Kivu","dek":"x"}], "ke":[{"articleId": "aaaaaabbbbbbbbbbbbbb", "headline": "Nairobi\u2019s day"}]}}')
+Check 'both stories are read, each with its country' ($arch.Count -eq 2 -and $arch[0].code -eq 'cd' -and $arch[1].code -eq 'ke') "got $($arch.Count)"
+Check 'with the address its headline gives' ($arch[0].slug -eq 'patients-flee-clinics-in-south-kivu-4486cc' -and $arch[1].slug -eq 'nairobi-s-day-aaaaaa') "got $($arch[0].slug), $($arch[1].slug)"
+
+Write-Host '[static-pages] people in each country'
+if (-not (Get-Command Get-CountryPeople -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'about-page.ps1') }
+$peopleRoot = Split-Path -Parent $PSScriptRoot
+$people = Get-CountryPeople $peopleRoot ([datetime]'2026-07-01')
+Check 'all 55 countries have a count' ($people.Count -eq 55 -and -not @($people.Values | Where-Object { $_ -lt 90000 }).Count) "got $($people.Count)"
+$bankText = [regex]::Match([IO.File]::ReadAllText((Join-Path $peopleRoot 'data/app-core.js')), '"tz":\{"gdp".*?"pop":(\d+),"popYear":(\d+)').Groups
+Check 'the count is the World Bank one the app shows' ([Math]::Abs($people['tz'] / [double]$bankText[1].Value - 1) -lt 0.12) "tz $($people['tz'])"
+
+Write-Host '[static-pages] dates of the week ahead'
+
+if (-not (Get-Command Get-WeekDates -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'week-ahead.ps1') }
+$filed = [datetime]'2026-12-20'
+foreach ($wk in @(
+    @('Namibia recorded 2,553 crashes from 1 January to 15 November.', ''),
+    @('The council retrieved 220 bodies between January 7 and October 8.', ''),
+    @('The registry published that number between 1 January and 30 November.', ''),
+    @('Schools have been shut since 5 January.', ''),
+    @('Committees are scheduled to meet from 4 January to 7 January.', '2027-01-04'),
+    @('Candidates can register from 4 January to 2 February.', '2027-01-04'),
+    @('The ban runs from 28 December to 3 January.', '2026-12-28'),
+    @('FIBA Africa is due to announce the host on 5 January.', '2027-01-05'))) {
+  $got = @(Get-WeekDates $wk[0] $filed | ForEach-Object { $_.ToString('yyyy-MM-dd') }) -join ','
+  Check "'$($wk[0])'" ($got -eq $wk[1]) "got '$got'"
+}
+
+Write-Host '[static-pages] Listen on a translated story'
+foreach ($lf in Get-ChildItem (Join-Path $root 'data\i18n') -Filter '*.json') {
+  $li = [IO.File]::ReadAllText($lf.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $lacks = @('Listen', 'Pause', 'Resume', 'Stop', 'Listen to this story', 'Pause reading', 'Resume reading', 'Reading aloud' | Where-Object { -not $li.app.$_ -and -not $li.signals.$_ })
+  Check "$($lf.BaseName) has the player's words" (-not $lacks.Count) ($lacks -join ', ')
+}
+
 Write-Host '[static-pages] exchange rates, planting months and the country file (country-guides.ps1)'
 . (Join-Path $PSScriptRoot 'country-guides.ps1')
 $gw = (Read-GuideJson (Join-Path $root 'data/guides.json')).en

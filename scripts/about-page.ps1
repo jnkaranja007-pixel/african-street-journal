@@ -23,10 +23,11 @@ function Read-AboutWords([string]$Root) {
   return $all
 }
 
-# Everyone in the 55 countries on a day, worked out as app.js does for the counter: the
-# World Bank's latest figure and growth for each country (worldBankEconomy, refreshed every
-# month by build-economy.ps1), and the figure in app.js where it has none.
-function Get-AfricaPopulation([string]$Root, [datetime]$Day) {
+# Each country's people on a day, worked out as app.js does for the counter: the World
+# Bank's latest figure and growth (worldBankEconomy, refreshed every month by
+# build-economy.ps1), and the figure in app.js where it has none. Country pages used the
+# figures in app.js alone until 27 Dec 2026, and gave Tanzania 6 million fewer than the app.
+function Get-CountryPeople([string]$Root, [datetime]$Day) {
   $inv = [Globalization.CultureInfo]::InvariantCulture
   $core = [IO.File]::ReadAllText((Join-Path $Root 'data/app-core.js'), [Text.Encoding]::UTF8)
   $m = [regex]::Match($core, 'worldBankEconomy\s*=\s*(\{.*?\});', 'Singleline')
@@ -35,7 +36,7 @@ function Get-AfricaPopulation([string]$Root, [datetime]$Day) {
   $rows = [regex]::Matches($app, '(?m)^\s+([a-z]{2}): \{ name: .*?\bpop: (\d+),\s*gr: ([\d.]+)')
   if ($rows.Count -ne 55) { throw "app.js: $($rows.Count) countries with a population, expected 55" }
   $years = ($Day - [datetime]::new(2025, 7, 1, 0, 0, 0, [DateTimeKind]::Utc)).TotalDays / 365.25
-  $sum = 0.0
+  $out = @{}
   foreach ($row in $rows) {
     $people = [double]::Parse($row.Groups[2].Value, $inv)
     $rate = [double]::Parse($row.Groups[3].Value, $inv)
@@ -46,8 +47,15 @@ function Get-AfricaPopulation([string]$Root, [datetime]$Day) {
       $rate = [double]$own.popGrowth / 100
       $since = $years - ([int]$own.popYear - 2025)
     }
-    $sum += $people * [Math]::Pow(1 + $rate, $since)
+    $out[$row.Groups[1].Value] = $people * [Math]::Pow(1 + $rate, $since)
   }
+  return $out
+}
+
+# Everyone in the 55 countries on a day.
+function Get-AfricaPopulation([string]$Root, [datetime]$Day) {
+  $sum = 0.0
+  foreach ($n in (Get-CountryPeople $Root $Day).Values) { $sum += $n }
   return $sum
 }
 

@@ -272,6 +272,8 @@ function Get-GuideStyle {
     ".gd-news{list-style:none!important;margin:0!important;padding:0!important}.gd-news li{max-width:none;margin:0}.gd-news a{display:block;padding:12px 0;border-bottom:1px solid var(--c-2a2a2a);color:var(--c-e8e6e3);text-decoration:none;font:600 17px/1.4 $sans}.gd-news a:hover{color:var(--c-66bb6a)}" +
     ".gd-cal th:first-child{width:34%}.gd-cal th,.gd-cal td{padding:9px 1px}.gd-cal thead th{text-align:center;font-size:13px}.gd-cal thead th:first-child{text-align:start}.gd-cal td.m{width:5.5%;vertical-align:middle}.gd-cal i{display:block;height:9px;border-radius:3px}.gd-cal i.p{background:var(--c-66bb6a)}.gd-cal i.h{margin-top:3px;background:none;border:2px solid var(--gd-h)}.gd-cal td i.h:first-child{margin-top:12px}.gd-cal td i.p:last-child{margin-bottom:12px}.gd-cal .now{background:var(--c-1f241f)}" +
     ".gd{--gd-h:#d59b2d}:root[data-theme=""light""] .gd{--gd-h:#9a6700}.gd-key{display:flex;gap:20px;margin:0 0 6px;font:500 15px/1.4 $sans;color:var(--c-c9c5c0)}.gd-key span{display:inline-flex;align-items:center;gap:8px}.gd-key i{width:22px;height:10px;border-radius:3px;box-sizing:border-box}.gd-key i.p{background:var(--c-66bb6a)}.gd-key i.h{border:2px solid var(--gd-h)}" +
+    # A long list of countries or currencies runs in two columns on a computer (27 Dec 2026).
+    ".gd-cols thead tr+tr{display:none}@media (min-width:1000px){.wrap:has(.gd-cols){max-width:1120px}.gd table.gd-cols{display:block}.gd-cols thead,.gd-cols tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 52px}.gd-cols tbody{grid-auto-flow:column;grid-template-rows:repeat(var(--n),auto)}.gd-cols tr,.gd-cols thead tr+tr{display:grid;grid-template-columns:var(--c)}}" +
     "@media (max-width:560px){.gd table{font-size:15px}.gd-cal th:first-child{width:36%}.gd-cal thead th{font-size:12px}}</style>"
 }
 $script:GUIDE_CHART_JS = '<script>(function(){document.querySelectorAll(".gd-chart").forEach(function(c){var p=c.dataset.p.split("|").map(function(x){var i=x.indexOf(":");return[Date.parse(x.slice(0,i)),x.slice(0,i),x.slice(i+1)]}),b=c.querySelector(".gd-plot"),l=c.querySelector(".gd-x"),t=c.querySelector(".gd-tip"),a=p[0][0],z=p[p.length-1][0]-a,f=new Intl.DateTimeFormat(document.documentElement.lang||"en",{day:"numeric",month:"short",timeZone:"UTC"});function off(){l.hidden=t.hidden=true}b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect(),w=(e.clientX-r.left)/r.width*z+a,n=p.reduce(function(m,x){return Math.abs(x[0]-w)<Math.abs(m[0]-w)?x:m}),x=(n[0]-a)/z*r.width;l.hidden=t.hidden=false;l.style.left=x+"px";t.textContent=f.format(n[0])+": "+n[2];t.style.left=Math.max(0,Math.min(r.width-t.offsetWidth,x-t.offsetWidth/2))+"px"});b.addEventListener("pointerleave",off)})})()</script>'
@@ -320,7 +322,7 @@ $twins<meta property="og:site_name" content="The African Street Journal">
 $analytics
 $headFont
 $ld
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $(Get-GuideStyle)
 </head>
@@ -412,7 +414,7 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
     [void]$b.Append("<h2>$(Esc $W.allrates)</h2>$allLinks<p class=""gd-note"">$(Esc $W.ratenote) <a href=""https://www.exchangerate-api.com"" rel=""noopener"">ExchangeRate-API</a>, $(Esc $day). $(Esc $W.wbnote)</p>")
     $ld = "<script type=""application/ld+json"">{""@context"":""https://schema.org"",""@type"":""ExchangeRateSpecification"",""currency"":""USD"",""currentExchangeRate"":{""@type"":""UnitPriceSpecification"",""price"":$($r.now.ToString('0.######', $script:GUIDE_INV)),""priceCurrency"":""$c"",""validFrom"":""$($r.day)""}}</script>"
     $js = '<script>window.ASJ_GUIDE_RATES=' + '{' + ((@('EUR', 'GBP') + $codes | ForEach-Object { $x = Get-GuideRate $Fx $_; if ($x) { """$_"":$($x.now.ToString('0.######', $script:GUIDE_INV))" } }) -join ',') + '}</script>' +
-      "<script src=""$BaseUrl/converter.js?v=197""></script>" +
+      "<script src=""$BaseUrl/converter.min.js?v=207""></script>" +
       '<script>(function(){var el=document.getElementById("gd-cv"),r=window.ASJ_GUIDE_RATES;if(!window.ASJ_CONVERTER){el.parentNode.hidden=true;return}var c=window.ASJ_CONVERTER.mount(el,{rates:function(){return r},local:"' + $cc[0] + '",lang:document.documentElement.lang' + $(if ($script:GUIDE_ED) { $script:GUIDE_ED.converter }) + '});el.style.minHeight="";fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"}).then(function(x){return x.ok?x.json():null}).then(function(j){if(j&&j.rates&&j.rates.KES>0){r=j.rates;c.update()}}).catch(function(){})})()</script>' + $script:GUIDE_CHART_JS
     Write-GuidePage "rates/$($c.ToLowerInvariant())" (Join-GuideText $W.rt $v) (Join-GuideText $W.rd $v) (Join-GuideText $W.rh $v) $b.ToString() @(@{ name = [string]$W.rih; url = "$base/rates/" }) $ld $js
   }
@@ -425,10 +427,17 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
     "<tr><th scope=""row""><a href=""$base/rates/$($_.ToLowerInvariant())/"">$(Esc (Format-GuideCap $m.one))</a><small>$(Esc $where)</small></th><td class=""n"">$(Format-GuideRate $r.now)</td>$eu<td class=""n"">$mv</td></tr>" }) -join ''
   $euHead = if ($eur) { '<th scope="col" class="n">' + (Join-GuideText $W.eur @{ n = 1 }) + '</th>' } else { '' }
   $day = Format-GuideDay $rates[$codes[0]].day $W
-  $body = "<p>$(Esc (Join-GuideText $W.rip @{ date = $day; n = $codes.Count }))</p><table><thead><tr><th scope=""col"">$(Esc $W.currency)</th><th scope=""col"" class=""n"">$(Join-GuideText $W.usd @{ n = 1 })</th>$euHead<th scope=""col"" class=""n"">$(Esc $W.month)</th></tr></thead><tbody>$rows</tbody></table>" +
+  $head = "<th scope=""col"">$(Esc $W.currency)</th><th scope=""col"" class=""n"">$(Join-GuideText $W.usd @{ n = 1 })</th>$euHead<th scope=""col"" class=""n"">$(Esc $W.month)</th>"
+  $body = "<p>$(Esc (Join-GuideText $W.rip @{ date = $day; n = $codes.Count }))</p>$(Get-GuideColumnsStart $codes.Count $head $(if ($eur) { 'minmax(0,1fr) 92px 92px 78px' } else { 'minmax(0,1fr) 92px 78px' }))<tbody>$rows</tbody></table>" +
     "<p class=""gd-note"">$(Esc $W.monthnote) $(Esc $W.ratenote) <a href=""https://www.exchangerate-api.com"" rel=""noopener"">ExchangeRate-API</a>, $(Esc $day).</p>"
   Write-GuidePage 'rates' ([string]$W.rit) (Join-GuideText $W.rid @{ date = $day; n = $codes.Count }) ([string]$W.rih) $body @()
   return ($codes.Count + 1)
+}
+
+# A table that runs in two columns on a computer: the headings are written twice, and the
+# second set shows only there.
+function Get-GuideColumnsStart([int]$Rows, [string]$Head, [string]$Columns) {
+  return "<table class=""gd-cols"" style=""--n:$([int][Math]::Ceiling($Rows / 2.0));--c:$Columns""><thead><tr>$Head</tr><tr aria-hidden=""true"">$($Head.Replace(' scope="col"', ''))</tr></thead>"
 }
 
 # --- /farming/ -----------------------------------------------------------------------
@@ -532,7 +541,8 @@ function Write-FarmPages($Facts, $W) {
     $plant = @($crops | Where-Object { $_.s -contains $month } | ForEach-Object { $_.name }); $reap = @($crops | Where-Object { $_.h -contains $month } | ForEach-Object { $_.name })
     "<tr><th scope=""row""><a href=""$base/farming/$_/"">$(Esc $info[$_].name)</a></th><td>$(if ($plant.Count) { Esc (Get-GuideCropList $plant $W) } else { '&ndash;' })</td><td>$(if ($reap.Count) { Esc (Get-GuideCropList $reap $W) } else { '&ndash;' })</td></tr>" }) -join ''
   $only = @($codes | Where-Object { -not @(Get-GuideCrops $Facts[$_] $W).Count })
-  $body = "<p>$(Esc (Join-GuideText $W.fip @{ month = $monthName }))</p><table class=""gd-now""><thead><tr><th scope=""col"">$(Esc $W.country)</th><th scope=""col"">$(Esc $W.plant)</th><th scope=""col"">$(Esc $W.harvest)</th></tr></thead><tbody>$rows</tbody></table>"
+  $head = "<th scope=""col"">$(Esc $W.country)</th><th scope=""col"">$(Esc $W.plant)</th><th scope=""col"">$(Esc $W.harvest)</th>"
+  $body = "<p>$(Esc (Join-GuideText $W.fip @{ month = $monthName }))</p>$(Get-GuideColumnsStart ([regex]::Matches($rows, '<tr>').Count) $head 'minmax(0,1.1fr) minmax(0,1.3fr) minmax(0,1.3fr)')<tbody>$rows</tbody></table>"
   if ($only.Count) { $body += "<h2>$(Esc $W.foodonly)</h2><p>$(Esc $W.foodonlyt)</p>$(Get-GuideCountryLinks $only 'farming/')" }
   $body += "<p class=""gd-note"">$(Esc (Join-GuideText $W.sources @{ list = $W.srccal }))</p>"
   Write-GuidePage 'farming' (Join-GuideText $W.fit @{ month = $monthName }) (Join-GuideText $W.fid @{ month = $monthName }) ([string]$W.fih) $body @()

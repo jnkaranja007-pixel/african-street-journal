@@ -1,13 +1,16 @@
 name: Voice every story
 
 # After the front page is recorded (voice-stories.yml), read the rest of the day's stories
-# aloud with the same voice (scripts/voice-all.py). Four machines share the work, which
-# takes about half an hour. The recordings go to a GitHub release, not into the
+# aloud with the same voice (scripts/voice-all.py), and the French and Portuguese ones with
+# a voice of their own language once they are translated. Six machines share the work,
+# which takes about half an hour. The recordings go to a GitHub release, not into the
 # repository; the site gets one small list per country in data/audio/. Free: public
 # repositories do not pay for machines or for release files.
+# Last, the day's top stories are joined into one recording for /listen/ and the podcast
+# feeds (scripts/voice-daily.py), once a day in each of the three languages.
 on:
   workflow_run:
-    workflows: ["Voice front-page stories"]
+    workflows: ["Voice front-page stories", "Language editions"]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -15,6 +18,10 @@ on:
         description: 'Record at most this many stories (0 = every one without a recording)'
         type: string
         default: '0'
+      daily_only:
+        description: 'Only join the day''s top stories (for /listen/), record no story'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -28,6 +35,7 @@ env:
 
 jobs:
   plan:
+    if: ${{ !inputs.daily_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -127,6 +135,72 @@ jobs:
           git add --all -- data/audio
           if git diff --staged --quiet; then echo "No new recordings."; exit 0; fi
           git commit -q -m "chore(asj-audio): list the day's recordings ($(date -u +%F))"
+          branch="$GITHUB_REF_NAME"
+          if [ "$GITHUB_EVENT_NAME" = 'workflow_run' ]; then branch=main; fi
+          for attempt in 1 2 3; do
+            if git pull -q --rebase origin "$branch" && git push -q origin "HEAD:$branch"; then echo "Pushed."; exit 0; fi
+            echo "Push attempt $attempt failed; retrying."
+            sleep 15
+          done
+          exit 1
+
+  daily:
+    needs: [plan, record, publish]
+    # Also when there was nothing to record, or one machine failed: it checks for itself
+    # which languages have a new day, and stops there when none has.
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+          sparse-checkout: |
+            scripts
+            data
+            audio
+            listen
+      - name: Is there a new day to join?
+        id: need
+        run: python3 scripts/voice-daily.py need
+      - uses: actions/setup-python@v5
+        if: steps.need.outputs.langs != ''
+        with:
+          python-version: '3.12'
+      - name: Install the speech tools
+        if: steps.need.outputs.langs != ''
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet 'torch<2.16' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --quiet -r scripts/voice-requirements.txt
+      - name: Restore the voice model
+        if: steps.need.outputs.langs != ''
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/.cache/huggingface
+          key: kokoro-82m-v1
+      - name: Join the day's top stories
+        if: steps.need.outputs.langs != ''
+        env:
+          LANGS: ${{ steps.need.outputs.langs }}
+        run: python scripts/voice-daily.py make --langs "$LANGS"
+      - uses: actions/upload-artifact@v6
+        if: steps.need.outputs.langs != ''
+        with:
+          name: daily-recordings
+          path: daily-made/
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Publish the list and the feeds
+        if: steps.need.outputs.langs != ''
+        run: |
+          git config user.name 'asj-news-bot'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add --all -- data/podcast.json listen
+          if git diff --staged --quiet; then echo "No new day."; exit 0; fi
+          git commit -q -m "chore(asj-audio): the day's recording ($(date -u +%F))"
           branch="$GITHUB_REF_NAME"
           if [ "$GITHUB_EVENT_NAME" = 'workflow_run' ]; then branch=main; fi
           for attempt in 1 2 3; do

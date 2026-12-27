@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<channel>
+<title>The African Street Journal: as principais notícias do dia</title>
+<link>https://africanstreetjournal.com/listen/?lang=pt</link>
+<atom:link href="https://africanstreetjournal.com/listen/pt.xml" rel="self" type="application/rss+xml"/>
+<description>As principais notícias do dia em África, dos 55 países do continente, lidas em voz alta em cerca de dez minutos. Cada notícia cita as suas fontes em africanstreetjournal.com. Lido por uma voz de computador.</description>
+<language>pt</language>
+<itunes:author>The African Street Journal</itunes:author>
+<itunes:type>episodic</itunes:type>
+<itunes:owner><itunes:name>The African Street Journal</itunes:name><itunes:email>hello@africanstreetjournal.com</itunes:email></itunes:owner>
+<itunes:image href="https://africanstreetjournal.com/listen/cover.jpg"/>
+<itunes:explicit>false</itunes:explicit>
+<itunes:category text="News"><itunes:category text="Daily News"/></itunes:category>
+<item>
+<title>27 de dezembro de 2026: Costa do Marfim envia 750 soldados para o Haiti em missão de combate a gangues</title>
+<guid isPermaLink="false">asj-pt-2026-12-27</guid>
+<pubDate>Sun, 27 Dec 2026 05:00:00 +0000</pubDate>
+<link>https://africanstreetjournal.com/listen/?lang=pt</link>
+<enclosure url="https://ask.africanstreetjournal.com/audio/2026-12-26/pt-daily-2026-12-27.mp3" length="2919667" type="audio/mpeg"/>
+<itunes:duration>0:12:10</itunes:duration>
+<itunes:explicit>false</itunes:explicit>
+<description>&lt;ol&gt;&lt;li&gt;00:09 &lt;a href="https://africanstreetjournal.com/pt/ci/ivory-coast-sends-750-soldiers-to-haiti-for-gang-fighting-58a110/"&gt;Costa do Marfim envia 750 soldados para o Haiti em missão de combate a gangues&lt;/a&gt;&lt;/li&gt;&lt;li&gt;02:10 &lt;a href="https://africanstreetjournal.com/pt/ng/christmas-crowd-crushes-at-food-handouts-leave-at-least-39-c6cbec/"&gt;Esmagamentos em multidões de ajuda alimentar fazem pelo menos 39 mortos na Nigéria&lt;/a&gt;&lt;/li&gt;&lt;li&gt;03:26 &lt;a href="https://africanstreetjournal.com/pt/sd/sudan-s-army-says-it-repelled-rsf-attack-from-ethiopian-4793e7/"&gt;Exército do Sudão diz ter repelido ataque das RSF a partir do território etíope&lt;/a&gt;&lt;/li&gt;&lt;li&gt;05:41 &lt;a href="https://africanstreetjournal.com/pt/zw/zimbabwe-ends-2026-with-annual-zig-inflation-at-4-1-9cb145/"&gt;Zimbabué encerra 2026 com inflação anual do ZiG em 4,1%&lt;/a&gt;&lt;/li&gt;&lt;li&gt;07:02 &lt;a href="https://africanstreetjournal.com/pt/cd/who-reports-four-congo-provinces-without-new-ebola-cases-ab0745/"&gt;OMS reporta quatro províncias do Congo sem novos casos de Ébola&lt;/a&gt;&lt;/li&gt;&lt;li&gt;08:05 &lt;a href="https://africanstreetjournal.com/pt/mg/madagascar-s-transition-reshapes-election-bodies-as-prices-e7ceb7/"&gt;Transição em Madagáscar remodela órgãos eleitorais com subida de preços&lt;/a&gt;&lt;/li&gt;&lt;li&gt;09:38 &lt;a href="https://africanstreetjournal.com/pt/so/somalia-s-parliament-speaker-accuses-kenya-of-planning-addea6/"&gt;Presidente do parlamento da Somália acusa Quénia de planear governo rival&lt;/a&gt;&lt;/li&gt;&lt;li&gt;10:55 &lt;a href="https://africanstreetjournal.com/pt/gw/mendonca-led-union-faction-demands-2027-minimum-wage-update-fd78aa/"&gt;Facção sindical liderada por Mendonça exige atualização do salário mínimo para 2027&lt;/a&gt;&lt;/li&gt;&lt;/ol&gt;</description>
+</item>
+</channel>
+</rss>
