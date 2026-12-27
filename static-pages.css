@@ -113,6 +113,12 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .wa-day .section-label{scroll-margin-top:84px;margin:22px 0 4px}
 .wa-more{display:block;width:100%;min-height:48px;margin-top:14px;border:1px solid var(--c-3a3733);border-radius:8px;background:none;color:var(--c-66bb6a);font:600 16px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
 .wa-more[hidden]{display:none}
+.page .wa-hol{margin:0 0 8px;max-width:none;font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wa-hol[hidden],.wa-hol a[hidden]{display:none}
+.wa-hol b{margin-right:6px;font-weight:600;color:var(--c-948e85)}
+.wa-hol a{color:var(--c-66bb6a);text-decoration:none}
+.wa-hol a:hover{text-decoration:underline;text-underline-offset:3px}
+.wa-hol a[data-cc]:not([hidden])~a[data-cc]:not([hidden])::before{content:', '}
 .wa-line{display:block;font:400 15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-b4aea6);margin-top:4px}
 .page .wa-note{font-size:14px;color:var(--c-948e85);margin-top:28px}
 
