@@ -80,17 +80,22 @@ def file_name(lang, cc, slug):
     return ('' if lang == 'en' else lang + '-') + cc + '-' + slug + '.mp3'
 
 
+def translated(lang):
+    """Every translation on file in this language, by article."""
+    try:
+        with open(os.path.join(vs.ROOT, 'data', 'briefs-%s.json' % lang), encoding='utf-8') as f:
+            return json.load(f).get('stories') or {}
+    except (OSError, ValueError) as e:
+        print('[voice-all] no stories in %s: %s' % (lang, e))
+        return {}
+
+
 def stories_in(lang):
     """The live stories by country, in this language: only those translated."""
     english = vs.load_stories()
     if lang == 'en':
         return english
-    try:
-        with open(os.path.join(vs.ROOT, 'data', 'briefs-%s.json' % lang), encoding='utf-8') as f:
-            done = json.load(f).get('stories') or {}
-    except (OSError, ValueError) as e:
-        print('[voice-all] no stories in %s: %s' % (lang, e))
-        return {}
+    done = translated(lang)
     out = {}
     for cc, rows in english.items():
         for s in rows or []:
@@ -353,7 +358,10 @@ def check():
     ok.append(('no story is listed twice, and none the front page already has', len(keys) == len(set(keys)) and not set(keys) & front_recordings()))
     for lang in ('fr', 'pt'):
         rows = [s for x in stories_in(lang).values() for s in x]
-        ok.append(('there are stories to read in ' + lang, len(rows) > 50))
+        # The file, not tonight's list: for an hour after the English edition the new stories
+        # are not translated yet, and that is no fault (it stopped the English voice, 27 Dec 2026).
+        ok.append(('there are translations on file in ' + lang, sum(1 for t in translated(lang).values() if t.get('headline') and t.get('paragraphs')) > 50))
+        print('[voice-all] %d of tonight\'s stories are translated in %s' % (len(rows), lang))
         left = [say_in(lang, p, speech_words(lang)) for s in rows for p in vs.story_parts(s)]
         left = [p for p in left if re.search(r'\d\s?(?:FCFA|N\$|US\$)|(?:FCFA|N\$|US\$)\s?\d', p)]
         ok.append(('no money sign is left in ' + lang + ('' if not left else ': ' + ascii(left[0][:120])), not left))
