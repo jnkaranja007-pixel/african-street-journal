@@ -407,6 +407,42 @@ Assert-Desk 'a foreign company visiting is kept when the article names the count
 $late = Get-NewsItemPlaceIssue (New-PlaceItem 'County opens new fresh produce market' ('Traders moved into the new stalls on Monday. ' * 9) 'One supplier had driven in from Uganda.') $desk['ke']
 Assert-Desk 'a foreign name deep in the article, not the opening, is kept' (-not $late)
 
+# 27 Dec 2026: stories from small places, turned away because the desk did not know them.
+Write-Host '[ranking-test] the desk knows its own towns' -ForegroundColor Cyan
+foreach ($cc in 'mz','cv','gq','na','bw','mu','sc') { $desk[$cc] = Get-NewsDeskTerms $registry $cc $repoRoot }
+$own = @(
+  @('mz', 'Vendaval deixa mais de 400 familias sem tecto em Massingir', 'O mau tempo atingiu a provincia de Gaza na noite de sexta-feira.'),
+  @('mz', 'Gaza esgota reservas e prepara-se para receber 36 mil turistas', 'As praias do Bilene e do Xai-Xai estao cheias.'),
+  @('cv', 'Rua de Lisboa acolhe tres dias de festas', 'O centro do Mindelo recebe concertos ate domingo.'),
+  @('gq', 'Obiang Nguema Mbasogo anuncia una contribucion de 100 millones', 'El dinero va a la Organizacion de Primeras Damas Africanas.'),
+  @('na', 'German frigate docks at Walvis Bay', 'The ship stays until Tuesday.'),
+  @('bw', 'Chinese firm wins Francistown road contract', 'Work starts in March.'),
+  @('mu', 'Pointe-aux-Canonniers : la police retrouve la montre d''un delegue americain', 'Un suspect a ete arrete.')
+)
+foreach ($o in $own) {
+  $why = Get-NewsItemPlaceIssue (New-PlaceItem $o[1] $o[2]) $desk[$o[0]]
+  Assert-Desk ("{0} keeps: {1}" -f $o[0], $o[1]) (-not $why)
+}
+$away = @(
+  @('mz', 'Kiev volta a ser atingida por misseis apos fim da tregua de natal', 'A capital da Ucrania foi atacada.'),
+  @('na', 'Gaza civil defence says Israeli strikes kill 7, including young girl', 'The strikes hit a camp in the north of the Strip.'),
+  @('mz', 'Ataques em Gaza matam sete pessoas', 'O exercito de Israel diz que visou combatentes.'),
+  @('cv', 'China insta EUA a por fim as ameacas contra Cuba', 'Pequim pediu dialogo.'),
+  @('bw', 'China earthquake kills at least 62', 'Freezing weather hampers the rescue.')
+)
+foreach ($o in $away) {
+  $why = Get-NewsItemPlaceIssue (New-PlaceItem $o[1] $o[2]) $desk[$o[0]]
+  Assert-Desk ("{0} still turns away: {1}" -f $o[0], $o[1]) ([bool]$why)
+}
+foreach ($cc in 'bi','ml') { $desk[$cc] = Get-NewsDeskTerms $registry $cc $repoRoot }
+function Get-HomeMatch([string]$Code, [string]$Title, [string]$Scope = '') {
+  return Get-CountryRelevance $Title '' $desk[$Code].Own $Scope $false $desk[$Code].Foreign $desk[$Code].Places $desk[$Code].Towns
+}
+Assert-Desk 'Congolese refugees in Cibitoke are Burundi''s news' (-not (Get-HomeMatch 'bi' 'Cibitoke : les refugies congolais confrontes a la faim').HardReject)
+Assert-Desk 'the Office du Niger is Malian' (-not (Get-HomeMatch 'ml' 'Segou : l''Office du Niger vise 936 000 tonnes de riz paddy').HardReject)
+Assert-Desk 'a neighbour alone is still abroad' ((Get-HomeMatch 'bi' 'Les refugies congolais confrontes a la faim').HardReject)
+Assert-Desk 'a pan-African wire still has to name the country' ((Get-HomeMatch 'bi' 'Cibitoke : les refugies congolais confrontes a la faim' 'regional').HardReject)
+
 Write-Host '[ranking-test] words that only look alike' -ForegroundColor Cyan
 Assert-Desk 'electricity is not an election' ((ConvertTo-CanonicalNewsText 'electricity electrique elections electorale') -eq 'electricity electrique election election')
 Assert-Desk 'an investigation is not an investment' ((ConvertTo-CanonicalNewsText 'investigation investors investissement') -eq 'investigation investment investment')
