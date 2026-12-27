@@ -30,9 +30,14 @@
 .USAGE
   powershell -ExecutionPolicy Bypass -File scripts/audit-wsj-archive.ps1           (report only)
   powershell -ExecutionPolicy Bypass -File scripts/audit-wsj-archive.ps1 -Apply
+  powershell -ExecutionPolicy Bypass -File scripts/audit-wsj-archive.ps1 -Apply -Ids 'id1,id2' -Reason 'why'
+    (takes down just the stories named, whatever the bar says of them or of the others)
 #>
 param(
   [switch]$Apply,
+  # Story ids, comma-separated. With them only these stories are withdrawn, for the reason given.
+  [string]$Ids = '',
+  [string]$Reason = '',
   [string]$ReportFile = 'wsj-archive-audit.md'
 )
 $ErrorActionPreference = 'Stop'
@@ -183,6 +188,13 @@ foreach ($c in $codes) {
 
 $all = @($verdicts.Values)
 $out = @($all | Where-Object { -not $_.keep } | Sort-Object code, headline)
+if ($Ids) {
+  if (-not $Reason) { throw '-Ids needs -Reason: it is kept on record in data/wsj-withdrawn.json' }
+  $out = @(foreach ($one in ($Ids -split '\s*,\s*' | Where-Object { $_ })) {
+    if (-not $verdicts.ContainsKey($one)) { throw "no story has the id $one" }
+    $v = $verdicts[$one]; $v.keep = $false; $v.reason = $Reason; $v
+  })
+}
 $outIds = @{}
 foreach ($v in $out) { $outIds[$v.id] = $true }
 $outPages = @($pages | Where-Object { $outIds.ContainsKey($_.id) })
