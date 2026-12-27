@@ -141,6 +141,11 @@ Assert-Desk 'Juba on the Somalia desk is the river, not South Sudan''s capital' 
 $mogadishu = Get-CountryRelevance 'Mogadishu delegation flies to Nairobi for talks' 'Officials will meet regional envoys on Monday.' $soTerms '' $false @() $soPlaces
 Assert-Desk 'naming the desk''s own capital keeps a story home whatever else it names' ($mogadishu.Match -eq 'title')
 $keTerms = @('Kenya', 'Kenyan', 'Nairobi')
+# 27 Dec 2026: Lesotho's Sunday Express carries South African town news.
+$lsPlaces = @(Get-ForeignCapitalTerms $repoRoot 'ls')
+$fire = Get-CountryRelevance 'Du Noon fire leaves families displaced as Cape Town teams assess needs' 'Emergency teams in Cape Town were assessing the impact of the fire.' @('Lesotho', 'Basotho') '' $false @('South Africa') $lsPlaces
+Assert-Desk 'a Cape Town fire in a Lesotho paper is not Lesotho news' ($fire.Match -eq 'external' -and $fire.Score -lt 0) $fire.Match
+Assert-Desk 'and Cape Town is home on the South African desk' (@(Get-ForeignCapitalTerms $repoRoot 'za') -notcontains 'Cape Town')
 $lake = Get-CountryRelevance 'Lake Victoria fishermen count losses after storm' 'Boats were damaged at Dunga beach on Sunday.' $keTerms '' $false @() @(Get-ForeignCapitalTerms $repoRoot 'ke')
 Assert-Desk 'Lake Victoria does not make a Kenyan story foreign' ($lake.Match -eq 'domestic')
 

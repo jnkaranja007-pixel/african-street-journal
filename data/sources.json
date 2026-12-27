@@ -2831,6 +2831,7 @@
         "home": "https://sundayexpress.co.ls/",
         "feed": "https://sundayexpress.co.ls/?feed=rss2",
         "tier": 2,
+        "requireMatch": true,
         "state": "ok"
       },
       {
@@ -2860,6 +2861,20 @@
         "name": "The Reporter Lesotho",
         "home": "https://www.thereporter.co.ls/",
         "feed": "https://www.thereporter.co.ls/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Government of Lesotho",
+        "home": "https://www.gov.ls/",
+        "feed": "https://www.gov.ls/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Newsday Lesotho",
+        "home": "https://newsdayonline.co.ls/",
+        "feed": "https://newsdayonline.co.ls/feed/",
         "tier": 2,
         "state": "ok"
       }

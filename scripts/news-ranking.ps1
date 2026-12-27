@@ -56,7 +56,7 @@ $script:NEWS_TOPIC_RULES = [ordered]@{
   Sport       = @('football','soccer','basketball','athletics','tournament','league','cup final','olympic','sport')
   Culture     = @('culture','heritage','music','film','book','artist','museum','festival','theatre','fashion','mawlid','eid',
                   'pilgrim','pilgrims','pilgrimage','religious','faith')
-  Business    = @('inflation','bank','budget','tax','debt','bond','gdp','economy','currency','exchange rate','export','import','trade',
+  Business    = @('inflation','interest rate','monetary policy','policy rate','bank','budget','tax','debt','bond','gdp','economy','currency','exchange rate','export','import','trade',
                   'investment','investor','business','market','company','industry','mine','mining','oil','gas','fuel','power','electricity',
                   'jobs','wage','unemployment','tariff','levy','price','factory','manufacturing','aluminium','aluminum','refinery',
                   'transport','bus','buses','rail','railway','port','shipping','airline')
@@ -119,7 +119,7 @@ $script:NEWS_HARM_EXEMPT = @('election','budget','tax','debt','inflation','inter
                              # president's crash is a state story; freed hostages, a steel plant shut.
                              'activist','activists','disappearance','vice president','forensic','military court',
                              'freed','cost','costs','steel','factory','shutdown','school closures')
-$script:NEWS_PUBLIC = @('election','budget','tax','debt','inflation','interest rate','currency','court','law','bill','parliament',
+$script:NEWS_PUBLIC = @('election','budget','tax','debt','inflation','interest rate','monetary policy','policy rate','currency','court','law','bill','parliament',
                         'strike','protest','security','hospital','health','school','university',
                         'fuel','food','power','electricity','unemployment','jobs','wage','sanctions','treaty')
 $script:NEWS_ECONOMIC = @('investment','trade','export','import','mine','mining','oil','gas','agriculture','harvest','infrastructure',
@@ -787,6 +787,8 @@ function Select-NewsCandidates([object[]]$Items, [int]$Limit, [int]$LiveSources)
 # desk (the Juba river and Jubaland), Laayoune on the Morocco desk.
 $script:CAPITAL_SKIP = @('victoria', 'praia')
 $script:CAPITAL_SKIP_FOR = @{ so = @('juba'); ma = @('laayoune') }
+$script:SOUTH_AFRICAN_PLACES = @('Cape Town','Durban','Johannesburg','Pretoria','Soweto','Bloemfontein','Gqeberha','Ekurhuleni','eThekwini',
+                                 'KwaZulu-Natal','Gauteng','Western Cape','Eastern Cape','Northern Cape','Mpumalanga','Amanzimtoti','Plettenberg Bay')
 function Get-ForeignCapitalTerms([string]$Root, [string]$Code) {
   if (-not $script:AFRICAN_CAPITALS) {
     $map = @{}
@@ -807,6 +809,11 @@ function Get-ForeignCapitalTerms([string]$Root, [string]$Code) {
     if (-not $capital -or $skip -contains $capital.ToLowerInvariant()) { continue }
     $out.Add($capital)
   }
+  # South Africa's cities and provinces as well: papers in Lesotho, Eswatini, Botswana and
+  # Namibia carry its local news without naming the country. Lesotho's Sunday Express had a
+  # Cape Town fire, a closed Durban beach and a road fire near Amanzimtoti on 27 Dec 2026,
+  # and all three were on their way to Lesotho's page. (Not Limpopo: also a river.)
+  if ($Code -ne 'za') { foreach ($t in $script:SOUTH_AFRICAN_PLACES) { if (-not $out.Contains($t)) { $out.Add($t) } } }
   return $out.ToArray()
 }
 

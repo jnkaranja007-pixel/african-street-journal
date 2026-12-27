@@ -63,6 +63,8 @@ param(
   [int]$ArticleHostFailureLimit = 2,
   [int]$MaxArticleEvidenceChars = 5200,
   [int]$MinEvidenceWords = 45,
+  # How many bare headlines of a short country have their articles opened before judging.
+  [int]$BareArticles = 12,
   # The second look (update-news.yml): only stories this paper has not printed, for a
   # country whose page came out short. Nothing new found is a normal answer, not a failure.
   [switch]$TopUp,
@@ -431,6 +433,78 @@ function Get-ArticleEvidence([string]$Url) {
   } finally { $resp.Close() }
 }
 
+# One article's text, opened at most once a run: from the cache, else from the site, unless
+# that site has just refused $ArticleHostFailureLimit times running. '' when there is none.
+function Get-ArticleOnce([string]$Url) {
+  if ($articleCache.ContainsKey($Url)) { return [string]$articleCache[$Url] }
+  $hostKey = ''
+  try { $hostKey = ([Uri]$Url).DnsSafeHost.ToLowerInvariant() } catch { }
+  $hostFailures = if ($hostKey -and $articleHostFailures.ContainsKey($hostKey)) { [int]$articleHostFailures[$hostKey] } else { 0 }
+  $articleCache[$Url] = ''
+  if ($ArticleHostFailureLimit -gt 0 -and $hostKey -and $hostFailures -ge $ArticleHostFailureLimit) {
+    $script:articlePagesSuppressed++
+    return ''
+  }
+  $script:articlePagesAttempted++
+  if ($hostKey -and $hostPause.ContainsKey($hostKey)) {
+    if ($hostLast.ContainsKey($hostKey)) {
+      $since = ((Get-Date) - $hostLast[$hostKey]).TotalSeconds
+      if ($since -lt $hostPause[$hostKey]) { Start-Sleep -Milliseconds ([int](1000 * ($hostPause[$hostKey] - $since))) }
+    }
+    $hostLast[$hostKey] = Get-Date
+  }
+  $text = ''
+  try { $text = [string](Get-ArticleEvidence $Url) } catch { $text = '' }
+  if ($text) { $articleCache[$Url] = $text } else { $script:articlePagesFailed++ }
+  if ($hostKey) { $articleHostFailures[$hostKey] = $(if ($text) { 0 } else { $hostFailures + 1 }) }
+  Start-Sleep -Milliseconds ([Math]::Min(100, $DelayMs))
+  return $text
+}
+
+# A short country's bare headlines, each given the opening of its article ($Items comes back
+# with them filled in). Untouched when the country already has enough to choose from.
+# Regional papers and wires are left alone: they must name the country up front. $Items is
+# untyped on purpose (see Test-NewsClusterNamesCountry in news-ranking.ps1).
+function Read-NewsBareItems($Items, [string]$Code, [string[]]$Terms, [string[]]$Foreign, [string[]]$Places, [string[]]$Towns) {
+  $all = @($Items | ForEach-Object { $_ })
+  $unprinted = @($all | Where-Object { $_.published -and -not $ranIds["$Code $(Get-PlainLink ([string]$_.url))"] })
+  $limit = $now.AddHours(-$MaxAgeHours)
+  $ready = 0
+  foreach ($x in $unprinted) {
+    if ($x.published -lt $limit -or (Get-TextWordCount ([string]$x.summary)) -lt 25) { continue }
+    if ((Get-EditorialScore $x 1 $now).Score -ge $MinCandidateScore) { $ready++ }
+    if ($ready -ge $FullColumn + 2) { return [pscustomobject]@{ Items = $all; Opened = 0; Read = 0 } }
+  }
+  $bare = @($unprinted | Where-Object { $_.scope -ne 'regional' -and $_.countryMatch -ne 'external' -and $_.url -match '^https?://' -and (Get-TextWordCount ([string]$_.summary)) -lt 25 })
+  $today = @($bare | Where-Object { $_.published -ge $limit })
+  # Nothing from today at all: the best of the last days stands alone (Select-NewsForToday).
+  $most = $BareArticles
+  if (-not $today.Count -and -not $ready) { $today = @($bare | Where-Object { $_.published -ge $now.AddHours(-$LastResortHours) }); $most = [int]($BareArticles / 2) }
+  $opened = @($today | Sort-Object -Property @{ Expression = { $_.published }; Descending = $true }, @{ Expression = { [int]$_.tier } } | Select-Object -First $most)
+  if (-not $opened.Count) { return [pscustomobject]@{ Items = $all; Opened = 0; Read = 0 } }
+  $openings = @{}
+  foreach ($x in $opened) {
+    $text = Get-ArticleOnce ([string]$x.url)
+    if ((Get-TextWordCount $text) -ge $MinEvidenceWords) { $openings[[string]$x.url] = Limit-EvidenceText $text 600 }
+  }
+  # The same opening on two pages is the site's furniture, not the story.
+  $times = @{}
+  foreach ($o in @($openings.get_Values())) { $times[$o] = 1 + [int]$times[$o] }
+  $read = 0
+  $drop = @{}
+  foreach ($x in $opened) {
+    $opening = [string]$openings[[string]$x.url]
+    if (-not $opening -or $times[$opening] -gt 1) { continue }
+    $match = Get-CountryRelevance $x.title $opening $Terms ([string]$x.scope) $false $Foreign $Places $Towns
+    if ($match.HardReject -or (Get-NewsEditorialRejectReason $x.title $opening $x.url)) { $drop[[string]$x.url] = $true; continue }
+    $x.summary = $opening
+    $x.countryMatch = [string]$match.Match
+    $x.countryScore = [double]$match.Score
+    $read++
+  }
+  return [pscustomobject]@{ Items = @($all | Where-Object { -not $drop[[string]$_.url] }); Opened = $opened.Count; Read = $read }
+}
+
 function Get-Url([string]$url) {
   $req = [Net.HttpWebRequest]::Create($url)
   $req.UserAgent = Get-Agent $Url
@@ -627,6 +701,7 @@ $countryLinkRejectedTotal = 0
 $placeRejectedTotal = 0
 $splitFromClusters = 0
 $staleDroppedTotal = 0
+$bareOpenedTotal = 0
 $thinDays = New-Object System.Collections.Generic.List[string]
 # What the last editions printed, by country and source address.
 $ranIds = Get-RecentLeadIds $root
@@ -753,6 +828,23 @@ foreach ($code in $codes) {
   if (-not $fresh.Count) {
     Write-Host ("  {0}  {1,-26} nothing published recently" -f $code, $name) -ForegroundColor DarkYellow
     continue
+  }
+
+  # --- open the articles behind bare headlines when a country is short -------
+  # Some papers of record send a headline and nothing else: Seychelles Nation, Mmegi in
+  # Botswana, Al-Watwan in the Comoros. Judged on the headline alone their news read as
+  # "no evidence" and "country not named", and never reached the bar: Seychelles had two
+  # stories of the day in the two weeks to 27 Dec 2026. So a country that is short has its
+  # own papers' articles opened first, and each is judged on its opening, by the same
+  # rules and the same bar as everyone else's. No model is involved.
+  if (-not $SkipArticleEnrichment -and $MaxAgeHours -gt 0) {
+    $bareRead = Read-NewsBareItems $fresh $code $matchTerms $foreignTerms $foreignPlaces $deskTerms.Towns
+    if ($bareRead.Opened) {
+      $fresh = @($bareRead.Items)
+      $bareOpenedTotal += $bareRead.Opened
+      Write-Host ("      {0}: opened {1} article(s) behind bare headlines, {2} with text" -f $code, $bareRead.Opened, $bareRead.Read) -ForegroundColor DarkGray
+      if (-not $fresh.Count) { continue }
+    }
   }
 
   # --- cluster the same event across languages and outlets ------------------
@@ -926,42 +1018,7 @@ foreach ($code in $codes) {
         $articleEvidence = ''
         $feedWords = Get-TextWordCount ([string]$candidate.summary)
         if (-not $SkipArticleEnrichment -and $feedWords -lt 180 -and $candidate.url -match '^https?://') {
-          $urlKey = [string]$candidate.url
-          if ($articleCache.ContainsKey($urlKey)) {
-            $articleEvidence = [string]$articleCache[$urlKey]
-          } else {
-            $hostKey = ''
-            try { $hostKey = ([Uri]$urlKey).DnsSafeHost.ToLowerInvariant() } catch { }
-            $hostFailures = if ($hostKey -and $articleHostFailures.ContainsKey($hostKey)) { [int]$articleHostFailures[$hostKey] } else { 0 }
-            if ($ArticleHostFailureLimit -gt 0 -and $hostKey -and $hostFailures -ge $ArticleHostFailureLimit) {
-              $articleCache[$urlKey] = ''
-              $articlePagesSuppressed++
-            } else {
-              $articlePagesAttempted++
-              if ($hostKey -and $hostPause.ContainsKey($hostKey)) {
-                if ($hostLast.ContainsKey($hostKey)) {
-                  $since = ((Get-Date) - $hostLast[$hostKey]).TotalSeconds
-                  if ($since -lt $hostPause[$hostKey]) { Start-Sleep -Milliseconds ([int](1000 * ($hostPause[$hostKey] - $since))) }
-                }
-                $hostLast[$hostKey] = Get-Date
-              }
-              try {
-                $articleEvidence = [string](Get-ArticleEvidence $urlKey)
-                $articleCache[$urlKey] = $articleEvidence
-                if ($articleEvidence) {
-                  if ($hostKey) { $articleHostFailures[$hostKey] = 0 }
-                } else {
-                  $articlePagesFailed++
-                  if ($hostKey) { $articleHostFailures[$hostKey] = $hostFailures + 1 }
-                }
-              } catch {
-                $articleCache[$urlKey] = ''
-                $articlePagesFailed++
-                if ($hostKey) { $articleHostFailures[$hostKey] = $hostFailures + 1 }
-              }
-              Start-Sleep -Milliseconds ([Math]::Min(100, $DelayMs))
-            }
-          }
+          $articleEvidence = Get-ArticleOnce ([string]$candidate.url)
         }
         $fingerprint = Get-EvidenceFingerprint ([string]$candidate.url) $articleEvidence
         if ($fingerprint) {
@@ -1091,6 +1148,7 @@ $payload = [ordered]@{
     articlePagesEnriched = $articlePagesEnriched
     articlePagesFailed = $articlePagesFailed
     articlePagesSuppressed = $articlePagesSuppressed
+    bareHeadlinesOpened = $bareOpenedTotal
     evidenceReady = $evidenceReadyTotal
     deadFeeds = $deadFeeds.Count
     deadOutlets = $deadOutlets.Count
