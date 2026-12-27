@@ -35,9 +35,9 @@
     for (var i = 0; i < out.length && picks.length < 5; i++) { if (seen[out[i].id]) continue; seen[out[i].id] = 1; picks.push(out[i]); }
     return picks;
   }
-  function factRow(k, v, sub) {
+  function factRow(k, v, sub, href) {
     if (!real(v)) return '';
-    return '<div class="cv-rail-fact"><dt>' + esc(k) + '</dt><dd>' + esc(v) + (sub && real(sub) ? '<small>' + esc(sub) + '</small>' : '') + '</dd></div>';
+    return '<div class="cv-rail-fact"><dt>' + esc(k) + '</dt><dd>' + (href ? '<a href="' + esc(href) + '">' + esc(v) + '</a>' : esc(v)) + (sub && real(sub) ? '<small>' + esc(sub) + '</small>' : '') + '</dd></div>';
   }
   // Quick facts must not repeat the header (capital, region) or the facts strip above,
   // whose cells change with the audience. Real data only; a missing fact is skipped.
@@ -68,7 +68,10 @@
     var live = (txt('cv-file-pop').match(/^([\d.]+)\s*([MB])/i) || []);
     var popText = live[1] ? live[1] + (live[2].toUpperCase() === 'B' ? ' billion' : ' million') : (Number.isFinite(info.pop) && info.pop > 0 ? (info.pop / 1e6).toFixed(info.pop >= 1e7 ? 0 : 1) + ' million' : '');
     if (popText && !/population/.test(shown)) rows.push({ k: 'Population', v: popText });
-    return rows.slice(0, 3).map(function (r) { return factRow(r.k, r.v, r.sub); }).join('');
+    rows = rows.slice(0, 3);
+    var day = typeof nextHoliday === 'function' ? nextHoliday(cc) : null;
+    if (day) rows.push({ k: 'Next holiday', v: day.name, sub: day.when, href: day.href });
+    return rows.map(function (r) { return factRow(r.k, r.v, r.sub, r.href); }).join('');
   }
   function render() {
     var cc = currentId();

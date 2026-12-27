@@ -2222,6 +2222,13 @@ html.cf-open, html.cf-open body{overflow:hidden}
 .cv-all-markets{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:6px;font:600 15px/1.3 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--green-bright);text-decoration:none}
 .cv-all-markets:hover,.cv-all-markets:focus-visible{text-decoration:underline;text-underline-offset:3px}
 .cv-all-markets[hidden]{display:none}
+/* The next public holiday under At a glance; a computer has it in Quick facts. */
+.cv-holiday{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:4px}
+.cv-holiday span{font-weight:500;color:var(--text-muted)}
+.cv-holiday i{font-style:normal}
+.cv-rail-fact dd a{color:var(--green-bright);text-decoration:none}
+.cv-rail-fact dd a:hover,.cv-rail-fact dd a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+@media (min-width:1100px){.cv-holiday{display:none}}
 #cv-rate-page{margin-inline-end:22px}
 
 /* Compare: a link that carries the countries and the reader type. */

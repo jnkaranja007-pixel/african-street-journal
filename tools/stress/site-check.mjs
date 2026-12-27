@@ -340,6 +340,15 @@ for (const mode of ['save-data', 'prose-fails']) {
     open: !document.getElementById('wire-compare-body')?.hidden, share: !!document.getElementById('cmp-share'), search: location.search }));
   if (cmp.vals !== 'ke,ug,tz' || cmp.lens !== 'investors' || !cmp.open || !cmp.share) fail('shared Compare link not restored ' + JSON.stringify(cmp));
   if (!/compare=ke,ug,tz/.test(cmp.search)) fail('Compare address lost its countries ' + cmp.search);
+  // The next public holiday, under At a glance on a phone (27 Dec 2026).
+  await pg.goto(BASE + '?h=1#/ke/diaspora', { waitUntil: 'load' });
+  const hol = await pg.evaluate(async () => {
+    const b = () => document.querySelector('#cv-holiday-page b');
+    for (let i = 0; i < 60 && !(b() && b().textContent.trim()); i++) await new Promise(r => setTimeout(r, 100));
+    const a = document.getElementById('cv-holiday-page');
+    return a ? { text: a.innerText.replace(/\s+/g, ' '), href: a.getAttribute('href'), tall: a.offsetHeight } : { text: 'nothing' };
+  });
+  if (!/^Next holiday .+ (?:Today|\d{1,2} [A-Z][a-z]+)/.test(hol.text) || hol.href !== '/holidays/ke/' || hol.tall < 44) fail('Kenya does not say its next public holiday: ' + JSON.stringify(hol));
   await pg.goto(BASE + 'markets/', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
   const mk = await pg.evaluate(() => ({ idx: document.querySelectorAll('#mk-idx tbody tr').length, fx: document.querySelectorAll('#mk-fx tbody tr').length,
     overflow: document.documentElement.scrollWidth > innerWidth, text: [...document.querySelectorAll('.mk-section')].map(x => x.textContent).join(' ') }));

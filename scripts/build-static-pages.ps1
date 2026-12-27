@@ -239,6 +239,12 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .wa-day .section-label{scroll-margin-top:84px;margin:22px 0 4px}
 .wa-more{display:block;width:100%;min-height:48px;margin-top:14px;border:1px solid var(--c-3a3733);border-radius:8px;background:none;color:var(--c-66bb6a);font:600 16px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
 .wa-more[hidden]{display:none}
+.page .wa-hol{margin:0 0 8px;max-width:none;font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+.wa-hol[hidden],.wa-hol a[hidden]{display:none}
+.wa-hol b{margin-right:6px;font-weight:600;color:var(--c-948e85)}
+.wa-hol a{color:var(--c-66bb6a);text-decoration:none}
+.wa-hol a:hover{text-decoration:underline;text-underline-offset:3px}
+.wa-hol a[data-cc]:not([hidden])~a[data-cc]:not([hidden])::before{content:', '}
 .wa-line{display:block;font:400 15px/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-b4aea6);margin-top:4px}
 .page .wa-note{font-size:14px;color:var(--c-948e85);margin-top:28px}
 
@@ -502,7 +508,7 @@ article.story>figure.photo figcaption{display:-webkit-box;-webkit-box-orient:ver
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=209" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=210" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -1031,7 +1037,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=209">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1736,7 +1742,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=209">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2074,7 +2080,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=209">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2156,7 +2162,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=209">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2202,7 +2208,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=209">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2242,14 +2248,28 @@ $waKi = 0
 foreach ($kd in $script:WeekKinds) { $waKindOrder[$kd.label] = $waKi; $waKi++ }
 $waBody = New-Object System.Text.StringBuilder
 $waChips = New-Object System.Text.StringBuilder
-foreach ($g in @($waEntries | Group-Object -Property day | Sort-Object Name)) {
-  $gd = [datetime]::ParseExact($g.Name, 'yyyy-MM-dd', $waInv)
+# A day the countries are off is a day here too, with a story or without one (27 Dec 2026).
+$waDays = @{}
+foreach ($g in @($waEntries | Group-Object -Property day)) { $waDays[$g.Name] = $g.Group }
+$waOff = @{}
+if ($guide.holidays) {
+  $waNames = @{}
+  foreach ($k in @($guide.holidays.days.Keys)) { $waNames[$k] = [string]$info[$k].name }
+  foreach ($n in 0..13) {
+    $line = Get-HolidayDayLine (Get-HolidaysOnDay $guide.holidays $waToday.AddDays($n)) $waNames $BaseUrl
+    $dayKey = $waToday.AddDays($n).ToString('yyyy-MM-dd', $waInv)
+    if ($line) { $waOff[$dayKey] = $line; if (-not $waDays.ContainsKey($dayKey)) { $waDays[$dayKey] = @() } }
+  }
+}
+foreach ($waKey in @($waDays.Keys | Sort-Object)) {
+  $g = @{ Name = $waKey; Group = $waDays[$waKey] }
+  $gd = [datetime]::ParseExact($waKey, 'yyyy-MM-dd', $waInv)
   $label = $gd.ToString('dddd d MMMM', $waInv)
   if ($gd -eq $waToday) { $label = "Today, $label" } elseif ($gd -eq $waToday.AddDays(1)) { $label = "Tomorrow, $label" }
   # The day buttons are links to each day's heading, so they work with no script; the
   # script below shows one day at a time instead.
   [void]$waChips.Append("<a href=""#d$($g.Name)"" data-day=""$($g.Name)"" aria-label=""$label""><span>$($gd.ToString('ddd', $waInv))</span><b>$($gd.Day)</b></a>")
-  [void]$waBody.Append("<section class=""wa-day"" data-day=""$($g.Name)"" aria-labelledby=""d$($g.Name)""><h2 class=""section-label"" id=""d$($g.Name)"">$label</h2><ul class=""wa"">")
+  [void]$waBody.Append("<section class=""wa-day"" data-day=""$($g.Name)"" aria-labelledby=""d$($g.Name)""><h2 class=""section-label"" id=""d$($g.Name)"">$label</h2>$($waOff[$waKey])<ul class=""wa"">")
   $ordered = @($g.Group | Sort-Object -Property @{ Expression = { if ($_.kind) { $waKindOrder[$_.kind] } else { 99 } } }, @{ Expression = { [string]$_.country } }, @{ Expression = { $_.headline } })
   foreach ($e in $ordered) {
     $tag = Esc ([string]$e.country)
@@ -2261,25 +2281,28 @@ foreach ($g in @($waEntries | Group-Object -Property day | Sort-Object Name)) {
   }
   [void]$waBody.Append('</ul></section>')
 }
-$waPick = if ($waEntries.Count) { "<div class=""wa-bar""><nav class=""wa-days"" aria-label=""Days""><a href=""#wa-list"" data-day="""" class=""wa-all""><b>All</b></a>$($waChips.ToString())</nav></div><p class=""wa-where"" hidden><label for=""wa-cc"">Country</label><select id=""wa-cc""><option value="""">All countries</option></select></p>" } else { '' }
+$waPick = if ($waDays.Count) { "<div class=""wa-bar""><nav class=""wa-days"" aria-label=""Days""><a href=""#wa-list"" data-day="""" class=""wa-all""><b>All</b></a>$($waChips.ToString())</nav></div><p class=""wa-where"" hidden><label for=""wa-cc"">Country</label><select id=""wa-cc""><option value="""">All countries</option></select></p>" } else { '' }
 # One day at a time, starting with the first; a country shows all its days. A long day
 # (31 December, 1 January) opens with its first ten.
-$waScript = if ($waEntries.Count) { @'
+$waScript = if ($waDays.Count) { @'
 <script>(function(){
 var days=[].slice.call(document.querySelectorAll('.wa-day')),chips=[].slice.call(document.querySelectorAll('.wa-days a')),sel=document.getElementById('wa-cc');
 if(!days.length||!sel||!document.documentElement.dataset)return;
 var CAP=10,cc='',day=days[0].getAttribute('data-day'),open={},names={};
 [].forEach.call(document.querySelectorAll('.wa li'),function(li){var c=li.getAttribute('data-cc');if(!names[c])names[c]={n:li.getAttribute('data-country'),k:0};names[c].k++});
-Object.keys(names).sort(function(a,b){return names[a].n.localeCompare(names[b].n)}).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=names[c].n+' ('+names[c].k+')';sel.appendChild(o)});
+[].forEach.call(document.querySelectorAll('.wa-hol [data-cc]'),function(a){var c=a.getAttribute('data-cc');if(!names[c])names[c]={n:a.getAttribute('data-country'),k:0};a.setAttribute('data-was',a.hidden?'1':'')});
+Object.keys(names).sort(function(a,b){return names[a].n.localeCompare(names[b].n)}).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=names[c].n+(names[c].k?' ('+names[c].k+')':'');sel.appendChild(o)});
 document.querySelector('.wa-where').hidden=false;
 function show(){
 days.forEach(function(s){
 var d=s.getAttribute('data-day'),n=0,on=!day||day===d,more=s.querySelector('.wa-more');
 [].forEach.call(s.querySelectorAll('.wa li'),function(li){var hit=!cc||li.getAttribute('data-cc')===cc;if(hit)n++;li.hidden=!hit||(!open[d]&&!cc&&n>CAP)});
-s.hidden=!on||!n;
+var hol=s.querySelector('.wa-hol'),off=0;
+if(hol){[].forEach.call(hol.querySelectorAll('a'),function(a){var c=a.getAttribute('data-cc');a.hidden=cc?c!==cc:a.getAttribute('data-was')==='1';if(!a.hidden)off++});hol.hidden=!off}
+s.hidden=!on||!(n||off);
 var over=!open[d]&&!cc?n-CAP:0;
 if(over>0){if(!more){more=document.createElement('button');more.type='button';more.className='wa-more';more.addEventListener('click',function(){open[d]=1;show();var li=s.querySelectorAll('.wa li')[CAP];if(li)li.querySelector('a').focus({preventScroll:true})});s.appendChild(more)}more.textContent='Show '+over+' more';more.hidden=false}else if(more)more.hidden=true;
-chips.forEach(function(c){if(c.getAttribute('data-day')===d)c.classList.toggle('is-none',!n)});
+chips.forEach(function(c){if(c.getAttribute('data-day')===d)c.classList.toggle('is-none',!(n||off))});
 });
 chips.forEach(function(c){if(c.getAttribute('data-day')===day)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')});
 }
@@ -2292,7 +2315,7 @@ var h=/^#d(\d{4}-\d\d-\d\d)$/.exec(location.hash);if(h&&document.getElementById(
 show();reveal();
 })()</script>
 '@ } else { '' }
-if (-not $waEntries.Count) { [void]$waBody.Append('<p class="meta">No dated events in the last 30 days of our reporting fall in the next two weeks.</p>') }
+if (-not $waDays.Count) { [void]$waBody.Append('<p class="meta">No dated events in the last 30 days of our reporting fall in the next two weeks.</p>') }
 $waUrl = "$BaseUrl/week-ahead/"
 $waRoot = Join-Path $root 'week-ahead'
 if (-not (Test-Path $waRoot)) { New-Item -ItemType Directory -Path $waRoot -Force | Out-Null }
@@ -2314,7 +2337,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=209">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2325,7 +2348,7 @@ $headFont
 $waPick
 <div id="wa-list">$($waBody.ToString())</div>
 $waScript
-<p class="wa-note">Dates are read from stories published in the last 30 days. A story that a later report says was postponed or called off is left out.</p>
+<p class="wa-note">Dates are read from stories published in the last 30 days. A story that a later report says was postponed or called off is left out. Public holidays for the whole year: <a href="$BaseUrl/holidays/">all 55 countries</a>.</p>
 $footerHtml
 </div>
 </body>
@@ -2412,7 +2435,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=209">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2483,7 +2506,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=209">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

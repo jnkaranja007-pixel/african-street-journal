@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 209 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 210 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -39,7 +39,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=209"` finds them.
+   `share.js`). `grep -rn "v=210"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -82,6 +82,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (27 Dec 2026, v210) | **Each country's page says its next public holiday.** A line under At a glance on a phone and a tablet, a row in Quick facts on a computer; both open `/holidays/<cc>/`. `nextHoliday` in `app.js` reads `data/holidays.json` (6 KB zipped), fetched once when the first country opens, and the line keeps its place until then so nothing moves. Names come from `data/holiday-names.json` in French, Portuguese, Swahili and Arabic, which have holiday pages; the other four languages show the English name. A date the moon decides says so. The Week ahead page has a line under each day too (`Get-HolidayDayLine` in `scripts/holiday-pages.ps1`): the countries that are off, by name up to eight and by number after that, and the Country box finds a country's day off. |
 | (27 Dec 2026, v209) | **Compare countries and Markets, calmer (owner: "so it doesn't feel like information overload, I like the content though").** Nothing was taken out. Compare is one table where it was eight cards: each country is named once over its column, on a laptop under its own picker, each figure is one line with its source, its year (said once when the countries share it) and the Africa median, and the eight figures fit a 1280 by 550 window. On a phone it went from 2,607 to about 1,500 px. `compareLine` in `app.js`; a cell still says its own date when the countries differ. On Markets the lines nobody chose are no longer drawn behind the chosen four (13 grey ones on Stocks, 37 on Currencies); pointing at a row with a mouse shows its line. **Chart / Table** in the bar decides which of the two is on the page (`data-view` on the section), so the same markets are not listed twice; with one country chosen its row stays under the chart (`body.mk-one`). The country box no longer sits half under the masthead on a laptop: the Week ahead rule for `.wa-where` in static-pages.css reached it. `#currencies` and `#convert` open at the top of the page. site-check.mjs holds each of these. |
 | (27 Dec 2026, v208) | **On the front-page map a shade means only day or night, approved by the owner from a picture.** Until now today's top countries were lit lime and quiet ones greyed, and at night the owner read the lit ones as places where it was morning. The country of the story in the card is now marked by a white outline and a pin, which move as the stories slide. The key says "Day now" and "Night now". Nothing moved and nothing changed size; `front-lock.json` records it. |
 | (27 Dec 2026, v207) | **Terms of use at `/terms/`, approved by the owner.** In plain words: AI writes the stories and can be wrong, prices and planting months are information and not advice, quote and link freely but ask before copying a whole story. Linked beside Privacy in every menu, in the footer and on the 404 page; the page itself is in English, like Privacy. No lawyer has read it. The text is in `$trustPages` in `build-static-pages.ps1`: change the "Last changed on" date with it. |
