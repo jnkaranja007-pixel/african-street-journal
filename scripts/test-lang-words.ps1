@@ -90,7 +90,7 @@ foreach ($l in $langs) {
     if (-not ([string]$listen.$l.$k).Trim()) { Fail "listen/words.js: [$l] '$k' is empty" }
     elseif ((Get-Slots $listen.en.$k) -cne (Get-Slots $listen.$l.$k)) { Fail "listen/words.js: [$l] '$k' lost or gained {n}" }
   }
-  $said = [regex]::Match($menu, "(?m)^    ${l}: \{ languages: .*?'Listen to the news': '((?:[^'\]|\.)*)'").Groups[1].Value
+  $said = [regex]::Match($menu, "(?m)^    ${l}: \{ languages: .*?'Listen to the news': '((?:[^'\\]|\\.)*)'").Groups[1].Value
   if ([regex]::Unescape($said) -cne [string]$listen.$l.menu) { Fail "info-panel.js: [$l] 'Listen to the news' is not the word in listen/words.js" }
 }
 
