@@ -6303,37 +6303,55 @@ function guideHref(path) {
 
 /* The next public holiday (27 Dec 2026): a line under At a glance, or in Quick facts on a
    computer (country-sidebar.js). The dates are the ones the /holidays/ pages are built from,
-   fetched once, when the first country opens. Until they arrive the line keeps its place. */
-let holidayFile = null, holidayNames = null, holidayAsked = false;
+   fetched once, when the first country opens. Until they arrive the line keeps its place.
+   Under it, where a national or local vote has a date, the next one, from the file the
+   /elections/ page is built from. The countries listed here keep a place for it from the
+   start; one that is missing from the list still gets its line, a moment late. */
+let holidayFile = null, holidayNames = null, holidayAsked = false, voteFile = null;
+const VOTES_DATED = 'bi cm gm ke mu ng so ss';
 function loadHolidays() {
   if (holidayAsked) return;
   holidayAsked = true;
   const get = path => fetch(path).then(r => r.ok ? r.json() : null).catch(() => null);
-  Promise.all([get('/data/holidays.json'), LANG && GUIDE_LANGS.includes(LANG.code) ? get('/data/holiday-names.json') : null]).then(([days, names]) => {
+  Promise.all([get('/data/holidays.json'), LANG && GUIDE_LANGS.includes(LANG.code) ? get('/data/holiday-names.json') : null, get('/data/elections.json')]).then(([days, names, votes]) => {
     holidayFile = days?.c || {};
     holidayNames = names?.n || null;
+    voteFile = votes || {};
+    document.getElementById('cv-vote-page')?.remove();
     const line = document.getElementById('cv-holiday-page');
     if (line) line.outerHTML = holidayLineHtml(line.dataset.cc);
     window.__asjRailRender?.();
   });
 }
+// The day it is in Africa, not where the reader is: in Seattle a holiday was still "Today"
+// half a day after it had ended in Nairobi.
+const africaToday = () => new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+function sayDay(day, year) {
+  if (day === africaToday()) return 'Today';
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: year && day.slice(0, 4) !== africaToday().slice(0, 4) ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(day + 'T12:00:00Z'));
+}
+function nextVote(countryId) {
+  const href = guideHref('elections');
+  if (!voteFile) return VOTES_DATED.split(' ').includes(countryId) ? { name: '\u00a0', when: '\u00a0', href } : null;
+  const today = africaToday();
+  const next = (voteFile.votes || []).filter(v => v.cc === countryId && v.day >= today).sort((a, b) => (a.day < b.day ? -1 : 1))[0];
+  const said = next && voteFile.words?.[next.what];
+  return said ? { name: said[LANG?.code] || said.en, when: sayDay(next.day, true), href } : null;
+}
 function nextHoliday(countryId) {
   const href = guideHref('holidays/' + countryId);
   if (!holidayFile) return { name: '\u00a0', when: '\u00a0', href };
-  // The day it is in Africa, not where the reader is: in Seattle a holiday was still "Today"
-  // half a day after it had ended in Nairobi.
-  const today = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
+  const today = africaToday();
   // A row is day, name, 1 when the moon decides, and the extra day off a Sunday may bring.
   const next = (holidayFile[countryId]?.d || [])
     .map(r => ({ day: r[0] >= today ? r[0] : r[3], name: r[1], moon: r[2] }))
     .filter(r => r.day >= today).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))[0];
   if (!next) return null;
-  const when = next.day === today ? 'Today' : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(next.day + 'T12:00:00Z'));
-  return { name: holidayNames?.[next.name]?.[LANG?.code] || next.name, when: when + (next.moon ? ' \u00b7 the moon decides' : ''), href };
+  return { name: holidayNames?.[next.name]?.[LANG?.code] || next.name, when: sayDay(next.day) + (next.moon ? ' \u00b7 the moon decides' : ''), href };
 }
 function holidayLineHtml(countryId) {
-  const h = nextHoliday(countryId);
-  return !h ? '' : '<a class="cv-all-markets cv-holiday" id="cv-holiday-page" data-cc="' + countryId + '" href="' + h.href + '"><span>Next holiday</span><b>' + escapeHtml(h.name) + '</b><span>' + escapeHtml(h.when) + '</span><i aria-hidden="true">&rarr;</i></a>';
+  const line = (h, id, label) => !h ? '' : '<a class="cv-all-markets cv-holiday" id="' + id + '" data-cc="' + countryId + '" href="' + h.href + '"><span>' + label + '</span><b>' + escapeHtml(h.name) + '</b><span>' + escapeHtml(h.when) + '</span><i aria-hidden="true">&rarr;</i></a>';
+  return line(nextHoliday(countryId), 'cv-holiday-page', 'Next holiday') + line(nextVote(countryId), 'cv-vote-page', 'Next vote');
 }
 
 // WFP retail prices for the four foods it tracks most at one market. Where WFP has no

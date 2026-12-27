@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 218 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 219 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -40,7 +40,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=218"` finds them.
+   `share.js`). `grep -rn "v=219"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -83,6 +83,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (27 Dec 2026, v219) | **The next vote, on the country's page.** Where a vote has a date (eight countries today), its page says what is voted on and when, under the next public holiday on a phone and in Quick facts on a computer, and links to `/elections/`. From `data/elections.json`, like that page; `VOTES_DATED` in `app.js` lists the countries whose line keeps its place while the file loads, so add a country there when its first date is set. In the menu of every plain page "Find a country" is now called Search and comes first: it already opened the app's search for countries, stories and pages (`/#find`), but the name hid that (`extras()` in info-panel.js). Under a story, "Lire en français" and the Arabic link no longer run into each other. |
 | (27 Dec 2026, v218) | **A free morning email, built and switched off** (the owner: "how can we set those up"). `scripts/morning-mail.ps1` picks the strongest story of the last day from each of six countries and writes the email; `scripts/send-newsletter.ps1` hands it to Kit (kit.com: free to 10,000 readers, holds the list, the confirmation and the unsubscribe link, and its own postal address can stand in for the owner's). `/email/` is the sign-up page: one box for an address, and that morning's email under it. Nothing shows until `kitForm` in `data/social-config.js` holds the form's number, nothing is handed over until the secret `KIT_API_KEY` is set, and it stays a draft in Kit until the variable `KIT_MODE` is `send`. Buttondown is gone, and so are the unused Supabase and newsletter settings, two downloads fewer on every visit. Checked by `test-morning-mail.ps1`. |
 | (27 Dec 2026, v218) | **A country with one or two stories no longer looks empty.** The line over the news drops "1 story from 1 source" and keeps when it was updated, and with fewer than four stories the dated list of earlier ones comes before the box that asks to follow, which had pushed it off the first screen of a phone. |
 | (27 Dec 2026, v217) | **Markets, Currencies, Table shows its rows on a phone** (the owner: "table does nothing"). The chart's empty 700 px stayed above the table, because a rule on the board's id beat the one that folds it. The browser check now presses Table on both tabs, with and without a country, and fails when the first row is more than 220 px below the button; before, it only tried Stocks. |
