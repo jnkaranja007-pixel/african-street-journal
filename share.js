@@ -253,13 +253,13 @@
   // Save and the text size (reader-tools.js), on every story page in every language.
   if (!window.ASJ_TOOLS) {
     var t = document.createElement('script');
-    t.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'reader-tools.js?v=197';
+    t.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'reader-tools.js?v=198';
     t.async = true;
     document.head.appendChild(t);
   }
   if (window.ASJ_STORY_KIT) return;
   var s = document.createElement('script');
-  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=197';
+  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=198';
   s.async = true;
   document.head.appendChild(s);
 }());
