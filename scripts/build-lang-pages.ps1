@@ -119,6 +119,11 @@ if (-not (Test-Path $storePath)) { Write-Host "[$Lang] no translations yet ($sto
 $store = Read-Json $storePath
 $state = Read-Json (Join-Path $root 'data\briefs-state.json')
 
+# The words of the Listen button on a story page (story-kit.js mountListen).
+$listenWords = @(foreach ($lw in @('Listen', 'Pause', 'Resume', 'Stop', 'Listen to this story', 'Pause reading', 'Resume reading', 'Reading aloud')) {
+  $said = if ($i18n.app.$lw) { $i18n.app.$lw } else { $i18n.signals.$lw }
+  if ($said) { """$lw"":""$(JsonEsc ([string]$said))""" }
+}) -join ','
 function Get-CountryName([string]$code) { $n = [string]$i18n.countries.$code; if ($n) { return $n }; return $code.ToUpperInvariant() }
 function Get-Topic([string]$t) { $n = [string]$i18n.topics.$t; if ($n) { return $n }; return $t }
 function Format-Day([string]$iso) {
@@ -667,7 +672,7 @@ $(Get-FeedbackBox $url $enUrl ([string]$b.headline))
   </main>
   $footer
 </div>
-<script>window.ASJ_STORY_KIT=true</script>
+<script>window.ASJ_STORY_KIT=true;window.ASJ_LISTEN={"key":"$($r.code)/$($r.slug)","words":{$listenWords}}</script>
 <script src="$BaseUrl/share.js" defer></script>
 </body>
 </html>

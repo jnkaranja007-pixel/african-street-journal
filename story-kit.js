@@ -10,7 +10,9 @@
    enhancement: any failure leaves the page exactly as it was. */
 (function () {
   'use strict';
-  if (window.ASJ_STORY_KIT) return;
+  // A translated story's page sets ASJ_STORY_KIT to keep the kit's English off it, and since
+  // 27 Dec 2026 ASJ_LISTEN ({ key, words }) to have Listen all the same.
+  if (window.ASJ_STORY_KIT && !window.ASJ_LISTEN) return;
 
   var script = document.currentScript;
   var BASE = '/';
@@ -637,6 +639,9 @@
     opts = opts || {};
     if (listenCurrent && listenCurrent.host === host) listenCurrent.stop();
     host.className = 'asj-listen';
+    // opts.words: the player's words in the page's language, from the page. In the app the
+    // words are put into the reader's language after they are drawn, so none are given.
+    function w(t) { return opts.words ? (opts.words[t] || '') : t; }
     var hasSpeech = speechSupported();
     var lang = /^[a-z]{2}$/.test(String(opts.lang || '')) ? String(opts.lang) : 'en';
     var recorded = lang === 'en' || !!RECORDED[lang];
@@ -667,12 +672,12 @@
       }
     }
     host.innerHTML =
-      '<button type="button" class="asj-listen-play" aria-label="Listen to this story">' + LISTEN_ICONS.play + '<span>Listen</span></button>' +
-      '<button type="button" class="asj-listen-stop" hidden>' + LISTEN_ICONS.stop + '<span>Stop</span></button>' +
+      '<button type="button" class="asj-listen-play">' + LISTEN_ICONS.play + '<span>' + esc(w('Listen')) + '</span></button>' +
+      '<button type="button" class="asj-listen-stop" hidden>' + LISTEN_ICONS.stop + '<span>' + esc(w('Stop')) + '</span></button>' +
       '<span class="asj-listen-note" aria-live="polite"></span>';
     // opts.label: what the button reads ("Listen to these stories"). opts.onPart(i): told
     // which text is being read, -1 when it stops.
-    var says = opts.label || 'Listen to this story', onPart = typeof opts.onPart === 'function' ? opts.onPart : null, partOf = [], shownPart = -1;
+    var says = opts.label || w('Listen to this story'), onPart = typeof opts.onPart === 'function' ? opts.onPart : null, partOf = [], shownPart = -1;
     function part(i) { if (onPart && i !== shownPart) { shownPart = i; try { onPart(i); } catch (e) {} } }
     host.querySelector('.asj-listen-play').setAttribute('aria-label', says);
     var play = host.querySelector('.asj-listen-play'), stopBtn = host.querySelector('.asj-listen-stop'), note = host.querySelector('.asj-listen-note');
@@ -687,12 +692,12 @@
     function paint() {
       // One sound at a time: app.js stops a playing anthem when a reading starts or resumes.
       if (state === 'playing') { try { window.dispatchEvent(new CustomEvent('asj:sound')); } catch (e) {} }
-      var label = state === 'playing' ? 'Pause' : state === 'paused' ? 'Resume' : 'Listen';
+      var label = esc(w(state === 'playing' ? 'Pause' : state === 'paused' ? 'Resume' : 'Listen'));
       var len = state === 'idle' && clipLen ? ' <small>' + clockLabel(clipLen) + '</small>' : '';
       play.innerHTML = (state === 'playing' ? LISTEN_ICONS.pause : LISTEN_ICONS.play) + '<span>' + label + len + '</span>';
-      play.setAttribute('aria-label', state === 'playing' ? 'Pause reading' : state === 'paused' ? 'Resume reading' : says + (len ? ', ' + clockLabel(clipLen) : ''));
+      play.setAttribute('aria-label', state === 'playing' ? w('Pause reading') : state === 'paused' ? w('Resume reading') : says + (len ? ', ' + clockLabel(clipLen) : ''));
       stopBtn.hidden = state === 'idle';
-      note.textContent = state === 'idle' ? '' : state === 'paused' ? 'Paused' : 'Reading aloud';
+      note.textContent = state === 'idle' ? '' : state === 'paused' ? w('Paused') : w('Reading aloud');
       if (state === 'idle') part(-1);
       if (typeof opts.onState === 'function') { try { opts.onState(state); } catch (e) {} }
     }
@@ -761,7 +766,7 @@
       u.onerror = function (e) {
         if (myRun !== run) return;
         if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
-        stop(); note.textContent = 'Your browser could not read this aloud.';
+        stop(); note.textContent = w('Your browser could not read this aloud.');
       };
       synth.speak(u);
     }
@@ -1029,7 +1034,7 @@
         if (byline) byline.parentNode.insertBefore(row, byline.nextSibling); else head.appendChild(row);
       }
       row.insertBefore(listen, row.firstChild);
-      var pathKey = (location.pathname.match(/^\/(?:(?:fr|pt)\/(?=[a-z]{2}\/))?([a-z]{2})\/([a-z0-9-]+)\/?$/) || []).slice(1).join('/');
+      var pathKey = (location.pathname.match(/^\/([a-z]{2})\/([a-z0-9-]+)\/?$/) || []).slice(1).join('/');
       mountListen(listen, function () { return [headline, dek].concat(paragraphs); }, { audioKey: pathKey, lang: String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase() });
     }
 
@@ -1065,7 +1070,20 @@
     initStaticStory: initStaticStory
   };
 
+  // Listen on a translated story's page: the recording in its language where there is one
+  // (RECORDED), or the phone's own voice for that language.
+  function initListen(given) {
+    var article = document.querySelector('article.story'), row = article.querySelector('.story-head .asj-toolrow');
+    if (!row) return;
+    var words = function (sel) { return ((article.querySelector(sel) || {}).textContent || '').trim(); };
+    var listen = document.createElement('div');
+    row.insertBefore(listen, row.firstChild);
+    mountListen(listen, function () {
+      return [words('h1'), words('.dek')].concat(Array.prototype.filter.call(article.children, function (p) { return p.tagName === 'P' && !p.className; }).map(function (p) { return p.textContent; }));
+    }, { audioKey: String(given.key || ''), lang: String(document.documentElement.lang || '').slice(0, 2).toLowerCase(), words: given.words || {} });
+  }
+
   if (document.querySelector('article.story')) {
-    try { initStaticStory(); } catch (e) {}
+    try { if (window.ASJ_LISTEN) initListen(window.ASJ_LISTEN); else initStaticStory(); } catch (e) {}
   }
 }());
