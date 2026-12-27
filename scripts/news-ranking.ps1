@@ -475,6 +475,39 @@ function Get-NewsLongestMatchLength([string]$NormalText, [string[]]$Phrases) {
   return $longest
 }
 
+# The words a paper's feed puts before every story ("Mali Actu - maliactu.net - Mali Actualites,
+# Les Actus et Informations sur le Mali"). Left in, the opening of every story named Mali and
+# none of them said what it was about. When at least four stories, and at least half of the
+# feed, open with the same 30 characters, what they share is taken off, back to a whole word.
+function Remove-RepeatedOpening($Items) {
+  $same = @{}; $filled = 0
+  foreach ($it in $Items) {
+    $s = [string]$it.summary
+    if (-not $s) { continue }
+    $filled++
+    if ($s.Length -lt 60) { continue }
+    $k = $s.Substring(0, 30)
+    if (-not $same.ContainsKey($k)) { $same[$k] = New-Object System.Collections.Generic.List[object] }
+    $same[$k].Add($it)
+  }
+  foreach ($k in $same.get_Keys()) {
+    $group = $same[$k]
+    if ($group.Count -lt 4 -or $group.Count * 2 -lt $filled) { continue }
+    $first = [string]$group[0].summary; $n = $first.Length; $different = $false
+    foreach ($it in $group) {
+      $s = [string]$it.summary; $m = [Math]::Min($n, $s.Length); $i = 0
+      while ($i -lt $m -and $s[$i] -ceq $first[$i]) { $i++ }
+      if ($i -lt $first.Length -or $s.Length -ne $first.Length) { $different = $true }
+      $n = $i
+    }
+    # The same text on every item is one notice, not an opening.
+    if (-not $different) { continue }
+    if ($n -lt $first.Length) { while ($n -gt 0 -and $first[$n - 1] -ne ' ') { $n-- } }
+    if ($n -lt 25) { continue }
+    foreach ($it in $group) { $it.summary = ([string]$it.summary).Substring($n).Trim() }
+  }
+}
+
 function Get-CountryRelevance([string]$Title, [string]$Summary, [string[]]$Terms, [string]$Scope, [bool]$RequireMatch = $false, [string[]]$ForeignTerms = @(), [string[]]$ForeignPlaces = @(), [string[]]$Towns = @()) {
   $titleText = ConvertTo-NewsText $Title
   $lede = if ($Summary) { $Summary.Substring(0, [Math]::Min(140, $Summary.Length)) } else { '' }
@@ -504,6 +537,14 @@ function Get-CountryRelevance([string]$Title, [string]$Summary, [string[]]$Terms
   }
   if ($homeTown -and -not $titlePlaces.Own) {
     return [pscustomobject]@{ HardReject = $false; Score = 0.5; Match = 'domestic'; Reason = 'home outlet names one of its own towns' }
+  }
+  # A home paper's headline can name only the other country when the story is home news. On
+  # 26 Dec 2026 Comores Infos led with "CHU El-Maarouf : un groupe sud-africain se positionne
+  # pour la gestion du nouvel hopital": the Comorian authorities are in its first line, and
+  # the desk threw it out as South African news. It counts for less than a story whose
+  # headline names home, and only from the country's own papers.
+  if ($titlePlaces.Foreign -and -not $titlePlaces.Own -and $ledePlaces.Own -and $Scope -ne 'regional' -and -not $RequireMatch) {
+    return [pscustomobject]@{ HardReject = $false; Score = 1.0; Match = 'lede'; Reason = 'home outlet, country named in opening' }
   }
   if ($titlePlaces.Foreign -and -not $titlePlaces.Own) {
     return [pscustomobject]@{ HardReject = $true; Score = -20.0; Match = 'foreign'; Reason = 'headline names another country' }

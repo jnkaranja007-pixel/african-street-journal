@@ -505,6 +505,35 @@ Assert-Desk 'the Office du Niger is Malian' (-not (Get-HomeMatch 'ml' 'Segou : l
 Assert-Desk 'a neighbour alone is still abroad' ((Get-HomeMatch 'bi' 'Les refugies congolais confrontes a la faim').HardReject)
 Assert-Desk 'a pan-African wire still has to name the country' ((Get-HomeMatch 'bi' 'Cibitoke : les refugies congolais confrontes a la faim' 'regional').HardReject)
 
+# 27 Dec 2026: Comores Infos named only the South African bidder in its headline.
+foreach ($cc in 'km','zw','ls') { $desk[$cc] = Get-NewsDeskTerms $registry $cc $repoRoot }
+$chuTitle = 'CHU El-Maarouf : un groupe sud-africain se positionne pour la gestion du nouvel hopital'
+$chuOpening = 'A l''approche de la mise en service du nouveau Centre hospitalier universitaire El-Maarouf, les autorites comoriennes multiplient les echanges.'
+$chu = Get-DeskRelevance 'km' $chuTitle $chuOpening
+Assert-Desk 'a home paper whose opening names home is read, whatever its headline names' (-not $chu.HardReject -and $chu.Match -eq 'lede' -and $chu.Score -lt 2.5) $chu.Reason
+Assert-Desk 'the same words on a pan-African wire are still turned away' `
+  (Get-CountryRelevance $chuTitle $chuOpening $desk['km'].Own 'regional' $false $desk['km'].Foreign $desk['km'].Places).HardReject
+Assert-Desk 'a headline and an opening about a neighbour are still turned away' `
+  (Get-DeskRelevance 'zw' 'Mozambique floods displace thousands' 'Rivers burst their banks in Mozambique on Friday, officials in Maputo said.').HardReject
+
+Write-Host '[ranking-test] words a feed repeats before every story' -ForegroundColor Cyan
+function New-Opening([string[]]$Texts) { return @($Texts | ForEach-Object { [pscustomobject]@{ title = 'x'; summary = $_ } }) }
+$front = 'Mali Actu - maliactu.net - Mali Actualites, Les Actus et Informations sur le Mali '
+$fed = New-Opening @("${front}Cameroun : neuf jeunes femmes perdent la vie avant un concert", "${front}Segou : la campagne de riz commence", "${front}Bamako : le prix du pain baisse", "${front}Kayes : une route rouverte", 'Un texte sans rien devant, qui dit tout de suite de quoi il parle, comme il se doit.')
+Remove-RepeatedOpening $fed
+Assert-Desk 'the repeated words go and the story stays' ($fed[0].summary -ceq 'Cameroun : neuf jeunes femmes perdent la vie avant un concert' -and $fed[3].summary -ceq 'Kayes : une route rouverte') $fed[0].summary
+Assert-Desk 'a story without them is not touched' ($fed[4].summary -like 'Un texte sans rien*')
+Assert-Desk 'Cameroon''s news on a Malian feed is foreign once the paper''s own name is off' ((Get-DeskRelevance 'ml' 'Cameroun : neuf jeunes femmes perdent la vie' $fed[0].summary).HardReject)
+$three = New-Opening @("${front}Un", "${front}Deux", "${front}Trois")
+Remove-RepeatedOpening $three
+Assert-Desk 'three stories are too few to call it a habit' ($three[0].summary -like 'Mali Actu*')
+$notice = New-Opening @(1..5 | ForEach-Object { "${front}Abonnez-vous pour lire la suite." })
+Remove-RepeatedOpening $notice
+Assert-Desk 'one notice on every story is left for the notice check' ($notice[0].summary -like '*Abonnez-vous*')
+$datelines = New-Opening @('Maputo, 27 Dec (AIM) - At least 168 students in Cabo Delgado missed their exams this month.', 'Maputo, 27 Dec (AIM) - The government has approved a new port tariff for Nacala and Beira.', 'Maputo, 27 Dec (AIM) - Rivers in Zambezia are above the alert level after a week of rain.', 'Maputo, 27 Dec (AIM) - The central bank kept its policy rate where it was on Friday.')
+Remove-RepeatedOpening $datelines
+Assert-Desk 'a dateline is part of the story' ($datelines[1].summary -like 'Maputo, 27 Dec*')
+
 Write-Host '[ranking-test] links without tracking tags' -ForegroundColor Cyan
 $links = @(
   @('https://a.example/x/?utm_source=rss&utm_medium=feed&utm_campaign=feed-news', 'https://a.example/x/'),
