@@ -253,13 +253,14 @@
   // Save and the text size (reader-tools.js), on every story page in every language.
   if (!window.ASJ_TOOLS) {
     var t = document.createElement('script');
-    t.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'reader-tools.js?v=199';
+    t.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'reader-tools.js?v=200';
     t.async = true;
     document.head.appendChild(t);
   }
-  if (window.ASJ_STORY_KIT) return;
+  // A translated story's page has only Listen from the kit (window.ASJ_LISTEN, its words).
+  if (window.ASJ_STORY_KIT && !window.ASJ_LISTEN) return;
   var s = document.createElement('script');
-  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=199';
+  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=200';
   s.async = true;
   document.head.appendChild(s);
 }());

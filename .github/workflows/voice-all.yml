@@ -1,13 +1,14 @@
 name: Voice every story
 
 # After the front page is recorded (voice-stories.yml), read the rest of the day's stories
-# aloud with the same voice (scripts/voice-all.py). Four machines share the work, which
-# takes about half an hour. The recordings go to a GitHub release, not into the
+# aloud with the same voice (scripts/voice-all.py), and the French and Portuguese ones with
+# a voice of their own language once they are translated. Six machines share the work,
+# which takes about half an hour. The recordings go to a GitHub release, not into the
 # repository; the site gets one small list per country in data/audio/. Free: public
 # repositories do not pay for machines or for release files.
 on:
   workflow_run:
-    workflows: ["Voice front-page stories"]
+    workflows: ["Voice front-page stories", "Language editions"]
     types: [completed]
   workflow_dispatch:
     inputs:

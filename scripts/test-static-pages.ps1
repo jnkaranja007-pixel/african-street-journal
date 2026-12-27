@@ -53,6 +53,13 @@ Check 'unparseable yields empty' ((Get-IsoDay 'not a date') -eq '') 'expected em
 $us = Get-IsoDay '08/28/2026 17:56:13'
 Check 'a US-format stamp is rejected, not passed through' ($us -eq '') "got '$us'"
 
+Write-Host '[static-pages] Listen on a translated story'
+foreach ($lf in Get-ChildItem (Join-Path $root 'data\i18n') -Filter '*.json') {
+  $li = [IO.File]::ReadAllText($lf.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $lacks = @('Listen', 'Pause', 'Resume', 'Stop', 'Listen to this story', 'Pause reading', 'Resume reading', 'Reading aloud' | Where-Object { -not $li.app.$_ -and -not $li.signals.$_ })
+  Check "$($lf.BaseName) has the player's words" (-not $lacks.Count) ($lacks -join ', ')
+}
+
 Write-Host '[static-pages] exchange rates, planting months and the country file (country-guides.ps1)'
 . (Join-Path $PSScriptRoot 'country-guides.ps1')
 $gw = (Read-GuideJson (Join-Path $root 'data/guides.json')).en
