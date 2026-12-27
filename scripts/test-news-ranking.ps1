@@ -509,6 +509,16 @@ Assert-Desk 'a list of one story gives one' (@(Get-NewsListItems ([xml]$oneXml))
 Assert-Desk 'a plain sitemap gives none' (@(Get-NewsListItems ([xml]'<urlset><url><loc>https://a.example/about</loc></url></urlset>')).Count -eq 0)
 Assert-Desk 'a feed is not a news list' (@(Get-NewsListItems ([xml]'<rss><channel><item><title>x</title></item></channel></rss>')).Count -eq 0)
 
+# A people in the plural names its country (27 Dec 2026).
+$lyDesk = Get-NewsDeskTerms $registry 'ly' $repoRoot
+$ehDesk = Get-NewsDeskTerms $registry 'eh' $repoRoot
+foreach ($t in 'Libyans queue for fuel in the west', 'Les Libyens attendent la paie de decembre', 'Des Libyennes creent une cooperative') {
+  Assert-Desk "'$t' names Libya" ((Get-NewsPlaceHits (ConvertTo-NewsText $t) $lyDesk.Own $lyDesk.Foreign).Own -eq 1 -and (ConvertTo-NewsText $t) -match (Get-NewsNamePattern @($lyDesk.Own)))
+}
+Assert-Desk 'Kenyans are another country''s people on the Libya desk' ((Get-NewsPlaceHits (ConvertTo-NewsText 'Kenyans queue for fuel') $lyDesk.Own $lyDesk.Foreign).Foreign -eq 1)
+Assert-Desk 'a story about Sahrawis is Western Sahara''s' (-not (Get-StoryPlaceIssue ([pscustomobject]@{ headline = 'Moroccan forces block families gathering for 15 missing Sahrawis'; dek = ''; paragraphs = @('The gathering was planned for Friday.') }) $ehDesk))
+Assert-Desk 'a word that only ends like a people is no country' ((Get-NewsPlaceHits (ConvertTo-NewsText 'Sudans Post and the chads of the ballot') $lyDesk.Own $lyDesk.Foreign).ForeignNames.Count -eq 0)
+
 # A paper's own page of headlines, for papers with no feed (27 Dec 2026, Get-NewsPageItems).
 $pageNow = (Get-Date).ToUniversalTime()
 $pd = { param([int]$Ago, [string]$As) $pageNow.AddDays(-$Ago).ToString($As, [Globalization.CultureInfo]::InvariantCulture) }

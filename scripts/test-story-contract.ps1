@@ -674,6 +674,19 @@ foreach ($ok in @(@('370,000 people', 'Angola tem 370 mil pessoas com VIH'), @('
   if ($got.Count) { throw "a translated mil figure was refused: '$($ok[0])' from '$($ok[1])' ($($got -join ','))" }
 }
 if (-not @(Get-UngroundedNumbers '370 million people' 'Angola tem 370 mil pessoas').Count) { throw '370 mil grounded 370 million' }
+# Money as the business pages write it, and figures written out in full (27 Dec 2026).
+foreach ($case in @(
+    @('Kenya courts investors with KSh7.2 trillion', 'with Sh7.2tn project pipeline'), @('$1.5 million and R200,000', 'US$1.5m and R200k'),
+    @('N4.5 billion', 'a N4.5b plant'), @('45 million naira', 'paid N45m'), @('K2.5 million', 'K2,500,000'), @('CFA3.25 billion', '3 250 000 000 FCFA'))) {
+  $got = @(Get-UngroundedNumbers $case[0] $case[1])
+  if ($got.Count) { throw "a right amount was refused: '$($case[0])' from '$($case[1])' ($($got -join ', '))" }
+}
+foreach ($case in @(
+    @('it reached 1.5 million', 'the bar stood 1.5m high'), @('K2.6 million', 'K2,500,000'), @('$15 million', 'US$1.5m'), @('$1.5 billion', 'US$1.5m'),
+    @('K2.35 million', 'K2,345,678'), @('5 trillion', '5 tonnes'))) {
+  if (-not @(Get-UngroundedNumbers $case[0] $case[1]).Count) { throw "a wrong amount passed: '$($case[0])' from '$($case[1])'" }
+}
+Write-Host 'PASS money shorthand and figures in full ground the same amount spelled out, and no other'
 Write-Host 'PASS a Portuguese thousand grounds its English figure, never a million'
 
 # An accent written as LaTeX reaches us as a tab and "ext{": the draft goes back.

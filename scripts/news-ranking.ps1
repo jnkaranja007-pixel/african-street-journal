@@ -1008,6 +1008,9 @@ function Get-NewsDeskTerms($Registry, [string]$Code, [string]$Root) {
 # guinea" before "guinea". Own beats foreign for a name on both lists. One regex per
 # list pair, cached: the desk calls this for every feed item.
 $script:NEWS_PLACE_REGEX = @{}
+# A people in the plural names its country as the singular does. Until 27 Dec 2026 "Libyans",
+# "Kenyans" and "Sahrawis" named none: whole words only, and the lists hold the singular.
+$script:NEWS_PEOPLE_PLURAL = '(?:(?<=\p{L}{5}n|\p{L}{4}(?:ne|no|na|i|se))s)?'
 function Get-NewsPlaceHits([string]$NormalText, [string[]]$Own, [string[]]$Foreign) {
   $key = (@($Own) -join '|') + '#' + (@($Foreign) -join '|')
   $matcher = $script:NEWS_PLACE_REGEX[$key]
@@ -1018,7 +1021,7 @@ function Get-NewsPlaceHits([string]$NormalText, [string[]]$Own, [string[]]$Forei
     foreach ($t in @($Own)) { $k = ConvertTo-NewsText $t; if ($k) { $side[$k] = 'own' } }
     $alternatives = @($side.Keys | Sort-Object -Property Length -Descending | ForEach-Object { [regex]::Escape($_) })
     $matcher = [pscustomobject]@{ Side = $side
-                                  Regex = New-Object regex ('(?<![\p{L}\p{N}])(?:' + ($alternatives -join '|') + ')(?![\p{L}\p{N}])') }
+                                  Regex = New-Object regex ('(?<![\p{L}\p{N}])(?:' + ($alternatives -join '|') + ')' + $script:NEWS_PEOPLE_PLURAL + '(?![\p{L}\p{N}])') }
     $script:NEWS_PLACE_REGEX[$key] = $matcher
   }
   $ownHits = 0
@@ -1026,6 +1029,7 @@ function Get-NewsPlaceHits([string]$NormalText, [string[]]$Own, [string[]]$Forei
   if ($NormalText) {
     foreach ($m in $matcher.Regex.Matches($NormalText)) {
       $s = $matcher.Side[$m.Value]
+      if (-not $s) { $s = $matcher.Side[$m.Value.Substring(0, $m.Value.Length - 1)] }
       if ($s -eq 'own') { $ownHits++ } elseif ($s -eq 'foreign') { $foreignNames.Add($m.Value) }
     }
   }
@@ -1169,7 +1173,7 @@ function Select-NewsWireItems($Items) {
 function Get-NewsNamePattern([string[]]$Terms) {
   $parts = @($Terms | ForEach-Object { ConvertTo-NewsText $_ } | Where-Object { $_ } | Select-Object -Unique | ForEach-Object { [regex]::Escape($_) -replace '\\ ', '\s+' })
   if (-not $parts.Count) { return '(?!)' }
-  return '(?<![\p{L}\p{N}])(?:' + ($parts -join '|') + ')(?![\p{L}\p{N}])'
+  return '(?<![\p{L}\p{N}])(?:' + ($parts -join '|') + ')' + $script:NEWS_PEOPLE_PLURAL + '(?![\p{L}\p{N}])'
 }
 
 # What each country has printed in the last editions: every source address and the English
