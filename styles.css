@@ -1533,6 +1533,7 @@ main{position:relative}
   #cv-story-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:39px}
   .cv-updated{display:block;overflow:hidden;text-overflow:ellipsis}
   .cv-updated>i{display:none}
+  #cv-story-meta.one{line-height:39px!important}
 }
 .cv-gdp-plot{position:relative;padding-left:0}
 .cv-gdp-ylab,.cv-gdp-xlab{position:absolute;font:500 13px/1 var(--sans);color:rgba(var(--ink-rgb),.66);font-variant-numeric:tabular-nums;pointer-events:none;white-space:nowrap}

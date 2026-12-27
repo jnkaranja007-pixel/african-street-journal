@@ -5873,9 +5873,17 @@ function renderBriefDesk(countryId) {
   // control on this page, it would reorder the list for no visible reason.
   const rankedBriefs = rankStoryEntries(briefs, 'general');
   const sourceCount = uniqueSourceCount(briefs);
+  // On a short day the news comes first: no "1 story from 1 source" over the one story, and
+  // the earlier stories, each with its date, before the box that asks to follow (27 Dec 2026).
+  const stamp = briefs.length ? updatedStampHtml(countryId, briefs) : '';
+  const short = !!stamp && briefs.length < 3;
+  if (meta) meta.classList.toggle('one', short);
   if (meta && briefs.length) {
-    meta.innerHTML = escapeHtml(briefs.length + (briefs.length === 1 ? ' story' : ' stories') + ' from ' + sourceCount + (sourceCount === 1 ? ' source' : ' sources')) + updatedStampHtml(countryId, briefs);
+    meta.innerHTML = short ? stamp.replace('<i style="font-style:normal"> · </i>', '')
+      : escapeHtml(briefs.length + (briefs.length === 1 ? ' story' : ' stories') + ' from ' + sourceCount + (sourceCount === 1 ? ' source' : ' sources')) + stamp;
   }
+  const earlier = document.getElementById('cv-earlier'), follow = document.getElementById('cv-follow');
+  if (earlier && follow) earlier[briefs.length < 4 ? 'after' : 'before'](follow);
   if (!briefs.length) {
     const wire = regionalWireFor(countryId);
     if (wire) {
