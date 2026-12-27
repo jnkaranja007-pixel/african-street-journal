@@ -214,6 +214,7 @@ article.cc-row{padding:16px 0 18px;display:flow-root}
 .asj-lite .cc-photo{display:none}
 /* The same picture beside a headline in a list: Topics and the language editions. */
 .page .related ul{padding-left:0}
+.rel-more>summary{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:14px;border:1px solid var(--c-3a3733);border-radius:999px;color:var(--c-66bb6a);font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;list-style:none}.rel-more>summary::-webkit-details-marker{display:none}.rel-more>summary:hover,.rel-more>summary:focus-visible{border-color:var(--c-66bb6a)}.rel-more[open]>summary{display:none}
 .related li a:has(.cc-photo){display:flow-root}
 .related .cc-photo{width:132px;height:88px;margin:2px 0 4px 20px}.related .cc-photo.is-portrait{width:84px;height:104px}
 [dir="rtl"] .cc-photo{float:left;margin-left:0;margin-right:20px}
@@ -230,22 +231,23 @@ article.cc-row .dek{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--c-
 /* Dec 2026: the footer (site-foot), set as a paper sets one, and tap targets of 44px or
    more for the topic and country links that were 14-24px tall. */
 footer.site-foot{margin-top:44px;padding-top:24px;border-top:2px solid var(--c-2f5c33);font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
-.site-foot .foot-mark{display:block;font:700 clamp(30px,8.5vw,56px)/1.02 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--c-f2f0ed);text-decoration:none}
-.site-foot .foot-promise{margin:10px 0 18px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
+.site-foot .foot-mark{display:block;font:700 clamp(23px,2.6vw,32px)/1.1 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--c-f2f0ed);text-decoration:none}
+.site-foot .foot-promise{margin:8px 0 14px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
 .site-foot h2{margin:0 0 8px;font:650 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-8a847b)}
-.site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px}
-.site-foot .foot-follow span{flex:1 1 100%;font-size:14px;color:var(--c-8a847b)}
-.site-foot .foot-follow a{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--c-3a3733);border-radius:8px;color:var(--c-e8e6e3);text-decoration:none;font-weight:600}
+.site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:0 0 16px}
+.site-foot .foot-follow a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:46px;border:1px solid transparent;border-radius:8px;color:var(--c-c9c5c0);text-decoration:none;font-weight:600}
+.site-foot .foot-follow a.foot-wa{padding:0 16px;margin-inline-end:4px}
+.site-foot .foot-follow svg{width:22px;height:22px;fill:currentColor}
 .site-foot .foot-follow a.foot-wa{background:#1f7a46;border-color:#1f7a46;color:#fff}
-/* 24 Dec 2026: the countries fold up by region. Listed open they made the footer 1,960px
-   tall on a phone, two and a half screens. A tap opens a region; it needs no script. */
+/* 27 Dec 2026: the footer was taller than a phone's screen on every page. The five rows of
+   regions are one row that opens all 55 countries, and the pages other than WhatsApp are
+   icons beside it. It needs no script. */
 .site-foot .foot-regions{padding:0 0 4px;border-top:1px solid var(--c-2a2a2a)}
-.site-foot .foot-regions h2{margin:18px 0 6px}
 .site-foot .foot-regions details{border-bottom:1px solid var(--c-2a2a2a)}
 .site-foot .foot-regions details:last-child{border-bottom:0}
 .site-foot .foot-regions summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;list-style:none;color:var(--c-e8e6e3);font-weight:600;font-size:16px}
 .site-foot .foot-regions summary::-webkit-details-marker{display:none}
-.site-foot .foot-regions summary small{color:var(--c-8a847b);font-size:14px;font-weight:400}
+.site-foot .foot-regions h3{margin:8px 0 0;font:600 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-8a847b)}
 .site-foot .foot-regions summary::after{content:'';width:7px;height:7px;margin:0 4px 4px auto;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
 .site-foot .foot-regions details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .site-foot .foot-regions summary:hover{color:var(--c-66bb6a)}
