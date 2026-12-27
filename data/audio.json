@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-26T23:33:55Z",
+ "updated": "2026-12-27T00:07:36Z",
  "items": {
   "bw/stanbic-bank-botswana-lists-after-ipo-draws-2-7-times-demand-1a984a": {
    "s": 104,
@@ -16,17 +16,9 @@
    "s": 54,
    "on": "2026-12-19"
   },
-  "cd/congo-says-us-firms-are-interested-in-kibali-and-rubaya-32ac7d": {
-   "s": 84,
-   "on": "2026-12-18"
-  },
   "cd/dr-congo-s-finance-ministry-details-use-of-771-million-imf-b85b3a": {
    "s": 104,
    "on": "2026-12-21"
-  },
-  "cd/ebuteli-poll-finds-63-of-congolese-see-country-heading-ad92ea": {
-   "s": 67,
-   "on": "2026-12-18"
   },
   "cd/heavy-rains-leave-115-dead-and-12-missing-in-kinshasa-7513d2": {
    "s": 60,
@@ -43,10 +35,6 @@
   "ci/abidjan-court-annuls-resolutions-re-electing-pdci-rda-c60932": {
    "s": 61,
    "on": "2026-12-19"
-  },
-  "ci/abidjan-court-orders-interim-president-for-ivory-coast-5ca051": {
-   "s": 58,
-   "on": "2026-12-18"
   },
   "ci/ivory-coast-court-suspends-pdci-rda-leadership-s-political-277060": {
    "s": 103,
@@ -120,10 +108,6 @@
    "s": 69,
    "on": "2026-12-24"
   },
-  "gm/darboe-cites-351-deficient-forms-in-call-to-investigate-dd54ae": {
-   "s": 121,
-   "on": "2026-12-18"
-  },
   "gm/imf-releases-27-6-million-to-gambia-after-six-reviews-d27667": {
    "s": 92,
    "on": "2026-12-24"
@@ -172,10 +156,6 @@
    "s": 79,
    "on": "2026-12-22"
   },
-  "lr/liberia-senate-approves-us-5-7-billion-bea-mountain-deal-189d7c": {
-   "s": 116,
-   "on": "2026-12-18"
-  },
   "lr/stand-threatens-nationwide-protest-against-5-7-billion-bea-14c3c7": {
    "s": 126,
    "on": "2026-12-19"
@@ -183,10 +163,6 @@
   "ly/air-algerie-plans-56-plane-tender-as-libya-weighs-new-634f69": {
    "s": 77,
    "on": "2026-12-25"
-  },
-  "ly/aldabaiba-urges-direct-dollar-payments-to-libyan-households-3c7c4d": {
-   "s": 73,
-   "on": "2026-12-18"
   },
   "ly/edison-covers-over-80-of-disrupted-2026-gas-shipments-6bfa26": {
    "s": 54,
@@ -228,10 +204,6 @@
    "s": 86,
    "on": "2026-12-22"
   },
-  "na/namibia-s-economy-grows-4-3-in-real-terms-in-q3-4c26c9": {
-   "s": 138,
-   "on": "2026-12-18"
-  },
   "na/namibia-s-government-debt-reaches-n-193-1-billion-above-6f81e6": {
    "s": 120,
    "on": "2026-12-20"
@@ -251,10 +223,6 @@
   "ng/nigeria-regulator-targets-30-billion-for-gas-networks-by-78a18f": {
    "s": 88,
    "on": "2026-12-21"
-  },
-  "ng/nigeria-s-grid-operator-investigates-second-collapse-in-24-3a946f": {
-   "s": 126,
-   "on": "2026-12-18"
   },
   "ng/nigeria-trims-2026-budget-to-just-under-48-billion-c6e888": {
    "s": 70,
@@ -328,10 +296,6 @@
    "s": 106,
    "on": "2026-12-22"
   },
-  "ss/kiir-files-nomination-for-south-sudan-s-february-2027-66b371": {
-   "s": 61,
-   "on": "2026-12-18"
-  },
   "ss/machar-challenges-legality-of-ugandan-troops-in-south-sudan-d49db5": {
    "s": 108,
    "on": "2026-12-20"
@@ -351,6 +315,10 @@
   "sz/eswatini-finance-minister-warns-debt-repayments-squeeze-e2ea71": {
    "s": 88,
    "on": "2026-12-21"
+  },
+  "td/chad-says-56-soldiers-killed-in-boko-haram-attack-near-6e2073": {
+   "s": 78,
+   "on": "2026-12-26"
   },
   "td/france-backs-chad-after-boko-haram-attack-in-lake-province-6e2073": {
    "s": 78,
@@ -376,10 +344,6 @@
    "s": 77,
    "on": "2026-12-24"
   },
-  "za/nersa-approves-8-83-eskom-tariff-increase-from-april-2027-b4d732": {
-   "s": 152,
-   "on": "2026-12-18"
-  },
   "zm/opposition-voices-challenge-zambia-motion-to-remove-f8a8eb": {
    "s": 65,
    "on": "2026-12-25"
@@ -404,10 +368,6 @@
    "s": 64,
    "on": "2026-12-20"
   },
-  "zw/zimbabwe-cuts-new-vehicle-registration-fee-to-us-50-6b2958": {
-   "s": 86,
-   "on": "2026-12-18"
-  },
   "zw/zimbabwe-orders-freeze-on-iran-north-korea-linked-assets-0675ec": {
    "s": 81,
    "on": "2026-12-24"
@@ -415,10 +375,6 @@
   "zw/zimbabwe-s-state-pension-fund-blocks-varun-beverages-efc5cc": {
    "s": 108,
    "on": "2026-12-24"
-  },
-  "zw/zimbabwe-sets-up-privately-run-gold-and-commodities-exchange-20ea73": {
-   "s": 56,
-   "on": "2026-12-18"
   }
  }
 }
