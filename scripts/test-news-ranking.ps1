@@ -567,6 +567,10 @@ Assert-Desk 'the date in the address is used, and nothing undated, future or fro
 $pageLabel = '<a href="/' + (& $pd 0 'yyyy/MM/dd') + '/one"><span>Politique</span><div class="gap">&nbsp;</div>Le nouveau Code des impots rejete en commission...</a>' + ($pageUrl -replace '<a href="https.*$', '') + '<a href="/' + (& $pd 0 'yyyy/MM/dd') + '/one">Le nouveau Code des impots rejete en commission, vote lundi</a>'
 $pl = @(Get-NewsPageItems $pageLabel 'https://b.example/')
 Assert-Desk 'a section name inside the link is left out, and a headline cut short is completed' ($pl[0].title -eq 'Le nouveau Code des impots rejete en commission, vote lundi') $pl[0].title
+# Sahara Press Service prints the hour in front of the headline.
+$pageClock = (0..2 | ForEach-Object { '<a href="/en/' + (& $pd ($_ + 1) 'yyyy/MM/dd') + '/19' + $_ + '.html">1' + $_ + ':25 - Health ministry ends its campaign in camp number ' + $_ + '</a>' }) -join ' '
+$pk = @(Get-NewsPageItems $pageClock 'https://b.example/')
+Assert-Desk 'the hour in front of a headline is its time, not its first word' ($pk.Count -eq 3 -and $pk[2].title -eq 'Health ministry ends its campaign in camp number 2' -and $pk[2].pubDate -eq (& $pd 3 'yyyy-MM-ddT12:25:00Z')) "$($pk[2].title) $($pk[2].pubDate)"
 Assert-Desk 'one or two dated links are not a list of news' (@(Get-NewsPageItems ('<a href="/2026/12/27/a">Only one story with a date on this whole page</a>') 'https://b.example/').Count -eq 0)
 Assert-Desk 'an empty page gives nothing' (@(Get-NewsPageItems '' 'https://b.example/').Count -eq 0)
 $listed = @((ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'data/sources.json'), [Text.Encoding]::UTF8))).PSObject.Properties | Where-Object { $_.Name -ne '_comment' } | ForEach-Object { $_.Value.sources } | Where-Object { $_.feed -like '*#list*' })

@@ -392,9 +392,23 @@
       {
         "name": "Mmegi Online",
         "home": "https://www.mmegi.bw/",
-        "feed": "https://www.mmegi.bw/feed",
+        "feed": "https://www.mmegi.bw/news#list",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
+      },
+      {
+        "name": "Mmegi Online",
+        "home": "https://www.mmegi.bw/business",
+        "feed": "https://www.mmegi.bw/business#list",
+        "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "The Patriot on Sunday",
+        "home": "https://thepatriot.co.bw/",
+        "feed": "https://thepatriot.co.bw/#list",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "Sunday Standard",
@@ -5306,10 +5320,10 @@
     "sources": [
       {
         "name": "Sahara Press Service",
-        "home": "https://www.spsrasd.info/news/en",
-        "feed": "https://www.spsrasd.info/news/en/rss.xml",
-        "tier": 1,
-        "state": "missing"
+        "home": "https://www.spsrasd.info/en",
+        "feed": "https://www.spsrasd.info/en#list",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "ECS Saharaui",

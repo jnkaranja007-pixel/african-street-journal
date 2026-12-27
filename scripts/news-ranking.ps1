@@ -1427,6 +1427,10 @@ function Get-NewsPageItems([string]$Html, [string]$BaseUrl) {
         if ($part.Length -gt $title.Length) { $title = $part }
       }
     }
+    # "20:25 - National Television condemns ..." (Sahara Press Service): the hour is not part of
+    # the headline, but it says how old the story is when the page only gives the day.
+    $clock = [regex]::Match($title, '^([01]?\d|2[0-3])[:hH]([0-5]\d)\s*[-\u2013\u2014|]\s*(?=\S)')
+    if ($clock.Success) { $title = $title.Substring($clock.Length) }
     if ($title.Length -lt 25 -or $title.Length -gt 220 -or @($title -split ' ').Count -lt 4) { continue }
     if ($seen.ContainsKey($u.AbsoluteUri)) {
       # The same story again, with its headline in full this time.
@@ -1434,7 +1438,8 @@ function Get-NewsPageItems([string]$Html, [string]$BaseUrl) {
       if ($first.title -match '(?:\.\.\.|\u2026)$' -and $title -notmatch '(?:\.\.\.|\u2026)$') { $first.title = $title }
       continue
     }
-    $one = [pscustomobject]@{ url = $u; title = $title; at = $m.Index; end = $m.Index + $m.Length; inner = $inner }
+    $minutes = 0; if ($clock.Success) { $minutes = 60 * [int]$clock.Groups[1].Value + [int]$clock.Groups[2].Value }
+    $one = [pscustomobject]@{ url = $u; title = $title; at = $m.Index; end = $m.Index + $m.Length; inner = $inner; minutes = $minutes }
     $seen[$u.AbsoluteUri] = $one
     $links.Add($one)
     if ($links.Count -ge 120) { break }
@@ -1461,6 +1466,7 @@ function Get-NewsPageItems([string]$Html, [string]$BaseUrl) {
     $l = $links[$i]; $when = $null
     if ($l.url.AbsolutePath -match '/(20\d{2})/(\d{1,2})/(\d{1,2})/') { $d = @(Get-NewsPageDate "$($Matches[1])-$($Matches[2])-$($Matches[3])"); if ($d.Count) { $when = $d[0].when } }
     if (-not $when -and $dates.ContainsKey($i)) { $when = $dates[$i] }
+    if ($when -and $l.minutes -and $when.TimeOfDay.Ticks -eq 0) { $when = $when.AddMinutes($l.minutes) }
     if (-not $when -or $when -gt $latest) { continue }
     $out.Add([pscustomobject]@{ title = $l.title; link = $l.url.AbsoluteUri; pubDate = $when.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) })
   }
