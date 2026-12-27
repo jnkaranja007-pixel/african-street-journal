@@ -98,6 +98,7 @@ $gm = Read-GuideJson (Join-Path $root 'data/currencies.json')
 $gfx = '{"days":["2026-11-24","2026-12-17","2026-12-24"],"rates":{"AAA":[100,110,99],"BBB":[2,2,2],"CCC":[null,0,null]}}' | ConvertFrom-Json
 $ga = Get-GuideRate $gfx 'AAA'
 Check 'a rate is the newest saved day, with its week and month' ($ga.now -eq 99 -and $ga.day -eq '2026-12-24' -and [Math]::Abs($ga.week + 10) -lt 0.01 -and [Math]::Abs($ga.month + 1) -lt 0.01) "$($ga.now) $($ga.day) $($ga.week) $($ga.month)"
+Check 'the list gives what a currency is worth, so a dearer dollar is a minus as on Markets' ([Math]::Abs((Get-GuideWorth 25) + 20) -lt 0.001 -and (Get-GuideWorth -10) -gt 0 -and (Get-GuideWorth 0) -eq 0) "$(Get-GuideWorth 25) $(Get-GuideWorth -10)"
 Check 'a currency with no saved rate has no page rather than a zero' ($null -eq (Get-GuideRate $gfx 'CCC')) ''
 Check 'big, middle and small rates read plainly' ((Format-GuideRate 1395.7) -eq '1,396' -and (Format-GuideRate 129.956) -eq '129.96' -and (Format-GuideRate 0.00769485) -eq '0.00769') "$(Format-GuideRate 1395.7) $(Format-GuideRate 129.956) $(Format-GuideRate 0.00769485)"
 Check 'planting months join up, and run on over the new year' ((Format-GuideMonths @(3, 4, 10) $gw) -eq 'March to April and October' -and (Format-GuideMonths @(1, 11, 12) $gw) -eq 'November to January' -and (Format-GuideMonths (1..12) $gw) -eq 'all year') "$(Format-GuideMonths @(3, 4, 10) $gw) / $(Format-GuideMonths @(1, 11, 12) $gw)"
