@@ -550,7 +550,7 @@ function Write-FarmPages($Facts, $W) {
 }
 
 # --- the country file on /<cc>/ -------------------------------------------------------
-function Get-CountryGlance([string]$Code, $Fact, $Rate, $Money, [string]$Ccy, [bool]$HasFarmPage, $People, $W) {
+function Get-CountryGlance([string]$Code, $Fact, $Rate, $Money, [string]$Ccy, [bool]$HasFarmPage, $People, $W, [string]$NextHoliday = '') {
   $name = $info[$Code].name; $place = Get-GuidePlace $name
   $rows = New-Object System.Collections.Generic.List[string]
   $add = { param([string]$Label, [string]$Html) if ($Html) { $rows.Add("<div><dt>$(Esc $Label)</dt><dd>$Html</dd></div>") } }
@@ -560,6 +560,7 @@ function Get-CountryGlance([string]$Code, $Fact, $Rate, $Money, [string]$Ccy, [b
     $n = if ($n -ge 1e7) { [Math]::Round($n / 1e6) * 1e6 } elseif ($n -ge 1e6) { $n } else { [Math]::Round($n / 1000) * 1000 }
     & $add $W.gpeople (Esc (Format-GuideBig $n $W))
   }
+  & $add $W.gholiday $NextHoliday
   # Names only: the sources disagree by millions on how many people live in some of them.
   $cities = @($Fact.cities | Where-Object { $_.pop -ge 1000 } | Select-Object -First 3 | ForEach-Object { $_.name })
   & $add $W.gcities (Esc ($cities -join $W.semi))
