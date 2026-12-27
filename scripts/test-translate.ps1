@@ -52,6 +52,7 @@ function global:Invoke-WebRequest {
       $global:order.Add([string]$_.id)
       $h = & $fr $_.headline
       if ($act -eq 'drops') { $h = 'mot mot' }   # loses the headline's figure
+      if ($act -eq 'junk') { $h = $h + [char]0x92 }   # an apostrophe that arrived as a control character
       [ordered]@{ id = $_.id; headline = $h; dek = (& $fr $_.dek); why = (& $fr $_.why); paragraphs = @($_.paragraphs | ForEach-Object { & $fr $_ }) }
     })
   return [pscustomobject]@{ RawContentStream = $null; Content = (@{ choices = @(@{ message = @{ content = (@{ stories = $out } | ConvertTo-Json -Depth 6) } }) } | ConvertTo-Json -Depth 8) }
@@ -89,6 +90,9 @@ try {
 
   $r = Start-Case @{ 'gemini-3.5-flash-lite' = 'drops' }
   Test-That 'a story that loses its figure is asked of another model' ($r.Count -eq 9 -and @($r | Where-Object { $_.model -eq 'gemini-3.5-flash-lite' }).Count -eq 0)
+
+  $r = Start-Case @{ 'gemini-3.5-flash-lite' = 'junk' }
+  Test-That 'a story with lost letters is asked of another model' ($r.Count -eq 9 -and @($r | Where-Object { $_.model -eq 'gemini-3.5-flash-lite' }).Count -eq 0)
 
   $all = @{}; foreach ($m in 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash') { $all[$m] = 'spent' }
   $r = Start-Case $all

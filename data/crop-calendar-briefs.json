@@ -1,0 +1,18 @@
+{
+"source": "FAO GIEWS country briefs (www.fao.org/giews/countrybrief), the crop calendar in each, read 27 December 2026",
+"note": "For the countries FAO's Crop Calendar service does not cover. One row per bar of the picture: crop, zone, months sown, months harvested (a month counts from ten days of it). scripts/build-crop-calendar.ps1 joins the zones by the same rule as FAO's own data. Comoros and Seychelles have no brief.",
+"countries": {
+"ao": {"on":"2026-09-03","rows":[["Maize","",[9,10,11],[3,4]],["Millet","",[11,12],[5,6]],["Rice","",[10,11,12],[3,4,5]],["Sorghum","",[1,11,12],[5,6]],["Wheat","",[5],[10]]]},
+"bj": {"on":"2026-06-11","rows":[["Cassava","",[5,6],[1,12]],["Rice","irrigated",[5,6,7],[1,11,12]],["Rice","rainfed",[4,5],[8,9]],["Maize","",[3,4],[8,9]],["Maize","",[8,9],[1,12]],["Millet","",[5,6,7],[10,11]],["Sorghum","",[5,6,7],[10,11]],["Yams","",[2,3],[1,7,8,9,10,11,12]]]},
+"bw": {"on":"2025-04-30","rows":[["Maize","",[1,11,12],[5,6]],["Millet","",[11,12],[5,6]],["Sorghum","",[1,12],[5,6]],["Wheat","",[5],[10]]]},
+"bf": {"on":"2025-06-19","rows":[["Maize","",[5,6],[8,9,10,11]],["Millet","",[5,6,7],[10,11,12]],["Rice","",[5,6],[9,10,11]],["Sorghum","",[5,6,7],[10,11,12]]]},
+"cf": {"on":"2026-07-15","rows":[["Cassava","",[4,5,6,7,8,9],[1,2,3,10,11,12]],["Millet","north",[5,6],[10,11]],["Sorghum","north",[5,6],[10,11]],["Maize","centre",[3,4],[8,9]],["Maize","south",[3,4],[8,9]],["Rice","south",[3,4],[8,9]]]},
+"cg": {"on":"2026-06-23","rows":[["Cassava","north",[4,5,6,7,8],[1,2,3,9,10,11,12]],["Cassava","south",[1,2,10,11,12],[3,4,5,6,7,8,9]],["Maize","",[9,10],[1,12]],["Maize","",[2,3],[6,7]],["Yams","",[2,3],[7,8,9,10,11,12]]]},
+"cd": {"on":"2026-12-23","rows":[["Cassava","north",[4,5,6,7,8],[1,2,3,9,10,11,12]],["Cassava","south",[1,2,10,11,12],[3,4,5,6,7,8,9]],["Maize","centre",[7,8,9],[1,11,12]],["Maize","centre",[1,11,12],[3,4,5]],["Maize","north",[6,7],[10,11]],["Maize","north",[2,3],[6,7]],["Maize","south",[1,11,12],[5,6]],["Millet","",[4,5,6],[9,10,11]],["Sorghum","",[4,5,6],[9,10,11]],["Rice","north",[7,8],[11]],["Rice","south",[1,12],[5]],["Yams","",[2,3],[7,8,9,10,11,12]]]},
+"gm": {"on":"2026-09-23","rows":[["Groundnuts","",[6,7],[1,2,11,12]],["Maize","",[5,6,7],[9,10]],["Millet","",[6,7],[10,11]],["Sorghum","",[6,7],[10,11]],["Rice","",[6,7],[10,11]]]},
+"ls": {"on":"2026-08-24","rows":[["Maize","",[10,11,12],[5,6]],["Sorghum","",[11,12],[5,6]],["Wheat","winter",[5],[11]],["Wheat","summer",[8,9],[4]]]},
+"ly": {"on":"2026-11-26","rows":[["Barley","",[10,11],[4,5]],["Millet","",[3],[7,8]],["Potatoes","",[1,2],[5,6]],["Wheat","",[10,11],[5,6]]]},
+"ng": {"on":"2026-09-16","rows":[["Cassava","south",[5,6],[1,12]],["Rice","irrigated",[5,6,7,8,9],[1,10,11,12]],["Rice","rainfed",[4,5,6,7],[8,9,10]],["Maize","north",[5,6],[8,9]],["Maize","south",[3,4],[6,7,8]],["Maize","south",[8,9],[1,12]],["Millet","",[6],[9,10]],["Sorghum","",[5,6,7],[9,10,11]],["Yams","",[2,3],[1,7,8,9,10,11,12]]]},
+"za": {"on":"2026-04-22","rows":[["Maize","east",[10,11],[4,5]],["Maize","west",[1,12],[6]],["Sorghum","west",[1,12],[6]],["Millet","",[8,9,10,11,12],[4,5,6,7]],["Soya","",[10,11,12],[4,5,6]],["Wheat","",[5,6],[10,11]],["Barley","",[4,5,6],[10,11,12]]]},
+"ss": {"on":"2026-09-18","rows":[["Maize","south",[3,4],[7,8]],["Maize","south",[8,9],[1,12]],["Maize","north",[4,5],[8,9,10]],["Millet","south",[3,4],[7,8]],["Millet","south",[8,9],[1,12]],["Millet","north",[4,5],[11,12]],["Sorghum","south",[3,4],[7,8]],["Sorghum","south",[8,9],[1,12]],["Sorghum","north",[4,5],[11,12]]]}
+}}

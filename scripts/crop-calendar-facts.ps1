@@ -27,8 +27,10 @@ function Get-CropCalendarFacts($CalCountry, [string[]]$ExportLabels) {
     $ha = if ($areaHa) { [double]$areaHa.$label } else { 0 }
     $ranked.Add([pscustomobject]@{ Label = $label; Area = $ha; Zones = [int]$c.zones; Order = $i })
   }
+  # A country brief has food crops only, none of the exports: five of them, not two.
+  $shown = if ($CalCountry._brief) { 5 } else { 2 }
   $staples = @($ranked | Sort-Object -Property @{ Expression = 'Area'; Descending = $true }, @{ Expression = 'Zones'; Descending = $true }, @{ Expression = 'Order'; Descending = $false } |
-    Select-Object -First 2 | ForEach-Object { $_.Label })
+    Select-Object -First $shown | ForEach-Object { $_.Label })
   $months = [ordered]@{}
   foreach ($label in (@($staples) + @($ExportLabels))) {
     if (-not $label -or $months.Contains($label)) { continue }
