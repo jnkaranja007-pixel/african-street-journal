@@ -115,14 +115,13 @@ function asjAnalytics() {
      otherwise the one kept from last time. Decided here, in the head, so its file starts
      downloading alongside app.js instead of after it (it is written in before app.js below). -->
 <script>(function(){var l='',q=/[?&]lang=([a-z]{2})(?:&|$)/.exec(location.search);try{l=localStorage.getItem('asj-lang')||''}catch(e){}if(q){l=q[1]==='en'?'':q[1];try{if(l)localStorage.setItem('asj-lang',l);else localStorage.removeItem('asj-lang')}catch(e){}}if(!/^(fr|pt|sw|ar|am|ha|so|zu)$/.test(l))return;window.ASJ_LANG_CODE=l;document.documentElement.lang=l;var p=document.createElement('link');p.rel='preload';p.as='script';p.href='data/lang-'+l+'.js?v=205';document.head.appendChild(p)}());</script>
+<link rel="preload" href="app.js?v=205" as="script">
+<link rel="preload" href="data/app-core.js?v=205" as="script">
+<link rel="preload" href="data/briefs.js?v=205" as="script">
 <!-- The styles, the menu, the converter and the story extras: asked for once more when they
      do not come (25 Dec 2026; the same line is in story-shape.ps1 for the plain pages). -->
 <script>addEventListener('error',function(e){var t=e.target,u=String(t&&(t.src||t.href)||''),s;if(u.indexOf(location.origin+'/')||t.dataset.again)return;u+=(u.indexOf('?')<0?'?':'&')+'again=1';if(t.tagName==='SCRIPT'&&t.defer){s=document.createElement('script');s.async=false;s.src=u}else if(t.tagName==='LINK'&&t.rel==='stylesheet'){s=t.cloneNode();s.href=u}else return;s.dataset.again=1;document.head.appendChild(s)},true)</script>
 <link rel="stylesheet" href="styles.css?v=205">
-<!-- After the styles: on a slow phone they share the line, and nothing shows until the styles are in (27 Dec 2026). -->
-<link rel="preload" href="app.js?v=205" as="script">
-<link rel="preload" href="data/app-core.js?v=205" as="script">
-<link rel="preload" href="data/briefs.js?v=205" as="script">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="/feed.xml">
 </head>
 <body>
