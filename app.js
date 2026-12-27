@@ -10760,7 +10760,13 @@ function applyRoute() {
   } finally { routeApplying = false; }
 }
 window.addEventListener('hashchange', applyRoute);
-if (location.hash) applyRoute();
+if (location.hash) {
+  applyRoute();
+  // An address that names a country or the wire opens on it at once: the front page was
+  // painted first and the country faded in over it (27 Dec 2026, "asj-direct" in index.html).
+  for (const id of ['country-view', 'wire-view']) document.getElementById(id)?.getAnimations?.().forEach(a => a.finish());
+}
+document.documentElement.classList.remove('asj-direct');
 const directStoryId = new URLSearchParams(location.search).get('story');
 if (directStoryId) {
   const directStory = findPublishedStory(directStoryId);
