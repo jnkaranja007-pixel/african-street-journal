@@ -318,5 +318,38 @@ h1{font-size:clamp(30px,3.1vw,40px);line-height:1.08;margin:20px 0 8px}
 }
 @media (min-width:900px){
 .country-hub{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:start}
-.wrap:has(>main>.country-hub){max-width:960px}
+.wrap:has(>main>.country-hub){max-width:1120px}
+}
+/* laptop-v2 (27 Dec 2026): a computer's window is used to its sides. Country pages keep the
+   news on the left and the country's facts beside it; topics and names run in columns. */
+.hub-names{display:none}
+@media (min-width:1000px){
+.wrap:has(>.cc-main),.wrap:has(.tp-list),.wrap:has(>.tp-index),.wrap:has(#wa-list){max-width:1120px}
+.cc-main{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:0 52px;align-items:start}
+.cc-main:not(:has(>.cc-file)){grid-template-columns:1fr}
+.cc-main>*{grid-column:1;min-width:0}
+.cc-main>.cc-bar{grid-column:1/-1}
+.cc-main>.cc-file{grid-column:2;grid-row:2/span 2;position:sticky;top:64px;margin:18px 0 0}
+.cc-bar{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--c-232323)}
+.cc-bar .cc-tabs{border-bottom:0}
+.cc-bar .cc-when{margin:0;gap:0 18px;flex-wrap:nowrap}
+.cc-file dl>div{grid-template-columns:92px 1fr;padding:9px 0;font-size:15px}
+.cc-file dd a{margin:-9px 0;padding:9px 0}
+.tp-list ul{display:grid;grid-template-columns:1fr 1fr;gap:0 52px}
+.tp-list ul,.tp-index ul,.tp-others ul,.hub-names ul{max-width:none!important}
+.tp-list li,.tp-index li,.tp-others li{max-width:none!important}
+.tp-index ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+.tp-index .cc-photo{width:104px;height:70px;margin:2px 0 2px 14px}
+.tp-index .cc-photo.is-portrait{width:62px;height:78px}
+.tp-others ul{display:flex;flex-wrap:wrap;gap:0 28px}
+.tp-others li a{border-bottom:0!important}
+.wa-day .wa{display:grid;grid-template-columns:1fr 1fr;gap:0 52px}
+.page .wa-day .wa li{max-width:none}
+.wa-days{flex-wrap:wrap}
+.hub-names{display:block;margin:10px 0 26px}
+.hub-names ul{list-style:none;margin:0;padding:0;columns:5;column-gap:28px}
+.hub-names li{break-inside:avoid;max-width:none}
+.hub-names a{display:block;padding:5px 0;font:600 15px/1.35 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-e8e6e3);text-decoration:none}
+.hub-names a:hover,.hub-names a:focus-visible{color:var(--c-66bb6a)}
+.hub-intro{max-width:none!important}
 }
