@@ -23,7 +23,9 @@ foreach ($functionName in @(
   'Get-PageHeadline',
   'Find-ArticleRun',
   'Get-EvidenceFingerprint',
-  'Convert-ArticleHtmlToEvidence'
+  'Convert-ArticleHtmlToEvidence',
+  'Get-ArticleOnce',
+  'Read-NewsBareItems'
 )) {
   $definition = $ast.FindAll({
     param($node)
@@ -133,5 +135,46 @@ foreach ($f in $footers) {
 }
 Write-Host 'PASS feed footers are still removed, and only the footer'
 
-Write-Host '[article-evidence] OK - 12 checks'
+# 27 Dec 2026: papers of record that send a headline and nothing else were judged on it.
+. (Join-Path $PSScriptRoot 'news-ranking.ps1')
+$now = [datetime]::Parse('2026-12-24T01:40:00Z', [Globalization.CultureInfo]::InvariantCulture).ToUniversalTime()
+$MaxAgeHours = 36; $LastResortHours = 72; $MinCandidateScore = 6.0; $FullColumn = 5; $BareArticles = 12
+$MinEvidenceWords = 45; $ArticleHostFailureLimit = 2; $DelayMs = 0
+$ranIds = @{}; $hostPause = @{}; $hostLast = @{}
+$articlePagesAttempted = 0; $articlePagesFailed = 0; $articlePagesSuppressed = 0
+$pad = ' The report sets out how the decision was reached, who took part in the meeting, what it costs and when it takes effect across the islands, and it adds that a further review will follow before the middle of next year.'
+$pages = @{
+  'https://n.example/rate'    = 'The Central Bank of Seychelles has kept its monetary policy rate at 1.75 per cent for the first quarter.' + $pad
+  'https://n.example/abroad'  = 'Kenya will hold a by-election in Mombasa in March, the electoral commission said on Monday.' + $pad
+  'https://n.example/menu1'   = 'Home News Sport Contact us.' + $pad
+  'https://n.example/menu2'   = 'Home News Sport Contact us.' + $pad
+}
+$script:asked = 0
+function Get-ArticleEvidence([string]$Url) { $script:asked++; if ($pages.ContainsKey($Url)) { return $pages[$Url] }; return '' }
+function New-TestItem([string]$Slug, [string]$Title, [string]$Summary = '') {
+  return [pscustomobject]@{ title = $Title; url = "https://n.example/$Slug"; summary = $Summary; published = $now.AddHours(-20); source = 'The Nation'; tier = 1; scope = ''; countryMatch = 'domestic'; countryScore = 0.5 }
+}
+$articleCache = @{}; $articleHostFailures = @{}
+$bare = New-Object System.Collections.Generic.List[object]
+foreach ($i in @((New-TestItem 'rate' 'Monetary policy rate remains unchanged'), (New-TestItem 'abroad' 'By-election date is set'), (New-TestItem 'menu1' 'School holiday dates'), (New-TestItem 'menu2' 'Ferry prices rise'))) { $bare.Add($i) }
+$got = Read-NewsBareItems $bare 'sc' @('Seychelles') @('Kenya') @() @('Victoria')
+$rate = @($got.Items | Where-Object { $_.url -like '*/rate' })[0]
+if ($got.Opened -ne 4 -or $got.Read -ne 1 -or $rate.countryMatch -ne 'lede' -or (Get-EditorialScore $rate 1 $now).Score -lt 9) { throw "a bare headline was not judged on its article: opened $($got.Opened), read $($got.Read), $($rate.countryMatch)" }
+if (@($got.Items | Where-Object { $_.url -like '*/abroad' }).Count) { throw 'an article about another country stayed on the desk' }
+if (@($got.Items | Where-Object { $_.url -like '*/menu*' -and $_.summary }).Count) { throw 'the same opening on two pages was taken for a story' }
+Write-Host 'PASS a short country''s bare headlines are judged on their articles, by the same bar'
+
+$full = @(1..7 | ForEach-Object { New-TestItem "full$_" "Seychelles budget vote $_" ('Parliament in Seychelles approved a budget of 500 million rupees.' + $pad) }) + @((New-TestItem 'rate' 'Monetary policy rate remains unchanged'))
+$script:asked = 0
+if ((Read-NewsBareItems $full 'sc' @('Seychelles') @('Kenya') @() @()).Opened -ne 0 -or $script:asked -ne 0) { throw 'a country with enough news had its pages opened' }
+Write-Host 'PASS a country with enough news is left alone'
+
+$articleCache = @{}; $articleHostFailures = @{}
+$null = Get-ArticleOnce 'https://n.example/rate'; $null = Get-ArticleOnce 'https://n.example/rate'
+if ($script:asked -ne 1) { throw 'an article was opened twice' }
+foreach ($n in 1..4) { $null = Get-ArticleOnce "https://n.example/gone$n" }
+if ($script:asked -ne 3 -or $articlePagesSuppressed -ne 2) { throw "a site that refuses was asked $($script:asked - 1) times" }
+Write-Host 'PASS an article is opened once, and a site that refuses twice is left alone'
+
+Write-Host '[article-evidence] OK - 15 checks'
 exit 0
