@@ -235,6 +235,34 @@ for (const [name, tail, gap] of [['Safari', 'Version/26.1 Mobile/15E148 Safari/6
   }
   await ctx.close();
 }
+// An address that names a country opens on that country. Until 27 Dec 2026 the front page was
+// painted first and the country faded in over it, both on the screen at once.
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  const pg = await ctx.newPage();
+  await pg.addInitScript(() => {
+    window.__front = 0;
+    const look = () => {
+      const view = document.getElementById('country-view'), main = document.querySelector('main');
+      if (view && main && getComputedStyle(view).position === 'fixed') {
+        const open = view.classList.contains('open');
+        if (!open && getComputedStyle(main).visibility === 'visible') window.__front++;
+        if (open) { window.__faded = getComputedStyle(view).opacity; return; }
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await pg.goto(BASE + '#/ke/news', { waitUntil: 'load' }); await pg.waitForTimeout(3500);
+  const got = await pg.evaluate(() => ({ front: window.__front, faded: window.__faded, held: document.documentElement.classList.contains('asj-direct') }));
+  if (got.front) fail('a link to a country shows the front page first (' + got.front + ' frames)');
+  if (got.faded !== '1') fail('a link to a country fades it in over the front page (opacity ' + got.faded + ')');
+  if (got.held) fail('a link to a country leaves the front page hidden');
+  await pg.goto('about:blank'); await pg.goto(BASE + '#/zz', { waitUntil: 'load' }); await pg.waitForTimeout(2500);
+  if (await pg.evaluate(() => getComputedStyle(document.querySelector('main')).visibility) !== 'visible') fail('an address with no such country leaves a blank page');
+  await ctx.close();
+}
 // The Follow button says a country's stories will lead the reader's front page. Until
 // 24 Dec 2026 nothing made that true, so follow one that is not there and look.
 const FRONT_CODES = () => [...document.querySelectorAll('#home-front-side .hf-track > .home-story')].map(a => a.getAttribute('href').split('/')[1]);

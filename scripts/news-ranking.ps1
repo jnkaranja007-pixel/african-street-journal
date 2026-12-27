@@ -1099,7 +1099,7 @@ function Get-RecentLeadIds([string]$Root, [int]$Editions = 4) {
       $byCountry = $m.Groups[1].Value | ConvertFrom-Json
       foreach ($p in $byCountry.PSObject.Properties) {
         foreach ($story in @($p.Value)) {
-          $lead = [string](@($story.sources)[0].url)
+          $lead = Get-PlainLink ([string](@($story.sources)[0].url))
           if ($lead -and $story.articleId) { $ids["$($p.Name) $lead"] = [string]$story.articleId }
         }
       }
@@ -1123,7 +1123,7 @@ function Select-NewsForThinDay($Items, [double]$MaxAgeHours, [double]$ThinAgeHou
   $all = @($Items | ForEach-Object { $_ })
   $recent = @($all | Where-Object { $null -eq $_.ageHours -or [double]$_.ageHours -le $MaxAgeHours })
   if ($recent.Count -ge $ThinCount) { return [pscustomobject]@{ Items = $recent; Limit = 0; Older = 0; Spare = @() } }
-  $newToUs = @($all | Where-Object { $null -ne $_.ageHours -and [double]$_.ageHours -gt $MaxAgeHours -and -not $RanIds["$Code $($_.url)"] } | Sort-Object -Property @{ Expression = { [double]$_.score }; Descending = $true })
+  $newToUs = @($all | Where-Object { $null -ne $_.ageHours -and [double]$_.ageHours -gt $MaxAgeHours -and -not $RanIds["$Code $(Get-PlainLink ([string]$_.url))"] } | Sort-Object -Property @{ Expression = { [double]$_.score }; Descending = $true })
   # Two more than are wanted, for a finalist that is turned away or has too little to write from.
   $older = @($newToUs | Where-Object { [double]$_.ageHours -le $ThinAgeHours } | Select-Object -First ($ThinCount - $recent.Count + 2))
   if ($older.Count)       { $use = @($recent) + @($older); $limit = $ThinCount; $count = $older.Count }
@@ -1132,7 +1132,7 @@ function Select-NewsForThinDay($Items, [double]$MaxAgeHours, [double]$ThinAgeHou
   else                    { $use = $all; $limit = 1; $count = [Math]::Min(1, $all.Count) }
   $used = @{}
   foreach ($x in $use) { $used[[string]$x.url] = $true }
-  $spare = @($all | Where-Object { -not $used[[string]$_.url] } | Sort-Object -Property @{ Expression = { if ($RanIds["$Code $($_.url)"]) { 1 } else { 0 } } }, @{ Expression = { [double]$_.score }; Descending = $true })
+  $spare = @($all | Where-Object { -not $used[[string]$_.url] } | Sort-Object -Property @{ Expression = { if ($RanIds["$Code $(Get-PlainLink ([string]$_.url))"]) { 1 } else { 0 } } }, @{ Expression = { [double]$_.score }; Descending = $true })
   return [pscustomobject]@{ Items = @($use); Limit = $limit; Older = $count; Spare = $spare }
 }
 
@@ -1142,6 +1142,19 @@ function Select-NewsWriteableCandidates([object[]]$Items, [int]$Limit, [int]$Min
     @{ Expression = { [double]$_.selectionScore }; Descending = $true },
     @{ Expression = { [double]$_.score }; Descending = $true },
     @{ Expression = { [string]$_.title }; Descending = $false } | Select-Object -First $Limit)
+}
+
+# The outlet's own address without the feed's tracking tags ("?utm_source=rss"). With them,
+# an outlet counts a reader we send as one from its own feed and never sees this paper
+# (27 Dec 2026: 19 of 197 lead links). Nothing else in the address changes.
+function Get-PlainLink([string]$Url) {
+  $q = $Url.IndexOf('?')
+  if ($q -lt 0) { return $Url }
+  $hash = $Url.IndexOf('#', $q)
+  $tail = ''
+  if ($hash -ge 0) { $tail = $Url.Substring($hash); $Url = $Url.Substring(0, $hash) }
+  $kept = @($Url.Substring($q + 1) -split '&' | Where-Object { $_ -and $_ -notmatch '^(utm_[a-z_]+|at_(medium|campaign|custom\d?|link\w*)|fbclid|gclid|mc_cid|mc_eid|maca)(=|$)' })
+  return $Url.Substring(0, $q) + $(if ($kept.Count) { '?' + ($kept -join '&') } else { '' }) + $tail
 }
 
 function Get-NewsItemId([string]$Url, [string]$Title, [string]$Summary) {
