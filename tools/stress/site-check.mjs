@@ -11,13 +11,17 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = await im
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..');
 const types = { '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.xml':'application/xml' };
+// How long the list of story photos is held back, in ms. Held here and not with page.route:
+// once the service worker is in charge, a page's requests no longer pass through a route.
+let holdPhotos = 0;
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
   const f = path.join(root, p);
   if (!f.startsWith(root) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
-  fs.createReadStream(f).pipe(res);
+  const send = () => fs.createReadStream(f).pipe(res);
+  if (holdPhotos && p.endsWith('/story-photos.json')) setTimeout(send, holdPhotos); else send();
 }).listen(0);
 const BASE = 'http://127.0.0.1:' + server.address().port + '/';
 const fails = [];
@@ -121,7 +125,7 @@ const MAP_VIEWS = async () => {
 const browser = await chromium.launch();
 for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 900, 1], [2560, 1440, 1], [844, 390, 2]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: w < 700, hasTouch: w < 900 });
-  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api/, r => r.abort());
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
@@ -175,7 +179,7 @@ for (const [w, h, dpr] of [[320, 568, 2], [390, 844, 3], [768, 1024, 2], [1440, 
 // South Africa.
 for (const [w, h, least] of [[1200, 500, 328], [1090, 620, 447], [1273, 551, 379], [1366, 650, 477], [1440, 900, 611], [1920, 1000, 643]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
-  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api/, r => r.abort());
   const pg = await ctx.newPage();
   await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
   const bad = await pg.evaluate(FRONT_FITS);
@@ -191,7 +195,7 @@ for (const [w, h, least] of [[1200, 500, 328], [1090, 620, 447], [1273, 551, 379
 // sliding stories right under it, and the page still one screen.
 for (const [w, h, least] of [[390, 844, 420], [768, 1024, 600]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: w < 700, hasTouch: true });
-  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api/, r => r.abort());
   const pg = await ctx.newPage();
   await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
   const got = await pg.evaluate(() => {
@@ -208,7 +212,7 @@ for (const [w, h, least] of [[390, 844, 420], [768, 1024, 600]]) {
 for (const [name, tail, gap] of [['Safari', 'Version/26.1 Mobile/15E148 Safari/604.1', 16], ['Chrome', 'CriOS/143.0.0.0 Mobile/15E148 Safari/604.1', 0]]) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 699 }, screen: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ' + tail });
-  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api/, r => r.abort());
   const pg = await ctx.newPage();
   await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(3800);
   const got = await pg.evaluate(() => {
@@ -225,7 +229,7 @@ for (const [name, tail, gap] of [['Safari', 'Version/26.1 Mobile/15E148 Safari/6
 // headline there stood in a column 34px wide.
 {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 900 } });
-  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api/, r => r.abort());
   const pg = await ctx.newPage();
   await pg.goto(BASE + '#/ke/news', { waitUntil: 'load' }); await pg.waitForTimeout(3800);
   for (const w of [360, 600, 641, 690, 720, 721, 900, 1280]) {
@@ -239,7 +243,7 @@ for (const [name, tail, gap] of [['Safari', 'Version/26.1 Mobile/15E148 Safari/6
 // painted first and the country faded in over it, both on the screen at once.
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api/, r => r.abort());
   const pg = await ctx.newPage();
   await pg.addInitScript(() => {
     window.__front = 0;
@@ -272,7 +276,7 @@ const FOLLOWABLE = on => {
 };
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api/, r => r.abort());
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api/, r => r.abort());
   const pg = await ctx.newPage();
   await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(2500);
   const cc = await pg.evaluate(FOLLOWABLE, await pg.evaluate(FRONT_CODES));
@@ -304,7 +308,7 @@ const readerState = pg => pg.evaluate(() => {
 const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r('timeout'), ms))]);
 for (const mode of ['save-data', 'prose-fails']) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api|open-meteo|flagcdn/, r => r.abort());
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api|open-meteo|flagcdn/, r => r.abort());
   if (mode === 'prose-fails') await ctx.route(/briefs-full\.js/, r => r.abort());
   if (mode === 'save-data') await ctx.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '3g', addEventListener() {} }, configurable: true }));
   const pg = await ctx.newPage(); const errs = []; const paths = [];
@@ -329,7 +333,7 @@ for (const mode of ['save-data', 'prose-fails']) {
 // Front-door tools, the why filter, a shared Compare link and the markets page.
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await ctx.route(/cloudflareinsights|googleapis|gstatic|supabase|open\.er-api|open-meteo|flagcdn/, r => r.abort());
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api|open-meteo|flagcdn/, r => r.abort());
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
   await pg.goto(BASE, { waitUntil: 'load' }); await pg.waitForTimeout(2500);
@@ -531,10 +535,10 @@ for (const mode of ['save-data', 'prose-fails']) {
   });
   if (days) fail('the seven days of weather are not right: ' + days);
   await ctx.unroute('https://api.open-meteo.com/**');
-  await late.route(/story-photos\.json/, async r => { await new Promise(done => setTimeout(done, 3000)); await r.continue(); });
+  holdPhotos = 3000;
   await late.goto(BASE + '#/ke/news', { waitUntil: 'load' }); await late.waitForTimeout(1800);
   const rowsAt = () => late.evaluate(() => { const top = document.querySelector('.cv-dots').getBoundingClientRect().top; return { photos: document.querySelectorAll('.cv-row-photo img').length, at: [...document.querySelectorAll('#cv-cards .cv-brief-title')].slice(0, 3).map(t => Math.round(t.getBoundingClientRect().top - top)).join() }; });
-  const before = await rowsAt(); await late.waitForTimeout(4000); const after = await rowsAt();
+  const before = await rowsAt(); await late.waitForTimeout(4000); const after = await rowsAt(); holdPhotos = 0;
   if (before.photos || !after.photos) fail('the late-photo check did not see photos come late (' + before.photos + ', then ' + after.photos + ')');
   if (before.at !== after.at) fail('headlines jump when the photos come: ' + before.at + ' then ' + after.at);
   // One sound at a time: a reading that starts stops the anthem, and the anthem stops a reading.
