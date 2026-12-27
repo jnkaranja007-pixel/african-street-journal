@@ -1,0 +1,61 @@
+name: Update Public Holidays
+
+# The days off in all 55 countries, this year and next, for /holidays/ and the "Next
+# holiday" line on each country's page. Monthly: governments add days, and Islamic days
+# are settled as the moon comes near. The dates come from the open "holidays" project
+# (MIT licence), pinned here; raise the version by hand now and then.
+
+on:
+  schedule:
+    - cron: '0 5 1 * *'   # 05:00 UTC on the 1st of each month
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: holidays
+  cancel-in-progress: false
+
+jobs:
+  dates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            data
+            scripts
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Work out the days
+        run: |
+          pip install --quiet holidays==0.111
+          python scripts/build-holidays.py --root .
+
+      - name: Commit the new days
+        shell: pwsh
+        run: |
+          git config user.name  "asj-economy-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/holidays.json
+          # See update-news.yml: `(cmd; $LASTEXITCODE -eq 0)` is a ParserError.
+          git diff --staged --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host 'No holiday changes this month.'; exit 0 }
+          $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM')
+          git commit -m "chore(holidays): refresh public holidays ($stamp)"
+          if ($LASTEXITCODE -ne 0) { Write-Host 'Commit failed.'; exit 1 }
+          $pushed = $false
+          for ($attempt = 1; $attempt -le 3; $attempt++) {
+            git push
+            if ($LASTEXITCODE -eq 0) { $pushed = $true; break }
+            Write-Host "Push rejected (attempt $attempt) - rebasing onto the branch and retrying."
+            git pull --rebase
+            if ($LASTEXITCODE -ne 0) { Write-Host 'Rebase failed - resolve by hand.'; exit 1 }
+          }
+          if (-not $pushed) { Write-Host 'Push failed after 3 attempts.'; exit 1 }
