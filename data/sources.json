@@ -434,6 +434,13 @@
         "state": "ok"
       },
       {
+        "name": "The Business Weekly & Review",
+        "home": "https://www.businessweekly.co.bw/",
+        "feed": "https://www.businessweekly.co.bw/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
         "name": "Weekend Post",
         "home": "https://www.weekendpost.co.bw/",
         "feed": "https://www.weekendpost.co.bw/feed/",

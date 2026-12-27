@@ -8,7 +8,7 @@ name: Data health
 
 on:
   schedule:
-    - cron: '30 9 * * *'    # 09:30 UTC daily, after the desk's 01:40 and 03:40 slots
+    - cron: '30 9 * * *'    # 09:30 UTC daily, after the desk's 01:40 slot
     - cron: '0 6 2 * *'     # 06:00 UTC on the 2nd, the monthly cross-check
   workflow_dispatch:
     inputs:

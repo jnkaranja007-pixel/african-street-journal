@@ -1110,30 +1110,141 @@ function Get-RecentLeadIds([string]$Root, [int]$Editions = 4) {
   return $ids
 }
 
-# Which of a country's scored items the desk chooses from, and how many it may keep.
-# A daily paper prints the last day and a half ($MaxAgeHours). Where that leaves fewer than
-# $ThinCount, stories up to $ThinAgeHours old that this paper has not run yet fill the
-# column up to $ThinCount. On 26 Dec 2026 Madagascar's four papers had skipped Christmas
-# Day: it kept one story, its third day running, while 15 it had never printed were dropped
-# for being a few hours too old. With none of those either, the best older story stands
-# alone, one the paper has not run if there is one. Limit 0 means the usual number. Spare
-# is what is left, for the caller to try when every item above is turned away later.
+# Which of a country's scored items the desk chooses from.
+# The page is today's news: stories up to $MaxAgeHours old that this paper has not printed.
+# Owner, 27 Dec 2026: "it needs to be from that day not from prior days". Until then a short
+# column was filled with stories up to three days old, or printed the day before (28 of the
+# 197 on 27 Dec), which hid how little was new: nine countries had one new story or none.
+# A short column is now filled the same day, by the second look (update-news.yml).
+# With nothing new at all, the best story left stands alone, so no page is empty: one this
+# paper has not printed and under $LastResortHours old, then any it has not printed, then
+# whatever there is. Limit 0 means the usual number. Spare is what is left, for the caller
+# to try when every item above is turned away later.
 # $Items is untyped on purpose (see Test-NewsClusterNamesCountry).
-function Select-NewsForThinDay($Items, [double]$MaxAgeHours, [double]$ThinAgeHours, [int]$ThinCount, $RanIds, [string]$Code) {
+function Select-NewsForToday($Items, [double]$MaxAgeHours, [double]$LastResortHours, $RanIds, [string]$Code) {
   $all = @($Items | ForEach-Object { $_ })
-  $recent = @($all | Where-Object { $null -eq $_.ageHours -or [double]$_.ageHours -le $MaxAgeHours })
-  if ($recent.Count -ge $ThinCount) { return [pscustomobject]@{ Items = $recent; Limit = 0; Older = 0; Spare = @() } }
-  $newToUs = @($all | Where-Object { $null -ne $_.ageHours -and [double]$_.ageHours -gt $MaxAgeHours -and -not $RanIds["$Code $(Get-PlainLink ([string]$_.url))"] } | Sort-Object -Property @{ Expression = { [double]$_.score }; Descending = $true })
-  # Two more than are wanted, for a finalist that is turned away or has too little to write from.
-  $older = @($newToUs | Where-Object { [double]$_.ageHours -le $ThinAgeHours } | Select-Object -First ($ThinCount - $recent.Count + 2))
-  if ($older.Count)       { $use = @($recent) + @($older); $limit = $ThinCount; $count = $older.Count }
-  elseif ($recent.Count)  { $use = $recent; $limit = 0; $count = 0 }
-  elseif ($newToUs.Count) { $use = $newToUs; $limit = 1; $count = 1 }
-  else                    { $use = $all; $limit = 1; $count = [Math]::Min(1, $all.Count) }
+  $unprinted = @($all | Where-Object { -not $RanIds["$Code $(Get-PlainLink ([string]$_.url))"] })
+  $today = @($unprinted | Where-Object { $null -eq $_.ageHours -or [double]$_.ageHours -le $MaxAgeHours })
+  if ($today.Count) { $use = $today; $limit = 0; $why = '' }
+  else {
+    $limit = 1
+    $use = @($unprinted | Where-Object { [double]$_.ageHours -le $LastResortHours })
+    $why = 'nothing from today; the best unprinted story of the last days'
+    if (-not $use.Count) { $use = $unprinted; $why = 'nothing from today; the best older story not printed before' }
+    if (-not $use.Count) { $use = $all; $why = 'nothing unprinted; the best story stays' }
+  }
   $used = @{}
   foreach ($x in $use) { $used[[string]$x.url] = $true }
   $spare = @($all | Where-Object { -not $used[[string]$_.url] } | Sort-Object -Property @{ Expression = { if ($RanIds["$Code $(Get-PlainLink ([string]$_.url))"]) { 1 } else { 0 } } }, @{ Expression = { [double]$_.score }; Descending = $true })
-  return [pscustomobject]@{ Items = @($use); Limit = $limit; Older = $count; Spare = $spare }
+  return [pscustomobject]@{ Items = @($use); Limit = $limit; Why = $why; Spare = $spare }
+}
+
+# The continent-wide newsrooms (data/wires.json), read for every country on top of its own
+# outlets. Shaped like a registry entry with scope 'regional': the relevance check then
+# takes only what names the country in its headline or opening.
+function Get-NewsWires([string]$Root) {
+  $path = Join-Path $Root 'data\wires.json'
+  if (-not (Test-Path $path)) { return @() }
+  $list = ([IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json).wires
+  return @($list | Where-Object { $_.feed } | ForEach-Object {
+    [pscustomobject]@{ name = [string]$_.name; feed = [string]$_.feed; tier = [int]$_.tier; scope = 'regional'; state = 'ok'; requireMatch = $true; wire = $true }
+  })
+}
+
+# A wire's items once for the whole run: those the editorial gate lets through, each with
+# the text a country's name is looked for in (the headline and the first 140 characters,
+# what Get-CountryRelevance reads). $Items is untyped: the feed reader returns a List.
+function Select-NewsWireItems($Items) {
+  $out = New-Object System.Collections.Generic.List[object]
+  foreach ($it in $Items) {
+    if (Get-NewsEditorialRejectReason $it.title $it.summary $it.url) { continue }
+    $sum = [string]$it.summary
+    $out.Add([pscustomobject]@{ item = $it; names = (ConvertTo-NewsText (([string]$it.title) + ' . ' + $sum.Substring(0, [Math]::Min(140, $sum.Length)))) })
+  }
+  return $out.ToArray()
+}
+
+# One pattern for all of a country's names in normalised text: a quick no for the 95 in 100
+# wire stories that are about somewhere else.
+function Get-NewsNamePattern([string[]]$Terms) {
+  $parts = @($Terms | ForEach-Object { ConvertTo-NewsText $_ } | Where-Object { $_ } | Select-Object -Unique | ForEach-Object { [regex]::Escape($_) -replace '\\ ', '\s+' })
+  if (-not $parts.Count) { return '(?!)' }
+  return '(?<![\p{L}\p{N}])(?:' + ($parts -join '|') + ')(?![\p{L}\p{N}])'
+}
+
+# What each country has printed in the last editions: every source address and the English
+# headline and opening, for the second look of the day.
+function Get-PrintedStories([string]$Root, [int]$Editions = 3) {
+  $out = @{}
+  $files = @(Get-ChildItem (Join-Path $Root 'data\archive') -Filter '20*.js' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -Last $Editions)
+  foreach ($file in $files) {
+    try {
+      $m = [regex]::Match([IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8), 'byCountry:\s*(\{[\s\S]*\}),\s*markets:')
+      if (-not $m.Success) { continue }
+      foreach ($p in ($m.Groups[1].Value | ConvertFrom-Json).PSObject.Properties) {
+        if (-not $out.ContainsKey($p.Name)) { $out[$p.Name] = New-Object System.Collections.Generic.List[object] }
+        foreach ($story in @($p.Value)) {
+          $links = @{}
+          foreach ($s in @($story.sources)) { if ($s.url) { $links[(Get-PlainLink ([string]$s.url))] = $true } }
+          $out[$p.Name].Add([pscustomobject]@{ links = $links; title = [string]$story.headline; text = (([string]$story.headline) + ' ' + ([string]$story.dek)); _titleSig = $null; _eventSig = $null })
+        }
+      }
+    } catch {
+      Write-Host "[ranking] printed stories: could not read $($file.Name): $($_.Exception.Message)" -ForegroundColor DarkYellow
+    }
+  }
+  return $out
+}
+
+# Has this paper run the story already, from this outlet or another? $Printed is one
+# country's list from Get-PrintedStories, untyped on purpose.
+function Test-NewsPrinted($Item, $Printed, [string[]]$Terms) {
+  if ($null -eq $Printed) { return $false }
+  $link = Get-PlainLink ([string]$Item.url)
+  foreach ($p in $Printed) {
+    if ($p.links[$link]) { return $true }
+    if ($null -eq $p._titleSig) { $p._titleSig = Get-NewsSignature $p.title $Terms; $p._eventSig = Get-NewsSignature $p.text $Terms }
+    if (Test-SameNewsEvent $Item._titleSig $Item._eventSig $p._titleSig $p._eventSig) { return $true }
+  }
+  return $false
+}
+
+function ConvertTo-UtcMoment($Value) {
+  # JSON dates are strings under 5.1 and [datetime] under pwsh 7.
+  if ($null -eq $Value -or '' -eq [string]$Value) { return $null }
+  if ($Value -is [datetime]) { return $Value.ToUniversalTime() }
+  if ($Value -is [DateTimeOffset]) { return $Value.UtcDateTime }
+  $when = [DateTimeOffset]::MinValue
+  if ([DateTimeOffset]::TryParse([string]$Value, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AssumeUniversal, [ref]$when)) { return $when.UtcDateTime }
+  return $null
+}
+
+# How many of today's stories each country has: written today, not printed in an earlier
+# edition, and no more than $MaxAgeHours old when the page was made. This is what a reader
+# means by "Libya, 1 story", and what the second look and the coverage report count.
+function Get-StoriesToday([string]$Root, $State = $null, $Now = $null, [double]$MaxAgeHours = 40, [int]$Editions = 4) {
+  $out = @{}
+  if (-not $State) { $State = [IO.File]::ReadAllText((Join-Path $Root 'data\briefs-state.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json }
+  $nowUtc = if ($Now) { ([datetime]$Now).ToUniversalTime() } else { (Get-Date).ToUniversalTime() }
+  $today = $nowUtc.ToString('yyyy-MM-dd')
+  $earlier = @{}
+  $files = @(Get-ChildItem (Join-Path $Root 'data\archive') -Filter '20*.js' -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -lt $today } | Sort-Object Name | Select-Object -Last $Editions)
+  foreach ($file in $files) {
+    foreach ($m in [regex]::Matches([IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8), '"articleId":\s*"([^"]+)"')) { $earlier[$m.Groups[1].Value] = $true }
+  }
+  foreach ($p in $State.byCountry.PSObject.Properties) {
+    $code = [string]$p.Name
+    $out[$code] = 0
+    $written = ConvertTo-UtcMoment $State.dates.$code
+    if (-not $written -or $written.ToString('yyyy-MM-dd') -ne $today) { continue }
+    foreach ($story in @($p.Value)) {
+      if (-not $story -or $earlier[[string]$story.articleId]) { continue }
+      $when = ConvertTo-UtcMoment $story.published
+      if ($when -and ($written - $when).TotalHours -gt $MaxAgeHours) { continue }
+      $out[$code]++
+    }
+  }
+  return $out
 }
 
 function Select-NewsWriteableCandidates([object[]]$Items, [int]$Limit, [int]$MinEvidenceWords = 45) {

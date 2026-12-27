@@ -203,6 +203,14 @@ if (-not (Test-Path $inPath)) {
 }
 
 $feed = [IO.File]::ReadAllText($inPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+# The second look of the day (update-news.yml): a few countries, and "nothing new" is an answer.
+$topUp = [bool]$feed.topUp
+if ($topUp) { $NoFrontRanking = $true }
+if ($topUp -and -not @($feed.byCountry.PSObject.Properties).Count) {
+  [IO.File]::WriteAllText($outPath, '{}', (New-Object Text.UTF8Encoding($false)))
+  Write-Host '[write] second look: nothing new to write' -ForegroundColor DarkYellow
+  exit 0
+}
 if (-not $feed.byCountry) { Write-Host '[write] feed has no byCountry block' -ForegroundColor Red; exit 1 }
 
 $VALID_TOPICS = @('Politics','Security','Business','Sport','Tech','Climate','Agriculture','Culture','Health','Education','News')
@@ -1077,6 +1085,17 @@ function Convert-NumberScanText([string]$Text) {
   # de kwanza" in English. "Milhas" (miles) and "milho" (maize) are not matched. A
   # Portuguese biliao and a Spanish billon are a million millions; a Brazilian bilhao is a
   # thousand millions, like the French milliard. MMDH is a billion dirhams, MDH a million.
+  # A thousands gap is not two figures: "250 000 festivaliers" is 250,000 and "1 167 morts"
+  # 1,167. Read apart, a draft that wrote them the English way was refused three times and
+  # the story lost (Mali and Cote d'Ivoire, 27 Dec 2026). A year before a figure ("in 2026
+  # 300 people") is not joined: the first group is one to three digits.
+  $scan = [regex]::Replace($scan, '(?<![\d.,])(\d{1,3})((?:[ \u00A0\u2009\u202F]\d{3})+)(?!\d)', { param($g) $g.Value -replace '[^\d]', '' })
+  # Arabic magnitudes and percent, read as the English words, for the scan only: "240 alf"
+  # is 240,000 and a draft saying so was refused (Sudan, 27 Dec 2026).
+  $scan = [regex]::Replace($scan, "(?<=\d\s*)(?:\u0645\u0644\u064A\u0648\u0646|\u0645\u0644\u0627\u064A\u064A\u0646)(?!\p{L})", ' million')
+  $scan = [regex]::Replace($scan, "(?<=\d\s*)(?:\u0645\u0644\u064A\u0627\u0631|\u0645\u0644\u064A\u0627\u0631\u0627\u062A)(?!\p{L})", ' billion')
+  $scan = [regex]::Replace($scan, "(?<=\d\s*)(?:\u0641\u064A \u0627\u0644\u0645\u0626\u0629|\u0641\u064A \u0627\u0644\u0645\u0627\u0626\u0629|\u0628\u0627\u0644\u0645\u0626\u0629|\u0628\u0627\u0644\u0645\u0627\u0626\u0629|\u066A)", ' percent')
+  $scan = [regex]::Replace($scan, '(?<=\d\s*)(?:per cent|por cento|por ciento|pct)\b', ' percent', 'IgnoreCase')
   $es = '(?:[o\xF5]\p{M}?es|[a\xE3]\p{M}?o)\b'
   $scan = [regex]::Replace($scan, "(?<=\d\s*)mil\s+(?:milh$es|millones\b)", ' billion', 'IgnoreCase')
   $scan = [regex]::Replace($scan, "(?<=\d\s*)(?:milh$es|mill(?:ones|[o\xF3]n)\b)", ' million', 'IgnoreCase')
@@ -1088,10 +1107,12 @@ function Convert-NumberScanText([string]$Text) {
 
 # One figure as the check compares it: digits with the magnitude word after them, which
 # is spelled one way whatever the source wrote ("4,5 milliards" and "4.5bn" are both
-# 45billion; "12 %" and "12 percent" are both 12percent).
+# 45billion; "12 %" and "12 percent" are both 12percent). A length or a weight is the bare
+# figure: "100 000 tonnes" is "100,000 metric tons" and "35 km" is "35 kilometres", which
+# were refused until 27 Dec 2026.
 function ConvertTo-NumberKey([string]$Figure) {
   $key = ($Figure.ToLowerInvariant() -replace '[^a-z0-9%]', '')
-  return ($key -replace 'milliards?$', 'billion' -replace 'millions$', 'million' -replace 'billions$', 'billion' -replace 'trillions$', 'trillion' -replace 'pourcent$', 'percent' -replace '%$', 'percent' -replace 'bn$', 'billion' -replace 'mn$', 'million')
+  return ($key -replace 'milliards?$', 'billion' -replace 'millions$', 'million' -replace 'billions$', 'billion' -replace 'trillions$', 'trillion' -replace 'pourcent$', 'percent' -replace '%$', 'percent' -replace 'bn$', 'billion' -replace 'mn$', 'million' -replace '(?<=\d)(?:km|kg|tonnes?)$', '')
 }
 
 # What a numeral can mean. English groups thousands with commas and marks decimals with a
@@ -1115,10 +1136,15 @@ function Get-NumberKeys([string]$Text) {
   $keys = @{}
   if (-not $Text) { return $keys }
   $scanText = Convert-NumberScanText $Text
-  foreach ($time in [regex]::Matches($scanText, '(?<!\d)(\d{1,2})\s*(?::|h)\s*(\d{2})(?!\d)', 'IgnoreCase')) {
+  foreach ($time in [regex]::Matches($scanText, '(?<!\d)(\d{1,2})\s*(?::|h)\s*(\d{2})(?:[:.](\d{2}))?(?!\d)', 'IgnoreCase')) {
     $hour = [int]$time.Groups[1].Value
     $minute = [int]$time.Groups[2].Value
-    if ($hour -le 23 -and $minute -le 59) { $keys[("time{0:D2}{1:D2}" -f $hour, $minute)] = $true }
+    # Not only clock times: a race is run in 59:39 or 10:58.39, and a draft that gave the
+    # record exactly was refused (Nigeria, 27 Dec 2026).
+    if ($minute -le 59) {
+      $keys[("time{0:D2}{1:D2}" -f $hour, $minute)] = $true
+      if ($time.Groups[3].Success) { $keys[("time{0:D2}{1:D2}.{2}" -f $hour, $minute, $time.Groups[3].Value)] = $true }
+    }
   }
   # Each figure's key holds every value its numerals can have, for the decimal check in
   # Get-UngroundedNumbers.
@@ -1126,14 +1152,23 @@ function Get-NumberKeys([string]$Text) {
     $key = ConvertTo-NumberKey $match.Value
     if (-not $key) { continue }
     if (-not ($keys[$key] -is [System.Collections.Generic.List[double]])) { $keys[$key] = New-Object System.Collections.Generic.List[double] }
-    $keys[$key].AddRange((Get-NumberReadings ([regex]::Match($match.Value, '\d[\d.,]*').Value)))
+    $figure = [regex]::Match($match.Value, '\d[\d.,]*').Value
+    $keys[$key].AddRange((Get-NumberReadings $figure))
+    # "300 MW" also grounds "300 megawatts", which the draft side reads as a bare 300.
+    if ($key -match '^(\d+)(?:mwc?|gw)$') {
+      $bare = $Matches[1]
+      if (-not ($keys[$bare] -is [System.Collections.Generic.List[double]])) { $keys[$bare] = New-Object System.Collections.Generic.List[double] }
+      $keys[$bare].AddRange((Get-NumberReadings $figure))
+    }
   }
   # Portuguese and Spanish "mil" is a thousand (18 Nov 2026: "370 mil" ran as written):
   # "370 mil" in a source also grounds 370,000 in the draft, "1.200 mil" 1.2 million and
   # "1,5 mil milhoes" 1.5 billion, so a draft that translates the figure is not refused.
   $inv = [Globalization.CultureInfo]::InvariantCulture
   # ("mil milhoes" reaches here already read as "billion".)
-  foreach ($match in [regex]::Matches($scanText, '(?<![\p{L}\p{N}])(\d{1,3}(?:[.,]\d{1,3})?)\s+mil\b(\s+milh\p{L}{1,3}\b)?', 'IgnoreCase')) {
+  # The same for the French "mille", the Swahili "elfu" and the Arabic word, and for a source
+  # that writes "240 thousand".
+  foreach ($match in [regex]::Matches($scanText, '(?<![\p{L}\p{N}])(\d{1,3}(?:[.,]\d{1,3})?)\s+(?:mil|mille|thousand|elfu|\u0623\u0644\u0641|\u0627\u0644\u0641|\u0622\u0644\u0627\u0641|\u0627\u0644\u0627\u0641)(?!\p{L})(\s+milh\p{L}{1,3}\b)?', 'IgnoreCase')) {
     foreach ($reading in (Get-NumberReadings $match.Groups[1].Value)) {
       $forms = if ($match.Groups[2].Success) { @(@{ text = $reading.ToString($inv) + ' billion'; value = $reading }) }
                else {
@@ -1147,6 +1182,31 @@ function Get-NumberKeys([string]$Text) {
       }
     }
   }
+  # A range names its magnitude once: "de 70 a 140 milliards" is 70 billion to 140 billion.
+  # "And" joins a range only after "between": "5 and 3 million" is not two millions.
+  $magnitude = '(million|millions|billion|billions|milliard|milliards|trillion|trillions|thousand|%|percent|pour cent)'
+  $rangeWords = '(?:to|\u00E0|a|al|hadi|-|\u2013|\u2014|\u0625\u0644\u0649|\u0627\u0644\u0649)'
+  foreach ($range in @("(?<![\p{L}\p{N}.,])(\d[\d.,]*)\s*$rangeWords\s*\`$?\d[\d.,]*\s*$magnitude", "(?:between|entre|baina)\s+\`$?(\d[\d.,]*)\s*(?:and|et|e|y)\s*\`$?\d[\d.,]*\s*$magnitude")) {
+    foreach ($match in [regex]::Matches($scanText, $range, 'IgnoreCase')) {
+      $key = ConvertTo-NumberKey ($match.Groups[1].Value + ' ' + $match.Groups[2].Value)
+      if (-not ($keys[$key] -is [System.Collections.Generic.List[double]])) { $keys[$key] = New-Object System.Collections.Generic.List[double] }
+      $keys[$key].AddRange((Get-NumberReadings $match.Groups[1].Value))
+    }
+  }
+  # A number the source spells out grounds the same number in digits: "treize jours" is 13
+  # days. Exact words only, and none that means something else in another of the languages
+  # the outlets write: not "neuf" (new), "once" (English), "dos" (of the) or "dez" (December).
+  $words = @{ 2 = 'two|deux|duas|dois'; 3 = 'three|trois|tres|tr\u00EAs'; 4 = 'four|quatre|quatro|cuatro'; 5 = 'five|cinq|cinco'; 6 = 'six|seis'; 7 = 'seven|sept|sete|siete'
+              8 = 'eight|huit|oito|ocho'; 9 = 'nine|nove|nueve'; 10 = 'ten|dix|diez'; 11 = 'eleven|onze'; 12 = 'twelve|douze|doze|doce'; 13 = 'thirteen|treize|treze|trece'
+              14 = 'fourteen|quatorze|catorze|catorce'; 15 = 'fifteen|quinze|quince'; 16 = 'sixteen|seize|dezasseis|dezesseis|diecis\u00E9is'; 17 = 'seventeen|dix-sept|dezassete|dezessete|diecisiete'
+              18 = 'eighteen|dix-huit|dezoito|dieciocho'; 19 = 'nineteen|dix-neuf|dezanove|dezenove|diecinueve'; 20 = 'twenty|vingt|vinte|veinte'; 30 = 'thirty|trente|trinta|treinta'
+              40 = 'forty|quarante|quarenta|cuarenta'; 50 = 'fifty|cinquante|cinquenta|cincuenta' }
+  foreach ($n in $words.get_Keys()) {
+    if (-not [regex]::IsMatch($scanText, "(?<![\p{L}\p{N}-])(?:$($words[$n]))(?![\p{L}\p{N}-])", 'IgnoreCase')) { continue }
+    $key = [string]$n
+    if (-not ($keys[$key] -is [System.Collections.Generic.List[double]])) { $keys[$key] = New-Object System.Collections.Generic.List[double] }
+    $keys[$key].Add([double]$n)
+  }
   return $keys
 }
 
@@ -1154,11 +1214,12 @@ function Get-UngroundedNumbers([string]$StoryText, [string]$EvidenceText) {
   $evidence = Get-NumberKeys $EvidenceText
   $missing = New-Object System.Collections.Generic.List[string]
   $storyScanText = Convert-NumberScanText $StoryText
-  $timePattern = '(?<!\d)(\d{1,2})\s*(?::|h)\s*(\d{2})(?!\d)'
+  $timePattern = '(?<!\d)(\d{1,2})\s*(?::|h)\s*(\d{2})(?:[:.](\d{2}))?(?!\d)'
   foreach ($time in [regex]::Matches($storyScanText, $timePattern, 'IgnoreCase')) {
     $hour = [int]$time.Groups[1].Value
     $minute = [int]$time.Groups[2].Value
     $key = "time{0:D2}{1:D2}" -f $hour, $minute
+    if ($time.Groups[3].Success) { $key += '.' + $time.Groups[3].Value }
     if (-not $evidence.ContainsKey($key)) { $missing.Add($time.Value) }
   }
   # Mask complete times before scanning generic numbers so the minutes in "6:00"
@@ -1205,10 +1266,26 @@ function Get-UngroundedMonths([string]$StoryText, [string]$EvidenceText, $Publis
              'november|novembre|novembro|noviembre', 'december|decembre|dezembro|diciembre')
   $short = @('jan|ene', 'feb|fev', 'mar', 'apr|avr|abr', '', 'jun', 'jul|juil', 'aug|ago',
              'sept?|set', 'oct|out', 'nov', 'dec|dez|dic')
+  # Arabic, Swahili and Somali too: every story from an Arabic outlet that named a month was
+  # refused, however right (Sudan, 27 Dec 2026). Accents are already stripped, so the Arabic
+  # is written without its hamza, and the words for and, in and for may be joined to it.
+  $others = @(
+    '[\u0648\u0628\u0644\u0641]?(?:\u064A\u0646\u0627\u064A\u0631|\u062C\u0627\u0646\u0641\u064A|\u0643\u0627\u0646\u0648\u0646 \u0627\u0644\u062B\u0627\u0646\u064A)|januari|janaayo',
+    '[\u0648\u0628\u0644\u0641]?(?:\u0641\u0628\u0631\u0627\u064A\u0631|\u0641\u064A\u0641\u0631\u064A|\u0634\u0628\u0627\u0637)|februari|febraayo',
+    '[\u0648\u0628\u0644\u0641]?(?:\u0645\u0627\u0631\u0633|\u0627\u0630\u0627\u0631)|machi|maarso',
+    '[\u0648\u0628\u0644\u0641]?(?:\u0627\u0628\u0631\u064A\u0644|\u0627\u0641\u0631\u064A\u0644|\u0646\u064A\u0633\u0627\u0646)|aprili|abriil',
+    '[\u0648\u0628\u0644\u0641]?(?:\u0645\u0627\u064A\u0648|\u0645\u0627\u064A|\u0627\u064A\u0627\u0631)|mei|maajo',
+    '[\u0648\u0628\u0644\u0641]?(?:\u064A\u0648\u0646\u064A\u0648|\u062C\u0648\u0627\u0646|\u062D\u0632\u064A\u0631\u0627\u0646)|juni',
+    '[\u0648\u0628\u0644\u0641]?(?:\u064A\u0648\u0644\u064A\u0648|\u064A\u0648\u0644\u064A\u0648\u0632|\u062C\u0648\u064A\u0644\u064A\u0629|\u062A\u0645\u0648\u0632)|julai|luuliyo',
+    '[\u0648\u0628\u0644\u0641]?(?:\u0627\u063A\u0633\u0637\u0633|\u0627\u0648\u062A|\u063A\u0634\u062A)|agosti|agoosto',
+    '[\u0648\u0628\u0644\u0641]?(?:\u0633\u0628\u062A\u0645\u0628\u0631|\u0634\u062A\u0646\u0628\u0631|\u0627\u064A\u0644\u0648\u0644)|septemba|sebteembar|sebtembar',
+    '[\u0648\u0628\u0644\u0641]?(?:\u0627\u0643\u062A\u0648\u0628\u0631|\u062A\u0634\u0631\u064A\u0646 \u0627\u0644\u0627\u0648\u0644)|oktoba|oktoobar',
+    '[\u0648\u0628\u0644\u0641]?(?:\u0646\u0648\u0641\u0645\u0628\u0631|\u0646\u0648\u0646\u0628\u0631|\u062A\u0634\u0631\u064A\u0646 \u0627\u0644\u062B\u0627\u0646\u064A)|novemba|nofembar',
+    '[\u0648\u0628\u0644\u0641]?(?:\u062F\u064A\u0633\u0645\u0628\u0631|\u062F\u062C\u0646\u0628\u0631|\u0643\u0627\u0646\u0648\u0646 \u0627\u0644\u0627\u0648\u0644)|desemba|diseembar')
   $plain = (Convert-NumberScanText $EvidenceText).Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', ''
   $have = @{}
   for ($m = 0; $m -lt 12; $m++) {
-    $pattern = '(?<!\p{L})(?:' + $names[$m] + ')(?!\p{L})'
+    $pattern = '(?<!\p{L})(?:' + $names[$m] + '|' + $others[$m] + ')(?!\p{L})'
     if ($short[$m]) {
       $pattern += '|(?<!\p{L})(?:' + $short[$m] + ')\.?\s?(?=\d)|(?<=\d\.?\s?(?:de\s)?)(?:' + $short[$m] + ')(?!\p{L})'
     }
@@ -2332,7 +2409,15 @@ function Add-KeptStyleCounts($Brief, $Item, $AskedKinds) {
   # a reserve is only written when an earlier story was dropped.
   # Big countries carry more stories (Get-NewsCountryExtraSlots in news-ranking.ps1).
   $maxHere = $MaxBriefs + (Get-NewsCountryExtraSlots $code)
-  $n    = [Math]::Min($maxHere + 2, [Math]::Max(1, $items.Count))
+  # The second look writes only what the page is short of (fetch-news.ps1 -TopUp).
+  $haveHere = 0
+  if ($topUp) { $maxHere = [Math]::Max(1, [int]$entry.want); $haveHere = [int]$entry.have }
+  # Two more reserves (27 Dec 2026), reached only while the column is short: that night 38
+  # drafts and candidates were dropped, and countries with a next one to try stopped at two
+  # or three because the list ended there. Soft news that is held counts as filling a slot,
+  # so a full column never pays for these.
+  $nUsual = [Math]::Min($maxHere + 2, [Math]::Max(1, $items.Count))
+  $n    = [Math]::Min($maxHere + 4, [Math]::Max(1, $items.Count))
   $briefList = New-Object System.Collections.Generic.List[object]
   $edDropsHere = 0
   # Soft news the editor graded 2 on standards (a forum, a visit, a ceremony): held
@@ -2344,11 +2429,12 @@ function Add-KeptStyleCounts($Brief, $Item, $AskedKinds) {
   $lastErr = ''
   for ($i = 0; $i -lt $n; $i++) {
     if ($briefList.Count -ge $maxHere) { break }
+    if ($i -ge $nUsual -and ($briefList.Count + $edHeld.Count) -ge $maxHere) { break }
     $it = $items[$i]
     # A report the meter scored low, from one outlet, is the weakest copy in the paper:
     # 37 of the 244 stories on 12 Nov 2026. It still runs where it is all a country has
     # (Mauritania had four that day), but not as a fourth or fifth story.
-    if ($briefList.Count -ge $WeakStoryFloor -and ([string]$it.confidence) -eq 'low' -and -not @($it.alsoSources | Where-Object { $_ }).Count) {
+    if (($briefList.Count + $haveHere) -ge $WeakStoryFloor -and ([string]$it.confidence) -eq 'low' -and -not @($it.alsoSources | Where-Object { $_ }).Count) {
       $weakAssignmentsSkipped++
       Write-Host ("      {0}#{1}: skipped, a low-scored single-outlet report and the country has {2} stories" -f $code, $i, $briefList.Count) -ForegroundColor DarkGray
       continue
@@ -3166,6 +3252,11 @@ Write-Host ("[write] Wall Street Journal bar: {0} dropped; edition {1} stories, 
   $wsjBarDropped, $mixOut.stories, $mixOut.economyShare, $mixOut.securityShare, $mixOut.routineHarmShare, $mixOut.standardsShare) -ForegroundColor DarkGray
 foreach ($missedTarget in @($mixOut.targetsMissed)) { Write-Host "::warning::[write] edition mix: $missedTarget" }
 
+if ($result.Count -eq 0 -and $topUp -and -not $stoppedEarly -and -not @($skipped | Where-Object { $_ -match 'credit unavailable' }).Count) {
+  [IO.File]::WriteAllText($outPath, '{}', (New-Object Text.UTF8Encoding($false)))
+  Write-Host '[write] second look: nothing passed the desk; the pages stay as they are' -ForegroundColor DarkYellow
+  exit 0
+}
 if ($result.Count -eq 0) {
   Write-Host "[write] FAIL: no country produced usable stories across $($codes.Count) attempted." -ForegroundColor Red
   if ($countriesEligibleForWriting -eq 0) {
