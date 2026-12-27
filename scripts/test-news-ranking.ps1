@@ -534,6 +534,50 @@ $datelines = New-Opening @('Maputo, 27 Dec (AIM) - At least 168 students in Cabo
 Remove-RepeatedOpening $datelines
 Assert-Desk 'a dateline is part of the story' ($datelines[1].summary -like 'Maputo, 27 Dec*')
 
+Write-Host '[ranking-test] the same story counts the same in every language' -ForegroundColor Cyan
+# 27 Dec 2026: "Penurie d'eau a Moroni" scored nothing for public importance.
+function Get-LangScore([string]$Title, [string]$Summary) {
+  return Get-EditorialScore ([pscustomobject]@{ title = $Title; summary = $Summary; countryScore = 4.0; countryMatch = 'title'; tier = 2; published = [datetime]::UtcNow.AddHours(-3) }) 1 ([datetime]::UtcNow)
+}
+$pairs = @(
+  @('a strike in Togo', 'Teachers in Togo begin strike over wages', 'The unions said on Friday that schools in the capital will stay shut until the government pays the wages it owes for the year.',
+    'Togo : les enseignants en gr\u00e8ve pour leurs salaires', 'Les syndicats ont dit vendredi que les \u00e9coles de la capitale resteront ferm\u00e9es tant que le gouvernement ne paie pas les salaires dus pour l''ann\u00e9e.'),
+  @('floods in Mozambique', 'Floods in Mozambique cut electricity to the port', 'The government said that the floods left the port and the hospital without electricity for the third day in a row.',
+    'Inunda\u00e7\u00f5es em Mo\u00e7ambique deixam porto sem electricidade', 'O governo disse que as inunda\u00e7\u00f5es deixaram os portos e o hospital sem electricidade pelo terceiro dia consecutivo, em toda a prov\u00edncia.'),
+  @('a law in Equatorial Guinea', 'Parliament approves tax law', 'The parliament has approved the law that raises the tax on imports from January, in a vote on Friday.',
+    'El parlamento aprueba la ley de impuestos', 'El parlamento ha aprobado la ley que sube los impuestos a las importaciones desde enero, en una votaci\u00f3n del viernes.')
+)
+foreach ($p in $pairs) {
+  $en = Get-LangScore $p[1] $p[2]; $other = Get-LangScore ([regex]::Unescape($p[3])) ([regex]::Unescape($p[4]))
+  Assert-Desk ("{0}: the other language is worth as much" -f $p[0]) ($other.Breakdown.publicImpact -ge $en.Breakdown.publicImpact -and $other.Breakdown.publicImpact -gt 2) ("{0} against {1}" -f $other.Breakdown.publicImpact, $en.Breakdown.publicImpact)
+}
+$water = Get-LangScore ([regex]::Unescape('P\u00e9nurie d''eau \u00e0 Moroni : le gouvernement veut \u00e9viter un ramadan sans eau')) 'La ville est sans eau potable depuis une semaine et les habitants font la queue aux puits.'
+Assert-Desk 'a water shortage is public news' ($water.Breakdown.publicImpact -gt 1) $water.Breakdown.publicImpact
+$crashFr = Get-LangScore 'Un accident de la route fait trois morts et dix blesses' 'Le bus a quitte la route dans la nuit de samedi a dimanche, selon les pompiers de la ville.'
+Assert-Desk 'a French crash report is marked down like an English one' ($crashFr.Breakdown.penalties -le -3.0) $crashFr.Breakdown.penalties
+$rebelsFr = Get-LangScore 'Mali : une attaque de jihadistes fait dix morts dans le centre' 'Les jihadistes ont attaque un poste de l''armee dans la nuit, selon les autorites de la region.'
+Assert-Desk 'an insurgent attack in French is conflict news, not crime' ($rebelsFr.Breakdown.penalties -gt -3.0) $rebelsFr.Breakdown.penalties
+$callsFr = Get-LangScore 'Le ministre appelle les jeunes au calme' 'Le ministre a parle aux jeunes de la ville dans un stade et leur a dit de rester chez eux pour les fetes.'
+Assert-Desk 'a French "minister calls on the young" is marked down like an English one' ($callsFr.Breakdown.penalties -le -2.5) $callsFr.Breakdown.penalties
+$fled = Get-LangScore ([regex]::Unescape('\u0627\u0644\u0647\u062c\u0645\u0627\u062a \u0639\u0644\u0649 \u0627\u0644\u0642\u0644\u0627\u0628\u0627\u062a \u062a\u062f\u0641\u0639 6 \u0622\u0644\u0627\u0641 \u0634\u062e\u0635 \u0625\u0644\u0649 \u0627\u0644\u0646\u0632\u0648\u062d')) ''
+Assert-Desk 'attacks that drive thousands from home are not routine crime' ($fled.Breakdown.penalties -gt -3.0) $fled.Breakdown.penalties
+Assert-Desk 'Hezbollah on a Mozambican feed is external' ((Get-CountryRelevance 'Hezbollah confirma morte do Chefe de Estado-Maior' 'O movimento confirmou a morte no domingo.' @('Mocambique', 'Maputo') '' $false @()).Match -eq 'external')
+Assert-Desk 'French words change nothing in an English story' `
+  ((ConvertTo-DeskEnglish 'Mort Walker and the coup of the season at the port' (Get-NewsLanguage 'mort walker and the coup of the season at the port')) -ceq 'mort walker and the coup of the season at the port')
+Assert-Desk 'a "coup dur" is not a coup, a "coup d''Etat" is' `
+  ((ConvertTo-DeskEnglish 'Un coup dur pour le club' 'fr') -notmatch 'coup' -and (ConvertTo-DeskEnglish 'Un coup d''Etat dejoue' 'fr') -match '\bcoup\b')
+Assert-Desk 'Arabic words are found under "the", "and" and "for"' `
+  ((ConvertTo-DeskEnglish ([regex]::Unescape('\u0648\u0627\u0644\u062d\u0643\u0648\u0645\u0629 \u0644\u0644\u0643\u0647\u0631\u0628\u0627\u0621 \u0627\u0644\u0646\u0641\u0637')) 'ar') -ceq 'government electricity oil')
+Assert-Desk 'cocoa is a farming story in French' ((Get-NewsTopicHint 'Le prix du cacao baisse pour les paysans' 'Les producteurs de cacao de l''ouest attendent la campagne.') -eq 'Agriculture')
+# Every English word on the left is one the lists hold, or it does nothing.
+$held = @{}
+foreach ($v in 'NEWS_URGENT','NEWS_ROUTINE_HARM','NEWS_CONFLICT_ACTORS','NEWS_HARM_EXEMPT','NEWS_PUBLIC','NEWS_ECONOMIC','NEWS_JUNK','NEWS_LOW_VALUE','NEWS_ACTION','NEWS_SPEECH') { foreach ($w in (Get-Variable -Scope Script -Name $v -ValueOnly)) { $held[$w] = $true } }
+foreach ($topic in $script:NEWS_TOPIC_RULES.Keys) { foreach ($w in $script:NEWS_TOPIC_RULES[$topic]) { $held[$w] = $true } }
+$wordFile = [IO.File]::ReadAllText((Join-Path $repoRoot 'data\desk-words.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
+$idle = New-Object System.Collections.Generic.List[string]
+foreach ($l in 'fr','pt','es','ar') { foreach ($p in $wordFile.$l.PSObject.Properties) { if ($p.Name -ne '-' -and $p.Name -ne 'arab league' -and -not $held.ContainsKey($p.Name)) { $idle.Add("$l $($p.Name)") } } }
+Assert-Desk 'every word in data/desk-words.json is one the desk scores by' ($idle.Count -eq 0) ($idle.ToArray() -join ', ')
+
 Write-Host '[ranking-test] links without tracking tags' -ForegroundColor Cyan
 $links = @(
   @('https://a.example/x/?utm_source=rss&utm_medium=feed&utm_campaign=feed-news', 'https://a.example/x/'),
