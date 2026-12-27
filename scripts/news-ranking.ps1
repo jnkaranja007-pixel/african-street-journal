@@ -229,10 +229,19 @@ $script:NEWS_OPINION_PATHS = '/opinion|/opinions|/ponto-de-vista/|/columnist|/co
 # path, not a slug ending in -photos (an ordinary report with pictures).
 $script:NEWS_GALLERY_PATHS = '/multimedia/|/gallery/|/galleries/|/photo-gallery|/photos/|/pictures/|in-pictures'
 
+# Paid copy: a section an outlet sells to companies and campaigns, written by whoever
+# paid. "Youths and tech professionals rally for Tinubu, Namadi in Jigawa" (26 Dec 2026)
+# came from Premium Times /promoted/, in the weeks before a presidential election, and
+# read here like a reported story; ten stories since 28 Nov cited such a page and four
+# rested on nothing else. Whole path sections only: Punch's "/promoters-risk-sanctions"
+# and Kapitalis' "/promotion-deco-..." are ordinary reports.
+$script:NEWS_PAID_PATHS = '/(?:promoted|sponsored(?:-?(?:content|posts?|stories|features?))?|partner-?content|partnered(?:-content)?|brand-?(?:story|stories|voices?|content|book)|branded-content|advertorials?|native-?content|paid-?(?:content|posts?)|infomercials?|press-?office|publi-?reportages?|publi-?redactionnels?|contenus?-(?:sponsorises?|partenaires?)|conteudo-patrocinado)/'
+
 # $Url is optional so every existing caller and test keeps working unchanged.
 function Get-NewsEditorialRejectReason([string]$Title, [string]$Summary, [string]$Url = '') {
   if ($Url -and $Url -match $script:NEWS_OPINION_PATHS) { return 'filed under opinion or analysis' }
   if ($Url -and $Url -match $script:NEWS_GALLERY_PATHS) { return 'photo gallery or picture roundup' }
+  if ($Url -and $Url -match $script:NEWS_PAID_PATHS) { return 'paid or partner content' }
   $headline = ConvertTo-CanonicalNewsText $Title
   $text = ConvertTo-CanonicalNewsText ($Title + ' ' + $Summary)
   if ((Get-NewsMatchCount $text $script:NEWS_JUNK 1) -gt 0) { return 'junk or gossip' }
@@ -1418,6 +1427,10 @@ function Get-NewsPageItems([string]$Html, [string]$BaseUrl) {
         if ($part.Length -gt $title.Length) { $title = $part }
       }
     }
+    # "20:25 - National Television condemns ..." (Sahara Press Service): the hour is not part of
+    # the headline, but it says how old the story is when the page only gives the day.
+    $clock = [regex]::Match($title, '^([01]?\d|2[0-3])[:hH]([0-5]\d)\s*[-\u2013\u2014|]\s*(?=\S)')
+    if ($clock.Success) { $title = $title.Substring($clock.Length) }
     if ($title.Length -lt 25 -or $title.Length -gt 220 -or @($title -split ' ').Count -lt 4) { continue }
     if ($seen.ContainsKey($u.AbsoluteUri)) {
       # The same story again, with its headline in full this time.
@@ -1425,7 +1438,8 @@ function Get-NewsPageItems([string]$Html, [string]$BaseUrl) {
       if ($first.title -match '(?:\.\.\.|\u2026)$' -and $title -notmatch '(?:\.\.\.|\u2026)$') { $first.title = $title }
       continue
     }
-    $one = [pscustomobject]@{ url = $u; title = $title; at = $m.Index; end = $m.Index + $m.Length; inner = $inner }
+    $minutes = 0; if ($clock.Success) { $minutes = 60 * [int]$clock.Groups[1].Value + [int]$clock.Groups[2].Value }
+    $one = [pscustomobject]@{ url = $u; title = $title; at = $m.Index; end = $m.Index + $m.Length; inner = $inner; minutes = $minutes }
     $seen[$u.AbsoluteUri] = $one
     $links.Add($one)
     if ($links.Count -ge 120) { break }
@@ -1452,6 +1466,7 @@ function Get-NewsPageItems([string]$Html, [string]$BaseUrl) {
     $l = $links[$i]; $when = $null
     if ($l.url.AbsolutePath -match '/(20\d{2})/(\d{1,2})/(\d{1,2})/') { $d = @(Get-NewsPageDate "$($Matches[1])-$($Matches[2])-$($Matches[3])"); if ($d.Count) { $when = $d[0].when } }
     if (-not $when -and $dates.ContainsKey($i)) { $when = $dates[$i] }
+    if ($when -and $l.minutes -and $when.TimeOfDay.Ticks -eq 0) { $when = $when.AddMinutes($l.minutes) }
     if (-not $when -or $when -gt $latest) { continue }
     $out.Add([pscustomobject]@{ title = $l.title; link = $l.url.AbsoluteUri; pubDate = $when.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) })
   }
