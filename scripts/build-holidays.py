@@ -3,14 +3,14 @@
 The dates come from the open "holidays" project (github.com/vacanza/holidays, MIT licence),
 which keeps each country's law as code: fixed days, Easter, the moon for Islamic days, and
 days moved from a weekend. Islamic days are worked out in advance and can shift by a day
-when the moon is sighted; the project marks them, and so does this file ("e": 1), so a page
+when the moon is sighted; the project marks them, and so does this file, so a page
 can say so. Only days off for the whole country are kept.
 
 Run by .github/workflows/holidays.yml on the first of each month, on GitHub's machines (no
 Python on the owner's computer). A country with no answer keeps the days it had.
 
     pip install holidays==<version in the workflow>
-    python scripts/build-holidays.py --root . [--report report.json]
+    python scripts/build-holidays.py --root .
 """
 import argparse
 import datetime
@@ -26,42 +26,84 @@ CODES = ("dz ao bj bw bf bi cm cv cf td km cg cd ci dj eg gq er sz et ga gm gh g
 MARK = re.compile(r"\s*\((?:estimated|observed|observed, estimated|estimated, observed)\)", re.I)
 
 
-def days_of(code, years, language=None):
-    """[(day, name, estimated, moved)] for one country, in one of the project's languages."""
-    book = holidays.country_holidays(code.upper(), years=years, language=language)
-    out = []
+KEEP_YEARS = 2          # this year and next
+LEAST_DAYS = 5          # fewer than this in a year is a fault in the source, not a hard-working country
+
+
+def plain(name):
+    """The project's name for a day, without its "(estimated)" and with our apostrophe."""
+    return MARK.sub("", name).strip().replace("'", "\u2019")
+
+
+def country(code, years, alias):
+    """({"w": weekend, "d": [[day, name, 1 when the moon decides, extra day off or ""]]}, names met)."""
+    kind = holidays.country_holidays(code.upper(), years=years)
+    tongues = list(getattr(kind, "supported_languages", ()) or ())
+    book = holidays.country_holidays(code.upper(), years=years, language="en_US" if "en_US" in tongues else None)
+    days, moved = [], []
     for day in sorted(book):
-        for name in book.get_list(day):
-            low = name.lower()
-            out.append((day.isoformat(), MARK.sub("", name).strip(), "estimated" in low, "observed" in low))
-    return out
+        for raw in book.get_list(day):
+            low = raw.lower()
+            said = MARK.sub("", raw).strip()
+            name = alias.get(f"{code}:{said}") or alias.get(said) or plain(raw)
+            if name == "-":                     # a day the names file leaves out on purpose
+                continue
+            (moved if "observed" in low else days).append([day, name, 1 if "estimated" in low else 0, ""])
+    for day, name, guess, _ in moved:           # the day off given for a holiday that fell on a weekend
+        first = [d for d in days if d[1] == name and 0 < (day - d[0]).days <= 4 and not d[3]]
+        if first:
+            first[-1][3] = day.isoformat()
+        else:                                   # the law moved the day itself (Egypt)
+            days.append([day, name, guess, ""])
+    out, seen = [], set()
+    for day, name, guess, extra in sorted(days, key=lambda d: (d[0], d[1])):
+        if (day, name) not in seen:
+            seen.add((day, name))
+            out.append([day.isoformat(), name, guess, extra])
+    # Python counts days from Monday, .NET (the page builder) from Sunday.
+    return {"w": sorted((d + 1) % 7 for d in kind.weekend), "d": out}, {d[1] for d in out}
 
 
 def main():
     ask = argparse.ArgumentParser()
     ask.add_argument("--root", default=".")
-    ask.add_argument("--report", default="")
     args = ask.parse_args()
-    now = datetime.datetime.now(datetime.timezone.utc).date()
-    years = [now.year, now.year + 1]
-    report = {}
+    path = os.path.join(args.root, "data", "holidays.json")
+    with open(os.path.join(args.root, "data", "holiday-names.json"), encoding="utf-8") as book:
+        names = json.load(book)
+    old = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as was:
+            old = json.load(was).get("c", {})
+    today = datetime.datetime.now(datetime.timezone.utc).date()
+    years = [today.year + n for n in range(KEEP_YEARS)]
+    out, new_names, kept = {}, set(), []
     for code in CODES:
         try:
-            kind = holidays.country_holidays(code.upper(), years=years)
-            tongues = list(getattr(kind, "supported_languages", ()) or ())
-            rows = {"own": days_of(code, years)}
-            for tongue in tongues:
-                rows[tongue] = days_of(code, years, tongue)
-            report[code] = {"default": getattr(kind, "default_language", None), "tongues": tongues,
-                            "categories": list(getattr(kind, "supported_categories", ()) or ()), "rows": rows}
-        except Exception as problem:  # one country's fault is not the others'
-            report[code] = {"error": repr(problem)}
-    if args.report:
-        with open(args.report, "w", encoding="utf-8") as out:
-            json.dump(report, out, ensure_ascii=False)
-    for code, one in report.items():
-        print(code, one.get("error") or f"{len(one['rows']['own'])} days, default {one['default']}, {one['tongues']} {one['categories']}")
-    print("version", holidays.__version__)
+            one, met = country(code, years, names["alias"])
+            for year in years:
+                count = sum(1 for d in one["d"] if d[0].startswith(str(year)))
+                if count < LEAST_DAYS:
+                    raise ValueError(f"only {count} days in {year}")
+            out[code] = one
+            new_names |= {n for n in met if n not in names["n"]}
+        except Exception as problem:            # one country's fault is not the others'
+            kept.append(code)
+            print(f"::warning::{code}: {problem!r}; " + ("its earlier days are kept" if code in old else "no days for it"))
+            if code in old:
+                out[code] = old[code]
+    for name in sorted(new_names):
+        print(f"::warning::no translation for \"{name}\" in data/holiday-names.json; the other languages show it in English")
+    if len(kept) > 10:
+        sys.exit("more than ten countries failed: nothing written")
+    # One country a line, so a month's changes can be read in the diff.
+    rows = ",\n".join(f"{json.dumps(c)}:{json.dumps(out[c], ensure_ascii=False, separators=(',', ':'))}" for c in sorted(out))
+    text = ('{"note":"Public holidays, made by scripts/build-holidays.py. w: weekend days, Sunday is 0. '
+            'd: day, name, 1 when the moon decides, extra day off.","from":"holidays ' + holidays.__version__ + '","c":{\n' + rows + "\n}}\n")
+    json.loads(text)
+    with open(path, "w", encoding="utf-8", newline="\n") as to:
+        to.write(text)
+    print(f"{len(out)} countries, {sum(len(c['d']) for c in out.values())} days, {years[0]} and {years[-1]}, holidays {holidays.__version__}")
 
 
 if __name__ == "__main__":
