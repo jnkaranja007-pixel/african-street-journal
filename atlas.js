@@ -27,6 +27,10 @@
       land.africa = Object.entries(near.c || {}).map(([cc, c]) => ({ cc, box: c.b, path: new Path2D(c.d) }));
       land.beyond = new Path2D(far.d);
       land.lakes = new Path2D(far.lakes || '');
+      land.each = (far.lakes || '').split('M').filter(Boolean).map(d => {
+        const n = d.match(/-?\d*\.?\d+/g).map(Number), x = n.filter((v, i) => i % 2 === 0), y = n.filter((v, i) => i % 2);
+        return { path: new Path2D('M' + d), x: (Math.min(...x) + Math.max(...x)) / 2, y: (Math.min(...y) + Math.max(...y)) / 2, w: Math.max(...x) - Math.min(...x) };
+      });
       land.ready = land.africa.length > 0;
     }).catch(() => {});
   }
@@ -40,6 +44,26 @@
   const INK = light => (light
     ? { sea: '#d2dfe1', shelf: 'rgba(255,255,255,.2)', land: '#ece6d8', border: 'rgba(120,106,78,.42)', name: 'rgba(92,82,62,.88)', seaName: 'rgba(58,98,112,.85)', halo: 'rgba(236,230,216,.85)', line: 'rgba(58,98,112,.34)', bar: 'rgba(40,46,40,.85)', barBack: 'rgba(251,249,244,.78)' }
     : { sea: '#0e1a21', shelf: 'rgba(120,180,205,.055)', land: '#1b1f1b', border: 'rgba(214,226,210,.2)', name: 'rgba(206,218,202,.74)', seaName: 'rgba(132,186,208,.78)', halo: 'rgba(14,18,15,.85)', line: 'rgba(132,186,208,.26)', bar: 'rgba(236,244,234,.86)', barBack: 'rgba(12,16,13,.62)' });
+
+  // A country's own lakes come with its rivers, except the greatest: Uganda's half of Lake
+  // Victoria was painted as land. Those its own list leaves out are drawn from ours.
+  function water(ctx, f) {
+    if (!land.ready) return;
+    const own = (COUNTRY_GIS[f.countryId]?.lakes || []).flatMap(l => l.rings || []).map(r => {
+      const x = r.map(p => p[0]), y = r.map(p => -p[1]);
+      return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
+    });
+    ctx.save();
+    ctx.translate(f.ox, f.oy);
+    ctx.scale(f.scale, f.scale);
+    ctx.lineWidth = 0.8 / f.scale;
+    for (const lake of land.each) {
+      if (own.some(b => lake.x > b[0] && lake.x < b[2] && lake.y > b[1] && lake.y < b[3] && b[2] - b[0] > lake.w * 0.5)) continue;
+      ctx.fill(lake.path);
+      ctx.stroke(lake.path);
+    }
+    ctx.restore();
+  }
 
   // The sea and the land around, under the country. Also drawn while a finger moves the map.
   // The land goes down first and the water is slipped in behind it, so the seams between two
@@ -70,7 +94,10 @@
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fill(land.lakes);
     // Behind the land: shallow water along the coasts, as an atlas prints it, and the sea.
+    // The lakes go in first: borders cross them, and have no shore there.
     ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = ink.sea;
+    ctx.fill(land.lakes);
     ctx.strokeStyle = ink.shelf;
     for (const w of [5, 12, 22]) { ctx.lineWidth = w * px; for (const p of [...near, land.beyond]) ctx.stroke(p); if (f.shape) ctx.stroke(f.shape); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -610,25 +637,28 @@
     return { button: open_, shut: shutBox };
   })();
 
+  // The names of the towns in the news: placed before every other label, drawn after the water.
+  const NEWS_FONT = '700 12.5px system-ui, -apple-system, "Segoe UI", sans-serif';
+  let newsNames = [];
+
   window.ASJ_ATLAS = {
     // Part of what decides whether the map must be drawn again (drawCountryMap).
     stamp: () => (land.ready ? 1 : 0) + ':' + pins(activeCountryMap?.countryId || '').length + ':' + pinned.key,
     pins: cc => pins(cc).map(p => ({ name: p.name, stories: p.stories.map(s => s.story.headline) })),
-    under, follow, lines,
+    under, water, follow, lines,
     // Before the country's own labels: room for the pins and the scale bar, and the name of
     // each town in the news, so it is never the one left out. Returns the towns named.
     reserve(ctx, f, placed) {
       if (chosen && chosen.cc !== f.countryId) shut(false);
       const bar = scaleBox(f), named = new Set();
+      newsNames = [];
       placed.push({ left: bar.x - 8, right: bar.x + bar.w + 8, top: bar.y - 3, bottom: bar.y + bar.h + 4, reserved: true });
       if (!mapLayers.places) return named;
       const list = spots(f).filter(([, x, y]) => x > 0 && y > 0 && x < f.width && y < f.height);
       for (const [, x, y] of list) placed.push({ left: x - 11, right: x + 11, top: y - 11, bottom: y + 11, reserved: true });
       if (!mapLayers.labels) return named;
       ctx.save();
-      ctx.font = '700 12.5px system-ui, -apple-system, "Segoe UI", sans-serif';
-      ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,15,10,.9)'; ctx.fillStyle = '#ffffff';
-      if (LANG) ctx.direction = LANG.dir === 'rtl' ? 'rtl' : 'ltr';
+      ctx.font = NEWS_FONT;
       for (const [p, x, y] of list) {
         if (p.kind === 'capital') continue;
         const w = ctx.measureText(p.say).width;
@@ -636,9 +666,7 @@
         for (const [cx, cy] of [[15 + w / 2, 0], [-15 - w / 2, 0], [0, -21], [0, 21], [10 + w / 2, -15], [10 + w / 2, 15], [-10 - w / 2, -15], [-10 - w / 2, 15]]) {
           const box = { left: x + cx - w / 2 - 3, right: x + cx + w / 2 + 3, top: y + cy - 8, bottom: y + cy + 8, reserved: true };
           if (box.left < 4 || box.right > f.width - 4 || box.top < 4 || box.bottom > f.height - 4 || placed.some(o => boxesOverlap(box, o))) continue;
-          ctx.textAlign = 'center';
-          ctx.strokeText(p.say, x + cx, y + cy);
-          ctx.fillText(p.say, x + cx, y + cy);
+          newsNames.push([p.say, x + cx, y + cy]);
           placed.push(box);
           named.add(p.id);
           break;
@@ -648,6 +676,12 @@
       return named;
     },
     over(ctx, f, placed) {
+      ctx.save();
+      ctx.font = NEWS_FONT;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,15,10,.9)'; ctx.fillStyle = '#ffffff';
+      if (LANG) ctx.direction = LANG.dir === 'rtl' ? 'rtl' : 'ltr';
+      for (const [text, x, y] of newsNames) { ctx.strokeText(text, x, y); ctx.fillText(text, x, y); }
+      ctx.restore();
       frame = f;
       lineNames(ctx, f, placed);
       areaNames(ctx, f, placed);

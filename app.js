@@ -7556,10 +7556,11 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
   if (mapLayers.water) {
     countryMapCtx.save();
     applyMapClip(mapPath, offsetX, offsetY, scale, mapDpr);
+    countryMapCtx.fillStyle = 'rgba(74,163,199,0.58)';
+    countryMapCtx.strokeStyle = 'rgba(17,72,98,0.88)';
+    window.ASJ_ATLAS?.water(countryMapCtx, { countryId, ox: offsetX, oy: offsetY, scale });
+    countryMapCtx.lineWidth = 0.8;
     for (const lake of gis.lakes || []) {
-      countryMapCtx.fillStyle = 'rgba(74,163,199,0.58)';
-      countryMapCtx.strokeStyle = 'rgba(17,72,98,0.88)';
-      countryMapCtx.lineWidth = 0.8;
       for (const ring of lake.rings || []) {
         countryMapCtx.beginPath();
         ring.forEach(([lon, lat], index) => {
