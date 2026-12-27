@@ -46,6 +46,7 @@ $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'about-page.ps1')    # Read-AboutWords, Get-AboutBody
 . (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord
 . (Join-Path $PSScriptRoot 'country-guides.ps1') # Set-GuideEdition, Write-RatePages, Write-FarmPages
+. (Join-Path $PSScriptRoot 'holiday-pages.ps1') # Read-Holidays, Write-HolidayPages
 $inv = [Globalization.CultureInfo]::InvariantCulture
 $utf8 = New-Object Text.UTF8Encoding($false)
 function Read-Json([string]$Path) { return ([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json) }
@@ -216,7 +217,7 @@ function Get-Masthead([string]$crumbHtml, [string]$englishUrl, [string]$selfUrl)
   $langBtn = Get-LangMenu -Editions $langEditions -Current $Lang -Path $selfPath -SelfUrl $selfUrl -EnglishUrl $englishUrl -BaseUrl $BaseUrl -Label ([string]$i18n.app.Language) -AllLabel ([string]$T.langAll) -RegionalLabel ([string]$T.langRegional) -CountryName { param($c) Get-CountryName $c }
   $read = if ($T.menuRead) { "<p class=""asj-menu-h"">$(Esc $T.menuRead)</p>" } else { '' }
   $paper = if ($T.menuPaper) { "<p class=""asj-menu-h"">$(Esc $T.menuPaper)</p>" } else { '' }
-  $guideMenu = if ($guideWords) { "<a href=""$BaseUrl/$seg/rates/"">$(Esc $guideWords.menurates)</a><a href=""$BaseUrl/$seg/farming/"">$(Esc $guideWords.menufarming)</a>" } else { '' }
+  $guideMenu = if ($guideWords) { "<a href=""$BaseUrl/$seg/rates/"">$(Esc $guideWords.menurates)</a><a href=""$BaseUrl/$seg/farming/"">$(Esc $guideWords.menufarming)</a><a href=""$BaseUrl/$seg/holidays/"">$(Esc $guideWords.menuholidays)</a>" } else { '' }
   $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$guideMenu$paper<a href=""$BaseUrl/$seg/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a><a href=""$BaseUrl/terms/"">$(Esc $T.menuTerms)</a>"
   return "<header class=""masthead""><a class=""brand-lockup"" href=""$BaseUrl/$seg/""><em>The</em> African Street <b>Journal</b></a>$crumbHtml<details class=""asj-info asj-info--right""><summary>$(Esc $T.menu)</summary><div class=""asj-info-menu"">$menu</div></details>$langBtn</header>"
 }
@@ -764,6 +765,7 @@ if ($picFixed) { Write-Host "[lang] $Lang : added the picture to $picFixed older
 $urls = New-Object System.Collections.Generic.List[string]
 $guideCcy = @{}    # country code -> the currency whose page this edition has
 $guideFarm = @{}   # country codes with a farming page
+$guideOff = @{}    # country codes with a page of public holidays
 if ($guideWords) {
   try {
     $guideWords | Add-Member -NotePropertyName sig -NotePropertyValue $i18n.signals -Force
@@ -830,7 +832,9 @@ $Scripts
     $rateCount = Write-RatePages $guideFx $guideMoney $guideFacts $guideWords
     foreach ($c in @(Write-FarmPages $guideFacts $guideWords)) { $guideFarm[[string]$c] = 1 }
     foreach ($p in $guideMoney.PSObject.Properties) { if (Test-Path (Join-Path $langRoot "rates\$($p.Name.ToLowerInvariant())\index.html")) { foreach ($c in @($p.Value.cc)) { $guideCcy[[string]$c] = $p.Name } } }
-    Write-Host "[$Lang] $rateCount exchange rate pages, $($guideFarm.Count + 1) farming pages"
+    $guideHolidays = Read-Holidays $root
+    if ($guideHolidays) { foreach ($c in @(Write-HolidayPages $guideHolidays $guideWords)) { $guideOff[[string]$c] = 1 } }
+    Write-Host "[$Lang] $rateCount exchange rate pages, $($guideFarm.Count + 1) farming pages, $($guideOff.Count + 1) holiday pages"
   } catch { Write-Host "::warning::[$Lang] exchange rate and farming pages: $($_.Exception.Message)" }
 }
 # Two links under a country's name: what the dollar costs there, and when to plant.
@@ -839,6 +843,7 @@ function Get-GuideLinks([string]$Code) {
   $ccy = [string]$guideCcy[$Code]
   if ($ccy) { $links.Add("<a href=""$BaseUrl/$seg/rates/$($ccy.ToLowerInvariant())/"">$(Esc (Join-GuideText $guideWords.rh @{ one = $guideMoney.$ccy.one }))</a>") }
   if ($guideFarm[$Code]) { $links.Add("<a href=""$BaseUrl/$seg/farming/$Code/"">$(Esc (Join-GuideText $(if (@(Get-GuideCrops $guideFacts[$Code] $guideWords).Count) { $guideWords.fh } else { $guideWords.ph }) (Get-GuidePlaceWords $Code $guideWords)))</a>") }
+  if ($guideOff[$Code]) { $links.Add("<a href=""$BaseUrl/$seg/holidays/$Code/"">$(Esc (Join-GuideText $guideWords.hcalname (Get-GuidePlaceWords $Code $guideWords)))</a>") }
   if (-not $links.Count) { return '' }
   return "<ul class=""guide-links""><li>$($links -join '</li><li>')</li></ul>"
 }

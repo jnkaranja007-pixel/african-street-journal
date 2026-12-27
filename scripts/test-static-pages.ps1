@@ -92,6 +92,7 @@ foreach ($lf in Get-ChildItem (Join-Path $root 'data\i18n') -Filter '*.json') {
 
 Write-Host '[static-pages] exchange rates, planting months and the country file (country-guides.ps1)'
 . (Join-Path $PSScriptRoot 'country-guides.ps1')
+. (Join-Path $PSScriptRoot 'holiday-pages.ps1')
 $gw = (Read-GuideJson (Join-Path $root 'data/guides.json')).en
 $gm = Read-GuideJson (Join-Path $root 'data/currencies.json')
 $gfx = '{"days":["2026-11-24","2026-12-17","2026-12-24"],"rates":{"AAA":[100,110,99],"BBB":[2,2,2],"CCC":[null,0,null]}}' | ConvertFrom-Json
@@ -107,10 +108,33 @@ $gfacts = Read-GuideFacts $root
 $gold = (Get-Date).ToUniversalTime().Year - 3
 Check 'no figure more than three years old is shown as a fact about today' (-not @($gfacts.Values | ForEach-Object { $_.wb.Values } | Where-Object { $_.y -lt $gold }).Count) ''
 
+# Public holidays (holiday-pages.ps1): two days of Eid are one entry, a day off given for a
+# weekend holiday counts towards a long weekend, a day the moon decides does not.
+$hd = { param([string]$D) [datetime]::ParseExact($D, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) }
+$hx = @{ w = @(6, 0); d = @(
+  [pscustomobject]@{ day = (& $hd '2027-01-01'); name = 'New Year'; moon = $false; off = $null },
+  [pscustomobject]@{ day = (& $hd '2027-03-09'); name = 'Eid'; moon = $true; off = $null }, [pscustomobject]@{ day = (& $hd '2027-03-10'); name = 'Eid'; moon = $true; off = $null },
+  [pscustomobject]@{ day = (& $hd '2027-05-16'); name = 'Moon Monday'; moon = $true; off = (& $hd '2027-05-17') },
+  [pscustomobject]@{ day = (& $hd '2027-12-12'); name = 'Republic'; moon = $false; off = (& $hd '2027-12-13') }) }
+$gw = (Read-GuideJson (Join-Path $root 'data/guides.json')).en
+$he = @(Get-HolidayEntries $hx.d)
+Check 'days of one holiday in a row are one entry' ($he.Count -eq 4 -and (Format-HolidayDates $he[1].from $he[1].to $gw) -eq "9$([char]0x2013)10 March") "$($he.Count) entries"
+$hl = @(Get-LongWeekends $hx 2027)
+Check 'long weekends: the Friday and the Monday off count, the moon does not' ($hl.Count -eq 2 -and $hl[0].n -eq 3 -and $hl[1].n -eq 3 -and $hl[1].to -eq (& $hd '2027-12-13')) "$($hl.Count): $(@($hl | ForEach-Object { $_.from.ToString('d MMM') }) -join ', ')"
+Check 'the next holiday is today''s until the day is over' ((Get-NextHoliday $hx (& $hd '2027-03-10')).name -eq 'Eid' -and (Get-NextHoliday $hx (& $hd '2027-03-11')).name -eq 'Moon Monday' -and (Get-NextHoliday $hx (& $hd '2027-12-13')).from -eq (& $hd '2027-12-13')) ''
+$hol = Read-Holidays $root
+$hbad = @($gcc | Where-Object { -not $hol.days[$_] -or $hol.days[$_].d.Count -lt 10 })
+Check 'all 55 countries have their public holidays' ($hbad.Count -eq 0) ($hbad -join ', ')
+$hn = @($hol.days.Values | ForEach-Object { $_.d } | ForEach-Object { $_.name } | Sort-Object -Unique)
+$hgone = @($hn | Where-Object { $x = $hol.names.$_; -not $x -or @('fr', 'pt', 'sw', 'ar' | Where-Object { -not $x.$_ }).Count })
+Check "$($hn.Count) holiday names, almost all of them in the other languages" ($hgone.Count -le 5) ($hgone -join ', ')
+$hics = Get-HolidayCalendar 'ke' $he $hol 'Public holidays, Kenya'
+Check 'the calendar file: short lines, one event a holiday and one for its extra day' (-not @($hics -split "`r`n" | Where-Object { [Text.Encoding]::UTF8.GetByteCount($_) -gt 75 }).Count -and [regex]::Matches($hics, 'BEGIN:VEVENT').Count -eq 6 -and $hics.Contains('X-WR-CALNAME:Public holidays\, Kenya') -and $hics.EndsWith("END:VCALENDAR`r`n")) ''
+
 # The same pages in French, Portuguese, Swahili and Arabic (build-lang-pages.ps1).
 $gall = Read-GuideJson (Join-Path $root 'data/guides.json')
 # The figures at the top of a country file are English only, and so are their words.
-$gEnglishOnly = @('glance', 'glancesrc', 'geco', 'gpeople', 'gmoney', 'gsells', 'gports', 'gair', 'gnet', 'gfarm', 'gplant', 'gfood', 'gcities', 'pricesup', 'pricesdown', 'grew', 'shrank', 'online', 'ports')
+$gEnglishOnly = @('glance', 'glancesrc', 'geco', 'gpeople', 'gmoney', 'gsells', 'gports', 'gair', 'gnet', 'gfarm', 'gplant', 'gfood', 'gcities', 'pricesup', 'pricesdown', 'grew', 'shrank', 'online', 'ports', 'gholiday')
 $gCodes = @($gm.PSObject.Properties | ForEach-Object { $_.Name })
 foreach ($l in 'fr', 'pt', 'sw', 'ar') {
   $lw = $gall.$l
@@ -363,7 +387,7 @@ if ($UnitOnly) {
   # Exchange rates and planting months (25 Dec 2026): a page for every currency we have a rate
   # for and every country with a calendar or food prices, all of them reachable and listed.
   $sm = [IO.File]::ReadAllText((Join-Path $root 'sitemap.xml'), [Text.Encoding]::UTF8)
-  foreach ($gd in @(@{ dir = 'rates'; least = 40; must = '"@type":"ExchangeRateSpecification"' }, @{ dir = 'farming'; least = 45; must = '<h1>' })) {
+  foreach ($gd in @(@{ dir = 'rates'; least = 40; must = '"@type":"ExchangeRateSpecification"' }, @{ dir = 'farming'; least = 45; must = '<h1>' }, @{ dir = 'holidays'; least = 55; must = 'class="hd-cal"' })) {
     $home1 = Join-Path $root "$($gd.dir)/index.html"
     $gdHome = if (Test-Path $home1) { [IO.File]::ReadAllText($home1, [Text.Encoding]::UTF8) } else { '' }
     $gdDirs = @(Get-ChildItem -Path (Join-Path $root $gd.dir) -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
