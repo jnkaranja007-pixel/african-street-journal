@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-27T00:07:36Z",
+ "updated": "2026-12-27T03:13:16Z",
  "items": {
   "bw/stanbic-bank-botswana-lists-after-ipo-draws-2-7-times-demand-1a984a": {
    "s": 104,
@@ -32,6 +32,10 @@
    "s": 92,
    "on": "2026-12-20"
   },
+  "cd/who-reports-four-congo-provinces-without-new-ebola-cases-ab0745": {
+   "s": 63,
+   "on": "2026-12-27"
+  },
   "ci/abidjan-court-annuls-resolutions-re-electing-pdci-rda-c60932": {
    "s": 61,
    "on": "2026-12-19"
@@ -40,6 +44,10 @@
    "s": 103,
    "on": "2026-12-26"
   },
+  "ci/ivory-coast-sends-750-soldiers-to-haiti-for-gang-fighting-58a110": {
+   "s": 122,
+   "on": "2026-12-27"
+  },
   "ci/ouattara-s-election-bill-replaces-independent-commission-317ea0": {
    "s": 89,
    "on": "2026-12-20"
@@ -47,6 +55,14 @@
   "cm/cameroon-s-constitutional-court-bars-kamto-s-opposition-01d8d4": {
    "s": 99,
    "on": "2026-12-19"
+  },
+  "cv/cape-verde-credit-line-sends-first-project-to-banco-de-2ced6e": {
+   "s": 74,
+   "on": "2026-12-27"
+  },
+  "dz/algeria-s-inflation-rate-falls-to-1-4-in-2025-e068ce": {
+   "s": 88,
+   "on": "2026-12-27"
   },
   "eg/egypt-s-central-bank-holds-key-rates-as-inflation-reaches-b6d36c": {
    "s": 75,
@@ -136,6 +152,10 @@
    "s": 54,
    "on": "2026-12-25"
   },
+  "gw/mendonca-led-union-faction-demands-2027-minimum-wage-update-fd78aa": {
+   "s": 66,
+   "on": "2026-12-27"
+  },
   "ke/kenya-opens-tender-for-nairobi-mombasa-highway-dualling-29b5d9": {
    "s": 80,
    "on": "2026-12-23"
@@ -180,6 +200,14 @@
    "s": 48,
    "on": "2026-12-23"
   },
+  "ly/saddam-haftar-assumes-command-of-libya-s-armed-forces-299394": {
+   "s": 64,
+   "on": "2026-12-27"
+  },
+  "mg/madagascar-s-transition-reshapes-election-bodies-as-prices-e7ceb7": {
+   "s": 95,
+   "on": "2026-12-27"
+  },
   "mr/mauritania-approves-somelec-capital-increase-and-3-000-000-4fb8e3": {
    "s": 76,
    "on": "2026-12-24"
@@ -211,6 +239,10 @@
   "na/namibia-s-november-inflation-rises-to-6-5-as-fuel-costs-f112f3": {
    "s": 95,
    "on": "2026-12-26"
+  },
+  "ng/christmas-crowd-crushes-at-food-handouts-leave-at-least-39-c6cbec": {
+   "s": 73,
+   "on": "2026-12-27"
   },
   "ng/nigeria-cancels-licences-of-nicon-insurance-and-nigeria-7eb316": {
    "s": 88,
@@ -252,6 +284,10 @@
    "s": 111,
    "on": "2026-12-26"
   },
+  "sd/sudan-s-army-says-it-repelled-rsf-attack-from-ethiopian-4793e7": {
+   "s": 126,
+   "on": "2026-12-27"
+  },
   "sl/imf-releases-us-76-9-million-to-sierra-leone-after-two-74fa61": {
    "s": 93,
    "on": "2026-12-19"
@@ -292,6 +328,10 @@
    "s": 66,
    "on": "2026-12-21"
   },
+  "so/somalia-s-parliament-speaker-accuses-kenya-of-planning-addea6": {
+   "s": 81,
+   "on": "2026-12-27"
+  },
   "so/u-s-senate-confirms-devin-kennington-as-ambassador-to-300eb4": {
    "s": 106,
    "on": "2026-12-22"
@@ -323,6 +363,10 @@
   "td/france-backs-chad-after-boko-haram-attack-in-lake-province-6e2073": {
    "s": 78,
    "on": "2026-12-26"
+  },
+  "tg/togo-sets-2027-budget-with-921-4-billion-francs-cfa-for-5d5276": {
+   "s": 126,
+   "on": "2026-12-27"
   },
   "tg/world-bank-approves-119-8-million-dollars-for-togo-jobs-ff218f": {
    "s": 86,
@@ -367,6 +411,10 @@
   "zw/implats-agrees-to-pay-us-220-million-for-full-mimosa-09a9ac": {
    "s": 64,
    "on": "2026-12-20"
+  },
+  "zw/zimbabwe-ends-2026-with-annual-zig-inflation-at-4-1-9cb145": {
+   "s": 83,
+   "on": "2026-12-27"
   },
   "zw/zimbabwe-orders-freeze-on-iran-north-korea-linked-assets-0675ec": {
    "s": 81,

@@ -4987,7 +4987,7 @@ function ownPhotoFigure(id) {
   const what = !LANG || person ? ' <bdi>' + escapeHtml(photo.subject || '') + (photo.year ? ', ' + escapeHtml(photo.year) : '') + '</bdi>.' : '';
   const figure = document.createElement('figure');
   figure.className = 'photo photo--own' + (person ? ' photo--person' : '');
-  figure.innerHTML = '<img src="' + escapeHtml(photoNet() === 'small' ? photo.url.replace(/\/960px-/, '/500px-') : photo.url) + '" width="960" height="' + Math.round(960 * (Number(photo.h) || 540) / Math.max(1, Number(photo.w) || 960)) + '" alt="' + escapeHtml(photo.subject || '') + '" decoding="async">' +
+  figure.innerHTML = '<img src="' + escapeHtml(photoNet() === 'small' ? photo.url.replace(/\/960px-/, '/500px-') : photo.url) + '" width="960" height="' + Math.round(960 * (Number(photo.h) || 540) / Math.max(1, Number(photo.w) || 960)) + '" alt="' + escapeHtml(photo.subject || '') + '" crossorigin="anonymous" decoding="async">' +
     '<figcaption><span class="photo-kind">' + escapeHtml(mapLabel('File photo')) + '</span>' + what + (LANG ? ' ' : ' Photo: ') +
     '<bdi>' + link(photo.source, photo.credit || 'Wikimedia Commons') + ', ' + link(photo.licenseUrl, photo.license || '') + '</bdi>' + (LANG ? ' \u00b7 ' : ', via ') + 'Wikimedia Commons</figcaption>';
   const img = figure.querySelector('img');
@@ -5630,7 +5630,7 @@ function rowPhotoHtml(id, lead) {
   const sizes = lead ? '(max-width:720px) 94vw, 176px' : '(max-width:720px) 112px, 176px';
   // The full caption, with who took it and its licence, is on the story itself.
   return '<span class="cv-row-photo' + (photo.shape === 'portrait' ? ' is-portrait' : '') + '">' +
-    '<img ' + (photoNet() === 'small' ? 'loading="lazy" src="' + at(lead ? 500 : 330) + '"' : 'src="' + at(330) + '" srcset="' + at(330) + ' 330w, ' + at(500) + ' 500w, ' + at(960) + ' 960w" sizes="' + sizes + '"') + ' alt="' + escapeHtml(photo.subject || '') + '" title="' + escapeHtml('Photo: ' + (photo.credit || 'Wikimedia Commons')) + '" decoding="async"></span>';
+    '<img ' + (photoNet() === 'small' ? 'loading="lazy" src="' + at(lead ? 500 : 330) + '"' : 'src="' + at(330) + '" srcset="' + at(330) + ' 330w, ' + at(500) + ' 500w, ' + at(960) + ' 960w" sizes="' + sizes + '"') + ' alt="' + escapeHtml(photo.subject || '') + '" title="' + escapeHtml('Photo: ' + (photo.credit || 'Wikimedia Commons')) + '" crossorigin="anonymous" decoding="async"></span>';
 }
 document.addEventListener('error', event => {
   const slot = event.target?.closest?.('.cv-row-photo');
