@@ -146,13 +146,6 @@
         "state": "error"
       },
       {
-        "name": "Rede Angola",
-        "home": "https://www.redeangola.info/",
-        "feed": "https://www.redeangola.info/feed/",
-        "tier": 3,
-        "state": "ok"
-      },
-      {
         "name": "RFI Portugues Africa",
         "home": "https://www.rfi.fr/pt/",
         "feed": "https://www.rfi.fr/pt/africa/rss",
@@ -4565,7 +4558,7 @@
       {
         "name": "Radio Dabanga",
         "home": "https://www.dabangasudan.org/en",
-        "feed": "https://www.dabangasudan.org/en/all-news/rss",
+        "feed": "https://www.dabangasudan.org/en/feed",
         "tier": 1,
         "state": "ok"
       },
