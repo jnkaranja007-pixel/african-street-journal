@@ -601,6 +601,13 @@ foreach ($case in @(
   @('cm', 'after CFA franc 124.5 billion in lost revenue', 'after CFA124.5 billion in lost revenue'),
   @('bi', 'Storms destroy 2 052 homes in 2026 and 96 386 learners; E400 000', 'Storms destroy 2,052 homes in 2026 and 96,386 learners; E400,000'),
   @('sn', 'Senegal hosts 2026 100 delegates', 'Senegal hosts 2026 100 delegates'),
+  @('ml', 'spending of 545,208 milliards de FCFA against 107,531 milliards de FCFA', 'spending of CFA545.208 billion against CFA107.531 billion'),
+  @('ao', "imports cost 316,787 milh${oT}es de d$([char]0x00F3)lares and 300,26 milh${oT}es de d$([char]0x00F3)lares", 'imports cost US$316.787 million and US$300.26 million'),
+  @('ao', "1,4 milh${oT}es de toneladas of urea, 4,91 milh${oT}es de quilates at 76,89 dollars per carat", '1.4 million tonnes of urea, 4.91 million carats at 76.89 dollars per carat'),
+  @('ao', "trading totalled cerca de 148,4 milh${oT}es de kwanzas; floods took 2 034,4 hectares", 'trading totalled about 148.4 million kwanzas; floods took 2,034.4 hectares'),
+  @('ao', 'the tax came to 3.466.515,72 dollars', 'the tax came to 3,466,515.72 dollars'),
+  @('ci', 'passengers reached 3,2 millions in 2025; 2,6 tonnes per hectare', 'passengers reached 3.2 million in 2025; 2.6 tonnes per hectare'),
+  @('ke', 'pages 12,13 and 14; 1,200 tonnes; millions of people; 5,000 dollars', 'pages 12,13 and 14; 1,200 tonnes; millions of people; 5,000 dollars'),
   @('ao', 'Angola signs 1.45 billion de dolares in financing; 300 million de dolares norte-americanos', 'Angola signs US$1.45 billion in financing; US$300 million')
 )) {
   $got = ConvertTo-HouseFigures $case[1] $case[0]

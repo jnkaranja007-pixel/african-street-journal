@@ -88,8 +88,21 @@ function Get-WeekDates([string]$Sentence, [datetime]$Published, [switch]$Headlin
       if ($day -lt 1 -or $day -gt 31) { continue }
       $year = if ($m.Groups['y'].Success) { [int]$m.Groups['y'].Value } else { $Published.Year }
       try { $dt = [datetime]::new($year, $mn, $day) } catch { continue }
-      # "15 January" in a December story is next year's.
-      if (-not $m.Groups['y'].Success -and $dt -lt $Published.Date.AddDays(-60)) { $dt = $dt.AddYears(1) }
+      # "15 January" in a December story is next year's, unless the line counts from it to a
+      # day just gone: "2,553 crashes from 1 January to 15 November" (27 Dec 2026).
+      if (-not $m.Groups['y'].Success -and $dt -lt $Published.Date.AddDays(-60)) {
+        $rest = $Sentence.Substring($m.Index + $m.Length)
+        if ($before -match "(?i)\bsince\s+$wd$") { continue }
+        if ($rest -match "^\s*(?:-|\u2013|to|and|until|through)\s+$wd(?:(\d{1,2})(?:st|nd|rd|th)?\s+$mon\b|$mon\.?\s+(\d{1,2})\b)") {
+          $endMonth = $script:WeekMonths[$(if ($Matches[2]) { $Matches[2] } else { $Matches[3] })]
+          $endDay = [int]$(if ($Matches[1]) { $Matches[1] } else { $Matches[4] })
+          # A count for the year ends a little before the story; "4 to 7 January" does not.
+          $endOn = $null
+          try { $endOn = [datetime]::new($Published.Year, $endMonth, $endDay) } catch { continue }
+          if ($endOn -le $Published.Date -and $endOn -gt $Published.Date.AddDays(-100)) { continue }
+        }
+        $dt = $dt.AddYears(1)
+      }
       if ($dt -eq $Published.Date -and $before -notmatch "(?i)\bfrom\s+$wd$") {
         $past = $Sentence.Substring(0, $m.Index)
         if ($past -notmatch $script:WeekAheadRx -and $script:WeekPastRx.IsMatch($script:WeekNowRx.Replace($past, ''))) { continue }
@@ -115,9 +128,10 @@ function Get-WeekDates([string]$Sentence, [datetime]$Published, [switch]$Headlin
 }
 
 # The line as the page prints it. It leads the entry, so it is kept short, and it always
-# still says the date: a long sentence ends at the first clause after the date, or, where
-# the date comes late ("deadlines are X on 15 December, Y on 20 December ..."), starts
-# near it.
+# still says the date: a long sentence ends at the first clause after the date. Where the date
+# comes late, the line runs on to it: a line that began in the middle of a sentence ("...
+# wristband before entering the concerts") read as a mistake (27 Dec 2026). Only a very long
+# sentence still starts near its date.
 function Get-WeekLine([string]$Text, [datetime]$Date) {
   $t = $Text.Trim()
   if ($t.Length -le 180) { return $t }
@@ -136,6 +150,8 @@ function Get-WeekLine([string]$Text, [datetime]$Date) {
     if ($end -gt 175) { return $t.Substring(0, $end) + ' ...' }
     return ($t.Substring(0, 177) -replace '\s+\S*$', '') + ' ...'
   }
+  if ($t.Length -le 300) { return $t }
+  if ($end -le 280) { return $t.Substring(0, $end).TrimEnd('.') + ' ...' }
   $tail = $t.Substring($end)
   $stop = [regex]::Match($tail, '[;,.]\s|\.$')
   $last = if ($stop.Success -and $stop.Index -lt 60) { $end + $stop.Index } else { $end }
