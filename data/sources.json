@@ -32,6 +32,13 @@
         "state": "ok"
       },
       {
+        "name": "Algerie Eco",
+        "home": "https://algerie-eco.com/",
+        "feed": "https://www.algerie-eco.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
         "name": "Farmers Review Africa",
         "home": "https://farmersreviewafrica.com/",
         "feed": "https://farmersreviewafrica.com/feed/",
@@ -718,6 +725,20 @@
         "state": "missing"
       },
       {
+        "name": "Balai Cabo Verde",
+        "home": "https://www.balai.cv/",
+        "feed": "https://www.balai.cv/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "O Pais Cabo Verde",
+        "home": "https://opais.cv/",
+        "feed": "https://opais.cv/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
         "name": "DW Africa PT",
         "home": "https://www.dw.com/pt-002/",
         "feed": "https://rss.dw.com/rdf/rss-pt-africa",
@@ -974,6 +995,13 @@
         "feed": "https://tchadactuel.com/feed/",
         "tier": 3,
         "state": "error"
+      },
+      {
+        "name": "Le Pays Tchad",
+        "home": "https://www.lepaystchad.com/",
+        "feed": "https://www.lepaystchad.com/feed/",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "RFI Afrique",
@@ -1516,10 +1544,10 @@
       },
       {
         "name": "La Nation Djibouti",
-        "home": "https://www.lanationdj.com/",
-        "feed": "https://www.lanationdj.com/feed/",
+        "home": "https://www.lanation.dj/",
+        "feed": "https://www.lanation.dj/feed/",
         "tier": 1,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Agence Djiboutienne d'Information",
@@ -1808,7 +1836,7 @@
         "home": "https://shabait.com/",
         "feed": "https://shabait.com/feed/",
         "tier": 1,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Eritrean Press",
@@ -1960,10 +1988,10 @@
       },
       {
         "name": "Eswatini Observer",
-        "home": "https://new.observer.org.sz/",
-        "feed": "https://new.observer.org.sz/feed/",
+        "home": "https://www.eswatiniobserver.com/",
+        "feed": "https://www.eswatiniobserver.com/feed/",
         "tier": 1,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Swaziland News",
@@ -2259,6 +2287,13 @@
         "feed": "https://chronicle.gm/feed/",
         "tier": 3,
         "state": "error"
+      },
+      {
+        "name": "Gambiana",
+        "home": "https://gambiana.com/",
+        "feed": "https://gambiana.com/feed/",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "African Arguments",
@@ -2603,7 +2638,15 @@
     ],
     "match": [
       "Guinea-Bissau",
-      "Bissau"
+      "Bissau",
+      {
+        "name": "e-Global",
+        "home": "https://e-global.pt/",
+        "feed": "https://e-global.pt/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      }
     ]
   },
   "ke": {
@@ -2784,13 +2827,27 @@
         "home": "https://www.liberianobserver.com/",
         "feed": "http://www.liberianobserver.com/search/?f=rss&amp;t=article&amp;l=50&amp;s=start_time&amp;sd=desc&amp;k%5B%5D=%23topstory",
         "tier": 1,
-        "state": "blocked"
+        "state": "ok"
       },
       {
         "name": "The New Dawn Liberia",
         "home": "https://thenewdawnliberia.com/",
         "feed": "https://thenewdawnliberia.com/feed/",
         "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "The Analyst Liberia",
+        "home": "https://analystliberiaonline.com/",
+        "feed": "https://analystliberiaonline.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Smart News Liberia",
+        "home": "https://smartnewsliberia.com/",
+        "feed": "https://smartnewsliberia.com/feed/",
+        "tier": 3,
         "state": "ok"
       },
       {
@@ -2846,6 +2903,13 @@
         "name": "Libya Update",
         "home": "https://libyaupdate.com/",
         "feed": "https://libyaupdate.com/feed/",
+        "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "Libya Review",
+        "home": "https://libyareview.com/",
+        "feed": "https://libyareview.com/feed/",
         "tier": 3,
         "state": "ok"
       },
@@ -3122,6 +3186,13 @@
         "state": "ok"
       },
       {
+        "name": "Rapide Info",
+        "home": "https://rapideinfo.mr/",
+        "feed": "https://rapideinfo.mr/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
         "name": "Farmers Review Africa",
         "home": "https://farmersreviewafrica.com/",
         "feed": "https://farmersreviewafrica.com/feed/",
@@ -3315,12 +3386,40 @@
         "home": "https://cartamz.com/",
         "feed": "https://cartamz.com/feed/",
         "tier": 2,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Zitamar News",
         "home": "https://zitamar.com/",
         "feed": "https://zitamar.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Agencia de Informacao de Mocambique",
+        "home": "https://aimnews.org/",
+        "feed": "https://aimnews.org/feed/",
+        "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "Jornal Noticias",
+        "home": "https://www.jornalnoticias.co.mz/",
+        "feed": "https://www.jornalnoticias.co.mz/feed/",
+        "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "MZNews",
+        "home": "https://mznews.co.mz/",
+        "feed": "https://mznews.co.mz/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Evidencias",
+        "home": "https://evidencias.co.mz/",
+        "feed": "https://evidencias.co.mz/feed/",
         "tier": 2,
         "state": "ok"
       },
@@ -3378,6 +3477,13 @@
         "name": "The Windhoek Observer",
         "home": "https://www.observer24.com.na/",
         "feed": "https://www.observer24.com.na/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Future Media News",
+        "home": "https://futuremedianews.com.na/",
+        "feed": "https://futuremedianews.com.na/feed/",
         "tier": 2,
         "state": "ok"
       },
@@ -3720,6 +3826,13 @@
         "state": "ok"
       },
       {
+        "name": "RSTP",
+        "home": "https://rstp.st/",
+        "feed": "https://www.rstp.st/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
         "name": "DW Africa PT",
         "home": "https://www.dw.com/pt-002/",
         "feed": "https://rss.dw.com/rdf/rss-pt-africa",
@@ -3825,7 +3938,15 @@
     ],
     "match": [
       "Sao Tome",
-      "Principe"
+      "Principe",
+      {
+        "name": "e-Global",
+        "home": "https://e-global.pt/",
+        "feed": "https://e-global.pt/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      }
     ]
   },
   "sn": {
@@ -4728,6 +4849,13 @@
         "state": "ok"
       },
       {
+        "name": "Agence Togolaise de Presse",
+        "home": "https://atop.tg/",
+        "feed": "https://atop.tg/feed/",
+        "tier": 1,
+        "state": "ok"
+      },
+      {
         "name": "RFI Afrique",
         "home": "https://www.rfi.fr/fr/afrique/",
         "feed": "https://www.rfi.fr/fr/afrique/rss",
@@ -4842,6 +4970,13 @@
         "name": "Kapitalis",
         "home": "https://kapitalis.com/",
         "feed": "https://kapitalis.com/tunisie/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Realites",
+        "home": "https://realites.com.tn/",
+        "feed": "https://realites.com.tn/fr/feed/",
         "tier": 2,
         "state": "ok"
       },
