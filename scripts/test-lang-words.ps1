@@ -80,6 +80,20 @@ foreach ($l in $langs) {
 }
 if (@(Get-Keys $game.en.names).Count -ne 55) { Fail "guess/words.js: $(@(Get-Keys $game.en.names).Count) countries, expected 55" }
 
+# The Listen page: the same words everywhere, {n} kept.
+$text = [IO.File]::ReadAllText((Join-Path $Root 'listen\words.js'), [Text.Encoding]::UTF8)
+$listen = $text.Substring($text.IndexOf('window.ASJ_LISTEN_WORDS = ') + 26).Trim().TrimEnd(';') | ConvertFrom-Json
+$menu = [IO.File]::ReadAllText((Join-Path $Root 'info-panel.js'), [Text.Encoding]::UTF8)
+foreach ($l in $langs) {
+  foreach ($k in (Get-Keys $listen.en)) {
+    $checked++
+    if (-not ([string]$listen.$l.$k).Trim()) { Fail "listen/words.js: [$l] '$k' is empty" }
+    elseif ((Get-Slots $listen.en.$k) -cne (Get-Slots $listen.$l.$k)) { Fail "listen/words.js: [$l] '$k' lost or gained {n}" }
+  }
+  $said = [regex]::Match($menu, "(?m)^    ${l}: \{ languages: .*?'Listen to the news': '((?:[^'\]|\.)*)'").Groups[1].Value
+  if ([regex]::Unescape($said) -cne [string]$listen.$l.menu) { Fail "info-panel.js: [$l] 'Listen to the news' is not the word in listen/words.js" }
+}
+
 # Save, Saved stories and the text size: one list of words per language, all as long as English's.
 $tools = [IO.File]::ReadAllText((Join-Path $Root 'reader-tools.js'), [Text.Encoding]::UTF8)
 $count = { param($list) [regex]::Matches($list, "'(?:[^'\\]|\\.)*'").Count }

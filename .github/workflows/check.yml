@@ -16,6 +16,7 @@ on:
       - 'feed.xsl'
       - 'markets/**'
       - 'guess/**'
+      - 'listen/**'
       - 'data/**'
       - 'tools/**'
   pull_request:
@@ -29,6 +30,7 @@ on:
       - 'feed.xsl'
       - 'markets/**'
       - 'guess/**'
+      - 'listen/**'
       - 'data/**'
       - 'tools/**'
   workflow_dispatch: {}
@@ -48,7 +50,7 @@ jobs:
         run: |
           # Every script a page loads, not only app.js: a slip in sw.js or info-panel.js
           # breaks the site just the same.
-          foreach ($f in @(Get-ChildItem -File -Filter '*.js') + @(Get-ChildItem markets, guess -File -Filter '*.js')) {
+          foreach ($f in @(Get-ChildItem -File -Filter '*.js') + @(Get-ChildItem markets, guess, listen -File -Filter '*.js')) {
             node --check $f.FullName; if ($LASTEXITCODE) { exit $LASTEXITCODE }
             Write-Host "OK   $($f.Name)"
           }
@@ -72,7 +74,9 @@ jobs:
           node tools/test-workers.mjs;         if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Narration shares its work out
-        run: python3 scripts/voice-all.py check
+        run: |
+          python3 scripts/voice-all.py check
+          python3 scripts/voice-daily.py check
 
       - name: Pipeline scripts parse
         shell: pwsh

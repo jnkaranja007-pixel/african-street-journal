@@ -1,4 +1,34 @@
 {
+"note-daily": "The words around the daily recording (scripts/voice-daily.py): days start on Monday; intro and outro are said, title and about are shown by podcast apps.",
+"daily": {
+"en": {
+"title": "The African Street Journal: today's top stories",
+"about": "The day's top stories from across Africa, from all 55 countries, read aloud in about ten minutes. Every story names its sources at africanstreetjournal.com. Read by a computer voice.",
+"date": "{w}, {d} {m} {y}", "short": "{d} {m} {y}",
+"days": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
+"months": ["January","February","March","April","May","June","July","August","September","October","November","December"],
+"intro": "This is The African Street Journal, for {date}. Here are the top stories.",
+"outro": "That was The African Street Journal. You can read every story, with its sources, at African Street Journal dot com."
+},
+"fr": {
+"title": "The African Street Journal : l’essentiel du jour",
+"about": "L’essentiel de l’actualité africaine, dans les 55 pays du continent, lu à voix haute en une dizaine de minutes. Chaque article cite ses sources sur africanstreetjournal.com. Lu par une voix de synthèse.",
+"date": "{w} {d} {m} {y}", "short": "{d} {m} {y}", "first": "1er",
+"days": ["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"],
+"months": ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"],
+"intro": "Voici The African Street Journal, du {date}. L’essentiel de l’actualité.",
+"outro": "C’était The African Street Journal. Tous les articles, avec leurs sources, sont sur notre site, African Street Journal point com."
+},
+"pt": {
+"title": "The African Street Journal: as principais notícias do dia",
+"about": "As principais notícias do dia em África, dos 55 países do continente, lidas em voz alta em cerca de dez minutos. Cada notícia cita as suas fontes em africanstreetjournal.com. Lido por uma voz de computador.",
+"date": "{w}, {d} de {m} de {y}", "short": "{d} de {m} de {y}",
+"days": ["segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado","domingo"],
+"months": ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"],
+"intro": "Este é The African Street Journal, de {date}. Estas são as principais notícias.",
+"outro": "Foi The African Street Journal. Pode ler todas as notícias, com as suas fontes, no nosso site, African Street Journal ponto com."
+}
+},
 "note": "How money and units are said aloud in the languages scripts/voice-all.py reads. Each pair is a pattern and the words for it.",
 "fr": {
 "of": "de",
