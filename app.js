@@ -905,7 +905,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
     const month = LANG.months[MONTH_NO[m[2]]];
     if (!m[1]) return month + (m[3] ? ' ' + m[3] : '');
     const form = LANG.dateFormat || '{d} {m} {y}';
-    return (m[3] ? form : form.replace(/[\s,]*\{y\}/, '')).replace('{d}', m[1]).replace('{m}', month).replace('{y}', m[3] || '');
+    return (m[3] ? form : form.replace(/[\s,]*(?:de )?\{y\}/, '')).replace('{d}', m[1]).replace('{m}', month).replace('{y}', m[3] || '');
   }
   // One thing: a word, a date, "Tobacco $1.2B", "Cocoa +2", "Beans (white, dry)", "Rand (ZAR)".
   function piece(t, inPanel) {
@@ -3773,7 +3773,7 @@ function updateAudienceMeta() {
    the "At a glance" cards. Computers have the same row since 25 Dec 2026 (the owner's call),
    with two arrows at its end; a sideways swipe on a trackpad or a touch screen slides on. */
 const signalsTabByMode = {};
-const SIGNALS_TAB_NAME = { 'Largest cities': 'Cities', 'Ports & airports': 'Transport', 'Season Calendar': 'Seasons', 'Exchange & Listings': 'Stock market', 'Currency converter': 'Converter', 'Remittances & connection': 'Remittances' };
+const SIGNALS_TAB_NAME = { 'Next 7 days': 'Weather', 'Largest cities': 'Cities', 'Ports & airports': 'Transport', 'Season Calendar': 'Seasons', 'Exchange & Listings': 'Stock market', 'Currency converter': 'Converter', 'Remittances & connection': 'Remittances' };
 
 function signalsSections(mode) {
   const grid = document.querySelector('.audience-mode.cv-info-grid[data-mode="' + mode + '"]');
@@ -4406,6 +4406,7 @@ function renderCountryDesk(countryId, countryPath) {
   renderEarlierStories(countryId);
   renderFollowNudge(countryId);
   renderCropCalendar(countryId);
+  renderForecast(countryId);
   renderAtlasAltText(countryId);
   if (activePanelIndex === 2 || mapPortal?.classList.contains('active')) {
     preloadAdjacentCountryData(countryId);
@@ -4965,7 +4966,7 @@ function renderLangFeedback(story, context) {
   const site = 'https://africanstreetjournal.com/';
   const english = story.slug && cc ? site + cc + '/' + story.slug + '/' : '';
   const translated = story.slug && cc && story.langPage ? site + LANG.path + '/' + cc + '/' + story.slug + '/' : location.href;
-  box.innerHTML = '<h2></h2><div class="story-reader-fb-opts"></div><label><span></span><textarea rows="3"></textarea></label>' +
+  box.innerHTML = '<h2></h2><div class="story-reader-fb-opts"></div><label><span></span><textarea rows="3" maxlength="2000"></textarea></label>' +
     '<button type="button" class="story-reader-fb-send" disabled></button><p class="story-reader-fb-status" aria-live="polite"></p>';
   box.querySelector('h2').textContent = fb.title;
   box.querySelector('label span').textContent = fb.note || '';
@@ -6152,7 +6153,6 @@ function renderGlance(countryId) {
   const topExport = (farm?.items || [])[0];
   const port = countryPorts(countryId)[0];
   const portCount = countryPorts(countryId).length;
-  const airport = countryAirports(countryId)[0];
   const food = countryFacts(countryId)?.food;
   const changes = (food?.items || []).map(foodPriceChange).filter(c => c !== null).sort((a, b) => a - b);
   const median = changes.length ? changes[Math.floor((changes.length - 1) / 2)] / 2 + changes[Math.ceil((changes.length - 1) / 2)] / 2 : null;
@@ -6175,9 +6175,6 @@ function renderGlance(countryId) {
   const portItem = port
     ? { key: 'Main seaport', value: (/\(([^)]+)\)/.exec(port.name) || [])[1] || port.name, sub: (port.size ? port.size.toLowerCase() + ' harbour' : 'Seaport') + (portCount > 1 ? ' · ' + portCount + ' in all' : '') }
     : { key: 'Main seaport', value: LANDLOCKED.has(countryId) ? 'Landlocked' : '—', sub: LANDLOCKED.has(countryId) ? 'No coast' : factsIn(countryId) ? 'None listed' : NOT_YET };
-  const airportItem = airport
-    ? { key: 'Main airport', value: airport.name.replace(/\s+Airport$/i, ''), sub: (airport.city || '') + (airport.iata ? ' (' + airport.iata + ')' : '') }
-    : { key: 'Main airport', value: '—', sub: factsIn(countryId) ? 'No scheduled flights listed' : NOT_YET };
 
   // The figures follow the reader's lens (the For Farmers / Investors / Diaspora tabs
   // above), and each opens a section of that same lens. Until Nov 2026 it was one mixed
@@ -6244,7 +6241,9 @@ function renderGlance(countryId) {
       cell({ ...seasonGlanceItem(countryId), when: Date.now() }, mode, 'cv-crop-cal'),
       cell(fact('agJobs', 'Jobs in farming'), mode, 'cv-ag'),
       cell(portItem, mode, 'cv-infra'),
-      cell(airportItem, mode, 'cv-infra')
+      // In the main airport's place (27 Dec 2026), which Transport still names: rain is what a
+      // farmer opens the page for.
+      cell({ ...rainGlanceItem(countryId), when: Date.now() }, mode, 'cv-days')
     ];
   }
   // Newest first: today's exchange rate or stock move before a World Bank figure from two
@@ -6927,7 +6926,19 @@ function countryBriefText(countryId) {
   return lines.join('\n').trim();
 }
 
-function countryFocusPoint(countryId, info) {
+/* The weather is the capital's until a reader picks a town of their own under Signals >
+   Farmers > Weather (27 Dec 2026). The pick stays on their device, one for each country. */
+const TOWN_PICKS = (() => { try { return JSON.parse(localStorage.getItem('asj:towns')) || {}; } catch { return {}; } })();
+const placeKey = place => place.lat + ',' + place.lon;
+function pickTown(countryId, key) {
+  const capital = countryFocusPoint(countryId, COUNTRY_INFO[countryId], true);
+  if (capital && placeKey(capital) === key) delete TOWN_PICKS[countryId]; else TOWN_PICKS[countryId] = key;
+  try { localStorage.setItem('asj:towns', JSON.stringify(TOWN_PICKS)); } catch {}
+  loadCountryUtility(countryId, COUNTRY_INFO[countryId]);
+}
+function countryFocusPoint(countryId, info, capitalOnly) {
+  const own = !capitalOnly && TOWN_PICKS[countryId] && atlasPlaces(countryId).find(place => placeKey(place) === TOWN_PICKS[countryId]);
+  if (own) return own;
   const gis = COUNTRY_GIS[countryId] || { places: [] };
   const capitalName = normalizeName(info.capital);
   const seat = gis.places.find(place => normalizeName(place.name) === capitalName);
@@ -6954,6 +6965,53 @@ function weatherCodeLabel(code) {
   return 'Weather';
 }
 
+// Now and the next seven days in one request, kept for ten minutes.
+const WEATHER_SEEN = new Map();
+function weatherAt(point) {
+  const key = placeKey(point), hit = WEATHER_SEEN.get(key);
+  if (hit && Date.now() - hit.at < 600000) return hit.data;
+  const data = fetch('https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(point.lat) +
+    '&longitude=' + encodeURIComponent(point.lon) +
+    '&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,cloud_cover_mean&timezone=auto&forecast_days=7')
+    .then(res => { if (!res.ok) throw new Error('unavailable'); return res.json(); });
+  WEATHER_SEEN.set(key, { at: Date.now(), data });
+  data.catch(() => WEATHER_SEEN.delete(key));
+  return data;
+}
+let forecast = null;
+// The day's code is its worst hour: a hot dry day with mist at dawn is "Fog". A day without
+// rain goes by its clouds instead.
+const daySky = d => pageWord(d.mm < 1 && d.code < 95 && Number.isFinite(d.cloud) ? (d.cloud < 50 ? 'Clear' : 'Cloudy') : weatherCodeLabel(d.code));
+// From our own words: browsers have no weekday names in Hausa, Somali or Zulu.
+const forecastDay = day => pageWord(new Date(day + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }));
+const rainMm = mm => (mm > 0 && mm < 1 ? '<1' : String(Math.round(mm))) + ' mm';
+function rainGlanceItem(countryId) {
+  const key = 'Rain, next 7 days', f = forecast?.id === countryId ? forecast : null;
+  if (!f) return { key, value: '…', sub: '\u00a0' };
+  if (!f.days) return { key, value: '—', sub: 'No forecast right now' };
+  const total = f.days.reduce((sum, d) => sum + d.mm, 0), wettest = f.days.reduce((a, b) => (b.mm > a.mm ? b : a));
+  const when = total < 1 ? pageWord('No rain expected') : wettest === f.days[0] ? pageWord('Most today') : pageWord('Most on {s}').replace('{s}', forecastDay(wettest.day));
+  return { key, value: Math.round(total < 1 ? 0 : total) + ' mm', sub: when + ' · ' + pageWord(f.name) };
+}
+function renderForecast(countryId) {
+  const el = document.getElementById('cv-days');
+  if (!el) return;
+  const f = forecast?.id === countryId ? forecast : null, here = countryFocusPoint(countryId, COUNTRY_INFO[countryId]);
+  const towns = here ? atlasPlaces(countryId).slice().sort((a, b) => (b.capital ? 1 : 0) - (a.capital ? 1 : 0) || pageWord(a.name).localeCompare(pageWord(b.name), LANG ? LANG.code : 'en')) : [];
+  const most = Math.max(20, ...(f?.days || []).map(d => d.mm));
+  el.innerHTML = (towns.length > 1 ? '<label class="cv-days-town"><span>Town</span><select>' + towns.map(t => '<option value="' + placeKey(t) + '"' + (placeKey(t) === placeKey(here) ? ' selected' : '') + '>' + escapeHtml(pageWord(t.name)) + '</option>').join('') + '</select></label>' : '') +
+    (f && !f.days ? '<div class="cv-heat-empty">No forecast right now. Try again in a while.</div>'
+      : '<ol class="cv-day-list">' + (f?.days || Array(7).fill(null)).map((d, i) => !d ? '<li><b>&nbsp;</b></li>' :
+        '<li><b>' + escapeHtml(i ? forecastDay(d.day) : pageWord('Today')) + '</b><span>' + escapeHtml(daySky(d)) + '</span>' +
+        '<span class="cv-day-temp">' + Math.round(d.hi) + '° <small>' + Math.round(d.lo) + '°</small></span>' +
+        '<span class="cv-day-rain"><i aria-hidden="true"><u style="width:' + Math.round(d.mm / most * 100) + '%"></u></i><span>' + rainMm(d.mm) + '</span></span></li>').join('') + '</ol>') +
+    '<p class="cv-days-note">High and low in °C, and rain. The first three days are the surest.</p>';
+}
+document.addEventListener('change', event => {
+  const pick = event.target.closest?.('.cv-days-town select');
+  if (pick && activeCountryMap) pickTown(activeCountryMap.countryId, pick.value);
+});
+
 async function loadCountryUtility(countryId, info) {
   if (countryUtilityTimer) { clearInterval(countryUtilityTimer); countryUtilityTimer = null; }
   // The country's map data brings the capital's position, and draws this page again when it
@@ -6978,14 +7036,18 @@ async function loadCountryUtility(countryId, info) {
     document.dispatchEvent(new Event('weather-ready'));
   };
 
-  try {
-    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(point.lat) +
-      '&longitude=' + encodeURIComponent(point.lon) +
-      '&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto&forecast_days=1';
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('unavailable');
-    const data = await res.json();
+  const tellForecast = days => {
     if (!activeCountryMap || activeCountryMap.countryId !== countryId) return;
+    forecast = { id: countryId, name: point.name, days: days?.length ? days : null };
+    renderForecast(countryId);
+    if ((audienceSelect?.value || 'farmers') === 'farmers') renderGlance(countryId);
+  };
+
+  try {
+    const data = await weatherAt(point);
+    if (!activeCountryMap || activeCountryMap.countryId !== countryId || placeKey(countryFocusPoint(countryId, info) || point) !== placeKey(point)) return;
+    const d = data.daily || {};
+    tellForecast((d.time || []).map((day, i) => ({ day, code: d.weather_code?.[i], hi: d.temperature_2m_max?.[i], lo: d.temperature_2m_min?.[i], mm: Number(d.precipitation_sum?.[i]) || 0, cloud: d.cloud_cover_mean?.[i] })).filter(x => Number.isFinite(x.hi) && Number.isFinite(x.lo)));
     const c = data.current || {};
     const label = weatherCodeLabel(c.weather_code);
     const temp = c.temperature_2m != null ? Math.round(c.temperature_2m) + '°C / ' + Math.round(c.temperature_2m * 9/5 + 32) + '°F' : '—';
@@ -6996,6 +7058,7 @@ async function loadCountryUtility(countryId, info) {
     tellRail(label + ' · ' + temp, place);
     countryUtilityTimer = setInterval(update, 60000);
   } catch {
+    tellForecast(null);
     setWeatherCell('Offline', point.name + ' station unreachable');
     tellRail('Offline', point.name + ' station unreachable');
   }
@@ -9023,7 +9086,9 @@ canvas.addEventListener('click', (e) => {
     } else if (activeTopic !== 'All') {
       text = n + ' ' + noun + ' in ' + activeTopic;
     } else {
-      text = s.stories + ' stories from ' + s.outlets + ' outlets across ' + s.countries + ' countries';
+      // One line on a phone, where the outlets pushed it onto a second.
+      text = matchMedia('(max-width: 560px)').matches ? s.stories + ' stories · ' + s.countries + ' countries'
+        : s.stories + ' stories from ' + s.outlets + ' outlets across ' + s.countries + ' countries';
     }
     trustEl.textContent = text;
   }
