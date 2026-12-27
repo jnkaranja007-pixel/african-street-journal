@@ -3,7 +3,7 @@
    with a modifier-click, they still go to the standalone pages. Deep-linkable: #about. */
 (function () {
   'use strict';
-  var PAGES = { about: 'About', privacy: 'Privacy', contact: 'Contact', corrections: 'Corrections', methods: 'How we check our figures' };
+  var PAGES = { about: 'About', privacy: 'Privacy', terms: 'Terms of use', contact: 'Contact', corrections: 'Corrections', methods: 'How we check our figures' };
   var css = '.ip-back{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .18s}' +
     '.ip-back.ip-on{opacity:1}' +
     '.ip{position:relative;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px);overflow:auto;background:var(--c-161616,var(--surface,#171717));border:1px solid var(--c-2a2a2a,var(--rule,#2a2a2a));color:var(--c-e8e6e3,var(--text,#e8e6e3));padding:28px 28px 24px;box-shadow:0 24px 64px rgba(0,0,0,.5);transform:translateY(8px);transition:transform .2s;font:15.5px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left}' +
@@ -112,7 +112,7 @@
     if (!a || a.closest('.ip')) return;
     var u; try { u = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
     var sameSite = u.origin === location.origin || /(^|\.)africanstreetjournal\.com$/.test(u.hostname);
-    var m = sameSite && u.pathname.match(/^\/(about|privacy|contact|corrections|methods)\/?$/);
+    var m = sameSite && u.pathname.match(/^\/(about|privacy|terms|contact|corrections|methods)\/?$/);
     if (!m || u.hash) return;
     if (location.pathname === '/' + m[1] + '/') return;
     e.preventDefault();
@@ -304,10 +304,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('.masthead > .asj-info'), function (info) {
       var menu = info.querySelector('.asj-info-menu'), sum = info.querySelector('summary');
       if (!menu || !sum || menu.querySelector('.asj-menu-h')) return;
-      Array.prototype.forEach.call(menu.querySelectorAll(':scope > a'), function (a) { if (/^\/(countries|topics|week-ahead|markets|about|contact|corrections|privacy|methods)\/$/.test(a.pathname)) a.remove(); });
+      Array.prototype.forEach.call(menu.querySelectorAll(':scope > a'), function (a) { if (/^\/(countries|topics|week-ahead|markets|about|contact|corrections|privacy|terms|methods)\/$/.test(a.pathname)) a.remove(); });
       sum.innerHTML = '<span class="asj-w-m">Menu</span><span class="asj-w-d">About</span>';
       menu.insertAdjacentHTML('afterbegin', '<p class="asj-menu-h">Read</p><a class="asj-menu-in-bar" href="/markets/">Markets</a><a class="asj-menu-in-bar" href="/week-ahead/">Week ahead</a><a href="/topics/">Topics</a><a href="/countries/">All countries (text only)</a>' +
-        '<p class="asj-menu-h">The paper</p><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a>');
+        '<p class="asj-menu-h">The paper</p><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a>');
       var bar = document.createElement('nav');
       bar.className = 'asj-bar'; bar.setAttribute('aria-label', 'Sections');
       bar.innerHTML = '<a href="/markets/">Markets</a><a href="/week-ahead/">Week ahead</a><a href="/countries/">Countries</a>';
