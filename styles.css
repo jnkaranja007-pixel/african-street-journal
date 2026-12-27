@@ -321,6 +321,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 /* Atlas panel body fills, map fills its panel */
 .cv-panel[data-panel="2"] .cv-panel-body{overflow:hidden}
 .cv-panel[data-panel="1"] .cv-panel-body{overflow:hidden;padding:14px 18px 16px}
+.cv-dots-name{display:none}
 .cv-dots{order:3;flex-shrink:0;display:flex;justify-content:center;align-items:center;gap:0;padding:0;position:relative;border-top:1px solid var(--rule);background:var(--surface)}
 .cv-dot{display:inline-flex;align-items:center;justify-content:center;gap:0;background:none;border:0;padding:12px 24px 10px;cursor:pointer;font:700 11px/1 var(--mono);letter-spacing:0.1em;color:var(--text-muted);text-transform:uppercase;transition:color 200ms;position:relative;flex:1}
 .cv-dot:hover{color:var(--text-muted)}
@@ -1431,6 +1432,8 @@ main{position:relative}
   .cv-dot{flex:none!important;width:auto!important;padding:0 2px!important;min-height:52px!important;font-size:16px!important;background:none!important;border:0!important;border-bottom:2px solid transparent!important;margin-bottom:-1px;color:var(--text-muted)!important}
   .cv-dot[aria-current="true"]{color:var(--text)!important;border-bottom-color:var(--front-green)!important}
   .cv-dot i{display:none!important}
+  .cv-dots .cv-dots-name{display:block;margin-inline-start:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 18px/1.3 var(--serif);color:var(--text);opacity:0;transition:opacity .16s}
+  .cv-dots.name-away .cv-dots-name{opacity:1}
   .cv-almanac{order:0}
   .cv-carousel{order:2!important;flex:none!important;overflow:visible!important}
   .cv-carousel-track{display:block!important;width:100%!important;height:auto!important;transform:none!important}

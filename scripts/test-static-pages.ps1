@@ -58,7 +58,16 @@ $arch = @(Get-ArchiveAddresses '{"byCountry": {"cd": [{"articleId":"4486ccae9093
 Check 'both stories are read, each with its country' ($arch.Count -eq 2 -and $arch[0].code -eq 'cd' -and $arch[1].code -eq 'ke') "got $($arch.Count)"
 Check 'with the address its headline gives' ($arch[0].slug -eq 'patients-flee-clinics-in-south-kivu-4486cc' -and $arch[1].slug -eq 'nairobi-s-day-aaaaaa') "got $($arch[0].slug), $($arch[1].slug)"
 
+Write-Host '[static-pages] people in each country'
+if (-not (Get-Command Get-CountryPeople -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'about-page.ps1') }
+$peopleRoot = Split-Path -Parent $PSScriptRoot
+$people = Get-CountryPeople $peopleRoot ([datetime]'2026-07-01')
+Check 'all 55 countries have a count' ($people.Count -eq 55 -and -not @($people.Values | Where-Object { $_ -lt 90000 }).Count) "got $($people.Count)"
+$bankText = [regex]::Match([IO.File]::ReadAllText((Join-Path $peopleRoot 'data/app-core.js')), '"tz":\{"gdp".*?"pop":(\d+),"popYear":(\d+)').Groups
+Check 'the count is the World Bank one the app shows' ([Math]::Abs($people['tz'] / [double]$bankText[1].Value - 1) -lt 0.12) "tz $($people['tz'])"
+
 Write-Host '[static-pages] dates of the week ahead'
+
 if (-not (Get-Command Get-WeekDates -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'week-ahead.ps1') }
 $filed = [datetime]'2026-12-20'
 foreach ($wk in @(

@@ -501,7 +501,7 @@ article.story>figure.photo figcaption{display:-webkit-box;-webkit-box-orient:ver
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=202" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=203" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -653,11 +653,14 @@ function Read-StoryPageHead([string]$Path) {
 function Get-TopicSlug([string]$Topic) { return ([regex]::Replace($Topic.ToLowerInvariant(), '[^a-z0-9]+', '-')).Trim('-') }
 # The topic in that line, or nothing when it names a country. Pages from September carry
 # "Business &middot; 2026-09-06" and show the catch-all "News" that later pages hide.
+# Names are compared without their accents: pages from October say "Sao Tome and Principe",
+# which was listed as a topic with four stories (27 Dec 2026).
+function Get-PlainName([string]$Name) { return [regex]::Replace($Name.Normalize([Text.NormalizationForm]::FormD), '\p{Mn}', '').Trim().ToLowerInvariant() }
 $countryNames = @{}
-foreach ($v in $info.Values) { $countryNames[[string]$v.name] = $true }
+foreach ($v in $info.Values) { $countryNames[(Get-PlainName ([string]$v.name))] = $true }
 function Get-PageTopic([string]$Kicker) {
   $t = $Kicker.Split([char]0x00B7)[0].Trim()
-  if (-not $t -or $countryNames.ContainsKey($t)) { return '' }
+  if (-not $t -or $countryNames.ContainsKey((Get-PlainName $t))) { return '' }
   return [string](Get-ShownTopic $t)
 }
 # One story, one page. The desk rewrites a headline between editions, and the address
@@ -895,12 +898,7 @@ try {
   $guide = @{ words = (Read-GuideJson (Join-Path $root 'data/guides.json')).en; money = (Read-GuideJson (Join-Path $root 'data/currencies.json'))
               fx = (Read-GuideJson (Join-Path $root 'data/fx-history.json')); facts = (Read-GuideFacts $root); ccy = @{} }
   foreach ($gp in $guide.money.PSObject.Properties) { foreach ($gc in @($gp.Value.cc)) { $guide.ccy[[string]$gc] = $gp.Name } }
-  # People today, the way the app counts them: its mid-2025 figure grown by the yearly rate.
-  $guide.people = @{}
-  $gYears = ((Get-Date).ToUniversalTime() - [datetime]'2025-07-01').TotalDays / 365.25
-  foreach ($gm in [regex]::Matches($appJs, "(?m)^\s{2}([a-z]{2}):\s*\{\s*name:.*?\bpop:\s*(\d+),\s*gr:\s*(-?[\d.]+)")) {
-    $guide.people[$gm.Groups[1].Value] = [double]$gm.Groups[2].Value * [Math]::Pow(1 + [double]::Parse($gm.Groups[3].Value, [Globalization.CultureInfo]::InvariantCulture), $gYears)
-  }
+  $guide.people = Get-CountryPeople $root ((Get-Date).ToUniversalTime())
 } catch { $guide = $null; Write-Host "[static] country files unreadable, left out: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 
 foreach ($prop in $byCountry.PSObject.Properties) {
@@ -1029,7 +1027,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=202">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=203">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1734,7 +1732,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=202">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=203">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2045,7 +2043,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=202">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=203">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2127,7 +2125,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=202">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=203">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2173,7 +2171,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=202">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=203">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2285,7 +2283,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=202">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=203">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2382,7 +2380,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=202">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=203">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2453,7 +2451,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=202">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=203">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

@@ -3476,6 +3476,7 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   if (!wasOpen) lastFocus = sourceElement;
   document.getElementById('cv-region').textContent = info.region;
   document.getElementById('cv-name').textContent = info.name;
+  document.getElementById('cv-dots-name').textContent = info.name;
   document.getElementById('cv-capital').textContent = info.capital;
   updateCountryFileSummary(info);
   renderAnthem(countryId, info);
@@ -3537,6 +3538,16 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   // scrolls the view to the top - which is what threw readers out of the Atlas.
   if (!wasOpen) focusQuietly(backBtn);
   else if (!countryView.contains(document.activeElement)) focusQuietly(backBtn, { preventScroll: true });
+  // A shared Atlas link on a low window opens on the whole map, as the Atlas tab does.
+  if (!wasOpen && options.panel === 2 && !mobileDossierMedia.matches) showPanelStart(true);
+}
+
+// On a computer the tab row says which country this is once its name has scrolled away.
+if (window.IntersectionObserver) {
+  new IntersectionObserver(seen => {
+    const last = seen[seen.length - 1];
+    document.getElementById('cv-dots').classList.toggle('name-away', !last.isIntersecting && last.boundingClientRect.height > 0);
+  }, { root: countryView, rootMargin: '-56px 0px 0px 0px' }).observe(document.getElementById('cv-name'));
 }
 
 // Header meta line: growth (with vintage), live USD reference rate, and market code.
@@ -3847,13 +3858,13 @@ function panelStartScrollTop() {
 // A tab opens at its top, as the next country does. Phones always bring the panels up
 // under the tab row (they start below the fold); a computer when the reader is already down
 // in a panel, or when the section or the map they picked would end below the window.
-function showPanelStart() {
+function showPanelStart(atOnce) {
   if (!countryView.classList.contains('open')) return;
   requestAnimationFrame(() => {
     if (activePanelIndex === 2 && activeCountryMap) syncMobileAtlasStage(activeCountryMap.countryId, activeCountryMap.countryPath, false);
     const above = !mobileDossierMedia.matches && countryView.scrollTop < panelStartScrollTop() - 8;
     if (above && !cutOff()) return;
-    countryView.scrollTo({ top: panelStartScrollTop(), behavior: above && !calmMotion() ? 'smooth' : 'auto' });
+    countryView.scrollTo({ top: panelStartScrollTop(), behavior: above && !atOnce && !calmMotion() ? 'smooth' : 'auto' });
   });
 }
 

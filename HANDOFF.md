@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 202 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 203 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -39,7 +39,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=202"` finds them.
+   `share.js`). `grep -rn "v=203"` finds them.
 3. Run the tests under "How to verify", and `scripts/test-front-lock.ps1`.
 4. Open a pull request. Merge when every check is green (about ten minutes).
 5. Rebuild pages runs by itself. If English page text changed, run Language editions by hand
@@ -49,22 +49,14 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 
 **Next, in the order that helps readers most**
 
-1. The translated stories read aloud too. Kokoro, the free voice, also speaks French and
-   Brazilian Portuguese. A good free voice for Swahili and Arabic still has to be found, and its
-   licence checked.
+1. Stories read aloud in Swahili and Arabic too (French and Portuguese are, since v200). A good free
+   voice for them still has to be found, and its licence checked.
 2. A native reader's look at the rate and farming pages in French, Portuguese, Swahili and
    Arabic. The words are in `data/guides.json`; nobody who speaks them has read them yet.
-3. A shared Atlas link on a low laptop window keeps the country's name in view, so the foot of
-   the map and its legend start below the window. The Atlas tab brings the whole map up
-   (`showPanelStart` in `app.js`). Better: a smaller map that fits under the name.
-4. News alerts. Telegram, browser notifications or email: each needs an account or a service
+3. News alerts. Telegram, browser notifications or email: each needs an account or a service
    only the owner can open. Text messages cost money for every reader.
-5. Common names for ports in the app's Atlas, as the country pages have (`ports` in
+4. Common names for ports in the app's Atlas, as the country pages have (`ports` in
    `data/guides.json`). The translations are keyed by today's names, so change both together.
-6. Railways (`data/country-rail.json`) are 46 days old (limit 45): the OpenStreetMap step of
-   "Update Food Prices and Railways" failed on 10 December. It was started again by hand on 26
-   December, about 19:00 UTC, and takes up to two hours. Check on the Actions page that it went
-   green; if it failed again, read its log.
 
 **Unmerged work:** none. `test/market-sources` is a trial, not for merging.
 
@@ -87,6 +79,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (27 Dec 2026, v203) | **The Atlas opens whole from a shared link, and every count of people agrees.** On a low laptop window a shared Atlas link cut the map off at the foot; it now opens on the whole map and its key, and the tab row says which country it is whenever the name above has scrolled away (also while paging from country to country, and in News and Signals). The People line on the 55 country pages used the hand-written figures in `app.js`; it now uses the World Bank count the app shows (`Get-CountryPeople`, `about-page.ps1`): Tanzania was 6 million apart, Nigeria 7 million. "Sao Tome and Principe" is no longer listed as a topic. |
 | (27 Dec 2026, v202) | **The day's top stories in one recording, at /listen/ and as a podcast.** The first eight stories of the front page, in English, French and Portuguese, about ten minutes each. `scripts/voice-daily.py` joins the recordings the stories already have (nothing is recorded or compressed twice), says a line before and after in the same voice, marks each story as a chapter, and uploads one file to the same GitHub release (`en-daily-<day>.mp3`, served by the same Worker, no change there). It runs as the last job of `voice-all.yml`, once a day per language; `daily_only` runs only that. `data/podcast.json` lists the last 30 days with where every story starts; the page (`listen/`, hand-written like `guess/`, words in nine languages) plays from it, jumps to a story and remembers where a reader stopped. `listen/en.xml`, `fr.xml` and `pt.xml` are podcast feeds, written by the same script: Spotify and Apple list them only once the owner submits them. A day is never replaced, because podcast apps and Cloudflare keep the file. In the Menu as "Listen to the news"; the front page itself is unchanged. Week ahead: a count for the year ("from 1 January to 15 November") is no longer listed as next January's event, and on a laptop the country picker sits beside the days, so four entries show before scrolling instead of two. The map game's footer is in the reader's language. |
 | (27 Dec 2026, v201) | **A story on a laptop shows its photo beside the headline; a corrected headline reaches its page.** From 1000 px wide a story page is as wide as a country page: text on the left, photo and "More from ..." on the right (`laptop-v3` in `build-static-pages.ps1`; the photo keeps its place in the page for phones). A headline corrected in `data/archive/<day>.js` used to leave the wrong page up, because the address is made from the headline: the builder now writes the story at its new address and forwards the old one (`Get-ArchiveAddresses`). 22 headlines of early December that were cut off or half in Portuguese, and sums left in Portuguese or French, are put right in the archive. Week-ahead lines no longer start in the middle of a sentence. |
 | (27 Dec 2026, v200) | **French and Portuguese stories are read aloud too.** `scripts/voice-all.py` now plans English, French and Portuguese together: the voices are Kokoro's `ff_siwis` and `pf_dora` (Brazilian; there is no European Portuguese one), on the same free machines. Lists in `data/audio/fr/<cc>.json` and `data/audio/pt/<cc>.json`, files `fr-ci-<slug>.mp3` in the same releases. Money and units are said from `data/speech-words.json`. A translated story's page now has the Listen button in its own words (`window.ASJ_LISTEN`, set by `build-lang-pages.ps1`; it had none before): the recording in French and Portuguese, the phone's own voice in the other languages where the phone has one. It runs after the front page is recorded and again after Language editions. Tried first with a speech recogniser: everything but the names came back as written. Nobody has listened to a whole day of them; a native reader's ear is still wanted. |
