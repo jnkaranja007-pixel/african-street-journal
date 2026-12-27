@@ -82,6 +82,12 @@ if (-not (Test-Path $srcPath)) { Write-Host '[fetch] data/sources.json not found
 $registry = [IO.File]::ReadAllText($srcPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
 
 $UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
+# Two papers ask robots not on their short list to stay away (robots.txt), and answer all
+# the same. The owner keeps them (27 Dec 2026). They are read under this paper's own name,
+# so that they can see who it is and turn it away if they want to.
+$OWN_NAME = 'Mozilla/5.0 (compatible; ASJ-desk/1.0; +https://africanstreetjournal.com)'
+$OWN_NAME_SITES = '(?i)^https?://(?:www\.)?(?:namibian\.com\.na|thecitizen\.co\.tz)/'
+function Get-Agent([string]$Url) { if ($Url -match $OWN_NAME_SITES) { return $OWN_NAME }; return $UA }
 . (Join-Path $PSScriptRoot 'news-ranking.ps1')
 
 function Get-NodeText($node) {
@@ -408,7 +414,7 @@ function Convert-ArticleHtmlToEvidence([string]$Html, [int]$MaxChars = 5200) {
 
 function Get-ArticleEvidence([string]$Url) {
   $req = [Net.HttpWebRequest]::Create($Url)
-  $req.UserAgent = $UA
+  $req.UserAgent = Get-Agent $Url
   $req.Timeout = $ArticleTimeoutSec * 1000
   $req.ReadWriteTimeout = $ArticleTimeoutSec * 1000
   $req.AllowAutoRedirect = $true
@@ -427,7 +433,7 @@ function Get-ArticleEvidence([string]$Url) {
 
 function Get-Url([string]$url) {
   $req = [Net.HttpWebRequest]::Create($url)
-  $req.UserAgent = $UA
+  $req.UserAgent = Get-Agent $Url
   $req.Timeout = $TimeoutSec * 1000
   $req.ReadWriteTimeout = $TimeoutSec * 1000
   $req.AllowAutoRedirect = $true

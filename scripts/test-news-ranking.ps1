@@ -575,6 +575,12 @@ Assert-Desk 'one or two dated links are not a list of news' (@(Get-NewsPageItems
 Assert-Desk 'an empty page gives nothing' (@(Get-NewsPageItems '' 'https://b.example/').Count -eq 0)
 $listed = @((ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'data/sources.json'), [Text.Encoding]::UTF8))).PSObject.Properties | Where-Object { $_.Name -ne '_comment' } | ForEach-Object { $_.Value.sources } | Where-Object { $_.feed -like '*#list*' })
 Assert-Desk 'a page of headlines is read only over the web address of the outlet itself' ($listed.Count -ge 10 -and -not @($listed | Where-Object { $_.feed -notmatch '^https://[^#]+#list$' -or ([Uri]$_.feed).Host -ne ([Uri]$_.home).Host }).Count) "$($listed.Count)"
+# e-Global sat among the names of Guinea-Bissau and Sao Tome, so nothing ever read it (found 27 Dec 2026).
+$lists = @((ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'data/sources.json'), [Text.Encoding]::UTF8))).PSObject.Properties | Where-Object { $_.Name -ne '_comment' })
+$oddNames = @($lists | Where-Object { @($_.Value.match | Where-Object { $null -ne $_ -and $_ -isnot [string] }).Count } | ForEach-Object { $_.Name })
+Assert-Desk 'a country''s names are words, not a paper put in the wrong list' ($lists.Count -eq 55 -and -not $oddNames.Count) ($oddNames -join ' ')
+$oddPapers = @($lists | ForEach-Object { $c = $_.Name; $feeds = @($_.Value.sources | ForEach-Object { [string]$_.feed }); if (@($_.Value.sources | Where-Object { -not $_.name -or -not $_.home -or $_.feed -notmatch '^https?://' -or [int]$_.tier -notin 1, 2, 3 }).Count -or @($feeds | Select-Object -Unique).Count -ne $feeds.Count) { $c } })
+Assert-Desk 'every paper has a name, a home, a feed and a tier, and is listed once' (-not $oddPapers.Count) ($oddPapers -join ' ')
 $slip = ConvertTo-FeedXml '<rss><channel><item><title>Kinshasa &ndash; Mais de 100 &amp; R&D &eacute; &nope; &#233;</title></item></channel></rss>'
 Assert-Desk 'a feed with HTML names and a bare ampersand is read' ([string]$slip.rss.channel.item.title -ceq ('Kinshasa ' + [char]0x2013 + ' Mais de 100 & R&D ' + [char]0xE9 + ' &nope; ' + [char]0xE9))
 $broken = $false; try { $null = ConvertTo-FeedXml '<html><p>Not found' } catch { $broken = $true }
