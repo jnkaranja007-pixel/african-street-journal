@@ -77,7 +77,7 @@
     "ask.stepPick": "A escolher as notícias que respondem",
     "ask.stepFull": "A ler essas notícias na íntegra",
     "ask.stepWrite": "A escrever a resposta",
-    "ask.chose": "{k} de {n} notícias escolhidas.",
+    "ask.chose": "Notícias escolhidas: {k} de {n}.",
     "ask.noAnswer": "Desta vez não há resposta escrita. Estas são as notícias que temos.",
     "ask.busy": "Demasiadas perguntas neste momento. Aqui estão as notícias.",
     "ask.found": "Notícias sobre isto:",

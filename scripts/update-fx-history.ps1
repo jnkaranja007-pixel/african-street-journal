@@ -15,6 +15,11 @@
   source's own update day (UTC), so two desk runs on the same day write one point, the
   later one winning. At most -KeepDays days are kept.
 
+  A rate more than half as much again as the last one kept, or under two thirds of it, is held
+  back: on six days of December 2026 the source gave Zimbabwe's currency as 2 to the dollar
+  when it was 26. A held rate is written as null, and its value is remembered under "held". When the
+  source has said much the same for ten different days it was a real change, and is kept.
+
   Never fails the desk: a source that cannot be reached, or an answer that does not look
   right, leaves the file as it was and exits 0.
 #>
@@ -76,10 +81,14 @@ if ($found -lt [Math]::Floor($codes.Count * 0.8)) {
 # Read what is there. A file that does not parse is kept aside, never overwritten blind.
 $days = New-Object System.Collections.Generic.List[string]
 $series = @{}
+$held = @{}
 if (Test-Path -LiteralPath $OutFile) {
   try {
     $old = Get-Content -LiteralPath $OutFile -Raw -Encoding utf8 | ConvertFrom-Json
     foreach ($d in @($old.days)) { $days.Add([string]$d) }
+    if ($old.PSObject.Properties['held'] -and $old.held) {
+      foreach ($p in $old.held.PSObject.Properties) { $held[$p.Name] = @{ v = [double]$p.Value.v; days = @($p.Value.days | ForEach-Object { [string]$_ }) } }
+    }
     foreach ($p in $old.rates.PSObject.Properties) {
       $list = New-Object System.Collections.Generic.List[object]
       foreach ($x in @($p.Value)) { if ($null -eq $x) { $list.Add($null) } else { $list.Add([double]$x) } }
@@ -109,7 +118,19 @@ foreach ($c in $codes) {
     for ($i = 0; $i -lt $days.Count; $i++) { $list.Add($null) }
     $series[$c] = $list
   }
-  $series[$c][$at] = $today[$c]
+  $rate = $today[$c]
+  $known = $null
+  for ($i = $at - 1; $i -ge 0; $i--) { if ($null -ne $series[$c][$i]) { $known = [double]$series[$c][$i]; break } }
+  if ($null -ne $rate -and $null -ne $known -and ($rate / $known -gt 1.5 -or $rate / $known -lt 0.667)) {
+    $seen = @($day)
+    if ($held.ContainsKey($c) -and [Math]::Abs($rate / $held[$c].v - 1) -lt 0.15) { $seen = @(@($held[$c].days) + $day | Select-Object -Unique) }
+    if ($seen.Count -lt 10) {
+      Write-Host "::warning title=Currency rate held back::$c came as $rate to the dollar; the last rate kept is $known. Seen on $($seen.Count) day(s); kept after ten."
+      $held[$c] = @{ v = $rate; days = $seen }
+      $rate = $null
+    } else { $held.Remove($c) }
+  } elseif ($null -ne $rate) { $held.Remove($c) }
+  $series[$c][$at] = $rate
 }
 
 # Trim from the front.
@@ -131,7 +152,8 @@ for ($i = 0; $i -lt $keys.Count; $i++) {
   $vals = @($series[$keys[$i]] | ForEach-Object { & $fmt $_ }) -join ','
   [void]$sb.Append('"' + $keys[$i] + '":[' + $vals + ']' + $(if ($i -lt $keys.Count - 1) { ',' } else { '' }) + "`n")
 }
-[void]$sb.Append('}}' + "`n")
+$heldText = @($held.Keys | Sort-Object | ForEach-Object { '"' + $_ + '":{"v":' + (& $fmt $held[$_].v) + ',"days":[' + ((@($held[$_].days) | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']}' }) -join ','
+[void]$sb.Append('}' + $(if ($heldText) { ',"held":{' + $heldText + '}' } else { '' }) + '}' + "`n")
 $dir = Split-Path -Parent $OutFile
 if ($dir -and -not (Test-Path $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
 [IO.File]::WriteAllText($OutFile, $sb.ToString(), (New-Object Text.UTF8Encoding($false)))

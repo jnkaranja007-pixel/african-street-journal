@@ -215,7 +215,13 @@ function Get-GuideRate($Fx, [string]$Code) {
     if (($want - [datetime]::ParseExact($p.day, 'yyyy-MM-dd', $script:GUIDE_INV)).TotalDays -gt $Slack) { return $null }
     return ($last.v / $p.v - 1) * 100
   }
-  return [pscustomobject]@{ now = $last.v; day = $last.day; points = $pts.ToArray(); week = (& $back 7 3); month = (& $back 30 5) }
+  # A rate that jumps between levels in the source has no honest change: see unsteady() in fx-trend.js.
+  $jumps = 0
+  for ($i = 1; $i -lt $pts.Count; $i++) {
+    if (($asOf - [datetime]::ParseExact($pts[$i].day, 'yyyy-MM-dd', $script:GUIDE_INV)).TotalDays -le 35 -and [Math]::Abs($pts[$i].v / $pts[$i - 1].v - 1) -gt 0.08) { $jumps++ }
+  }
+  $steady = $jumps -lt 3
+  return [pscustomobject]@{ now = $last.v; day = $last.day; points = $pts.ToArray(); week = $(if ($steady) { & $back 7 3 } else { $null }); month = $(if ($steady) { & $back 30 5 } else { $null }) }
 }
 
 function Get-GuideMove($Pct, [string]$Up, [string]$Down, [string]$Flat) {
@@ -314,7 +320,7 @@ $twins<meta property="og:site_name" content="The African Street Journal">
 $analytics
 $headFont
 $ld
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=195">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $(Get-GuideStyle)
 </head>
@@ -406,7 +412,7 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
     [void]$b.Append("<h2>$(Esc $W.allrates)</h2>$allLinks<p class=""gd-note"">$(Esc $W.ratenote) <a href=""https://www.exchangerate-api.com"" rel=""noopener"">ExchangeRate-API</a>, $(Esc $day). $(Esc $W.wbnote)</p>")
     $ld = "<script type=""application/ld+json"">{""@context"":""https://schema.org"",""@type"":""ExchangeRateSpecification"",""currency"":""USD"",""currentExchangeRate"":{""@type"":""UnitPriceSpecification"",""price"":$($r.now.ToString('0.######', $script:GUIDE_INV)),""priceCurrency"":""$c"",""validFrom"":""$($r.day)""}}</script>"
     $js = '<script>window.ASJ_GUIDE_RATES=' + '{' + ((@('EUR', 'GBP') + $codes | ForEach-Object { $x = Get-GuideRate $Fx $_; if ($x) { """$_"":$($x.now.ToString('0.######', $script:GUIDE_INV))" } }) -join ',') + '}</script>' +
-      "<script src=""$BaseUrl/converter.js?v=195""></script>" +
+      "<script src=""$BaseUrl/converter.js?v=197""></script>" +
       '<script>(function(){var el=document.getElementById("gd-cv"),r=window.ASJ_GUIDE_RATES;if(!window.ASJ_CONVERTER){el.parentNode.hidden=true;return}var c=window.ASJ_CONVERTER.mount(el,{rates:function(){return r},local:"' + $cc[0] + '",lang:document.documentElement.lang' + $(if ($script:GUIDE_ED) { $script:GUIDE_ED.converter }) + '});el.style.minHeight="";fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"}).then(function(x){return x.ok?x.json():null}).then(function(j){if(j&&j.rates&&j.rates.KES>0){r=j.rates;c.update()}}).catch(function(){})})()</script>' + $script:GUIDE_CHART_JS
     Write-GuidePage "rates/$($c.ToLowerInvariant())" (Join-GuideText $W.rt $v) (Join-GuideText $W.rd $v) (Join-GuideText $W.rh $v) $b.ToString() @(@{ name = [string]$W.rih; url = "$base/rates/" }) $ld $js
   }

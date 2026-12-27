@@ -23,8 +23,9 @@ body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-ap
 /* Same face as every other page title; Georgia only until the webfont arrives. */
 h1{font:700 clamp(28px,6vw,44px)/1.1 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif;margin:0 0 14px;color:var(--title)}
 p{color:var(--soft);margin:0 0 22px}
-a.go{display:inline-block;font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;
+a.go{position:relative;display:inline-block;font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;
      color:var(--link);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:6px}
+a.go::after{content:"";position:absolute;inset:-12px -14px -10px}
 .links a{color:var(--dim);margin:0 9px;text-decoration:none}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">

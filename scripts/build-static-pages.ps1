@@ -279,7 +279,8 @@ article h2{font:650 clamp(20px,2.6vw,24px)/1.3 system-ui,-apple-system,'Segoe UI
 .hub-intro{color:var(--c-a8a39d)!important}
 .country-hub{list-style:none;padding:0!important;margin:24px 0 0}
 .country-hub li{display:flex;flex-direction:column;gap:4px;padding:14px 0;border-bottom:1px solid var(--c-2a2a2a);max-width:none!important}
-.country-hub .hub-country{font:600 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-8f8a83);text-decoration:none}
+.country-hub .hub-country{position:relative;font:600 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-8f8a83);text-decoration:none}
+.country-hub .hub-country::after{content:"";position:absolute;inset:-14px -14px -3px -4px}
 .country-hub .hub-story{font:650 17px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-e8e6e3);text-decoration:none}
 .country-hub span.hub-story{font-weight:400;color:var(--c-8f8a83)}
 .country-hub a:hover,.country-hub a:focus-visible{color:var(--c-66bb6a)}
@@ -446,7 +447,7 @@ h1{font-size:clamp(30px,3.1vw,40px);line-height:1.08;margin:20px 0 8px}
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=195" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=197" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -942,7 +943,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=195">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1636,7 +1637,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=195">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1913,12 +1914,14 @@ $prizeWords = Read-PrizeWords $root
 foreach ($prizeLang in $prizeWords.PSObject.Properties) {
   $prizeSlug = if ($prizeLang.Name -eq 'en') { 'prize' } else { "prize/$($prizeLang.Name)" }
   $prizeTwins = ($prizeWords.PSObject.Properties | ForEach-Object { "<link rel=""alternate"" hreflang=""$($_.Name)"" href=""$(Get-PrizeUrl $_.Name $BaseUrl)"">" }) -join ''
-  $trustPages[$prizeSlug] = @{ title = $prizeLang.Value.title; desc = $prizeLang.Value.desc; lang = $prizeLang.Name; head = $prizeTwins
+  $trustPages[$prizeSlug] = @{ title = $prizeLang.Value.title; desc = $prizeLang.Value.desc; lang = $prizeLang.Name; head = $prizeTwins; share = $prizeLang.Value.lead; image = $(if ($prizeLang.Name -eq 'en') { 'og/prize.jpg' } else { "og/prize-$($prizeLang.Name).jpg" })
     body = (Get-PrizeBody -Words $prizeLang.Value -Lang $prizeLang.Name -All $prizeWords -BaseUrl $BaseUrl) }
 }
 foreach ($slug in $trustPages.Keys) {
   $tp = $trustPages[$slug]
   $tpUrl = "$BaseUrl/$slug/"
+  # What WhatsApp, Facebook and X show when the page is shared. The prize has its own picture.
+  $tpImage = if ($tp.image) { $tp.image } else { 'og-image.png' }
   $tpHtml = @"
 <!doctype html>
 <html lang="$(if ($tp.lang) { $tp.lang } else { 'en' })">
@@ -1929,12 +1932,21 @@ foreach ($slug in $trustPages.Keys) {
 <title>$($tp.title) | The African Street Journal</title>
 <meta name="description" content="$(Esc $tp.desc)">
 <link rel="canonical" href="$tpUrl">$($tp.head)
+<meta property="og:site_name" content="The African Street Journal">
+<meta property="og:type" content="website">
+<meta property="og:title" content="$(Esc $(if ($tp.share) { $tp.share } else { "$($tp.title) | The African Street Journal" }))">
+<meta property="og:description" content="$(Esc $tp.desc)">
+<meta property="og:url" content="$tpUrl">
+<meta property="og:image" content="$BaseUrl/$tpImage">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=195">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2015,7 +2027,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=195">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2054,7 +2066,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=195">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2166,7 +2178,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=195">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2263,7 +2275,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=195">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2332,7 +2344,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=195">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

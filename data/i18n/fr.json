@@ -77,7 +77,7 @@
     "ask.stepPick": "Choix des articles qui y répondent",
     "ask.stepFull": "Lecture complète de ces articles",
     "ask.stepWrite": "Rédaction de la réponse",
-    "ask.chose": "{k} articles retenus sur {n}.",
+    "ask.chose": "Articles retenus : {k} sur {n}.",
     "ask.noAnswer": "Pas de réponse rédigée cette fois. Voici les articles dont nous disposons.",
     "ask.busy": "Trop de questions en ce moment. Voici les articles.",
     "ask.found": "Articles sur ce sujet :",

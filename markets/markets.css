@@ -1,13 +1,12 @@
 /* /markets/ - sortable tables on the static-page type system (static-pages.css). */
 :root{--mk-up:#7ccf80;--mk-down:#ef9a80;--mk-head:#1a1a1a}
 :root[data-theme="light"]{--mk-up:#22652a;--mk-down:#a8361e;--mk-head:#ece7dd}
-.markets-page{max-width:880px}
-.markets-page h1{margin-bottom:12px}
-.mk-intro,.mk-note,.mk-source,.mk-foot{font:400 17px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-c9c5c0);max-width:65ch}
+.markets-page{max-width:1120px}
+.mk-note,.mk-source,.mk-foot{font:400 17px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-c9c5c0);max-width:65ch}
 .mk-note{font-size:16px;color:var(--c-a8a39d);margin:0 0 14px}
 .mk-source,.mk-foot{font-size:15px;color:var(--c-a8a39d);margin-top:12px}
-.mk-section{margin-top:36px}
-.mk-section h2{font:700 clamp(22px,3.4vw,28px)/1.2 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,serif!important;margin:0 0 6px;color:var(--c-f2f0ed)}
+.mk-section{margin-top:10px}
+.mk-section[hidden]{display:none}
 .mk-table-wrap{border:1px solid var(--c-2a2a2a);border-radius:10px;overflow:hidden}
 .mk-table{width:100%;border-collapse:collapse;font:400 16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-e8e6e3);font-variant-numeric:tabular-nums}
 .mk-table thead th{background:var(--mk-head);padding:0;text-align:left;border-bottom:1px solid var(--c-2a2a2a)}
@@ -26,7 +25,8 @@
 .mk-name{display:block;font-weight:600;font-size:16.5px;color:var(--c-f2f0ed)}
 .mk-code{font-weight:400;font-size:14.5px;color:var(--c-a8a39d);margin-left:2px}
 .mk-sub{display:block;margin-top:3px;font-size:15px;line-height:1.4;color:var(--c-a8a39d)}
-.mk-sub a{color:var(--c-66bb6a);text-decoration:none;border-bottom:1px solid var(--c-2f5c33)}
+.mk-sub a{position:relative;color:var(--c-66bb6a);text-decoration:none;border-bottom:1px solid var(--c-2f5c33)}
+.mk-sub a::after{content:"";position:absolute;inset:-9px -14px -8px -4px}
 .mk-sub a:hover{border-bottom-color:currentColor}
 .mk-val{display:block;font-weight:600;font-size:16.5px}
 .mk-val.is-up{color:var(--mk-up)}
@@ -36,72 +36,149 @@
 .mk-spark svg{display:inline-block}
 .mk-loading{padding:20px 14px!important;color:var(--c-a8a39d);text-align:left!important}
 .is-stale .mk-val{color:var(--c-a8a39d)}
-/* Phones: each row is a small card. The name and where it is used get the full width;
-   the figures sit on one line under them, so a list of eight countries does not squeeze
-   into a third of the screen. */
-@media (max-width:560px){
-  .mk-table,.mk-table thead,.mk-table tbody{display:block}
-  .mk-table thead tr{display:flex}
-  .mk-table thead th{flex:1 1 auto;border-bottom:0}
-  .mk-table thead th:first-child{flex:1 1 100%}
-  .mk-table thead button{padding:0 12px;white-space:nowrap}
-  .mk-table thead tr{border-bottom:1px solid var(--c-2a2a2a)}
-  .mk-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:6px;padding:13px 14px;border-top:1px solid var(--c-232323)}
-  .mk-table tbody tr:first-child{border-top:0}
-  .mk-table tbody th,.mk-table tbody td{display:block;padding:0;border:0!important}
-  .mk-table tbody th[scope="row"]{grid-column:1 / -1}
-  .mk-table tbody td.num{text-align:left}
-  .mk-table tbody td.num:last-child{text-align:right}
-  .mk-table tbody td.num .mk-val{display:inline}
-  .mk-table tbody td.num .mk-sub{display:inline;margin-left:8px}
-  .mk-table tbody td.num .mk-spark{display:inline-block;margin:0 0 0 8px;vertical-align:middle}
-  .mk-table tbody td.mk-loading{grid-column:1 / -1}
-}
-/* The country box: looks come from .wa-where (static-pages.css), as on the Week ahead page. */
-.page .mk-where{margin-top:26px}
-.mk-where+.mk-section{margin-top:18px}
-/* 18 Nov 2026: today's biggest moves, and the Day / Week / This year switch. */
-.mk-movers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 20px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--c-2a2a2a);border-radius:10px;font:400 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
-.mk-movers-col{min-width:0}
-.mk-movers[hidden]{display:none}
-.mk-movers-head{grid-column:1 / -1;margin:0 0 4px;font-weight:600;color:var(--c-cfcac3)}
-.mk-movers h3{margin:4px 0 6px;font:600 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
-.mk-movers ul{list-style:none;margin:0;padding:0}
-.mk-movers li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-top:1px solid var(--c-232323);max-width:none}
-.mk-movers li:first-child{border-top:0}
-.mk-mover-name{font-weight:600;color:var(--c-f2f0ed);min-width:0;flex:1 1 auto}
-.mk-mover-name .mk-sub{font-weight:400;font-size:14px;margin-top:1px}
-.mk-movers .mk-val{display:inline;flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
-.mk-period{display:inline-flex;margin:0 0 12px;border:1px solid var(--c-2a2a2a);border-radius:8px;overflow:hidden}
-.mk-period[hidden]{display:none}
-.mk-period button{min-height:40px;padding:0 16px;border:0;border-left:1px solid var(--c-2a2a2a);background:none;color:var(--c-cfcac3);font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
-.mk-period button:first-child{border-left:0}
-.mk-period button[aria-pressed="true"]{background:var(--c-1d3a24);color:var(--c-f3efe8)}
-.mk-period button:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:-2px}
-@media (max-width:560px){.mk-movers{grid-template-columns:minmax(0,1fr);gap:2px 14px;padding:12px 12px}.mk-movers>div,.mk-movers>section{min-width:0}.mk-movers li{padding:5px 0}.mk-mover-name{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
-/* laptop-v1 (25 Dec 2026): on a computer the converter stands beside the biggest movers' width, and sections sit closer. */
-@media (min-width:900px){
-.markets-page h1{margin-bottom:4px}
-.mk-intro{margin:0 0 4px;max-width:none}
-.mk-section{margin-top:22px}
-#convert{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);grid-template-rows:auto 1fr;column-gap:32px;align-items:start}
-#convert>h2,#convert>.mk-note{grid-column:1}
-#convert>#mk-convert{grid-column:2;grid-row:1/3}
-#convert .fxc{margin-top:0!important}
-}
-/* The converter and the movers are drawn by markets.js. Their place is kept from the first
-   moment, so the tables under them do not jump (is-off: there is nothing to show). */
-@media (scripting:enabled){
-#convert[hidden]:not(.is-off),#mk-movers[hidden]:not(.is-off){display:block!important;visibility:hidden}
-#mk-where[hidden]{display:flex!important;visibility:hidden}
-#mk-convert:empty{min-height:214px}
-#mk-movers:empty{min-height:219px;box-sizing:border-box}
-}
-/* "1.5 thousand USD = 2.09 million NGN" comes and goes as an amount is typed. Its line is
-   always there, in what was the gap under the converter, so the page below stays put. */
+/* 26 Dec 2026: four tabs, each about one laptop screen (1280 by 550). Line colours were
+   checked for colour-blind readers on both backgrounds, every pair against every other. */
+:root{--s1:#2e9e4a;--s2:#338ced;--s3:#e76624;--s4:#c2347a}
+:root[data-theme="light"]{--s1:#1f7a33;--s2:#1757ac;--s3:#f47230;--s4:#c2347a}
+.mk-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;margin-top:12px}
+.markets-page .mk-top h1{margin:0}
+.page .mk-where{margin:0 0 0 auto;flex:0 1 300px}
+.mk-tabs{display:flex;gap:2px}
+.mk-tabs button{position:relative;min-height:44px;padding:0 12px;border:0;background:none;color:var(--c-a8a39d);font:600 16px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;white-space:nowrap}
+.mk-tabs button::after{content:'';position:absolute;left:12px;right:12px;bottom:4px;height:3px;border-radius:2px;background:transparent}
+.mk-tabs button[aria-selected="true"]{color:var(--c-f2f0ed)}
+.mk-tabs button[aria-selected="true"]::after{background:var(--c-66bb6a)}
+.mk-tabs button:hover{color:var(--c-f2f0ed)}
+.mk-tabs button:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:-2px;border-radius:8px}
+/* The tab already names the view; the heading is there for screen readers and search. */
+.page .mk-h{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.mk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:40px}
+.mk-seg,.mk-period{display:inline-flex;border:1px solid var(--c-3a3733);border-radius:8px;overflow:hidden}
+.mk-seg button,.mk-period button{min-height:40px;padding:0 14px;border:0;border-left:1px solid var(--c-3a3733);background:none;color:var(--c-cfcac3);font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;white-space:nowrap}
+.mk-seg button:first-child,.mk-period button:first-child{border-left:0}
+.mk-seg button[aria-pressed="true"],.mk-period button[aria-pressed="true"]{background:var(--c-1d3a24);color:var(--c-f3efe8)}
+.mk-seg button:focus-visible,.mk-period button:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:-2px}
+.mk-s{display:none}
+.page .mk-say{margin:0;max-width:none;font:400 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-cfcac3)}
+.mk-say-x{white-space:nowrap}
+
+.mk-board{position:relative;min-height:407px;margin-bottom:22px}
+.mk-board.is-off{display:none}
+.mk-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 24px;margin-top:8px}
+.mk-plot{position:relative;height:357px;min-width:0}
+.mk-plot svg{display:block;touch-action:pan-y;cursor:crosshair;overflow:visible}
+.mk-plot svg:focus{outline:none}
+.mk-plot svg:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:2px;border-radius:6px}
+.mk-line{stroke:var(--c-232323);stroke-width:1}
+.mk-zero{stroke:var(--c-8a847b);stroke-width:1}
+.mk-ax{font:400 12.5px/1 system-ui,-apple-system,'Segoe UI',sans-serif;fill:var(--c-a8a39d);font-variant-numeric:tabular-nums}
+.mk-tag{font:600 13.5px/1 system-ui,-apple-system,'Segoe UI',sans-serif;fill:var(--c-e8e6e3)}
+.mk-lead{fill:none;stroke:var(--c-8a847b);stroke-width:1}
+.mk-faint{fill:none;stroke:var(--c-8a847b);stroke-width:1;opacity:.38}
+.mk-main{fill:none;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
+.mk-main.s1{stroke:var(--s1)}.mk-main.s2{stroke:var(--s2)}.mk-main.s3{stroke:var(--s3)}.mk-main.s4{stroke:var(--s4)}
+.mk-dot{stroke:var(--c-131313);stroke-width:2}
+.mk-dot.s1{fill:var(--s1)}.mk-dot.s2{fill:var(--s2)}.mk-dot.s3{fill:var(--s3)}.mk-dot.s4{fill:var(--s4)}
+.mk-cross{stroke:var(--c-a8a39d);stroke-width:1}
+.mk-tip{position:absolute;top:8px;z-index:2;padding:8px 12px 9px;border:1px solid var(--c-3a3733);border-radius:8px;background:var(--c-181818);color:var(--c-e8e6e3);font:400 14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;pointer-events:none;white-space:nowrap}
+.mk-tip[hidden]{display:none}
+.page .mk-tip p{margin:0 0 2px;font:400 13px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
+.mk-tip div{display:flex;align-items:center;gap:8px}
+.mk-tip b{min-width:52px;font-weight:650;font-variant-numeric:tabular-nums}
+.mk-key{flex:0 0 14px;width:14px;height:4px;border-radius:2px;background:var(--c-3a3733)}
+.mk-key.s1{background:var(--s1)}.mk-key.s2{background:var(--s2)}.mk-key.s3{background:var(--s3)}.mk-key.s4{background:var(--s4)}
+
+.page .mk-rank{list-style:none;margin:0;padding:0}
+.page .mk-rank li{margin:0;padding:0;max-width:none;font-size:14px;line-height:1}
+.mk-rank button{display:grid;grid-template-columns:14px minmax(0,1fr) 84px 58px;align-items:center;gap:8px;width:100%;height:21px;padding:0 4px;border:0;border-radius:4px;background:none;color:var(--c-cfcac3);font:400 14px/1 system-ui,-apple-system,'Segoe UI',sans-serif;letter-spacing:0;word-spacing:0;text-align:left;cursor:pointer}
+.mk-rank button:hover{background:var(--c-1f241f)}
+.mk-rank button:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:-1px}
+.mk-rank button[aria-pressed="true"]{color:var(--c-f2f0ed);font-weight:650}
+.mk-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
+.mk-v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mk-v.is-up{color:var(--mk-up)}.mk-v.is-down{color:var(--mk-down)}
+.mk-track{position:relative;height:9px;border-radius:2px}
+.mk-track::before{content:'';position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--c-3a3733)}
+.mk-track i{position:absolute;top:0;bottom:0;background:var(--c-8a847b)}
+.mk-track i.is-up{background:var(--mk-up);border-radius:0 3px 3px 0}
+.mk-track i.is-down{background:var(--mk-down);border-radius:3px 0 0 3px}
+
+.mk-table thead th>span{display:flex;align-items:center;min-height:46px;padding:0 14px;color:var(--c-cfcac3);font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif}
+.mk-table thead th.num>span{justify-content:flex-end}
+.mk-soft{font-weight:400}
+.mk-find{flex:0 1 320px;min-width:0;min-height:40px;padding:0 12px;border:1px solid var(--c-3a3733);border-radius:8px;background:var(--c-181818);color:var(--c-e8e6e3);font:400 16px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif}
+.mk-find:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:1px}
+#companies .mk-bar{margin-bottom:12px}
+.mk-more{display:block;width:100%;min-height:44px;margin-top:10px;border:1px solid var(--c-3a3733);border-radius:8px;background:none;color:var(--c-66bb6a);font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.mk-more[hidden]{display:none}
+.mk-more:hover{background:var(--c-1f241f)}
+.page .mk-source,.page .mk-foot{max-width:none}
+
+.mk-two{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:20px 40px;align-items:start}
+#mk-convert{min-height:214px}
+#convert .fxc{margin-top:0}
 #convert .fxc-say:empty{display:block;visibility:hidden}
 #convert .fxc-say{min-height:22px}
-#convert+.mk-where{margin-top:8px}
-@media (scripting:enabled) and (max-width:640px){#mk-movers:empty{min-height:342px}}
-@media (scripting:enabled) and (max-width:374px){#mk-convert:empty{min-height:235px}}
-@media (scripting:enabled) and (min-width:900px){#convert[hidden]:not(.is-off){display:grid!important}}
+.mk-pair{min-height:300px}
+.page .mk-pair-h{margin:0 0 6px;font:600 16px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-f2f0ed)}
+.mk-plot-one{height:230px}
+.mk-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0;font:400 14px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
+.mk-facts dt,.mk-facts dd{margin:0}
+.mk-facts dd b{display:block;font-weight:650;font-size:16px;color:var(--c-f2f0ed);font-variant-numeric:tabular-nums}
+
+/* Wide: every column, one line a row. */
+@media (min-width:861px){
+.mk-board{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 20px}
+.mk-board>.mk-grid{grid-column:1 / -1}
+.mk-period{display:none}
+.mk-table tbody th,.mk-table tbody td{padding:8px 12px;vertical-align:middle}
+.mk-table thead button,.mk-table thead th>span{padding:0 12px;min-height:40px;font-size:14.5px}
+.mk-table tbody th .mk-name{display:inline;margin-right:10px;font-size:16px}
+.mk-table tbody th .mk-sub{display:inline;margin:0}
+.mk-table tbody td .mk-sub{display:inline;margin:0 0 0 8px;font-size:14px}
+.mk-table tbody td .mk-val{display:inline}
+.mk-val{font-size:15.5px}
+.mk-table .mk-spark{margin:0}
+}
+/* Narrow: the board stacks, the ranking becomes two columns of buttons under the chart. */
+@media (max-width:860px){
+.mk-top{gap:0 16px}
+.page .mk-where{flex:1 1 150px;min-width:0;margin:0}
+.mk-where label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mk-where select{max-width:none}
+.mk-many{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mk-tabs{order:3;flex:1 0 100%;justify-content:space-between;gap:0;margin:2px 0 0}
+.mk-tabs button{padding:0 4px}
+.mk-tabs button::after{left:4px;right:4px}
+.mk-section{margin-top:10px}
+.mk-bar{flex-wrap:nowrap;justify-content:space-between;gap:8px}
+.mk-w{display:none}.mk-w:only-child{display:inline}
+.mk-s{display:inline}
+.mk-board{min-height:744px}
+#mk-board-fx{min-height:701px}
+.mk-board>.mk-say{margin-top:8px;min-height:42px}
+.mk-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+.mk-plot{height:250px}
+.mk-plot-one{height:210px}
+.mk-rank{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.mk-rank button{grid-template-columns:12px minmax(0,1fr) auto;gap:7px;height:42px;padding:0 2px;border-radius:0;border-bottom:1px solid var(--c-232323);font-size:15px}
+.mk-key{flex-basis:12px;width:12px}
+.mk-track{display:none}
+.mk-period{display:flex;margin:0 0 12px}
+.mk-period button{flex:1 1 auto;padding:0 6px}
+.mk-find{flex:1 1 auto}
+.mk-table .mk-move,.mk-table .mk-trend,.mk-table .mk-usd{display:none}
+.mk-table[data-move="day"] [data-col="day"],.mk-table[data-move="week"] [data-col="week"],.mk-table[data-move="month"] [data-col="month"],.mk-table[data-move="usd"] [data-col="usd"],.mk-table[data-move="ytd"] [data-col="ytd"],.mk-table[data-move="all"] [data-col="all"]{display:table-cell}
+.mk-two{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+.mk-table tbody th,.mk-table tbody td{padding:11px 12px}
+.mk-table thead button,.mk-table thead th>span{padding:0 12px}
+.mk-table tbody th[scope="row"]{padding-right:4px}
+.mk-seg button{padding:0 11px}
+}
+@media (max-width:374px){
+.mk-rank{gap:0 8px}
+.mk-rank button{gap:5px;padding:0;font-size:14px}
+}
