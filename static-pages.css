@@ -89,6 +89,18 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .photo--person img{width:96px;height:auto;flex:0 0 96px;aspect-ratio:4/5;object-fit:cover}
 .photo--person figcaption{margin-top:0}
 .asj-lite .photo{display:none}
+/* The morning email's sign-up page (morning-mail.ps1). */
+.page .mail-say{font-size:18px;margin:0 0 16px}
+.mail-form label{display:block;margin-bottom:6px;font:600 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+.mail-form div{display:flex;flex-wrap:wrap;gap:8px;max-width:520px}
+.mail-form input{flex:1 1 220px;min-width:0;min-height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--c-3a3733);border-radius:10px;background:var(--c-181818);color:var(--c-e8e6e3);font:400 17px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif}
+.mail-form button{flex:0 0 auto;min-height:48px;padding:0 22px;border:0;border-radius:10px;background:#2e6b30;color:#fff;font:600 16px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.mail-form :is(input,button):focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:2px}
+.page .mail-form .meta{margin:10px 0 0;max-width:520px}
+/* The email as it arrives: its own light page in either theme. */
+.mail-sample{max-width:600px;padding:20px;border:1px solid var(--c-3a3733);border-radius:12px;background:#fff}
+.page .mail-sample p{max-width:none}
+@media (min-width:1000px){.page:has(.mail-form)>.mail-say,.page:has(.mail-form)>.mail-form{max-width:520px}}
 /* Week ahead (week-ahead.ps1): dated lines from our stories, by day. */
 .wa{list-style:none;margin:0;padding:0!important}
 .page .wa li{padding:12px 0;border-bottom:1px solid var(--c-1f1f1f);max-width:none}
