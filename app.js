@@ -470,34 +470,34 @@ const WORLD_BANK_ECONOMY = APP_DATA.worldBankEconomy || {};
 
 // pop: mid-2025 estimate, gr: annual growth rate (fraction), cc: ISO 3166-1 alpha-2
 const INVESTOR_INFO = {
-  ng: { gdp: '$377B', gdp_growth: 3.4, fdi: '$1.9B', currency: 'NGN', sectors: ['Oil & Gas', 'Fintech', 'Agriculture', 'Telecoms'], risk: 'med', climate: 131, access: 'Open' },
-  za: { gdp: '$480B', gdp_growth: 1.5, fdi: '$5.2B', currency: 'ZAR', sectors: ['Mining', 'Finance', 'Manufacturing', 'Tourism'], risk: 'med', climate: 84, access: 'Open' },
-  ke: { gdp: '$147B', gdp_growth: 5.0, fdi: '$1.5B', currency: 'KES', sectors: ['Tech', 'Agriculture', 'Tourism', 'Logistics'], risk: 'low', climate: 56, access: 'Open' },
-  eg: { gdp: '$430B', gdp_growth: 4.0, fdi: '$10B', currency: 'EGP', sectors: ['Energy', 'Tourism', 'Construction', 'ICT'], risk: 'med', climate: 114, access: 'Open' },
-  et: { gdp: '$122B', gdp_growth: 7.5, fdi: '$3.3B', currency: 'ETB', sectors: ['Manufacturing', 'Agriculture', 'Textiles', 'Energy'], risk: 'high', climate: 159, access: 'Restricted' },
-  ma: { gdp: '$194B', gdp_growth: 3.8, fdi: '$1.6B', currency: 'MAD', sectors: ['Automotive', 'Tourism', 'Renewables', 'Aerospace'], risk: 'low', climate: 53, access: 'Open' },
-  gh: { gdp: '$118B', gdp_growth: 5.0, fdi: '$1.5B', currency: 'GHS', sectors: ['Cocoa', 'Gold', 'Oil', 'Fintech'], risk: 'med', climate: 118, access: 'Open' },
-  ci: { gdp: '$112B', gdp_growth: 6.3, fdi: '$1.7B', currency: 'XOF', sectors: ['Cocoa', 'Cashew', 'Energy', 'Banking'], risk: 'med', climate: 110, access: 'Open' },
-  tz: { gdp: '$95B', gdp_growth: 6.0, fdi: '$1.2B', currency: 'TZS', sectors: ['Mining', 'Tourism', 'Agriculture', 'Energy'], risk: 'med', climate: 141, access: 'Open' },
-  rw: { gdp: '$16B', gdp_growth: 8.5, fdi: '$0.4B', currency: 'RWF', sectors: ['Services', 'Tourism', 'ICT', 'Construction'], risk: 'low', climate: 38, access: 'Open' },
-  sn: { gdp: '$40B', gdp_growth: 8.0, fdi: '$2.6B', currency: 'XOF', sectors: ['Energy', 'Mining', 'Fisheries', 'Agriculture'], risk: 'low', climate: 123, access: 'Open' },
-  dz: { gdp: '$317B', gdp_growth: 3.5, fdi: '$1.1B', currency: 'DZD', sectors: ['Energy', 'Construction', 'Agriculture', 'Telecoms'], risk: 'med', climate: 143, access: 'Restricted' },
-  ao: { gdp: '$152B', gdp_growth: 3.0, fdi: '$4.6B', currency: 'AOA', sectors: ['Oil & Gas', 'Construction', 'Agriculture', 'Logistics'], risk: 'high', climate: 162, access: 'Open' },
-  ug: { gdp: '$73B', gdp_growth: 6.0, fdi: '$2.9B', currency: 'UGX', sectors: ['Agriculture', 'Oil & Gas', 'Tourism', 'ICT'], risk: 'med', climate: 142, access: 'Open' },
-  tn: { gdp: '$61B', gdp_growth: 1.6, fdi: '$0.6B', currency: 'TND', sectors: ['Automotive', 'Tourism', 'Manufacturing', 'ICT'], risk: 'med', climate: 103, access: 'Open' },
-  cm: { gdp: '$65B', gdp_growth: 4.0, fdi: '$0.8B', currency: 'XAF', sectors: ['Oil & Gas', 'Agriculture', 'Timber', 'Telecoms'], risk: 'high', climate: 154, access: 'Open' },
-  zm: { gdp: '$41B', gdp_growth: 6.0, fdi: '$0.4B', currency: 'ZMW', sectors: ['Copper Mining', 'Agriculture', 'Tourism', 'Energy'], risk: 'med', climate: 147, access: 'Open' },
-  mz: { gdp: '$23B', gdp_growth: 3.0, fdi: '$2.9B', currency: 'MZN', sectors: ['LNG', 'Mining', 'Agriculture', 'Ports'], risk: 'high', climate: 168, access: 'Open' },
-  bw: { gdp: '$21B', gdp_growth: 3.0, fdi: '$0.3B', currency: 'BWP', sectors: ['Diamonds', 'Tourism', 'Finance', 'Beef'], risk: 'low', climate: 89, access: 'Open' },
-  mu: { gdp: '$16B', gdp_growth: 5.0, fdi: '$0.4B', currency: 'MUR', sectors: ['Tourism', 'Finance', 'Ports', 'ICT'], risk: 'low', climate: 72, access: 'Open' },
-  sc: { gdp: '$2.3B', gdp_growth: 4.0, fdi: '$0.2B', currency: 'SCR', sectors: ['Tourism', 'Fisheries', 'Finance', 'Ports'], risk: 'low', climate: 58, access: 'Open' },
-  cv: { gdp: '$3B', gdp_growth: 5.0, fdi: '$0.1B', currency: 'CVE', sectors: ['Tourism', 'Ports', 'Renewables', 'Fisheries'], risk: 'med', climate: 91, access: 'Open' },
-  cd: { gdp: '$123B', gdp_growth: 5.5, fdi: '$2.0B', currency: 'CDF', sectors: ['Copper', 'Cobalt', 'Mining', 'Agriculture'], risk: 'high', climate: 180, access: 'Open' },
-  zw: { gdp: '$57B', gdp_growth: 3.0, fdi: '$0.4B', currency: 'ZWG', sectors: ['Mining', 'Agriculture', 'Tobacco', 'Tourism'], risk: 'high', climate: 150, access: 'Restricted' },
-  ly: { gdp: '$52B', gdp_growth: 8.0, fdi: '$0.5B', currency: 'LYD', sectors: ['Oil & Gas', 'Construction', 'Energy', 'Logistics'], risk: 'high', climate: 170, access: 'Restricted' },
-  sd: { gdp: '$45B', gdp_growth: -5.0, fdi: '$0.3B', currency: 'SDG', sectors: ['Agriculture', 'Gold', 'Livestock', 'Oil'], risk: 'high', climate: 176, access: 'Restricted' },
+  ng: { gdp: '$377B', gdp_growth: 3.4, currency: 'NGN', sectors: ['Oil & Gas', 'Fintech', 'Agriculture', 'Telecoms'], risk: 'med', climate: 131, access: 'Open' },
+  za: { gdp: '$480B', gdp_growth: 1.5, currency: 'ZAR', sectors: ['Mining', 'Finance', 'Manufacturing', 'Tourism'], risk: 'med', climate: 84, access: 'Open' },
+  ke: { gdp: '$147B', gdp_growth: 5.0, currency: 'KES', sectors: ['Tech', 'Agriculture', 'Tourism', 'Logistics'], risk: 'low', climate: 56, access: 'Open' },
+  eg: { gdp: '$430B', gdp_growth: 4.0, currency: 'EGP', sectors: ['Energy', 'Tourism', 'Construction', 'ICT'], risk: 'med', climate: 114, access: 'Open' },
+  et: { gdp: '$122B', gdp_growth: 7.5, currency: 'ETB', sectors: ['Manufacturing', 'Agriculture', 'Textiles', 'Energy'], risk: 'high', climate: 159, access: 'Restricted' },
+  ma: { gdp: '$194B', gdp_growth: 3.8, currency: 'MAD', sectors: ['Automotive', 'Tourism', 'Renewables', 'Aerospace'], risk: 'low', climate: 53, access: 'Open' },
+  gh: { gdp: '$118B', gdp_growth: 5.0, currency: 'GHS', sectors: ['Cocoa', 'Gold', 'Oil', 'Fintech'], risk: 'med', climate: 118, access: 'Open' },
+  ci: { gdp: '$112B', gdp_growth: 6.3, currency: 'XOF', sectors: ['Cocoa', 'Cashew', 'Energy', 'Banking'], risk: 'med', climate: 110, access: 'Open' },
+  tz: { gdp: '$95B', gdp_growth: 6.0, currency: 'TZS', sectors: ['Mining', 'Tourism', 'Agriculture', 'Energy'], risk: 'med', climate: 141, access: 'Open' },
+  rw: { gdp: '$16B', gdp_growth: 8.5, currency: 'RWF', sectors: ['Services', 'Tourism', 'ICT', 'Construction'], risk: 'low', climate: 38, access: 'Open' },
+  sn: { gdp: '$40B', gdp_growth: 8.0, currency: 'XOF', sectors: ['Energy', 'Mining', 'Fisheries', 'Agriculture'], risk: 'low', climate: 123, access: 'Open' },
+  dz: { gdp: '$317B', gdp_growth: 3.5, currency: 'DZD', sectors: ['Energy', 'Construction', 'Agriculture', 'Telecoms'], risk: 'med', climate: 143, access: 'Restricted' },
+  ao: { gdp: '$152B', gdp_growth: 3.0, currency: 'AOA', sectors: ['Oil & Gas', 'Construction', 'Agriculture', 'Logistics'], risk: 'high', climate: 162, access: 'Open' },
+  ug: { gdp: '$73B', gdp_growth: 6.0, currency: 'UGX', sectors: ['Agriculture', 'Oil & Gas', 'Tourism', 'ICT'], risk: 'med', climate: 142, access: 'Open' },
+  tn: { gdp: '$61B', gdp_growth: 1.6, currency: 'TND', sectors: ['Automotive', 'Tourism', 'Manufacturing', 'ICT'], risk: 'med', climate: 103, access: 'Open' },
+  cm: { gdp: '$65B', gdp_growth: 4.0, currency: 'XAF', sectors: ['Oil & Gas', 'Agriculture', 'Timber', 'Telecoms'], risk: 'high', climate: 154, access: 'Open' },
+  zm: { gdp: '$41B', gdp_growth: 6.0, currency: 'ZMW', sectors: ['Copper Mining', 'Agriculture', 'Tourism', 'Energy'], risk: 'med', climate: 147, access: 'Open' },
+  mz: { gdp: '$23B', gdp_growth: 3.0, currency: 'MZN', sectors: ['LNG', 'Mining', 'Agriculture', 'Ports'], risk: 'high', climate: 168, access: 'Open' },
+  bw: { gdp: '$21B', gdp_growth: 3.0, currency: 'BWP', sectors: ['Diamonds', 'Tourism', 'Finance', 'Beef'], risk: 'low', climate: 89, access: 'Open' },
+  mu: { gdp: '$16B', gdp_growth: 5.0, currency: 'MUR', sectors: ['Tourism', 'Finance', 'Ports', 'ICT'], risk: 'low', climate: 72, access: 'Open' },
+  sc: { gdp: '$2.3B', gdp_growth: 4.0, currency: 'SCR', sectors: ['Tourism', 'Fisheries', 'Finance', 'Ports'], risk: 'low', climate: 58, access: 'Open' },
+  cv: { gdp: '$3B', gdp_growth: 5.0, currency: 'CVE', sectors: ['Tourism', 'Ports', 'Renewables', 'Fisheries'], risk: 'med', climate: 91, access: 'Open' },
+  cd: { gdp: '$123B', gdp_growth: 5.5, currency: 'CDF', sectors: ['Copper', 'Cobalt', 'Mining', 'Agriculture'], risk: 'high', climate: 180, access: 'Open' },
+  zw: { gdp: '$57B', gdp_growth: 3.0, currency: 'ZWG', sectors: ['Mining', 'Agriculture', 'Tobacco', 'Tourism'], risk: 'high', climate: 150, access: 'Restricted' },
+  ly: { gdp: '$52B', gdp_growth: 8.0, currency: 'LYD', sectors: ['Oil & Gas', 'Construction', 'Energy', 'Logistics'], risk: 'high', climate: 170, access: 'Restricted' },
+  sd: { gdp: '$45B', gdp_growth: -5.0, currency: 'SDG', sectors: ['Agriculture', 'Gold', 'Livestock', 'Oil'], risk: 'high', climate: 176, access: 'Restricted' },
   ss: {
-    gdp:'$12B', gdpYear:2015, gdp_growth:-10.8, growthYear:2015, fdi:'$83M', fdiYear:2024,
+    gdp:'$12B', gdpYear:2015, gdp_growth:-10.8, growthYear:2015,
     currency:'SSP', sectors:['Oil & Gas','Agriculture','Infrastructure','Telecoms'],
     risk:'high', climate:175, access:'Selective', estimated:false, source:'World Bank',
     gdpSeries:[
@@ -6487,6 +6487,8 @@ function rawCountryFact(countryId, key) {
   const fact = countryFacts(countryId)?.wb?.[key];
   if (!fact || !Number.isFinite(Number(fact.v)) || !Number(fact.y)) return null;
   const v = Number(fact.v);
+  // The World Bank's 2025 file gives Sudan's foreign investment as $1,900: a slip, not a figure.
+  if (key === 'fdi' && Math.abs(v) < 1e5) return null;
   const [lo, hi] = FACT_LIMITS[key] || [-Infinity, Infinity];
   return v < lo || v > hi ? null : { v, y: Number(fact.y) };
 }
@@ -6614,7 +6616,7 @@ function renderInvestorKpis(countryId, info) {
   setKpiCells([
     { key: 'GDP', value: inv.gdp || '—', sub: gdpSubLabel(inv), green: !!inv.gdp, explain: 'Gross domestic product in current US dollars.' },
     { key: 'GDP growth', value: hasGrowth ? (inv.gdp_growth > 0 ? '+' : '') + inv.gdp_growth + '%' : '—', sub: hasGrowth ? growthSubLabel(inv) : 'Not published', green: inv.gdp_growth >= 4, explain: 'Annual real GDP growth.' },
-    { key: 'FDI inflows', value: inv.fdi || '—', sub: !inv.fdi ? 'Not published' : inv.fdiYear ? 'World Bank ' + inv.fdiYear : 'UNCTAD, 2023–24', explain: 'Foreign direct investment flowing into the country in a year.' },
+    kpiFact(countryId, 'fdi', '', 'Foreign direct investment in a year: money coming in, less money taken out, World Bank.'),
     kpiFact(countryId, 'inflation', 'Inflation', 'Annual change in consumer prices, World Bank.')
   ]);
 }
@@ -6677,12 +6679,10 @@ function investorEstimate(countryId, info = COUNTRY_INFO[countryId]) {
   const growthPct = Number(((info?.gr || 0.018) * 100).toFixed(1));
   const gdpPerCapita = region.includes('north') ? 3900 : region.includes('southern') ? 5200 : region.includes('east') ? 2400 : region.includes('west') ? 2600 : 2100;
   const gdpB = Math.max(1.2, popM * gdpPerCapita / 1000);
-  const fdiB = Math.max(0.1, gdpB * (region.includes('north') ? 0.018 : 0.012));
   const risk = gdpB > 40 && growthPct >= 2 ? 'med' : gdpB > 12 || growthPct >= 2.5 ? 'med' : 'high';
   return {
     gdp: formatBillions(gdpB),
     gdp_growth: growthPct,
-    fdi: '$' + (fdiB >= 1 ? fdiB.toFixed(1) : fdiB.toFixed(2)) + 'B',
     currency: COUNTRY_CURRENCY[countryId] || '',
     sectors: inferredSectors(countryId, region),
     risk,
@@ -6713,12 +6713,11 @@ function investorForCountry(countryId, info = COUNTRY_INFO[countryId]) {
     merged.source = '';
   }
   // investorEstimate is a regional per-person average, kept for the currency and sector
-  // words only. Its GDP, growth and FDI were shown as figures (Eritrea's "growth" was its
+  // words only. Its GDP and growth were shown as figures (Eritrea's "growth" was its
   // population growth); with no published number the cell now says so.
   if (!listed) {
     if (!worldBank || !Number.isFinite(worldBank.gdp)) merged.gdp = '';
     if (!worldBank || !Number.isFinite(worldBank.gdp_growth)) merged.gdp_growth = NaN;
-    merged.fdi = '';
   }
   return merged;
 }
@@ -8347,18 +8346,18 @@ function renderInvestorPanel(countryId, info) {
 
   const summary = economySeriesSummary(inv);
   const gdpB = parseMoneyToBillions(inv.gdp);
-  const fdiB = parseMoneyToBillions(inv.fdi);
+  const fdi = countryFact(countryId, 'fdi');
   // Today's population over an old GDP is not GDP per person: Eritrea's 2011 figure over
   // 2025 people gave $568. Five years is as far apart as the two may be.
   const gdpYearShown = inv.gdpYear || economySeriesSummary(inv).latest.year;
   const perPersonOk = !!inv.gdp && (!gdpYearShown || gdpYearShown >= new Date().getUTCFullYear() - 5);
   const perResident = perPersonOk ? formatPerResident((gdpB * 1000000000) / Math.max(1, info?.pop || 1)) : '—';
-  const fdiShare = gdpB && Number.isFinite(fdiB) ? (fdiB / gdpB) * 100 : NaN;
+  const fdiShare = gdpB && fdi ? (fdi.v / 1e9 / gdpB) * 100 : NaN;
   const gdpYear = inv.gdpYear || summary.latest.year;
-  const fdiAligned = !inv.fdiYear || !gdpYear || inv.fdiYear === gdpYear;
-  const fdiMetric = !inv.fdi ? '—' : fdiAligned ? formatPct(fdiShare).replace('+', '') : inv.fdi;
-  const fdiKey = fdiAligned ? 'Foreign investment' : 'FDI inflows';
-  const fdiSub = !inv.fdi ? 'Not published' : fdiAligned ? 'Share of GDP' : 'World Bank ' + inv.fdiYear;
+  // A share of GDP only when both are for the same year; otherwise the amount itself.
+  const fdiAligned = !!fdi && (!gdpYear || fdi.y === gdpYear) && Number.isFinite(fdiShare);
+  const fdiMetric = !fdi ? '—' : fdiAligned ? formatPct(fdiShare).replace('+', '') : formatFactValue('usd', fdi.v);
+  const fdiSub = !fdi ? 'Not published' : fdiAligned ? 'Share of GDP' : 'World Bank ' + fdi.y;
   const years = summary.hasTrend ? summary.first.year + '–' + summary.latest.year : (summary.latest.year || '');
 
   if (econMeta) {
@@ -8369,7 +8368,7 @@ function renderInvestorPanel(countryId, info) {
   econWrap.innerHTML =
     '<div class="cv-econ">' +
       '<div class="cv-econ-cell"><div class="cv-econ-key">GDP per person</div><div class="cv-econ-val">' + perResident + '</div><div class="cv-econ-sub">' + (perPersonOk ? (gdpYear ? gdpYear + ' GDP ÷ population' : 'GDP ÷ population') : inv.gdp ? 'GDP figure is from ' + gdpYear : 'Not published') + '</div></div>' +
-      '<div class="cv-econ-cell"><div class="cv-econ-key">' + fdiKey + '</div><div class="cv-econ-val">' + fdiMetric + '</div><div class="cv-econ-sub">' + fdiSub + '</div></div>' +
+      '<div class="cv-econ-cell"><div class="cv-econ-key">Foreign investment</div><div class="cv-econ-val">' + fdiMetric + '</div><div class="cv-econ-sub">' + fdiSub + '</div></div>' +
       '<div class="cv-econ-cell"><div class="cv-econ-key">GDP change</div><div class="cv-econ-val ' + trendClass + '">' + (summary.hasTrend ? signedBillions(summary.delta) : '—') + '</div><div class="cv-econ-sub">' + (summary.hasTrend ? 'Since ' + summary.first.year : 'No series') + '</div></div>' +
       '<div class="cv-econ-cell"><div class="cv-econ-key">Source</div><div class="cv-econ-val">' + escapeHtml(inv.source || '—') + '</div><div class="cv-econ-sub">' + (inv.source ? 'Annual figures' : 'No published series') + '</div></div>' +
     '</div>' +
