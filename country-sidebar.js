@@ -88,6 +88,8 @@
     } catch (e) {}
     var day = typeof nextHoliday === 'function' ? nextHoliday(cc) : null;
     if (day) rows.push({ k: 'Next holiday', v: day.name, sub: day.when, href: day.href });
+    var vote = typeof nextVote === 'function' ? nextVote(cc) : null;
+    if (vote) rows.push({ k: 'Next vote', v: vote.name, sub: vote.when, href: vote.href });
     return rows.map(function (r) { return factRow(r.k, r.v, r.sub, r.href, r.move); }).join('');
   }
   function render() {

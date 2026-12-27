@@ -378,8 +378,13 @@ for (const mode of ['save-data', 'prose-fails']) {
     const b = () => document.querySelector('#cv-holiday-page b');
     for (let i = 0; i < 60 && !(b() && b().textContent.trim()); i++) await new Promise(r => setTimeout(r, 100));
     const a = document.getElementById('cv-holiday-page');
-    return a ? { text: a.innerText.replace(/\s+/g, ' '), href: a.getAttribute('href'), tall: a.offsetHeight } : { text: 'nothing' };
+    // And its next vote under it, as the file has it.
+    const file = await (await fetch('/data/elections.json')).json(), now = new Date(Date.now() + 7200000).toISOString().slice(0, 10);
+    const due = file.votes.filter(v => v.cc === 'ke' && v.day >= now).sort((x, y) => (x.day < y.day ? -1 : 1))[0], v = document.getElementById('cv-vote-page');
+    const vote = !due ? (v ? 'a vote line and no vote' : '') : v && v.querySelector('b').textContent === file.words[due.what].en && v.innerText.includes(String(Number(due.day.slice(8)))) && v.getAttribute('href') === '/elections/' ? '' : 'the next vote reads ' + (v ? v.innerText.replace(/\s+/g, ' ') : 'nothing');
+    return a ? { text: a.innerText.replace(/\s+/g, ' '), href: a.getAttribute('href'), tall: a.offsetHeight, vote } : { text: 'nothing' };
   });
+  if (hol.vote) fail('Kenya: ' + hol.vote);
   if (!/^Next holiday .+ (?:Today|\d{1,2} [A-Z][a-z]+)/.test(hol.text) || hol.href !== '/holidays/ke/' || hol.tall < 44) fail('Kenya does not say its next public holiday: ' + JSON.stringify(hol));
   await pg.goto(BASE + 'markets/', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
   const mk = await pg.evaluate(() => ({ idx: document.querySelectorAll('#mk-idx tbody tr').length, fx: document.querySelectorAll('#mk-fx tbody tr').length,

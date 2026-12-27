@@ -2206,6 +2206,7 @@ html.cf-open, html.cf-open body{overflow:hidden}
 .cv-holiday{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:4px}
 .cv-holiday span{font-weight:500;color:var(--text-muted)}
 .cv-holiday i{font-style:normal}
+.cv-holiday+.cv-holiday{margin-top:0}
 .cv-rail-fact dd a{color:var(--green-bright);text-decoration:none}
 .cv-rail-fact dd a:hover,.cv-rail-fact dd a:focus-visible{text-decoration:underline;text-underline-offset:3px}
 @media (min-width:1100px){.cv-holiday{display:none}}
