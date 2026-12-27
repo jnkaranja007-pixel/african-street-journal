@@ -35,9 +35,10 @@
     for (var i = 0; i < out.length && picks.length < 5; i++) { if (seen[out[i].id]) continue; seen[out[i].id] = 1; picks.push(out[i]); }
     return picks;
   }
-  function factRow(k, v, sub, href) {
+  function factRow(k, v, sub, href, move) {
     if (!real(v)) return '';
-    return '<div class="cv-rail-fact"><dt>' + esc(k) + '</dt><dd>' + (href ? '<a href="' + esc(href) + '">' + esc(v) + '</a>' : esc(v)) + (sub && real(sub) ? '<small>' + esc(sub) + '</small>' : '') + '</dd></div>';
+    return '<div class="cv-rail-fact"><dt>' + esc(k) + '</dt><dd>' + (href ? '<a href="' + esc(href) + '">' + esc(v) + '</a>' : esc(v)) +
+      (move ? ' <span class="cv-index-chg' + (move.charAt(0) === '+' ? ' is-up' : move.charAt(0) === '-' ? ' is-down' : '') + '">' + esc(move) + '</span>' : '') + (sub && real(sub) ? '<small>' + esc(sub) + '</small>' : '') + '</dd></div>';
   }
   // Quick facts must not repeat the header (capital, region) or the facts strip above,
   // whose cells change with the audience. Real data only; a missing fact is skipped.
@@ -69,9 +70,25 @@
     var popText = live[1] ? live[1] + (live[2].toUpperCase() === 'B' ? ' billion' : ' million') : (Number.isFinite(info.pop) && info.pop > 0 ? (info.pop / 1e6).toFixed(info.pop >= 1e7 ? 0 : 1) + ' million' : '');
     if (popText && !/population/.test(shown)) rows.push({ k: 'Population', v: popText });
     rows = rows.slice(0, 3);
+    // Weather and the stock market (27 Dec 2026): the strip of four figures under the name
+    // repeated the cards below it, so on a computer it is gone and these two moved here.
+    // The weather's line is kept from the start, so nothing below it moves when it arrives.
+    if (!/weather/.test(shown)) {
+      var w = window.__asjWeather && window.__asjWeather.id === cc ? window.__asjWeather : null;
+      rows.push({ k: 'Weather', v: w ? w.value : '…', sub: w ? w.sub : '\u00a0' });
+    }
+    try {
+      var ix = indexForCountry(cc);
+      if (ix) {
+        var pct = Number.isFinite(ix.changePct) ? ix.changePct : null;
+        rows.push({ k: 'Stock market', v: ix.level.toLocaleString('en-US', { maximumFractionDigits: ix.level >= 1000 ? 0 : 2 }),
+          move: pct === null ? '' : (pct > 0 ? '+' : '') + pct.toFixed(2) + '%',
+          sub: ix.name + ' · ' + (marketAgeDays(ix.date) > 7 ? 'stale, ' : '') + formatMarketDate(ix.date) });
+      }
+    } catch (e) {}
     var day = typeof nextHoliday === 'function' ? nextHoliday(cc) : null;
     if (day) rows.push({ k: 'Next holiday', v: day.name, sub: day.when, href: day.href });
-    return rows.map(function (r) { return factRow(r.k, r.v, r.sub, r.href); }).join('');
+    return rows.map(function (r) { return factRow(r.k, r.v, r.sub, r.href, r.move); }).join('');
   }
   function render() {
     var cc = currentId();
@@ -79,14 +96,7 @@
     var info = COUNTRY_INFO[cc] || {};
     var html = '';
     var facts = quickFacts(cc, info);
-    var idx = '';
-    try { if (typeof renderIndexLine === 'function') idx = renderIndexLine(cc); } catch (e) {}
-    html += '<section class="cv-rail-block"><h2 class="cv-rail-h">Quick facts</h2><dl class="cv-rail-facts">' + facts + '</dl>' +
-      (idx ? '<div class="cv-rail-index"><div class="cv-rail-k">Market index</div>' + idx + '</div>' : '') + '</section>';
-    var star = document.getElementById('cv-star');
-    var following = star && star.getAttribute('aria-pressed') === 'true';
-    html += '<section class="cv-rail-block"><button type="button" class="cv-rail-follow" aria-pressed="' + following + '">' +
-      (following ? '★ Following ' : '☆ Follow ') + esc(info.name || '') + '</button></section>';
+    html += '<section class="cv-rail-block"><h2 class="cv-rail-h">Quick facts</h2><dl class="cv-rail-facts">' + facts + '</dl></section>';
     var latest = latestElsewhere(cc);
     if (latest.length) {
       html += '<section class="cv-rail-block"><h2 class="cv-rail-h">Latest across Africa</h2><ul class="cv-rail-list">' +
@@ -101,11 +111,10 @@
         (sponsor.label ? '<span>' + esc(sponsor.label) + '</span>' : '') + '</a></section>';
     }
     aside.innerHTML = html;
-    var f = aside.querySelector('.cv-rail-follow');
-    if (f && star) f.addEventListener('click', function () { star.click(); setTimeout(render, 50); });
   }
   window.__asjRailRender = render;
   document.addEventListener('fx-ready', function () { setTimeout(render, 30); });
+  document.addEventListener('weather-ready', render);
   window.addEventListener('hashchange', function () { setTimeout(render, 60); });
   var name = document.getElementById('cv-name');
   if (name) new MutationObserver(function () { setTimeout(render, 60); }).observe(name, { childList: true, characterData: true, subtree: true });

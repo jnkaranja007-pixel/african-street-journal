@@ -424,7 +424,6 @@ async function runSelfTest() {
     openCountry('ke');
     await new Promise(r => setTimeout(r, 900));
     add('smoke: Kenya dossier opens', countryView.classList.contains('open') && document.getElementById('cv-name').textContent === 'Kenya');
-    add('smoke: header growth/vintage', /%/.test(document.getElementById('cv-growth')?.textContent || ''));
     add('smoke: news panel has content', (document.getElementById('cv-cards').innerHTML || '').length > 400);
     add('smoke: crop calendar rows', document.querySelectorAll('#cv-crop-cal .cv-cal-row').length > 0, document.querySelectorAll('#cv-crop-cal .cv-cal-row').length);
     // The rows were there but invisible for weeks: a blanket Signals rule cleared every

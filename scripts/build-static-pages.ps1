@@ -340,6 +340,7 @@ article.cc-row{padding:16px 0 18px;display:flow-root}
 .asj-lite .cc-photo{display:none}
 /* The same picture beside a headline in a list: Topics and the language editions. */
 .page .related ul{padding-left:0}
+.rel-more>summary{display:flex;align-items:center;justify-content:center;min-height:46px;margin-top:14px;border:1px solid var(--c-3a3733);border-radius:999px;color:var(--c-66bb6a);font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer;list-style:none}.rel-more>summary::-webkit-details-marker{display:none}.rel-more>summary:hover,.rel-more>summary:focus-visible{border-color:var(--c-66bb6a)}.rel-more[open]>summary{display:none}
 .related li a:has(.cc-photo){display:flow-root}
 .related .cc-photo{width:132px;height:88px;margin:2px 0 4px 20px}.related .cc-photo.is-portrait{width:84px;height:104px}
 [dir="rtl"] .cc-photo{float:left;margin-left:0;margin-right:20px}
@@ -356,22 +357,23 @@ article.cc-row .dek{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--c-
 /* Dec 2026: the footer (site-foot), set as a paper sets one, and tap targets of 44px or
    more for the topic and country links that were 14-24px tall. */
 footer.site-foot{margin-top:44px;padding-top:24px;border-top:2px solid var(--c-2f5c33);font:400 15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif!important;color:var(--c-a8a39d)}
-.site-foot .foot-mark{display:block;font:700 clamp(30px,8.5vw,56px)/1.02 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--c-f2f0ed);text-decoration:none}
-.site-foot .foot-promise{margin:10px 0 18px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
+.site-foot .foot-mark{display:block;font:700 clamp(23px,2.6vw,32px)/1.1 'Playfair Display','Playfair','Playfair Georgia','Playfair Noto',Georgia,'Times New Roman',serif;letter-spacing:-.01em;color:var(--c-f2f0ed);text-decoration:none}
+.site-foot .foot-promise{margin:8px 0 14px;max-width:34em;font-size:16px;color:var(--c-c9c5c0)}
 .site-foot h2{margin:0 0 8px;font:650 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-8a847b)}
-.site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 22px}
-.site-foot .foot-follow span{flex:1 1 100%;font-size:14px;color:var(--c-8a847b)}
-.site-foot .foot-follow a{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--c-3a3733);border-radius:8px;color:var(--c-e8e6e3);text-decoration:none;font-weight:600}
+.site-foot .foot-follow{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:0 0 16px}
+.site-foot .foot-follow a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:46px;border:1px solid transparent;border-radius:8px;color:var(--c-c9c5c0);text-decoration:none;font-weight:600}
+.site-foot .foot-follow a.foot-wa{padding:0 16px;margin-inline-end:4px}
+.site-foot .foot-follow svg{width:22px;height:22px;fill:currentColor}
 .site-foot .foot-follow a.foot-wa{background:#1f7a46;border-color:#1f7a46;color:#fff}
-/* 24 Dec 2026: the countries fold up by region. Listed open they made the footer 1,960px
-   tall on a phone, two and a half screens. A tap opens a region; it needs no script. */
+/* 27 Dec 2026: the footer was taller than a phone's screen on every page. The five rows of
+   regions are one row that opens all 55 countries, and the pages other than WhatsApp are
+   icons beside it. It needs no script. */
 .site-foot .foot-regions{padding:0 0 4px;border-top:1px solid var(--c-2a2a2a)}
-.site-foot .foot-regions h2{margin:18px 0 6px}
 .site-foot .foot-regions details{border-bottom:1px solid var(--c-2a2a2a)}
 .site-foot .foot-regions details:last-child{border-bottom:0}
 .site-foot .foot-regions summary{display:flex;align-items:center;gap:8px;min-height:46px;cursor:pointer;list-style:none;color:var(--c-e8e6e3);font-weight:600;font-size:16px}
 .site-foot .foot-regions summary::-webkit-details-marker{display:none}
-.site-foot .foot-regions summary small{color:var(--c-8a847b);font-size:14px;font-weight:400}
+.site-foot .foot-regions h3{margin:8px 0 0;font:600 14px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-8a847b)}
 .site-foot .foot-regions summary::after{content:'';width:7px;height:7px;margin:0 4px 4px auto;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
 .site-foot .foot-regions details[open]>summary::after{transform:translateY(4px) rotate(225deg)}
 .site-foot .foot-regions summary:hover{color:var(--c-66bb6a)}
@@ -508,7 +510,7 @@ article.story>figure.photo figcaption{display:-webkit-box;-webkit-box-orient:ver
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=210" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=211" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -550,23 +552,25 @@ $sameAsLd = if ($sameAs) { ',"sameAs":[' + $sameAs + ']' } else { '' }
 # language editions moved out of it (7 Dec 2026): a page has one place to change language,
 # the language button in its masthead (lang-menu.ps1). Since 24 Dec 2026 the countries fold
 # up by region: listed open they were three quarters of a footer 1,960px tall on a phone.
+# The pages other than WhatsApp are their marks, each with its name for a screen reader.
 $footButtons = @()
+$footIcon = { param([string]$Url, [string]$Name, [string]$Path) "<a href=""$Url"" rel=""me noopener"" aria-label=""Follow the paper on $Name"" title=""$Name""><svg viewBox=""0 0 24 24"" aria-hidden=""true""><path fill-rule=""evenodd"" d=""$Path""/></svg></a>" }
 if ($socialWhatsapp) { $footButtons += "<a class=""foot-wa"" href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp channel</a>" }
-if ($socialTelegram) { $footButtons += "<a href=""$socialTelegram"" rel=""me noopener"">Telegram</a>" }
-if ($socialX) { $footButtons += "<a href=""$socialX"" rel=""me noopener"">X</a>" }
-if ($socialInstagram) { $footButtons += "<a href=""$socialInstagram"" rel=""me noopener"">Instagram</a>" }
-if ($socialYoutube) { $footButtons += "<a href=""$socialYoutube"" rel=""me noopener"">YouTube</a>" }
+if ($socialTelegram) { $footButtons += & $footIcon $socialTelegram 'Telegram' 'M21.6 3.3 2.9 10.6c-1 .4-1 1.7.1 2l4.6 1.5 1.8 5.5c.3.9 1.4 1.1 2 .4l2.6-2.7 4.6 3.4c.7.5 1.7.1 1.9-.8L23 4.6c.2-.9-.6-1.6-1.4-1.3zM9.3 13.6l8.2-6.1-6.5 7.4-.4 3z' }
+if ($socialX) { $footButtons += & $footIcon $socialX 'X' 'M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.4 21H2.3l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z' }
+if ($socialInstagram) { $footButtons += & $footIcon $socialInstagram 'Instagram' 'M8 2h8a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6zm0 2a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V8a4 4 0 0 0-4-4zm4 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.2-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z' }
+if ($socialYoutube) { $footButtons += & $footIcon $socialYoutube 'YouTube' 'M5 5h14a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4zm5 3.8v6.4l5.5-3.2z' }
 if ($socialBluesky) { $footButtons += "<a href=""$socialBluesky"" rel=""me noopener"">Bluesky</a>" }
 $footRegions = foreach ($rg in @('North Africa', 'West Africa', 'Central Africa', 'East Africa', 'Southern Africa')) {
   $rgCodes = @($info.Keys | Where-Object { $info[$_].region -eq $rg } | Sort-Object { $info[$_].name })
   if (-not $rgCodes.Count) { continue }
-  "<details><summary>$rg <small>$($rgCodes.Count)</small></summary><div class=""foot-list"">" + (($rgCodes | ForEach-Object { "<a href=""$BaseUrl/$_/"">$(Esc $info[$_].name)</a>" }) -join '') + '</div></details>'
+  "<h3>$rg</h3><div class=""foot-list"">" + (($rgCodes | ForEach-Object { "<a href=""$BaseUrl/$_/"">$(Esc $info[$_].name)</a>" }) -join '') + '</div>'
 }
 $footerHtml = '<footer class="site-foot">' +
   "<a class=""foot-mark brand-lockup"" href=""$BaseUrl/""><em>The</em> African Street <b>Journal</b></a>" +
   '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
-  $(if ($footButtons.Count) { '<div class="foot-follow"><span>Follow the paper</span>' + ($footButtons -join '') + '</div>' } else { '' }) +
-  '<nav class="foot-regions" aria-label="Countries by region"><h2>All 55 countries</h2>' + ($footRegions -join '') + '</nav>' +
+  $(if ($footButtons.Count) { '<div class="foot-follow">' + ($footButtons -join '') + '</div>' } else { '' }) +
+  '<nav class="foot-regions" aria-label="Countries by region"><details><summary>All 55 countries</summary>' + ($footRegions -join '') + '</details></nav>' +
   "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/listen/"">Listen to the news</a><a href=""$BaseUrl/rates/"">Exchange rates</a><a href=""$BaseUrl/farming/"">What to plant</a><a href=""$BaseUrl/holidays/"">Public holidays</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a><a href=""$BaseUrl/terms/"">Terms</a></nav>" +
   $siteScript + '</footer>'
 
@@ -1001,11 +1005,17 @@ foreach ($prop in $byCountry.PSObject.Properties) {
     Sort-Object -Property @{ Expression = { if ($_.when) { $_.when } else { [datetime]::MinValue } }; Descending = $true }) 20)
   $earlierHtml = ''
   if ($earlierPages.Count) {
-    $items = ($earlierPages | ForEach-Object {
+    # A day is said once, above its first story. The first six stand open; the rest are one
+    # tap away (twenty were two and a half screens of a phone, 27 Dec 2026).
+    $said = ''
+    $items = @($earlierPages | ForEach-Object {
       $day = if ($_.when) { $_.when.ToString('d MMM yyyy', [Globalization.CultureInfo]::InvariantCulture) } else { '' }
-      "<li><a href=""$BaseUrl/$code/$($_.slug)/"">$(if ($day) { '<span class="rel-topic">' + $day + '</span>' })$(Esc $_.headline)</a></li>"
-    }) -join ''
-    $earlierHtml = "<nav class=""related"" aria-label=""Earlier stories""><h2 class=""section-label"">Earlier stories</h2><ul>$items</ul></nav>"
+      $new = $day -and $day -ne $said; $said = $day
+      "<li><a href=""$BaseUrl/$code/$($_.slug)/"">$(if ($new) { '<span class="rel-topic">' + $day + '</span>' })$(Esc $_.headline)</a></li>"
+    })
+    $open = if ($items.Count -gt 8) { 6 } else { $items.Count }
+    $rest = if ($items.Count -gt $open) { "<details class=""rel-more""><summary>Show $($items.Count - $open) more</summary><ul>$($items[$open..($items.Count - 1)] -join '')</ul></details>" } else { '' }
+    $earlierHtml = "<nav class=""related"" aria-label=""Earlier stories""><h2 class=""section-label"">Earlier stories</h2><ul>$($items[0..($open - 1)] -join '')</ul>$rest</nav>"
   }
 
   $html = @"
@@ -1037,7 +1047,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=211">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1742,7 +1752,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=211">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2080,7 +2090,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=211">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2162,7 +2172,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=211">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2208,7 +2218,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=211">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2337,7 +2347,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=211">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2435,7 +2445,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=211">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2506,7 +2516,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=211">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

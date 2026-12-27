@@ -104,6 +104,9 @@ Check 'planting months join up, and run on over the new year' ((Format-GuideMont
 Check 'a list of crops keeps one capital' ((Get-GuideCropList @('Maize', 'Palm oil', 'Yams') $gw) -ceq 'Maize, palm oil and yams') (Get-GuideCropList @('Maize', 'Palm oil', 'Yams') $gw)
 $gcc = @($gm.PSObject.Properties | ForEach-Object { $_.Value.cc } | ForEach-Object { [string]$_ })
 Check 'every one of the 55 countries has exactly one currency' ($gcc.Count -eq 55 -and @($gcc | Sort-Object -Unique).Count -eq 55) "$($gcc.Count) countries, $(@($gcc | Sort-Object -Unique).Count) different"
+$gnb = Read-GuideJson (Join-Path $root 'data/neighbours.json')
+$gnbBad = @($gcc | Where-Object { $x = @($gnb.$_); -not $x.Count -or @($x | Where-Object { $gcc -notcontains $_ }).Count })
+Check 'every country has its neighbours, and Kenya has Tanzania and Uganda' ($gnbBad.Count -eq 0 -and @($gnb.ke) -contains 'tz' -and @($gnb.ke) -contains 'ug') ($gnbBad -join ', ')
 $gfacts = Read-GuideFacts $root
 $gold = (Get-Date).ToUniversalTime().Year - 3
 Check 'no figure more than three years old is shown as a fact about today' (-not @($gfacts.Values | ForEach-Object { $_.wb.Values } | Where-Object { $_.y -lt $gold }).Count) ''

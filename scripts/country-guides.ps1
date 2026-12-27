@@ -266,6 +266,7 @@ function Get-GuideStyle {
     ".gd thead th{font-weight:600;font-size:15px;color:var(--c-a8a39d)}.gd tbody th{font-weight:600}.gd .n{text-align:end;padding-inline-end:0;padding-inline-start:12px}.gd td small,.gd th small{display:block;font-weight:400;font-size:14px;color:var(--c-a8a39d)}" +
     ".gd table a{display:inline-block;padding:10px 0;margin:-10px 0;text-decoration:none}.gd table a:hover{text-decoration:underline}" +
     ".gd .gd-two{display:grid;gap:0 44px}@media (min-width:860px){.gd .gd-two{grid-template-columns:1fr 1fr}.gd .gd-two>*{min-width:0}}" +
+    ".gd-pick{display:none}@media (max-width:859px){.gd-pair{margin-top:26px}.gd-pick{display:flex;width:max-content;max-width:100%;border:1px solid var(--c-3a3733);border-radius:9px;overflow:hidden}.gd-pick input{position:absolute;opacity:0;width:1px;height:1px}.gd-pick label{display:flex;align-items:center;min-height:44px;padding:0 18px;font:600 15px/1 $sans;color:var(--c-c9c5c0);cursor:pointer}.gd-pick input:checked+label{background:rgba(102,187,106,.16);color:var(--c-66bb6a)}.gd-pick input:focus-visible+label{outline:2px solid var(--c-66bb6a);outline-offset:-3px}.gd-pair h2{margin-top:18px!important}.gd-pair:has(#gd-t1:checked) .gd-two>section+section,.gd-pair:has(#gd-t2:checked) .gd-two>section:first-child{display:none}}.gd-all{margin:26px 0 0}.gd-all a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border:1px solid var(--c-3a3733);border-radius:999px;color:var(--c-66bb6a);font:600 15px/1 $sans;text-decoration:none}.gd-all a:hover{border-color:var(--c-66bb6a)}" +
     ".gd-chart{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:6px 0 0;color:var(--c-66bb6a);font:400 14px/1 $sans}.gd-y{display:flex;flex-direction:column;justify-content:space-between;text-align:end;color:var(--c-a8a39d);font-variant-numeric:tabular-nums}.gd-plot{position:relative;height:150px;border-block:1px solid var(--c-2a2a2a);touch-action:pan-y}.gd-plot svg{display:block;width:100%;height:100%}" +
     ".gd-days{grid-column:2;display:flex;justify-content:space-between;padding-top:3px;color:var(--c-a8a39d)}.gd-x{position:absolute;top:0;bottom:0;width:1px;background:var(--c-8f8a83)}.gd-tip{position:absolute;top:6px;padding:7px 10px;border-radius:8px;background:var(--c-161616);border:1px solid var(--c-2a2a2a);color:var(--c-e8e6e3);font:600 14px/1.2 $sans;white-space:nowrap;pointer-events:none}" +
     ".gd-links{display:flex;flex-wrap:wrap;gap:0 20px;margin:0;padding:0!important;list-style:none!important}.gd-links li{margin:0;max-width:none}.gd-links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none;font:500 16px/1.3 $sans}.gd-links a:hover{text-decoration:underline}.gd-links img{width:24px;height:auto;border-radius:2px}" +
@@ -274,7 +275,10 @@ function Get-GuideStyle {
     ".gd{--gd-h:#d59b2d}:root[data-theme=""light""] .gd{--gd-h:#9a6700}.gd-key{display:flex;gap:20px;margin:0 0 6px;font:500 15px/1.4 $sans;color:var(--c-c9c5c0)}.gd-key span{display:inline-flex;align-items:center;gap:8px}.gd-key i{width:22px;height:10px;border-radius:3px;box-sizing:border-box}.gd-key i.p{background:var(--c-66bb6a)}.gd-key i.h{border:2px solid var(--gd-h)}" +
     # A long list of countries or currencies runs in two columns on a computer (27 Dec 2026).
     ".gd-cols thead tr+tr{display:none}@media (min-width:1000px){.wrap:has(.gd-cols){max-width:1120px}.gd table.gd-cols{display:block}.gd-cols thead,.gd-cols tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 52px}.gd-cols tbody{grid-auto-flow:column;grid-template-rows:repeat(var(--n),auto)}.gd-cols tr,.gd-cols thead tr+tr{display:grid;grid-template-columns:var(--c)}}" +
-    "@media (max-width:560px){.gd table{font-size:15px}.gd-cal th:first-child{width:36%}.gd-cal thead th{font-size:12px}}</style>"
+    "@media (max-width:560px){.gd table{font-size:15px}}" +
+    # On a phone a crop's words run the width of the page and its months stand under them. In
+    # a column a third as wide, two crops took a screen.
+    "@media (max-width:560px){.gd-cal,.gd-cal thead,.gd-cal tbody{display:block}.gd-cal tr{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}.gd-cal thead th:first-child{display:none}.gd-cal thead th{padding:6px 0;border-bottom:0;font-size:13px}.gd-cal tbody tr{border-top:1px solid var(--c-2a2a2a)}.gd-cal tbody th{grid-column:1/-1;width:auto!important;padding:10px 0 4px;border:0}.gd-cal td.m{width:auto;min-height:30px;padding:5px 1px 11px;border:0}.gd-cal td i.h:first-child{margin-top:12px}}</style>"
 }
 $script:GUIDE_CHART_JS = '<script>(function(){document.querySelectorAll(".gd-chart").forEach(function(c){var p=c.dataset.p.split("|").map(function(x){var i=x.indexOf(":");return[Date.parse(x.slice(0,i)),x.slice(0,i),x.slice(i+1)]}),b=c.querySelector(".gd-plot"),l=c.querySelector(".gd-x"),t=c.querySelector(".gd-tip"),a=p[0][0],z=p[p.length-1][0]-a,f=new Intl.DateTimeFormat(document.documentElement.lang||"en",{day:"numeric",month:"short",timeZone:"UTC"});function off(){l.hidden=t.hidden=true}b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect(),w=(e.clientX-r.left)/r.width*z+a,n=p.reduce(function(m,x){return Math.abs(x[0]-w)<Math.abs(m[0]-w)?x:m}),x=(n[0]-a)/z*r.width;l.hidden=t.hidden=false;l.style.left=x+"px";t.textContent=f.format(n[0])+": "+n[2];t.style.left=Math.max(0,Math.min(r.width-t.offsetWidth,x-t.offsetWidth/2))+"px"});b.addEventListener("pointerleave",off)})})()</script>'
 
@@ -322,7 +326,7 @@ $twins<meta property="og:site_name" content="The African Street Journal">
 $analytics
 $headFont
 $ld
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=210">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=211">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $(Get-GuideStyle)
 </head>
@@ -357,6 +361,7 @@ function Get-GuideCountryLinks($Codes, [string]$Base) {
 
 # --- /rates/ -------------------------------------------------------------------------
 function Write-RatePages($Fx, $Money, $Facts, $W) {
+  $Neighbours = Read-GuideJson (Join-Path (Split-Path -Parent $PSScriptRoot) 'data/neighbours.json')
   $codes = @($Money.PSObject.Properties.Name | Sort-Object { $Money.$_.one })
   $rates = @{}
   foreach ($c in $codes) { $r = Get-GuideRate $Fx $c; if ($r) { $rates[$c] = $r } }
@@ -364,7 +369,6 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
   if (-not $codes.Count) { Write-Host '[static] no saved exchange rates; rate pages not built' -ForegroundColor DarkYellow; return 0 }
   $base = Get-GuideBase
   $eur = Get-GuideRate $Fx 'EUR'; $gbp = Get-GuideRate $Fx 'GBP'
-  $allLinks = '<ul class="gd-links">' + (($codes | ForEach-Object { "<li><a href=""$base/rates/$($_.ToLowerInvariant())/"">$(Esc (Format-GuideCap $Money.$_.one))</a></li>" }) -join '') + '</ul>'
   foreach ($c in $codes) {
     $m = $Money.$c; $r = $rates[$c]; $day = Format-GuideDay $r.day $W
     $v = @{ code = $c; one = $m.one; many = $m.many; short = $m.short; rate = (Format-GuideRate $r.now); date = $day }
@@ -391,11 +395,19 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
     $headMore = ''
     if ($eur) { $headMore += '<th scope="col" class="n">' + (Esc $W.euros) + '</th>' }
     if ($gbp) { $headMore += '<th scope="col" class="n">' + (Esc $W.pounds) + '</th>' }
+    # On a phone one table at a time, picked by its direction; side by side on a computer.
+    $arrow = [string][char]0x2192
+    [void]$b.Append("<div class=""gd-pair""><div class=""gd-pick"" dir=""ltr""><input type=""radio"" name=""gd-t"" id=""gd-t1"" checked><label for=""gd-t1"">USD $arrow $c</label><input type=""radio"" name=""gd-t"" id=""gd-t2""><label for=""gd-t2"">$c $arrow USD</label></div>")
     [void]$b.Append("<div class=""gd-two""><section><h2>$(Esc (Join-GuideText $W.toLocal $v))</h2><table><thead><tr><th scope=""col"">$(Esc $W.dollars)</th><th scope=""col"" class=""n"">$(Esc (Format-GuideCap $m.many))</th></tr></thead><tbody>$left</tbody></table></section>")
-    [void]$b.Append("<section><h2>$(Esc (Format-GuideCap (Join-GuideText $W.fromLocal $v)))</h2><table><thead><tr><th scope=""col"">$(Esc $c)</th><th scope=""col"" class=""n"">$(Esc $W.dollars)</th>$headMore</tr></thead><tbody>$right</tbody></table></section></div>")
-    # The same money across the border: currencies used in the same part of Africa.
-    $region = $info[[string]@($m.cc)[0]].region
-    $near = @($codes | Where-Object { $_ -ne $c -and $info[[string]@($Money.$_.cc)[0]].region -eq $region } | Select-Object -First 9)
+    [void]$b.Append("<section><h2>$(Esc (Format-GuideCap (Join-GuideText $W.fromLocal $v)))</h2><table><thead><tr><th scope=""col"">$(Esc $c)</th><th scope=""col"" class=""n"">$(Esc $W.dollars)</th>$headMore</tr></thead><tbody>$right</tbody></table></section></div></div>")
+    # The same money across the border: the neighbours' currencies, the ones that touch the
+    # most of this money's countries first (data/neighbours.json, from our own map; an island
+    # has its nearest ones). It was the first nine of the region by the alphabet, which gave
+    # Kenya the Mauritian rupee and left out Tanzania and Uganda.
+    $touch = @{}; $place = 0
+    foreach ($home1 in @($m.cc)) { foreach ($next in @($Neighbours.([string]$home1))) { $place++
+      foreach ($x in $codes) { if ($x -ne $c -and @($Money.$x.cc) -contains $next) { if (-not $touch[$x]) { $touch[$x] = @{ n = 0; at = $place } }; $touch[$x].n++ } } } }
+    $near = @($touch.Keys | Sort-Object @{ Expression = { $touch[$_].n }; Descending = $true }, @{ Expression = { $touch[$_].at } } | Select-Object -First 6)
     $n = $unit * 10
     $nearRows = ($near | ForEach-Object { "<tr><th scope=""row""><a href=""$base/rates/$($_.ToLowerInvariant())/"">$(Esc (Format-GuideCap $Money.$_.one))</a></th><td class=""n"">$(Format-GuideAmount ($n / $r.now * $rates[$_].now))</td></tr>" }) -join ''
     [void]$b.Append('<div class="gd-two">')
@@ -411,10 +423,10 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
     [void]$b.Append('</section></div>')
     $news = Get-GuideNews $cc @('Business', 'Economy', 'Markets') 5
     if ($news) { [void]$b.Append("<h2>$(Esc $W.moneynews)</h2>$news") }
-    [void]$b.Append("<h2>$(Esc $W.allrates)</h2>$allLinks<p class=""gd-note"">$(Esc $W.ratenote) <a href=""https://www.exchangerate-api.com"" rel=""noopener"">ExchangeRate-API</a>, $(Esc $day). $(Esc $W.wbnote)</p>")
+    [void]$b.Append("<p class=""gd-all""><a href=""$base/rates/"">$(Esc $W.allrates)</a></p><p class=""gd-note"">$(Esc $W.ratenote) <a href=""https://www.exchangerate-api.com"" rel=""noopener"">ExchangeRate-API</a>, $(Esc $day). $(Esc $W.wbnote)</p>")
     $ld = "<script type=""application/ld+json"">{""@context"":""https://schema.org"",""@type"":""ExchangeRateSpecification"",""currency"":""USD"",""currentExchangeRate"":{""@type"":""UnitPriceSpecification"",""price"":$($r.now.ToString('0.######', $script:GUIDE_INV)),""priceCurrency"":""$c"",""validFrom"":""$($r.day)""}}</script>"
     $js = '<script>window.ASJ_GUIDE_RATES=' + '{' + ((@('EUR', 'GBP') + $codes | ForEach-Object { $x = Get-GuideRate $Fx $_; if ($x) { """$_"":$($x.now.ToString('0.######', $script:GUIDE_INV))" } }) -join ',') + '}</script>' +
-      "<script src=""$BaseUrl/converter.min.js?v=210""></script>" +
+      "<script src=""$BaseUrl/converter.min.js?v=211""></script>" +
       '<script>(function(){var el=document.getElementById("gd-cv"),r=window.ASJ_GUIDE_RATES;if(!window.ASJ_CONVERTER){el.parentNode.hidden=true;return}var c=window.ASJ_CONVERTER.mount(el,{rates:function(){return r},local:"' + $cc[0] + '",lang:document.documentElement.lang' + $(if ($script:GUIDE_ED) { $script:GUIDE_ED.converter }) + '});el.style.minHeight="";fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"}).then(function(x){return x.ok?x.json():null}).then(function(j){if(j&&j.rates&&j.rates.KES>0){r=j.rates;c.update()}}).catch(function(){})})()</script>' + $script:GUIDE_CHART_JS
     Write-GuidePage "rates/$($c.ToLowerInvariant())" (Join-GuideText $W.rt $v) (Join-GuideText $W.rd $v) (Join-GuideText $W.rh $v) $b.ToString() @(@{ name = [string]$W.rih; url = "$base/rates/" }) $ld $js
   }
