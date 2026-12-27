@@ -58,6 +58,13 @@ $arch = @(Get-ArchiveAddresses '{"byCountry": {"cd": [{"articleId":"4486ccae9093
 Check 'both stories are read, each with its country' ($arch.Count -eq 2 -and $arch[0].code -eq 'cd' -and $arch[1].code -eq 'ke') "got $($arch.Count)"
 Check 'with the address its headline gives' ($arch[0].slug -eq 'patients-flee-clinics-in-south-kivu-4486cc' -and $arch[1].slug -eq 'nairobi-s-day-aaaaaa') "got $($arch[0].slug), $($arch[1].slug)"
 
+Write-Host '[static-pages] Listen on a translated story'
+foreach ($lf in Get-ChildItem (Join-Path $root 'data\i18n') -Filter '*.json') {
+  $li = [IO.File]::ReadAllText($lf.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $lacks = @('Listen', 'Pause', 'Resume', 'Stop', 'Listen to this story', 'Pause reading', 'Resume reading', 'Reading aloud' | Where-Object { -not $li.app.$_ -and -not $li.signals.$_ })
+  Check "$($lf.BaseName) has the player's words" (-not $lacks.Count) ($lacks -join ', ')
+}
+
 Write-Host '[static-pages] exchange rates, planting months and the country file (country-guides.ps1)'
 . (Join-Path $PSScriptRoot 'country-guides.ps1')
 $gw = (Read-GuideJson (Join-Path $root 'data/guides.json')).en

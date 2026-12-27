@@ -257,7 +257,8 @@
     t.async = true;
     document.head.appendChild(t);
   }
-  if (window.ASJ_STORY_KIT) return;
+  // A translated story's page has only Listen from the kit (window.ASJ_LISTEN, its words).
+  if (window.ASJ_STORY_KIT && !window.ASJ_LISTEN) return;
   var s = document.createElement('script');
   s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.js?v=201';
   s.async = true;
