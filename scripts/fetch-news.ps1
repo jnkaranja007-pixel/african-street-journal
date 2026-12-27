@@ -661,6 +661,7 @@ function Read-FeedUncached([string]$url) {
 
     $out.Add([pscustomobject]@{ title = $title; url = $link; summary = $summary; published = $pub; publishedEstimated = $pubEstimated })
   }
+  Remove-RepeatedOpening $out
   return $out
 }
 

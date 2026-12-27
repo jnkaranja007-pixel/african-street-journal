@@ -1147,9 +1147,9 @@
       {
         "name": "La Gazette des Comores",
         "home": "https://lagazettedescomores.com/",
-        "feed": "https://lagazettedescomores.com/feed/",
-        "tier": 3,
-        "state": "missing"
+        "feed": "https://lagazettedescomores.com/#list",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "Comores Actualites",
@@ -1160,10 +1160,10 @@
       },
       {
         "name": "Masiwa Komor",
-        "home": "https://masiwa.info/",
-        "feed": "https://masiwa.info/feed/",
-        "tier": 3,
-        "state": "error"
+        "home": "https://masiwa-comores.com/",
+        "feed": "https://masiwa-comores.com/feed/",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "RFI Afrique",
@@ -2569,6 +2569,20 @@
         "name": "O Democrata GB",
         "home": "https://odemocratagb.com/",
         "feed": "https://www.odemocratagb.com/?feed=rss2",
+        "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "Capital News",
+        "home": "https://www.capitalnews.gw/",
+        "feed": "https://www.capitalnews.gw/feed.xml",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Jornal No Pintcha",
+        "home": "https://jornalnopintcha.gw/",
+        "feed": "https://jornalnopintcha.gw/feed/",
         "tier": 1,
         "state": "ok"
       },

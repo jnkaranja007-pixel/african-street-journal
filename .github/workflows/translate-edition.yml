@@ -14,6 +14,11 @@ on:
   workflow_run:
     workflows: ["Update ASJ Desk"]
     types: [completed]
+  # A story taken down comes down in every language too, within minutes: two minutes a language
+  # is under the least the translator works with, so this only makes the pages again, for nothing.
+  push:
+    branches: [main]
+    paths: ['data/wsj-withdrawn.json']
   workflow_dispatch:
     inputs:
       languages:
@@ -34,7 +39,7 @@ concurrency:
 
 jobs:
   editions:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -51,7 +56,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           ASJ_TRANSLATE_MODEL: ${{ vars.ASJ_TRANSLATE_MODEL }}
           LANGS: ${{ github.event.inputs.languages || 'fr pt sw ar am ha so zu' }}
-          MINUTES: ${{ github.event.inputs.minutes || '22' }}
+          MINUTES: ${{ github.event.inputs.minutes || (github.event_name == 'push' && '2' || '22') }}
         run: |
           # The whole step shares one clock: eight languages at 22 minutes each would pass
           # the job's 110-minute limit, and a job cancelled at the limit never reaches Publish
