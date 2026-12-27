@@ -166,6 +166,27 @@ Check 'week ahead: the day a country votes says so, any other day nothing' ($elL
 $elAge = ((Get-Date).ToUniversalTime().Date - $el.checked).Days
 if ($elAge -gt 31) { Write-Host "::warning::data/elections.json was last checked $elAge days ago: open each source and set ""checked""." }
 
+# Planting months. FAO's zone data counts an irrigated plot like any other, so it had Mali's
+# maize planted in February; FAO's own country brief wins for the crops it lists.
+$calNow = Read-GuideJson (Join-Path $root 'data/crop-calendar.json')
+$calBrief = Read-GuideJson (Join-Path $root 'data/crop-calendar-briefs.json')
+$calBad = @(foreach ($c in $calBrief.countries.PSObject.Properties) {
+    $facts = [IO.File]::ReadAllText((Join-Path $root "data/facts/$($c.Name).js"), [Text.Encoding]::UTF8)
+    $shown = if ($facts -match '"cropCal":(\{.*\}),"staples"') { $Matches[1] | ConvertFrom-Json } else { $null }
+    foreach ($g in @($c.Value.rows | Group-Object { [string]$_[0] })) {
+      $have = $calNow.countries.($c.Name).($g.Name)
+      foreach ($k in @(@('s', 2), @('h', 3))) {
+        $may = @($g.Group | ForEach-Object { @($_[$k[1]]) } | ForEach-Object { [int]$_ })
+        $extra = @(@($have.($k[0])) | Where-Object { $null -ne $_ -and $may -notcontains [int]$_ })
+        if (-not $have -or $extra.Count) { "$($c.Name) $($g.Name) $($k[0]) $($extra -join ' ')" }
+        if ($shown -and $shown.($g.Name) -and (@($shown.($g.Name).($k[0])) -join ' ') -ne (@($have.($k[0])) -join ' ')) { "$($c.Name) $($g.Name) page" }
+      }
+    }
+  })
+$calCount = @($calBrief.countries.PSObject.Properties).Count
+Check "$calCount countries' planting months are the ones in their own FAO brief" ($calCount -ge 48 -and $calBad.Count -eq 0) (($calBad | Select-Object -First 6) -join ', ')
+Check 'maize goes in with the rains: Mali in May to July, Cabo Verde in July and August' ((@($calNow.countries.ml.Maize.s) -join ' ') -eq '5 6 7' -and (@($calNow.countries.cv.Maize.s) -join ' ') -eq '7 8')
+
 # The same pages in French, Portuguese, Swahili and Arabic (build-lang-pages.ps1).
 $gall = Read-GuideJson (Join-Path $root 'data/guides.json')
 # The figures at the top of a country file are English only, and so are their words.
