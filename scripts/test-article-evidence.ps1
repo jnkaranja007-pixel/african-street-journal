@@ -19,6 +19,10 @@ foreach ($functionName in @(
   'Get-TextWordCount',
   'Limit-EvidenceText',
   'Find-JsonArticleBody',
+  'Get-HeadlineWords',
+  'Get-PageHeadline',
+  'Find-ArticleRun',
+  'Get-EvidenceFingerprint',
   'Convert-ArticleHtmlToEvidence'
 )) {
   $definition = $ast.FindAll({
@@ -34,6 +38,8 @@ foreach ($functionName in @(
 $MOJI_PATTERN = '(?!)'
 $REPL_CHAR = [string][char]0xFFFD
 Invoke-Expression ($definitions.ToArray() -join "`n")
+foreach ($node in $ast.FindAll({ param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -like '$script:EVIDENCE_*' }, $true)) { Invoke-Expression $node.Extent.Text }
+if (-not $script:EVIDENCE_RELATED -or -not $script:EVIDENCE_AUTHOR) { throw 'fetcher is missing its evidence patterns' }
 
 $articleHtml = @'
 <html><body><article>
@@ -64,6 +70,46 @@ if ($structured -notmatch '^Structured evidence' -or $structured -match 'Fallbac
 if ($structured.Length -gt 900) { throw 'structured evidence exceeded its character cap' }
 Write-Host 'PASS structured articleBody is preferred and capped'
 
+# 27 Dec 2026: 39 of 208 outlets gave no text, because their pages carry neither <article>
+# nor <main> or put <article> round teasers for other stories.
+$teaser = '<div class="card"><h3><a href="/other">Minister opens stadium in the northern province today</a></h3><p>An unrelated teaser sentence about the stadium that must never be used here.</p></div>'
+$report = '<p>The central bank kept its policy rate at five percent on Monday, saying inflation should stay inside its target band next year.</p>' +
+  '<p>Governor Awa Diallo told reporters in the capital that food prices had eased since the harvest and that lending had grown by eight percent.</p>' +
+  '<p>Read also: Ten other stories you may like from this newspaper today</p><p>The next decision is due on the last Monday of March, after the committee has seen the new figures for growth, exports and the wages paid in the public service this year.</p>'
+$shell = '<html><head><meta property="og:title" content="Central bank keeps policy rate at five percent"></head><body><ul><li><a href="/a">A long menu entry about business and the economy here</a></li></ul>{0}</body></html>'
+$plainPage = $shell -f ($teaser + '<h1>Central bank keeps policy rate at five percent</h1><div class="body">' + $report + '</div>' + $teaser + $teaser)
+$found = Convert-ArticleHtmlToEvidence $plainPage 5200
+if ($found -notmatch '^The central bank kept' -or $found -notmatch 'last Monday of March' -or $found -match 'stadium|menu entry|Read also') { throw "a page with no article element was misread: $found" }
+Write-Host 'PASS a page with no article element gives its own story and none of the teasers'
+$cardsPage = $shell -f ('<article>' + $teaser + '</article><h1>Central bank keeps policy rate at five percent</h1><div>' + $report + '</div><article>' + $teaser + '</article>')
+if ((Convert-ArticleHtmlToEvidence $cardsPage 5200) -ne $found) { throw 'a page whose article elements are teasers was misread' }
+Write-Host 'PASS article elements round teasers do not hide the story'
+$oneBlock = $shell -f ('<h1>Central bank keeps policy rate at five percent</h1><div>' + ($report -replace '<p>Read also[^<]*</p>', '' -replace '</p><p>', ' ') + '</div>')
+if ((Convert-ArticleHtmlToEvidence $oneBlock 5200) -notmatch 'last Monday of March') { throw 'an agency report in one paragraph was lost' }
+$breaks = $shell -f ('<h1>Central bank keeps policy rate at five percent</h1><div>' + ($report -replace '</p><p>', '<br><br>' -replace '</?p>', '') + '</div>')
+if ((Convert-ArticleHtmlToEvidence $breaks 5200) -notmatch 'last Monday of March') { throw 'a story broken by line breaks was lost' }
+Write-Host 'PASS one long paragraph, or paragraphs made with line breaks, are read'
+$otherPage = $shell -f ('<div>' + ($report -replace 'central bank|policy rate|percent|Governor', 'village choir') + '</div>')
+if (Convert-ArticleHtmlToEvidence $otherPage 5200) { throw 'text that shares nothing with the headline was taken for the story' }
+Write-Host 'PASS text that shares nothing with the headline is not used'
+
+# 27 Dec 2026: The Patriot on Sunday prints the openings of five stories above every report,
+# each ending "Read more : <its headline>", and one of them is the story on the page.
+$opening = '<div>{0} in the city and beyond, and the people who work there have been saying so for months. Read more : {1}</div>'
+$openings = @('A company director was named among the leaders of the year', 'Central bank keeps policy rate at five percent', 'The unions are worried about jobs', 'A village waits for its road') | ForEach-Object { $opening -f $_, $_ }
+$openingsPage = $shell -f (($openings -join '') + '<h1>Central bank keeps policy rate at five percent</h1><div>' + $report + '</div>')
+$readPast = Convert-ArticleHtmlToEvidence $openingsPage 5200
+if ($readPast -ne $found) { throw "openings of other stories were taken for the report: $readPast" }
+if (Convert-ArticleHtmlToEvidence ($shell -f ($openings -join '')) 5200) { throw 'a column of openings was taken for a report' }
+Write-Host 'PASS the openings of other stories are not the report'
+$adverts = '<article><ul>' + ((1..8 | ForEach-Object { "<li>Finance Officer number $_, The Lakeshore Trust in the southern region, closes 8 January</li>" }) -join '') + '</ul></article>'
+if ((Convert-ArticleHtmlToEvidence ($shell -f ($adverts + '<h1>Central bank keeps policy rate at five percent</h1><div>' + $report + '</div>')) 5200) -ne $found) { throw 'job adverts inside <article> hid the report' }
+if (Convert-ArticleHtmlToEvidence ($shell -f ($adverts + '<h1>Central bank keeps policy rate at five percent</h1>')) 5200) { throw 'job adverts were taken for a report' }
+Write-Host 'PASS a list of adverts is not the report'
+$sameA = Get-EvidenceFingerprint 'https://www.paper.example/one' $found
+if (-not $sameA -or $sameA -ne (Get-EvidenceFingerprint 'https://www.paper.example/two' ($found -replace ' ', '  ')) -or $sameA -eq (Get-EvidenceFingerprint 'https://other.example/one' $found) -or (Get-EvidenceFingerprint 'https://www.paper.example/one' 'Too short.')) { throw 'one text for two stories is not recognised' }
+Write-Host 'PASS one text given for two stories is recognised'
+
 # 24 Dec 2026: the footer rule cut reports at the words "the post" and "l'article".
 $prose = Clear-Html "Mr Sall was appointed to the post of finance minister on Monday. He starts in January."
 $law = Clear-Html "Le gouvernement invoque l'article 49 de la Constitution. Le vote aura lieu vendredi."
@@ -87,5 +133,5 @@ foreach ($f in $footers) {
 }
 Write-Host 'PASS feed footers are still removed, and only the footer'
 
-Write-Host '[article-evidence] OK - 5 checks'
+Write-Host '[article-evidence] OK - 12 checks'
 exit 0

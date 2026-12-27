@@ -31,6 +31,7 @@
     { "name": "ESI Africa", "home": "https://www.esi-africa.com/", "feed": "https://www.esi-africa.com/feed/", "tier": 3 },
     { "name": "African Mining", "home": "https://www.africanmining.co.za/", "feed": "https://www.africanmining.co.za/feed/", "tier": 3 },
     { "name": "Logistics Update Africa", "home": "https://www.logupdateafrica.com/", "feed": "https://www.logupdateafrica.com/feed", "tier": 3 },
-    { "name": "Clicanoo", "home": "https://www.clicanoo.re/", "feed": "https://www.clicanoo.re/rss", "tier": 3 }
+    { "name": "Clicanoo", "home": "https://www.clicanoo.re/", "feed": "https://www.clicanoo.re/rss", "tier": 3 },
+    { "name": "Koaci", "home": "https://www.koaci.com/", "feed": "https://www.koaci.com/#list", "tier": 2 }
   ]
 }

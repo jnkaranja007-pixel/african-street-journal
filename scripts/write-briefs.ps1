@@ -1102,7 +1102,16 @@ function Convert-NumberScanText([string]$Text) {
   $scan = [regex]::Replace($scan, "(?<=\d\s*)bilh$es", ' billion', 'IgnoreCase')
   $scan = [regex]::Replace($scan, "(?<=\d\s*)(?:bili$es|billones\b)", ' trillion', 'IgnoreCase')
   $scan = [regex]::Replace($scan, '(?<=\d\s*)MMD[HAT]\b', ' billion')
-  return [regex]::Replace($scan, '(?<=\d\s*)MD[HAT]\b', ' million')
+  $scan = [regex]::Replace($scan, '(?<=\d\s*)MD[HAT]\b', ' million')
+  # The business pages' own shorthand: "Sh7.2tn", "US$1.5m", "N4.5b", "R200k". The single
+  # letters count only on an amount of money, with no gap: "1.5m" alone is a length. A draft
+  # that spelled them out was refused, and those are business stories (27 Dec 2026).
+  $scan = [regex]::Replace($scan, '(?<=\d ?)(?:tn|trn)\b', ' trillion')
+  $money = '(?:[$\u20AC\u00A3\u00A2\u20A6\u20B5]|(?<!\p{L})(?:USD|EUR|GBP|[RNKPDELM]|[KTU]?[Ss][Hh]s?|KES|TZS|UGX|GHS|GH|NGN|ZAR|ZMW|Rs|MUR|SCR|Br|Birr|ETB|Le|F?CFA|XOF|XAF|D[Hh]s?|MAD|EGP|RWF|Frw|MWK|MK|BWP|NAD|SZL|LSL|GMD|LRD|SSP|SDG))\s?'
+  foreach ($unit in @(@('[mM]', ' million'), @('[bB]', ' billion'), @('[kK]', ' thousand'))) {
+    $scan = [regex]::Replace($scan, "(?<=$money\d[\d.,]*)$($unit[0])(?![\p{L}\p{N}])", $unit[1])
+  }
+  return $scan
 }
 
 # One figure as the check compares it: digits with the magnitude word after them, which
@@ -1154,6 +1163,19 @@ function Get-NumberKeys([string]$Text) {
     if (-not ($keys[$key] -is [System.Collections.Generic.List[double]])) { $keys[$key] = New-Object System.Collections.Generic.List[double] }
     $figure = [regex]::Match($match.Value, '\d[\d.,]*').Value
     $keys[$key].AddRange((Get-NumberReadings $figure))
+    # A figure written out in full grounds the same figure in millions or billions, when it
+    # is exact to three places: "K2,500,000" is "K2.5 million". Not a rounding.
+    if ($key -match '^\d{7,}$') {
+      foreach ($reading in (Get-NumberReadings $figure)) {
+        foreach ($size in @(@(1000000.0, ' million'), @(1000000000.0, ' billion'))) {
+          if ($reading -lt $size[0] -or [Math]::Round($reading / $size[0], 3) -ne $reading / $size[0]) { continue }
+          $short = $reading / $size[0]
+          $shortKey = ConvertTo-NumberKey ($short.ToString('0.###', [Globalization.CultureInfo]::InvariantCulture) + $size[1])
+          if (-not ($keys[$shortKey] -is [System.Collections.Generic.List[double]])) { $keys[$shortKey] = New-Object System.Collections.Generic.List[double] }
+          $keys[$shortKey].Add([double]$short)
+        }
+      }
+    }
     # "300 MW" also grounds "300 megawatts", which the draft side reads as a bare 300.
     if ($key -match '^(\d+)(?:mwc?|gw)$') {
       $bare = $Matches[1]

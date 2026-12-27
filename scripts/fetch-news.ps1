@@ -218,6 +218,122 @@ function Find-JsonArticleBody($Node) {
   return ''
 }
 
+$script:EVIDENCE_RELATED = '(?i)^(?:[^\p{L}\p{N}]{0,8})?(?:(?:a|\u00e0)\s+)?lire\s+aussi\b|^(?:[^\p{L}\p{N}]{0,8})?(?:read|see)\s+(?:also|more)\b|^related\b|^(?:disclaimer\b|follow us on\b|subscribe to\b|sign up (?:for|to)\b|join our\b|suivez-nous\b|siga-nos\b)'
+$script:EVIDENCE_AUTHOR = '(?i)\bis (?:a|an) (?:journalist|reporter)\b|\bjournaliste (?:au sein|de la redaction)\b|^about the author\b'
+
+# The opening of another story, not a line of this one: it stops at "Read more", with or
+# without that story's name after it, or trails off. The Patriot on Sunday (Botswana) shows
+# five such openings above every report, and one of them names the story on the page: the
+# reader took the same five for three different stories (27 Dec 2026).
+$script:EVIDENCE_TEASER = '(?i)(?:^|[.!?\u2026\]]\s*)(?:read\s+more|continue\s+reading|lire\s+(?:la\s+suite|plus)|(?:leia|ler|saiba)\s+mais|leer\s+m[a\u00e1]s|seguir\s+leyendo)\b.{0,220}$|\b(?:read\s+more|continue\s+reading|lire\s+la\s+suite|(?:leia|ler)\s+mais|leer\s+m[a\u00e1]s)[^\p{L}\p{N}]*$'
+$script:EVIDENCE_CUT = '(?:\.\.\.|\u2026)[\])]?\s*$'
+
+# One outlet giving the same text for two different stories has given neither story.
+function Get-EvidenceFingerprint([string]$Url, [string]$Text) {
+  $plain = ([regex]::Replace([string]$Text, '\s+', ' ')).Trim().ToLowerInvariant()
+  if ($plain.Length -lt 120) { return '' }
+  try { return ([Uri]$Url).DnsSafeHost.ToLowerInvariant() + '|' + $plain.Substring(0, [Math]::Min(400, $plain.Length)) } catch { return '' }
+}
+
+# The words a headline and its story share: five letters or more (three in Arabic or Ethiopic
+# script), without accents, by their first five letters so that "bouton" meets "boutons".
+function Get-HeadlineWords([string]$Text) {
+  $plain = ([string]$Text).Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', ''
+  return @([regex]::Matches($plain.ToLowerInvariant(), '[\p{IsArabic}\p{IsEthiopic}]{3,}|[\p{L}\p{N}]{5,}') | ForEach-Object { $_.Value.Substring(0, [Math]::Min(5, $_.Value.Length)) } | Select-Object -Unique)
+}
+
+# A page's own headline: what it tells other sites it is called, else its first heading.
+function Get-PageHeadline([string]$Html) {
+  foreach ($m in [regex]::Matches($Html, '(?is)<meta\b[^>]*>')) {
+    if ($m.Value -notmatch '(?i)\b(?:property|name)\s*=\s*["'']?og:title\b') { continue }
+    $c = [regex]::Match($m.Value, '(?is)\bcontent\s*=\s*(?:"([^"]*)"|''([^'']*)'')')
+    $t = [Net.WebUtility]::HtmlDecode($c.Groups[1].Value + $c.Groups[2].Value).Trim()
+    if ($t) { return $t }
+  }
+  $h = [regex]::Match($Html, '(?is)<h1\b[^>]*>(.*?)</h1\s*>')
+  if ($h.Success) { return (Clear-Html $h.Groups[1].Value) }
+  return (Clear-Html ([regex]::Match($Html, '(?is)<title\b[^>]*>(.*?)</title\s*>').Groups[1].Value))
+}
+
+# The story on a page that marks it with neither <article> nor <main>, or puts <article> round
+# its teasers for other stories (27 Dec 2026: 39 of 208 outlets gave the desk no text at all,
+# Premium Times, Nairametrics, O Pais and the Senegalese and Mauritanian agencies among them).
+# The page is read as lines; the story is the first unbroken run of real sentences that shares
+# words with the page's own headline. A line made mostly of links is a menu or a teaser, and a
+# linked heading starts another story: both end a run, and so does the page's own headline,
+# so that a teaser printed above it is never taken for the opening.
+function Find-ArticleRun([string]$Html, [int]$MaxChars = 5200) {
+  if ($Html.Length -gt 2000000) { $Html = $Html.Substring(0, 2000000) }
+  $wanted = @(Get-HeadlineWords (Get-PageHeadline $Html))
+  if ($wanted.Count -lt 2) { return '' }
+  $need = [Math]::Min(2, $wanted.Count)
+  $page = [regex]::Replace($Html, '(?is)<!--.*?-->|<head\b.*?</head\s*>', ' ')
+  $page = [regex]::Replace($page, '(?is)<(?<tag>script|style|noscript|svg|form|button|nav|footer|aside|figcaption|select|iframe)\b[^>]*>.*?</\k<tag>\s*>', ' ')
+  $open = [string][char]1; $shut = [string][char]2; $head = [string][char]3
+  $page = [regex]::Replace($page, '\s+', ' ')
+  $page = [regex]::Replace($page, '(?i)<h[1-6]\b[^>]*>', "`n$head")
+  $page = [regex]::Replace($page, '(?i)<br\b[^>]*>\s*(?=<br\b)|</?(?:p|div|li|ul|ol|h[1-6]|td|tr|table|section|article|main|header|blockquote|figure|dd|dt|dl)\b[^>]*>', "`n")
+  $page = [regex]::Replace($page, '(?i)<a\b[^>]*>', $open)
+  $page = [regex]::Replace($page, '(?i)</a\s*>', $shut)
+  $page = [regex]::Replace($page, '<[^>]+>', ' ')
+  $run = New-Object System.Collections.Generic.List[string]
+  $further = New-Object System.Collections.Generic.List[string]
+  $chars = 0; $gap = 0; $seen = @{}; $full = $false
+  $finish = {
+    if (-not $run.Count) { return '' }
+    $text = $run.ToArray() -join "`n`n"
+    if ((Get-TextWordCount $text) -lt 70) { return '' }
+    $have = ' ' + (@(Get-HeadlineWords ($text + ' ' + ($further.ToArray() -join ' '))) -join ' ') + ' '
+    if (@($wanted | Where-Object { $have.Contains(" $_ ") }).Count -lt $need) { return '' }
+    return $text
+  }
+  foreach ($line in $page.Split("`n")) {
+    $isHead = $line.Contains($head)
+    $linked = 0
+    foreach ($m in [regex]::Matches($line, "$open([^$shut]*)$shut?")) { $linked += $m.Groups[1].Value.Trim().Length }
+    $text = Clear-Html ($line -replace "[$open$shut$head]", ' ')
+    if (-not $text) { continue }
+    $teaser = -not $isHead -and $text.Length -ge 40 -and $text -match $script:EVIDENCE_TEASER
+    $real = -not $isHead -and -not $teaser -and $text.Length -ge 40 -and (Get-TextWordCount $text) -ge 7 -and $linked -lt $text.Length / 2 -and ($run.Count -ge 2 -or $text -notmatch $script:EVIDENCE_CUT)
+    if ($real) {
+      $gap = 0
+      if ($text -match $script:EVIDENCE_AUTHOR -or $text -match $script:EVIDENCE_RELATED) { continue }
+      $key = $text.ToLowerInvariant()
+      if ($seen.ContainsKey($key)) { continue }
+      $seen[$key] = $true
+      if (-not $full) {
+        if ($chars + $text.Length -gt $MaxChars -and $run.Count -ge 3) { $full = $true }
+        else { $run.Add($text); $chars += $text.Length }
+        if ($run.Count -ge 8 -or $chars -ge $MaxChars) { $full = $true }
+      }
+      if ($full) {
+        # Enough to write from, if this is the story. An essay can take a page to come to its
+        # headline's words: read on to the end of the run, but keep its opening.
+        if ($further.Count -lt 60) {
+          $got = & $finish
+          if ($got) { return Limit-EvidenceText $got $MaxChars }
+          $further.Add($text)
+        }
+      }
+      continue
+    }
+    $gap++
+    $own = $false
+    if ($isHead -and $run.Count) {
+      $says = @(Get-HeadlineWords $text)
+      $own = @($wanted | Where-Object { $says -contains $_ }).Count * 2 -gt $wanted.Count
+    }
+    if ($run.Count -and ($own -or $teaser -or ($isHead -and $linked -ge 25) -or $gap -gt 4)) {
+      $got = & $finish
+      if ($got) { return Limit-EvidenceText $got $MaxChars }
+      $run.Clear(); $further.Clear(); $chars = 0; $gap = 0; $full = $false
+    }
+  }
+  $got = & $finish
+  if ($got) { return Limit-EvidenceText $got $MaxChars }
+  return ''
+}
+
 function Convert-ArticleHtmlToEvidence([string]$Html, [int]$MaxChars = 5200) {
   if (-not $Html) { return '' }
 
@@ -245,22 +361,21 @@ function Convert-ArticleHtmlToEvidence([string]$Html, [int]$MaxChars = 5200) {
       if ($match.Groups[1].Value.Length -gt $scope.Length) { $scope = $match.Groups[1].Value }
     }
   }
-  if (-not $scope) { return '' }
+  if (-not $scope) { return (Find-ArticleRun $Html $MaxChars) }
   $scope = [regex]::Replace($scope, '(?is)<(?<tag>script|style|noscript|svg|form|button|nav|footer|aside)\b[^>]*>.*?</\k<tag>>', ' ')
 
   $segments = New-Object System.Collections.Generic.List[string]
   $seen = @{}
   $totalChars = 0
-  $relatedPattern = '(?i)^(?:[^\p{L}\p{N}]{0,8})?(?:(?:a|\u00e0)\s+)?lire\s+aussi\b|^(?:[^\p{L}\p{N}]{0,8})?(?:read|see)\s+(?:also|more)\b|^related\b'
-  $authorPattern = '(?i)\bis (?:a|an) (?:journalist|reporter)\b|\bjournaliste (?:au sein|de la redaction)\b|^about the author\b'
+  $proseWords = 0
   foreach ($match in [regex]::Matches($scope, '(?is)<(?<tag>p|li)\b[^>]*>(?<body>.*?)</\k<tag>>')) {
     $text = Clear-Html $match.Groups['body'].Value
     if (-not $text) { continue }
-    if ($text -match $relatedPattern) {
+    if ($text -match $script:EVIDENCE_RELATED) {
       if ($segments.Count -ge 2) { break }
       continue
     }
-    if ($text -match $authorPattern) {
+    if ($text -match $script:EVIDENCE_AUTHOR) {
       if ($segments.Count -ge 2) { break }
       continue
     }
@@ -270,10 +385,24 @@ function Convert-ArticleHtmlToEvidence([string]$Html, [int]$MaxChars = 5200) {
     $seen[$key] = $true
     if ($totalChars + $text.Length -gt $MaxChars -and $segments.Count -ge 3) { break }
     $segments.Add($text)
+    if ($match.Groups['tag'].Value -eq 'p' -and $text -match '[.!?\u2026\u061f\u1362]["''\u00bb\u201d\u2019)\]\s]*$') { $proseWords += Get-TextWordCount $text }
     $totalChars += $text.Length
     if ($segments.Count -ge 8 -or $totalChars -ge $MaxChars) { break }
   }
-  if ($segments.Count -lt 2) { return '' }
+  if ($segments.Count -lt 2) { return (Find-ArticleRun $Html $MaxChars) }
+  # Text that shares fewer than two words with a headline of three or more is often not the
+  # story: on Malawi24 it was the list of job adverts printed inside <article> (27 Dec 2026).
+  # A better reading of the page wins; without one the text stands only if it is written in
+  # sentences.
+  $wanted = @(Get-HeadlineWords (Get-PageHeadline $Html))
+  if ($wanted.Count -ge 3) {
+    $have = ' ' + (@(Get-HeadlineWords ($segments.ToArray() -join ' ')) -join ' ') + ' '
+    if (@($wanted | Where-Object { $have.Contains(" $_ ") }).Count -lt 2) {
+      $better = Find-ArticleRun $Html $MaxChars
+      if ($better) { return $better }
+      if ($proseWords -lt 70) { return '' }
+    }
+  }
   return Limit-EvidenceText ($segments.ToArray() -join "`n`n") $MaxChars
 }
 
@@ -302,7 +431,7 @@ function Get-Url([string]$url) {
   $req.Timeout = $TimeoutSec * 1000
   $req.ReadWriteTimeout = $TimeoutSec * 1000
   $req.AllowAutoRedirect = $true
-  $req.Accept = 'application/rss+xml, application/atom+xml, application/xml, text/xml'
+  $req.Accept = if ($url -match '#list$') { 'text/html, application/xhtml+xml' } else { 'application/rss+xml, application/atom+xml, application/xml, text/xml' }
   $resp = $req.GetResponse()
   try {
     $ms = New-Object IO.MemoryStream
@@ -360,12 +489,18 @@ function Read-Feed([string]$url) {
 }
 
 function Read-FeedUncached([string]$url) {
-  # Returns a list of raw items normalised across RSS 2.0, RDF, Atom and news sitemaps.
+  # Returns a list of raw items normalised across RSS 2.0, RDF, Atom, news sitemaps and, for
+  # an address ending in "#list", a paper's own page of headlines.
   $txt = Get-Url $url
-  $xml = ConvertTo-FeedXml $txt
   $out = New-Object System.Collections.Generic.List[object]
-
-  $nodes = @($xml.rss.channel.item)
+  $xml = $null
+  if ($url -match '#list$') {
+    $nodes = @(Get-NewsPageItems $txt ($url -replace '#list$', ''))
+    if (-not $nodes.Count) { throw 'no dated headlines found on the page' }
+  } else {
+    $xml = ConvertTo-FeedXml $txt
+    $nodes = @($xml.rss.channel.item)
+  }
   if (-not $nodes -or $nodes.Count -eq 0 -or -not $nodes[0]) { $nodes = @($xml.RDF.item) }
   $isAtom = $false
   if ((-not $nodes -or $nodes.Count -eq 0 -or -not $nodes[0]) -and $xml.urlset) { $nodes = @(Get-NewsListItems $xml) }
@@ -466,12 +601,21 @@ $deadFeeds  = New-Object System.Collections.Generic.List[string]
 # Outlet name -> why its feed failed, and how many countries it is registered against.
 $deadOutlets = [ordered]@{}
 $articleCache = @{}
+$evidenceOwner = @{}
 $articlePagesAttempted = 0
 $articlePagesEnriched = 0
 $articlePagesFailed = 0
 $articlePagesSuppressed = 0
 $evidenceReadyTotal = 0
 $articleHostFailures = @{}
+# Papers whose robots.txt asks for time between visits ("pause" in data/sources.json, in
+# seconds): their articles are opened that far apart, counted from the last one opened.
+$hostPause = @{}
+$hostLast = @{}
+foreach ($c in $registry.PSObject.Properties) {
+  if ($c.Name -eq '_comment') { continue }
+  foreach ($x in @($c.Value.sources)) { if ($x.pause) { $hostPause[([Uri]$x.home).DnsSafeHost.ToLowerInvariant()] = [Math]::Min(10, [int]$x.pause) } }
+}
 $editorialRejectedTotal = 0
 $countryLinkRejectedTotal = 0
 $placeRejectedTotal = 0
@@ -788,6 +932,13 @@ foreach ($code in $codes) {
               $articlePagesSuppressed++
             } else {
               $articlePagesAttempted++
+              if ($hostKey -and $hostPause.ContainsKey($hostKey)) {
+                if ($hostLast.ContainsKey($hostKey)) {
+                  $since = ((Get-Date) - $hostLast[$hostKey]).TotalSeconds
+                  if ($since -lt $hostPause[$hostKey]) { Start-Sleep -Milliseconds ([int](1000 * ($hostPause[$hostKey] - $since))) }
+                }
+                $hostLast[$hostKey] = Get-Date
+              }
               try {
                 $articleEvidence = [string](Get-ArticleEvidence $urlKey)
                 $articleCache[$urlKey] = $articleEvidence
@@ -805,6 +956,20 @@ foreach ($code in $codes) {
               Start-Sleep -Milliseconds ([Math]::Min(100, $DelayMs))
             }
           }
+        }
+        $fingerprint = Get-EvidenceFingerprint ([string]$candidate.url) $articleEvidence
+        if ($fingerprint) {
+          if ($evidenceOwner.ContainsKey($fingerprint) -and $evidenceOwner[$fingerprint].url -ne [string]$candidate.url) {
+            Write-Host ("      {0}: one text for two stories at {1}; used for neither" -f $code, $fingerprint.Split('|')[0]) -ForegroundColor DarkYellow
+            $firstOwner = $evidenceOwner[$fingerprint]
+            foreach ($u in @([string]$firstOwner.url, [string]$candidate.url)) { $articleCache[$u] = '' }
+            $articleEvidence = ''
+            if ($firstOwner.PSObject.Properties['evidenceWords'] -and $firstOwner.articleEvidence) {
+              $firstOwner.articleEvidence = ''
+              $firstOwner.evidenceWords = Get-TextWordCount ([string]$firstOwner.summary)
+              $articlePagesEnriched--
+            }
+          } else { $evidenceOwner[$fingerprint] = $candidate }
         }
         $articleWords = Get-TextWordCount $articleEvidence
         if ($articleWords -lt 70 -or $articleWords -lt $feedWords) { $articleEvidence = '' }
