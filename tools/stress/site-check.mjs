@@ -463,6 +463,28 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (once.cards < 6) fail('only ' + once.cards + ' of the six figures show without scrolling at 1280x550');
   if (!/Weather/.test(once.facts) || !/Stock market/.test(once.facts)) fail('Quick facts lost the weather or the stock market: ' + once.facts.replace(/\s+/g, ' ').slice(0, 120));
   const late = await ctx.newPage(); await late.setViewportSize({ width: 390, height: 844 });
+  // Seven days of weather for a town the reader picks (27 Dec 2026), from a stand-in forecast:
+  // the farther south, the wetter.
+  await ctx.route('https://api.open-meteo.com/**', r => {
+    const lat = Number(new URL(r.request().url()).searchParams.get('latitude')), wet = lat < -1 ? 2 : 1;
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ current: { temperature_2m: 24, weather_code: 2, wind_speed_10m: 5 }, daily: { time: [0, 1, 2, 3, 4, 5, 6].map(d => new Date(Date.UTC(2027, 0, 4 + d)).toISOString().slice(0, 10)),
+      weather_code: [45, 45, 61, 3, 3, 3, 3], temperature_2m_max: Array(7).fill(28.4), temperature_2m_min: Array(7).fill(15.6), precipitation_sum: [0, 0, 6 * wet, 2, 0.4, 0, 0], cloud_cover_mean: Array(7).fill(20) } }) });
+  });
+  await late.goto(BASE + '?days=1#/ke/farmers', { waitUntil: 'load' });
+  const days = await late.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), card = () => [...(document.querySelector('[data-glance-target="cv-days"]')?.children || [])].map(x => x.textContent.trim()).join(' ');
+    for (let i = 0; i < 80 && !/Nairobi/.test(card()); i++) await wait(100);
+    const first = card(); document.querySelector('[data-glance-target="cv-days"]')?.click(); await wait(300);
+    const rows = [...document.querySelectorAll('.cv-day-list li')].map(li => li.innerText.replace(/\s+/g, ' ')), pick = document.querySelector('.cv-days-town select');
+    const kisumu = pick && [...pick.options].find(o => o.text === 'Kisumu');
+    if (kisumu) { pick.value = kisumu.value; pick.dispatchEvent(new Event('change', { bubbles: true })); await wait(500); }
+    const got = { first, rows: rows.length, today: rows[0], wet: rows[2], second: card(), kept: localStorage.getItem('asj:towns'), wide: document.getElementById('country-view').scrollWidth - innerWidth };
+    localStorage.removeItem('asj:towns');
+    return got.first === 'Rain, next 7 days 14 mm Most on Wednesday · Nairobi' && got.rows === 7 && /^Today Clear 28° 16° 0 mm$/.test(got.today) && /^Wednesday Rain .* 12 mm$/.test(got.wet) &&
+      got.second === 'Rain, next 7 days 8 mm Most on Wednesday · Kisumu' && /"ke"/.test(got.kept || '') && got.wide <= 0 ? '' : JSON.stringify(got);
+  });
+  if (days) fail('the seven days of weather are not right: ' + days);
+  await ctx.unroute('https://api.open-meteo.com/**');
   await late.route(/story-photos\.json/, async r => { await new Promise(done => setTimeout(done, 3000)); await r.continue(); });
   await late.goto(BASE + '#/ke/news', { waitUntil: 'load' }); await late.waitForTimeout(1800);
   const rowsAt = () => late.evaluate(() => { const top = document.querySelector('.cv-dots').getBoundingClientRect().top; return { photos: document.querySelectorAll('.cv-row-photo img').length, at: [...document.querySelectorAll('#cv-cards .cv-brief-title')].slice(0, 3).map(t => Math.round(t.getBoundingClientRect().top - top)).join() }; });
