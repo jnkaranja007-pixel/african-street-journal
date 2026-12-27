@@ -229,10 +229,19 @@ $script:NEWS_OPINION_PATHS = '/opinion|/opinions|/ponto-de-vista/|/columnist|/co
 # path, not a slug ending in -photos (an ordinary report with pictures).
 $script:NEWS_GALLERY_PATHS = '/multimedia/|/gallery/|/galleries/|/photo-gallery|/photos/|/pictures/|in-pictures'
 
+# Paid copy: a section an outlet sells to companies and campaigns, written by whoever
+# paid. "Youths and tech professionals rally for Tinubu, Namadi in Jigawa" (26 Dec 2026)
+# came from Premium Times /promoted/, in the weeks before a presidential election, and
+# read here like a reported story; ten stories since 28 Nov cited such a page and four
+# rested on nothing else. Whole path sections only: Punch's "/promoters-risk-sanctions"
+# and Kapitalis' "/promotion-deco-..." are ordinary reports.
+$script:NEWS_PAID_PATHS = '/(?:promoted|sponsored(?:-?(?:content|posts?|stories|features?))?|partner-?content|partnered(?:-content)?|brand-?(?:story|stories|voices?|content|book)|branded-content|advertorials?|native-?content|paid-?(?:content|posts?)|infomercials?|press-?office|publi-?reportages?|publi-?redactionnels?|contenus?-(?:sponsorises?|partenaires?)|conteudo-patrocinado)/'
+
 # $Url is optional so every existing caller and test keeps working unchanged.
 function Get-NewsEditorialRejectReason([string]$Title, [string]$Summary, [string]$Url = '') {
   if ($Url -and $Url -match $script:NEWS_OPINION_PATHS) { return 'filed under opinion or analysis' }
   if ($Url -and $Url -match $script:NEWS_GALLERY_PATHS) { return 'photo gallery or picture roundup' }
+  if ($Url -and $Url -match $script:NEWS_PAID_PATHS) { return 'paid or partner content' }
   $headline = ConvertTo-CanonicalNewsText $Title
   $text = ConvertTo-CanonicalNewsText ($Title + ' ' + $Summary)
   if ((Get-NewsMatchCount $text $script:NEWS_JUNK 1) -gt 0) { return 'junk or gossip' }

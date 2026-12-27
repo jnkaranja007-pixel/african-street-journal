@@ -399,6 +399,24 @@ foreach ($case in $opinionCases) {
   Assert-Desk "opinion path handled: $label" (([bool]$reason) -eq $case.reject)
 }
 
+# Copy somebody paid for is not news either, and the section in the address says so.
+Write-Host 'Paid and partner sections'
+$paidCases = @(
+  @{ url = 'https://www.premiumtimesng.com/promoted/934755-youths-tech-professionals-rally-in-jigawa.html'; reject = $true  },
+  @{ url = 'https://www.news24.com/brandstory/partner-content/huawei-pura-90s-series-20261214/';            reject = $true  },
+  @{ url = 'https://mg.co.za/partner-content/2026-11-27-keeping-water-flowing/';                            reject = $true  },
+  @{ url = 'https://times.co.sz/51002/advertorial/big-summer-wins-for-ngitsiplan-yesummer-winners/';        reject = $true  },
+  @{ url = 'https://example.com/sponsored-content/a-bank-opens-a-branch';                                   reject = $true  },
+  @{ url = 'https://punchng.com/promoters-risk-sanctions-over-misleading-concert-schedules-fccpc/';         reject = $false },
+  @{ url = 'https://kapitalis.com/tunisie/promotion-deco-conseillers-ruraux-pour-lagritourisme-tunisien/';  reject = $false },
+  @{ url = 'https://example.com/business/sponsored-bill-passes-second-reading/';                            reject = $false },
+  @{ url = 'https://example.com/news/brand-new-bridge-opens/';                                              reject = $false }
+)
+foreach ($case in $paidCases) {
+  $reason = Get-NewsEditorialRejectReason 'Neutral headline about a thing' 'A plain summary of what happened, with numbers.' $case.url
+  Assert-Desk "paid section handled: $($case.url)" (([bool]$reason) -eq $case.reject)
+}
+
 # A cluster's extra outlets are cited under the story and read by the writer, so each
 # must report the lead's event. Pairs from the 5 Nov 2026 feed.
 Write-Host 'Corroborating sources'
