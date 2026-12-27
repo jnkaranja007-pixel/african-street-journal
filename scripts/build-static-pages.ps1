@@ -502,7 +502,7 @@ article.story>figure.photo figcaption{display:-webkit-box;-webkit-box-orient:ver
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=206" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=207" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -561,7 +561,7 @@ $footerHtml = '<footer class="site-foot">' +
   '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
   $(if ($footButtons.Count) { '<div class="foot-follow"><span>Follow the paper</span>' + ($footButtons -join '') + '</div>' } else { '' }) +
   '<nav class="foot-regions" aria-label="Countries by region"><h2>All 55 countries</h2>' + ($footRegions -join '') + '</nav>' +
-  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/listen/"">Listen to the news</a><a href=""$BaseUrl/rates/"">Exchange rates</a><a href=""$BaseUrl/farming/"">What to plant</a><a href=""$BaseUrl/holidays/"">Public holidays</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
+  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/listen/"">Listen to the news</a><a href=""$BaseUrl/rates/"">Exchange rates</a><a href=""$BaseUrl/farming/"">What to plant</a><a href=""$BaseUrl/holidays/"">Public holidays</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a><a href=""$BaseUrl/terms/"">Terms</a></nav>" +
   $siteScript + '</footer>'
 
 # The top bar (24 Dec 2026): the sections by name on computers, one Menu button on phones
@@ -569,7 +569,7 @@ $footerHtml = '<footer class="site-foot">' +
 $infoMenu = '<nav class="asj-bar" aria-label="Sections"><a href="'+$BaseUrl+'/markets/">Markets</a><a href="'+$BaseUrl+'/week-ahead/">Week ahead</a><a href="'+$BaseUrl+'/countries/">Countries</a></nav>' +
   '<details class="asj-info asj-info--right"><summary><span class="asj-w-m">Menu</span><span class="asj-w-d">About</span></summary><div class="asj-info-menu">' +
   '<p class="asj-menu-h">Read</p><a class="asj-menu-in-bar" href="'+$BaseUrl+'/markets/">Markets</a><a class="asj-menu-in-bar" href="'+$BaseUrl+'/week-ahead/">Week ahead</a><a href="'+$BaseUrl+'/topics/">Topics</a><a href="'+$BaseUrl+'/countries/">All countries (text only)</a>' +
-  '<p class="asj-menu-h">The paper</p><a href="'+$BaseUrl+'/about/">About</a><a href="'+$BaseUrl+'/contact/">Contact</a><a href="'+$BaseUrl+'/corrections/">Corrections</a><a href="'+$BaseUrl+'/privacy/">Privacy</a></div></details>'
+  '<p class="asj-menu-h">The paper</p><a href="'+$BaseUrl+'/about/">About</a><a href="'+$BaseUrl+'/contact/">Contact</a><a href="'+$BaseUrl+'/corrections/">Corrections</a><a href="'+$BaseUrl+'/privacy/">Privacy</a><a href="'+$BaseUrl+'/terms/">Terms</a></div></details>'
 # The one language button, after the menu in every masthead: this page in each language
 # that has it (lang-menu.ps1).
 function LangMenu([string]$Path, [string]$Url) {
@@ -1031,7 +1031,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=206">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1736,7 +1736,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=206">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1967,6 +1967,32 @@ $trustPages = [ordered]@{
 <p>If you write to us, we use your address only to reply. We do not run a mailing list.</p>
 <p>Questions about privacy: <a href="mailto:hello@africanstreetjournal.com">hello@africanstreetjournal.com</a>.</p>
 "@ }
+  # Terms (27 Dec 2026). The words are the owner's to change: they say what others may do with
+  # the stories.
+  terms = @{ title = 'Terms of use'; desc = 'What you can do with The African Street Journal, and what we ask of you. In plain words.'; body = @"
+<p>Reading The African Street Journal is free, and you do not need an account. By using the site you accept these terms.</p>
+<h2>Our stories</h2>
+<p>AI models write our stories from reports by named news outlets and public bodies, and software checks them. They can still be wrong. Every story links to its source, so read the source before you act on anything important. If you find a mistake, <a href="$BaseUrl/corrections/">tell us and we will fix it</a>.</p>
+<h2>Information, not advice</h2>
+<p>Share prices, exchange rates, weather, planting months and food prices are there to inform you. They can be late or wrong, and they are not financial, farming, travel, medical or legal advice.</p>
+<h2>Sharing and quoting</h2>
+<ul>
+<li>Share any link you like, with anyone.</li>
+<li>You may quote a short part of a story if you name The African Street Journal and link to it.</li>
+<li>To republish a whole story or recording, ask us first at <a href="mailto:hello@africanstreetjournal.com?subject=Republishing">hello@africanstreetjournal.com</a>.</li>
+<li>Photos belong to the people who took them. The licence is named beside each one, and it decides what you may do with it.</li>
+<li>The reports we link to belong to the outlets that published them, and the figures to the sources we name.</li>
+</ul>
+<h2>Fair use of the site</h2>
+<p>Please do not try to break or overload the site, or use Ask the desk for anything unlawful. We may limit or block use that harms the site or other readers.</p>
+<h2>Other sites</h2>
+<p>We link to sites we do not run, and we are not responsible for what they publish.</p>
+<h2>No guarantee</h2>
+<p>We work to keep the site right and running, but we offer it as it is, without a guarantee. As far as the law allows, we are not responsible for a loss that comes from relying on it.</p>
+<h2>Changes</h2>
+<p>If these terms change, the new version goes on this page. Our <a href="$BaseUrl/privacy/">Privacy page</a> says what we collect about readers, which is very little. Last changed on 27 December 2026.</p>
+<p>Questions: <a href="mailto:hello@africanstreetjournal.com">hello@africanstreetjournal.com</a>.</p>
+"@ }
   contact = @{ title = 'Contact'; desc = 'How to reach The African Street Journal with tips, corrections and questions.'; body = @"
 <p class="contact-email">Email us at <a href="mailto:hello@africanstreetjournal.com">hello@africanstreetjournal.com</a></p>
 <p>We read every message. Most concern one of these:</p>
@@ -2048,7 +2074,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=206">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2130,7 +2156,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=206">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2176,7 +2202,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=206">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2288,7 +2314,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=206">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2386,7 +2412,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=206">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2457,7 +2483,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=206">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=207">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
