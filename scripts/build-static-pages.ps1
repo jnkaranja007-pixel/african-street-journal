@@ -58,6 +58,7 @@ function Get-LangAlternates([string]$Canonical) {
 . (Join-Path $PSScriptRoot 'share-image.ps1')   # New-StoryShareImage
 . (Join-Path $PSScriptRoot 'news-ranking.ps1')  # Get-NewsDeskTerms, Get-StoryPlaceIssue
 . (Join-Path $PSScriptRoot 'story-threads.ps1') # New-StoryThreadIndex, Get-StoryThread
+. (Join-Path $PSScriptRoot 'morning-mail.ps1')  # Get-KitForm, Get-MailStories, Get-MailPageBody
 . (Join-Path $PSScriptRoot 'week-ahead.ps1')    # Get-WeekAhead
 . (Join-Path $PSScriptRoot 'country-guides.ps1') # Write-RatePages, Write-FarmPages, Get-CountryGlance
 . (Join-Path $PSScriptRoot 'holiday-pages.ps1') # Read-Holidays, Write-HolidayPages, Get-NextHoliday
@@ -216,6 +217,18 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .photo--person img{width:96px;height:auto;flex:0 0 96px;aspect-ratio:4/5;object-fit:cover}
 .photo--person figcaption{margin-top:0}
 .asj-lite .photo{display:none}
+/* The morning email's sign-up page (morning-mail.ps1). */
+.page .mail-say{font-size:18px;margin:0 0 16px}
+.mail-form label{display:block;margin-bottom:6px;font:600 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif}
+.mail-form div{display:flex;flex-wrap:wrap;gap:8px;max-width:520px}
+.mail-form input{flex:1 1 220px;min-width:0;min-height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--c-3a3733);border-radius:10px;background:var(--c-181818);color:var(--c-e8e6e3);font:400 17px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif}
+.mail-form button{flex:0 0 auto;min-height:48px;padding:0 22px;border:0;border-radius:10px;background:#2e6b30;color:#fff;font:600 16px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
+.mail-form :is(input,button):focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:2px}
+.page .mail-form .meta{margin:10px 0 0;max-width:520px}
+/* The email as it arrives: its own light page in either theme. */
+.mail-sample{max-width:600px;padding:20px;border:1px solid var(--c-3a3733);border-radius:12px;background:#fff}
+.page .mail-sample p{max-width:none}
+@media (min-width:1000px){.page:has(.mail-form)>.mail-say,.page:has(.mail-form)>.mail-form{max-width:520px}}
 /* Week ahead (week-ahead.ps1): dated lines from our stories, by day. */
 .wa{list-style:none;margin:0;padding:0!important}
 .page .wa li{padding:12px 0;border-bottom:1px solid var(--c-1f1f1f);max-width:none}
@@ -532,6 +545,7 @@ if (Test-Path $socialPath) {
   if ($mi.Success) { $socialInstagram = "https://www.instagram.com/$($mi.Groups[1].Value)/" }
   if ($my.Success) { $socialYoutube = "https://www.youtube.com/@$($my.Groups[1].Value)" }
 }
+$kitForm = Get-KitForm $root
 $followParts = @()
 # WhatsApp first: it is where most of the paper's readers already are.
 if ($socialWhatsapp) { $followParts += "<a href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp</a>" }
@@ -557,6 +571,7 @@ $sameAsLd = if ($sameAs) { ',"sameAs":[' + $sameAs + ']' } else { '' }
 $footButtons = @()
 $footIcon = { param([string]$Url, [string]$Name, [string]$Path) "<a href=""$Url"" rel=""me noopener"" aria-label=""Follow the paper on $Name"" title=""$Name""><svg viewBox=""0 0 24 24"" aria-hidden=""true""><path fill-rule=""evenodd"" d=""$Path""/></svg></a>" }
 if ($socialWhatsapp) { $footButtons += "<a class=""foot-wa"" href=""$socialWhatsapp"" rel=""me noopener"">WhatsApp channel</a>" }
+if ($kitForm) { $footButtons += "<a class=""foot-wa"" href=""$BaseUrl/email/"">Daily email</a>" }
 if ($socialTelegram) { $footButtons += & $footIcon $socialTelegram 'Telegram' 'M21.6 3.3 2.9 10.6c-1 .4-1 1.7.1 2l4.6 1.5 1.8 5.5c.3.9 1.4 1.1 2 .4l2.6-2.7 4.6 3.4c.7.5 1.7.1 1.9-.8L23 4.6c.2-.9-.6-1.6-1.4-1.3zM9.3 13.6l8.2-6.1-6.5 7.4-.4 3z' }
 if ($socialX) { $footButtons += & $footIcon $socialX 'X' 'M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.4 21H2.3l7.2-8.3L2 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.6z' }
 if ($socialInstagram) { $footButtons += & $footIcon $socialInstagram 'Instagram' 'M8 2h8a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6zm0 2a4 4 0 0 0-4 4v8a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V8a4 4 0 0 0-4-4zm4 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.2-3.4a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z' }
@@ -1958,6 +1973,7 @@ $aboutLinks.Add(@{ head = $aboutWords.d1; text = $aboutWords.d1t; href = "$BaseU
 $aboutLinks.Add(@{ head = $aboutWords.d2; text = $aboutWords.d2t; href = "$BaseUrl/#ask" })
 $aboutLinks.Add(@{ head = $aboutWords.d3; text = $aboutWords.d3t; href = "$BaseUrl/markets/" })
 $aboutLinks.Add(@{ head = "See what's coming"; text = 'Votes, budgets, matches and meetings in the days ahead.'; href = "$BaseUrl/week-ahead/" })
+if ($kitForm) { $aboutLinks.Add(@{ head = 'Get it by email'; text = 'Six stories from six countries every morning, free.'; href = "$BaseUrl/email/" }) }
 if ($socialWhatsapp) { $aboutLinks.Add(@{ head = 'Get it on WhatsApp'; text = "The day's top stories as short messages. It costs nothing to follow, and we cannot see your number."; href = $socialWhatsapp }) }
 $aboutLanguages = @(@{ name = 'English'; code = 'en'; href = "$BaseUrl/about/" }) + @($langEditions | Where-Object { $_.name } | ForEach-Object {
   @{ name = $_.name; code = $_.code; href = "$BaseUrl/$($_.seg)/$(if ($_.about) { 'about/' })" } })
@@ -1984,7 +2000,7 @@ $trustPages = [ordered]@{
 <p>Most photos come from Wikimedia Commons, which sees your IP address in the same way. We ask for them so that no cookie is kept. A country's anthem also plays from Wikimedia, only when you press play, and Wikimedia may then set a cookie of its own.</p>
 <p>If you use the feedback box under a translated story, your answer and note reach us through Jotform, a form service. Please leave out personal details there too.</p>
 <h2>Email</h2>
-<p>If you write to us, we use your address only to reply. We do not run a mailing list.</p>
+<p>If you write to us, we use your address only to reply. $(if ($kitForm) { "The <a href=""$BaseUrl/email/"">morning email</a> goes only to people who sign up for it and confirm. Kit, an email service, keeps the list for us and tells us how many people open an email and which links are tapped. Every email has a link that takes you off the list." } else { 'We do not run a mailing list.' })</p>
 <p>Questions about privacy: <a href="mailto:hello@africanstreetjournal.com">hello@africanstreetjournal.com</a>.</p>
 "@ }
   # Terms (27 Dec 2026). The words are the owner's to change: they say what others may do with
@@ -2056,6 +2072,14 @@ $contactFollow
 <h2>Report an error</h2>
 <p>If a figure looks wrong, email <a href="mailto:hello@africanstreetjournal.com?subject=Data%20correction">hello@africanstreetjournal.com</a> with the country and the figure. We will check it against the source and correct it.</p>
 "@ }
+}
+# The morning email's sign-up page, once a form is named in data/social-config.js.
+if ($kitForm) {
+  $mailNames = @{}; foreach ($k in $info.Keys) { $mailNames[$k] = $info[$k].name }
+  $mailState = [IO.File]::ReadAllText((Join-Path $root 'data\briefs-state.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $mailStories = @(Get-MailStories -State $mailState -Names $mailNames -BaseUrl $BaseUrl)
+  $trustPages['email'] = @{ title = 'The morning email'; desc = 'Six stories from six African countries in your inbox every morning. Free.'
+    body = (Get-MailPageBody $kitForm $mailStories ([datetime]::UtcNow.ToString('d MMMM yyyy', [Globalization.CultureInfo]::InvariantCulture)) $BaseUrl) }
 }
 # The student prize (26 Dec 2026): the words are in data/prize.json.
 $prizeWords = Read-PrizeWords $root

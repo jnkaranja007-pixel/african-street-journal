@@ -196,16 +196,6 @@ function updateStoryLensControls() {
 
 function persistStoryLens(lens) {
   try { localStorage.setItem(STORY_LENS_KEY, lens); } catch {}
-  // Keep the existing saved-desk form aligned on this device. Cross-device updates still
-  // require an authenticated profile; the public signup table is intentionally insert-only.
-  try {
-    const signup = JSON.parse(localStorage.getItem('asj:desk-signup:v1') || 'null');
-    if (signup && typeof signup === 'object') {
-      signup.audience = lens;
-      if (signup.email) signup.synced = false;
-      localStorage.setItem('asj:desk-signup:v1', JSON.stringify(signup));
-    }
-  } catch {}
 }
 
 function setStoryLens(lens, options = {}) {
@@ -9455,7 +9445,7 @@ canvas.addEventListener('click', (e) => {
       '<div class="wire-list">' + visible.map(itemMarkup).join('') + '</div>' +
       loadMoreMarkup(list.length, visible.length) +
       // Mount point for the sign-up, after the reader has had the front page.
-      (frontPage ? '<div id="wire-signup"></div>' : '<div id="wire-older"></div>');
+      (frontPage ? '' : '<div id="wire-older"></div>');
     renderOlder();
   }
   // Under today's results: the same search over the editions before it. The last four weeks
@@ -10066,7 +10056,6 @@ function preloadAdjacentCountryData(countryId) {
 
 /* ── Watchlist: follow countries, "Your desk" strip on the landing ────── */
 const WATCHLIST_SEEN_KEY = 'asj:watchlist-seen:v1';
-const DESK_SIGNUP_KEY = 'asj:desk-signup:v1';
 function getWatchlist() {
   try {
     const list = JSON.parse(localStorage.getItem(WATCHLIST_KEY));
@@ -10076,15 +10065,6 @@ function getWatchlist() {
 function saveWatchlist(list) {
   try { localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list)); } catch {}
   try { window.dispatchEvent(new CustomEvent('asj:watchlist-changed')); } catch {}
-}
-function getDeskSignup() {
-  try {
-    const signup = JSON.parse(localStorage.getItem(DESK_SIGNUP_KEY) || 'null');
-    return signup && typeof signup === 'object' ? signup : {};
-  } catch { return {}; }
-}
-function saveDeskSignup(signup) {
-  try { localStorage.setItem(DESK_SIGNUP_KEY, JSON.stringify(signup || {})); } catch {}
 }
 function readWatchlistSeen() {
   try {
@@ -10186,97 +10166,6 @@ function setYourDeskIndex(index, behavior = 'smooth') {
   requestAnimationFrame(updateYourDeskNav);
 }
 
-function deskSignupConfig() {
-  const cfg = window.ASJ_SUPABASE_CONFIG || null;
-  const url = String(cfg?.url || '').replace(/\/+$/, '');
-  const anonKey = String(cfg?.anonKey || '');
-  const table = String(cfg?.table || 'asj_signups');
-  if (/^https:\/\/[a-z0-9.-]+\.supabase\.co$/i.test(url) && anonKey.length >= 20) {
-    return { kind: 'supabase', url, anonKey, table };
-  }
-  // Supabase keeps the watchlist and the lens alongside the address, which is what
-  // this desk is really for. A plain list endpoint - Buttondown, Formspree, a Worker -
-  // takes the address only. Accepting the simpler one means a reader can be signed up
-  // the day an endpoint is pasted in, rather than waiting for a database to exist.
-  const list = window.ASJ_NEWSLETTER || null;
-  const endpoint = String(list?.endpoint || '');
-  if (/^https:\/\//i.test(endpoint)) {
-    return { kind: 'endpoint', endpoint, field: String(list.field || 'email'), cors: list.cors !== false };
-  }
-  return null;
-}
-function preferredDeskAudience() {
-  return normalizeStoryLens(activeStoryLens);
-}
-function signupWatchlistPayload() {
-  return getWatchlist().map(id => ({
-    id,
-    name: COUNTRY_INFO[id]?.name || id.toUpperCase()
-  }));
-}
-async function syncDeskSignup(email, audience) {
-  const cfg = deskSignupConfig();
-  if (!cfg) return { synced: false, reason: 'missing-config' };
-
-  if (cfg.kind === 'endpoint') {
-    // A list provider takes a form post and usually answers without CORS headers, so
-    // the response is opaque and cannot be read. That is fine: what must not happen is
-    // reporting a failure for a submission that actually landed.
-    const body = new FormData();
-    body.append(cfg.field, email);
-    body.append('audience', audience);
-    await fetch(cfg.endpoint, { method: 'POST', body, mode: cfg.cors ? 'cors' : 'no-cors' });
-    return { synced: true };
-  }
-
-  const payload = {
-    email,
-    watchlist: signupWatchlistPayload(),
-    preferred_audience: audience,
-    source: 'my_africa'
-  };
-  const res = await fetch(cfg.url + '/rest/v1/' + encodeURIComponent(cfg.table), {
-    method: 'POST',
-    headers: {
-      apikey: cfg.anonKey,
-      Authorization: 'Bearer ' + cfg.anonKey,
-      'Content-Type': 'application/json',
-      Prefer: 'return=minimal'
-    },
-    body: JSON.stringify(payload)
-  });
-  if (res.ok) return { synced: true };
-  if (res.status === 409) return { synced: true, duplicate: true };
-  let detail = '';
-  try { detail = await res.text(); } catch {}
-  throw new Error('Supabase signup failed: ' + res.status + (detail ? ' ' + detail.slice(0, 160) : ''));
-}
-function deskSignupHtml(list) {
-  if (list.length < 2) return '';
-  // No newsletter backend is configured, so show nothing rather than a form or a
-  // 'not connected yet' notice. Wiring a provider in data/newsletter-config.js brings it back.
-  if (!deskSignupConfig()) return '';
-  const signup = getDeskSignup();
-  const savedEmail = String(signup.email || '');
-  const savedAudience = String(signup.audience || preferredDeskAudience());
-  const savedState = signup.synced ? 'Joined' : 'Ready to join';
-  const selected = value => value === savedAudience ? ' selected' : '';
-  return '<form class="yd-signup" data-desk-signup>' +
-    '<div class="yd-signup-copy"><b>Get the morning email</b><span>The day\'s stories from the countries you follow.</span></div>' +
-    '<label class="sr-only" for="yd-signup-email">Email address</label>' +
-    '<input id="yd-signup-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" value="' + escapeHtml(savedEmail) + '" required>' +
-    '<label class="sr-only" for="yd-signup-audience">Reading for</label>' +
-    '<select id="yd-signup-audience" name="audience" aria-label="Reading for">' +
-      '<option value="general"' + selected('general') + '>All readers</option>' +
-      '<option value="farmers"' + selected('farmers') + '>Farmers</option>' +
-      '<option value="investors"' + selected('investors') + '>Investors</option>' +
-      '<option value="diaspora"' + selected('diaspora') + '>Diaspora</option>' +
-    '</select>' +
-    '<button type="submit">Join</button>' +
-    '<p class="yd-signup-status" data-signup-status aria-live="polite">' + escapeHtml(savedState) + '</p>' +
-  '</form>';
-}
-
 function deskStoryEntry(countryId) {
   const entries = rankStoryEntries(
     (AI_BRIEFS[countryId] || []).filter(brief => brief && brief.headline),
@@ -10344,7 +10233,7 @@ function renderYourDesk() {
         (isNew ? '<span class="yd-new">New</span>' : (unread ? '<span class="yd-new">Unread</span>' : (growth ? '<b>' + escapeHtml(growth) + '</b>' : ''))) +
         '<svg class="yd-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"></path></svg>' +
       '</span></span><small>' + escapeHtml(story) + '</small></button>';
-  }).join('') + '</div>' + (yourDeskExpanded ? deskSignupHtml(list) : '');
+  }).join('') + '</div>';
 
   const rail = el.querySelector('.yd-list');
   rail?.addEventListener('scroll', () => {
@@ -10363,7 +10252,7 @@ document.getElementById('cv-star')?.addEventListener('click', () => {
   const at = list.indexOf(id);
   // An unfollow is a deliberate no: the follow nudge does not ask again straight away.
   if (at >= 0) { list.splice(at, 1); dismissPrompt('follow-' + id); } else { list.push(id); markCountrySeen(id); }
-  if (at < 0 && list.length >= 2 && !getDeskSignup().email) yourDeskExpanded = true;
+  if (at < 0 && list.length >= 2) yourDeskExpanded = true;
   saveWatchlist(list);
   updateStarButton(id);
   renderYourDesk();
@@ -10430,6 +10319,7 @@ function renderFollowNudge(countryId) {
   el.innerHTML = '<p class="cv-follow-copy"><b>Back for ' + escapeHtml(name) + '?</b> Follow it, and its latest stories will lead your front page on this device.</p>' +
     '<div class="cv-follow-actions"><button type="button" class="cv-follow-go" data-follow>Follow ' + escapeHtml(name) + '</button>' +
     (/^[A-Za-z0-9]{16,40}$/.test(wa) ? '<a href="https://whatsapp.com/channel/' + wa + '" target="_blank" rel="noopener">Get the paper on WhatsApp</a>' : '') +
+    (!LANG && /^\d{4,12}$/.test(window.ASJ_SOCIAL?.kitForm || '') ? '<a href="/email/">Get it by email</a>' : '') +
     (/^[A-Za-z0-9_]{5,32}$/.test(tg) ? '<a href="https://t.me/' + tg + '" target="_blank" rel="noopener">Get the paper on Telegram</a>' : '') +
     countryFeedLink(countryId) +
     '<button type="button" class="cv-follow-later" data-later>Not now</button></div>';
@@ -10517,32 +10407,6 @@ document.getElementById('your-desk')?.addEventListener('click', e => {
     yourDeskExpanded = false;
     renderYourDesk();
     openCountry(btn.dataset.country, btn);
-  }
-});
-document.getElementById('your-desk')?.addEventListener('submit', async e => {
-  const form = e.target.closest('form[data-desk-signup]');
-  if (!form) return;
-  e.preventDefault();
-  const status = form.querySelector('[data-signup-status]');
-  const button = form.querySelector('button[type="submit"]');
-  const email = String(new FormData(form).get('email') || '').trim().toLowerCase();
-  const audience = String(new FormData(form).get('audience') || preferredDeskAudience());
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-    if (status) status.textContent = 'Enter a valid email.';
-    return;
-  }
-  if (status) status.textContent = 'Saving...';
-  if (button) button.disabled = true;
-  saveDeskSignup({ email, audience, synced: false, watchlist: getWatchlist(), savedAt: new Date().toISOString() });
-  try {
-    const result = await syncDeskSignup(email, audience);
-    saveDeskSignup({ email, audience, synced: !!result.synced, duplicate: !!result.duplicate, watchlist: getWatchlist(), savedAt: new Date().toISOString() });
-    if (status) status.textContent = result.synced ? (result.duplicate ? 'You\'re already on the list.' : 'You\'re on the list.') : 'Saved on this device.';
-  } catch (err) {
-    console.warn(err);
-    if (status) status.textContent = 'Saved on this device. We could not reach our server; please try again later.';
-  } finally {
-    if (button) button.disabled = false;
   }
 });
 renderYourDesk();
@@ -10827,85 +10691,7 @@ if (new URLSearchParams(location.search).has('sweep')) {
   const sweepScript = document.createElement('script');
   sweepScript.src = 'sweep.js?v=' + (window.ASJ_ASSET_VERSION || '1');
   document.head.appendChild(sweepScript);
-}/* -- Sign-up ---------------------------------------------------------------
-   The journal has no way to bring a reader back. A bookmark is not a relationship,
-   and a watchlist that lives in localStorage is lost the first time someone clears
-   their browser or picks up a different phone.
-
-   There is exactly one signup. The "Your desk" strip already had one, but it only
-   appeared after a reader followed two countries, which is a long way past the moment
-   they might have said yes. This mounts the same record and the same sync on the front
-   page and in the Wire, where readers actually are. Two forms writing two records
-   would have made the list impossible to trust.
-
-   Nothing renders unless a backend is configured - Supabase, or a plain list endpoint
-   in data/newsletter-config.js - because a form that quietly discards what people type
-   is worse than no form. */
-(function frontPageSignup(){
-  if (!deskSignupConfig()) return;
-  const pitch = String(window.ASJ_NEWSLETTER?.pitch || 'One morning email with the day\'s stories.');
-
-  // Mounted where there is room to scroll: the phone front page, and the Wire, where
-  // the reader has just finished the front page. The desktop side columns are capped
-  // at the height of the map, so a form there would simply be clipped.
-  function hosts() {
-    return [document.getElementById('home-front-mobile'), document.getElementById('wire-signup')].filter(Boolean);
-  }
-
-  function mount(host) {
-    if (host.querySelector('.asj-signup')) return;
-    const form = document.createElement('form');
-    form.className = 'asj-signup';
-    form.noValidate = true;
-    if (getDeskSignup().email) {
-      form.innerHTML = '<p class="asj-signup-done">You are on the morning list.</p>';
-      host.appendChild(form);
-      return;
-    }
-    form.innerHTML =
-      '<p class="asj-signup-pitch">' + escapeHtml(pitch) + '</p>' +
-      '<div class="asj-signup-row">' +
-        '<input class="asj-signup-input" type="email" name="email" autocomplete="email" ' +
-          'inputmode="email" required placeholder="you@example.com" aria-label="Email address">' +
-        '<button class="asj-signup-btn" type="submit">Join</button>' +
-      '</div>' +
-      '<p class="asj-signup-note" role="status"></p>';
-    host.appendChild(form);
-
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      const input = form.querySelector('.asj-signup-input');
-      const note = form.querySelector('.asj-signup-note');
-      const email = String(input.value || '').trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-        note.textContent = 'That does not look like an email address.';
-        input.focus();
-        return;
-      }
-      const audience = preferredDeskAudience();
-      note.textContent = 'Sending...';
-      // Saved locally first, so a reader who signs up on a train keeps their place in
-      // the paper even if the request never lands.
-      saveDeskSignup({ email, audience, synced: false, watchlist: getWatchlist(), savedAt: new Date().toISOString() });
-      try {
-        const result = await syncDeskSignup(email, audience);
-        saveDeskSignup({ email, audience, synced: !!result.synced, duplicate: !!result.duplicate, watchlist: getWatchlist(), savedAt: new Date().toISOString() });
-        form.innerHTML = '<p class="asj-signup-done">Thank you. Your first email arrives with the next edition, before dawn.</p>';
-      } catch {
-        note.textContent = 'Something went wrong. Please try again in a moment.';
-      }
-    });
-  }
-
-  function mountAll() { hosts().forEach(mount); }
-  mountAll();
-  // Both hosts have their innerHTML rewritten when they repaint, which removes the
-  // form. Re-mount whenever that happens rather than assuming one pass is enough.
-  window.addEventListener('asj:front-painted', mountAll);
-  document.addEventListener('click', () => setTimeout(mountAll, 250));
-}());
-
-/* ── The deferred half of the edition ──────────────────────────────────────
+}/* ── The deferred half of the edition ──────────────────────────────────────
    data/briefs.js is an index: headlines, deks, topics, dates, source names and lens
    scores - 37KB gzipped, enough for the front page, the wire list, the map, the
    counts and the ranking. The prose is 153KB more, and none of it is needed until a

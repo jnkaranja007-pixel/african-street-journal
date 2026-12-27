@@ -414,17 +414,6 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .yd-country-card .yd-new{color:var(--green-bright);font:800 8px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
 .yd-country-card:hover,.yd-country-card:focus-visible{color:var(--text);border-color:rgba(76,175,80,.42);background:rgba(76,175,80,.045);outline:none}
 .yd-country-card:focus-visible{box-shadow:inset 0 0 0 1px var(--green-bright)}
-.yd-signup{grid-column:2;display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,1.1fr) minmax(120px,.75fr) auto;align-items:center;gap:8px;padding:4px 0 0;min-width:0}
-.yd-signup-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
-.yd-signup-copy b{font:800 9px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--green-bright)}
-.yd-signup-copy span,.yd-signup-status{font:500 11px/1.25 var(--sans);letter-spacing:0;text-transform:none;color:var(--text-muted)}
-.yd-signup input,.yd-signup select{min-width:0;height:44px;border:1px solid rgba(var(--ink-rgb),.14);background:rgba(var(--hi-rgb),.024);color:var(--text);border-radius:0;padding:0 11px;font:600 13px/1 var(--sans)}
-.yd-signup select{font:700 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
-.yd-signup input:focus,.yd-signup select:focus{border-color:rgba(102,187,106,.75);outline:none;background:rgba(76,175,80,.045)}
-.yd-signup button{height:44px;min-width:64px;border:1px solid rgba(76,175,80,.46);background:rgba(76,175,80,.09);color:var(--green-bright);font:800 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
-.yd-signup button:hover,.yd-signup button:focus-visible{border-color:var(--green-bright);background:rgba(76,175,80,.16);outline:none}
-.yd-signup button:disabled{opacity:.55;cursor:wait}
-.yd-signup-status{grid-column:2/-1;margin:0;min-height:14px;color:rgba(var(--ink-rgb),.42)}
 .cv-crop-cal{display:flex;flex-direction:column;gap:7px}
 .cv-cal-months,.cv-cal-row{display:grid;grid-template-columns:88px repeat(12,1fr);gap:3px;align-items:center}
 .cv-cal-months u{text-decoration:none;font:700 8px/1 var(--mono);color:var(--text-dim);text-align:center}
@@ -671,9 +660,6 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
   .yd-nav-btn{width:44px;height:44px}
   .yd-list{width:100%;touch-action:pan-x}
   .yd-country-card{flex-basis:100%;min-width:100%;min-height:48px}
-  .yd-signup{grid-column:1;grid-template-columns:1fr;gap:7px;padding-top:2px}
-  .yd-signup input,.yd-signup select,.yd-signup button{width:100%;min-height:44px}
-  .yd-signup-status{grid-column:1;margin-top:1px}
 }
 @media (max-height:760px){
   main{justify-content:flex-start}
@@ -1192,28 +1178,6 @@ a.wire-item{text-decoration:none;color:inherit}
    it, so it gets the accent colour the rest of the furniture does not. */
 .wire-entry-count.is-new{color:var(--green-bright);font-weight:700}
 
-/* ── Sign-up ─────────────────────────────────────────────────────────────── */
-.asj-signup{margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}
-.asj-signup-pitch{
-  font:400 14px/1.5 var(--sans);color:var(--text-muted);margin:0 0 12px;max-width:46ch;
-}
-.asj-signup-row{display:flex;gap:0;max-width:420px}
-.asj-signup-input{
-  flex:1;min-width:0;background:rgba(var(--hi-rgb),.02);border:1px solid var(--rule);
-  border-right:0;padding:11px 13px;color:var(--text);font:400 14px/1.2 var(--sans);
-  border-radius:0;
-}
-.asj-signup-input::placeholder{color:var(--text-dim)}
-.asj-signup-input:focus{outline:none;border-color:var(--green);box-shadow:inset 0 0 0 1px rgba(76,175,80,.25)}
-.asj-signup-btn{
-  border:1px solid var(--green);background:var(--green);color:var(--on-green);cursor:pointer;
-  padding:11px 20px;border-radius:0;
-  font:700 11px/1.2 var(--mono);letter-spacing:0.16em;text-transform:uppercase;
-  transition:background 150ms,color 150ms;
-}
-.asj-signup-btn:hover,.asj-signup-btn:focus-visible{background:var(--green-bright);outline:none}
-.asj-signup-note{font:400 12px/1.5 var(--sans);color:var(--text-dim);margin:9px 0 0;min-height:1em}
-.asj-signup-done{font:400 14px/1.5 var(--sans);color:var(--green-bright);margin:0}
 
 /* A story clicked before the deferred half has landed. Usually imperceptible; on a
    slow connection it is the difference between "loading" and "broken". */
