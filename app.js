@@ -9113,7 +9113,7 @@ canvas.addEventListener('click', (e) => {
         '<span class="cmp-val' + tone + '">' + escapeHtml(f.text) + '</span>' + bar +
         (f.note && !shared ? '<small>' + escapeHtml(f.note) + '</small>' : '') + '</div>';
     }).join('');
-    return '<div class="cmp-line" role="row"><div class="cmp-what" role="rowheader"><b>' + escapeHtml(meta.label) + '</b><small>' + escapeHtml(meta.sub) + '</small>' +
+    return '<div class="cmp-line" role="row"><div class="cmp-what" role="rowheader" dir="auto"><b>' + escapeHtml(meta.label) + '</b><small>' + escapeHtml(meta.sub) + '</small>' +
       (shared && key !== 'pop' ? '<small>' + escapeHtml(shared) + '</small>' : '') +
       (Number.isFinite(median) ? '<span class="cmp-median"><em aria-hidden="true"></em>Africa median ' + escapeHtml(formatFactValue(def.fmt, median)) + '</span>' : '') +
     '</div>' + cells + '</div>';
