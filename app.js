@@ -11083,6 +11083,7 @@ window.addEventListener('asj:full-loaded', () => {
     ['Exchange rates', () => guideHref('rates'), 'currency currencies dollar euro money forex converter'],
     ['Week ahead', '/week-ahead/', 'calendar events next week'],
     ['Public holidays', () => guideHref('holidays'), 'holiday long weekend calendar'],
+    ['Elections', () => guideHref('elections'), 'vote votes voting poll ballot president parliament referendum'],
     ['What to plant', () => guideHref('farming'), 'farming farmers crops planting harvest season'],
     ['Listen to the news', '/listen/', 'audio podcast radio voice'],
     ['Compare countries', () => {

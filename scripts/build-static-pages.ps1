@@ -61,6 +61,7 @@ function Get-LangAlternates([string]$Canonical) {
 . (Join-Path $PSScriptRoot 'week-ahead.ps1')    # Get-WeekAhead
 . (Join-Path $PSScriptRoot 'country-guides.ps1') # Write-RatePages, Write-FarmPages, Get-CountryGlance
 . (Join-Path $PSScriptRoot 'holiday-pages.ps1') # Read-Holidays, Write-HolidayPages, Get-NextHoliday
+. (Join-Path $PSScriptRoot 'election-page.ps1') # Read-Elections, Write-ElectionPage, Get-NextVote
 $placeRegistry = [IO.File]::ReadAllText((Join-Path $root 'data\sources.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
 $BaseUrl = $BaseUrl.TrimEnd('/')
 
@@ -510,7 +511,7 @@ article.story>figure.photo figcaption{display:-webkit-box;-webkit-box-orient:ver
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=214" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=215" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -571,7 +572,7 @@ $footerHtml = '<footer class="site-foot">' +
   '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
   $(if ($footButtons.Count) { '<div class="foot-follow">' + ($footButtons -join '') + '</div>' } else { '' }) +
   '<nav class="foot-regions" aria-label="Countries by region"><details><summary>All 55 countries</summary>' + ($footRegions -join '') + '</details></nav>' +
-  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/listen/"">Listen to the news</a><a href=""$BaseUrl/rates/"">Exchange rates</a><a href=""$BaseUrl/farming/"">What to plant</a><a href=""$BaseUrl/holidays/"">Public holidays</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a><a href=""$BaseUrl/terms/"">Terms</a></nav>" +
+  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/listen/"">Listen to the news</a><a href=""$BaseUrl/rates/"">Exchange rates</a><a href=""$BaseUrl/farming/"">What to plant</a><a href=""$BaseUrl/holidays/"">Public holidays</a><a href=""$BaseUrl/elections/"">Elections</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a><a href=""$BaseUrl/terms/"">Terms</a></nav>" +
   $siteScript + '</footer>'
 
 # The top bar (24 Dec 2026): the sections by name on computers, one Menu button on phones
@@ -911,6 +912,7 @@ try {
   foreach ($gp in $guide.money.PSObject.Properties) { foreach ($gc in @($gp.Value.cc)) { $guide.ccy[[string]$gc] = $gp.Name } }
   $guide.people = Get-CountryPeople $root ((Get-Date).ToUniversalTime())
   $guide.holidays = Read-Holidays $root
+  $guide.elections = Read-Elections $root
 } catch { $guide = $null; Write-Host "[static] country files unreadable, left out: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 
 foreach ($prop in $byCountry.PSObject.Properties) {
@@ -973,7 +975,9 @@ foreach ($prop in $byCountry.PSObject.Properties) {
       $gFarm = [bool](@(Get-GuideCrops $gf $guide.words).Count -or ($gf.food -and @($gf.food.items).Count))
       $gNext = if ($guide.holidays -and $guide.holidays.days[$code]) { Get-NextHoliday $guide.holidays.days[$code] ((Get-Date).ToUniversalTime().Date) } else { $null }
       $gOff = if ($gNext) { "<a href=""$BaseUrl/holidays/$code/"">$(Esc "$($gNext.name), $(Format-HolidayDates $gNext.from $gNext.to $guide.words)")</a>" } else { '' }
-      $glanceHtml = Get-CountryGlance $code $gf $gRate $(if ($gCcy) { $guide.money.$gCcy } else { $null }) $gCcy $gFarm $guide.people[$code] $guide.words $gOff
+      $gVote = if ($guide.elections) { Get-NextVote $code $guide.elections ((Get-Date).ToUniversalTime().Date) } else { $null }
+      $gPoll = if ($gVote) { "<a href=""$BaseUrl/elections/"">$(Esc "$(Format-HolidayDates $gVote.day $gVote.day $guide.words) $($gVote.day.Year), $(Get-ElectionWord $gVote.what $guide.elections)")</a>" } else { '' }
+      $glanceHtml = Get-CountryGlance $code $gf $gRate $(if ($gCcy) { $guide.money.$gCcy } else { $null }) $gCcy $gFarm $guide.people[$code] $guide.words $gOff $gPoll
     } catch { Write-Host "[static] $code`: country file left out: $($_.Exception.Message)" -ForegroundColor DarkYellow }
   }
 
@@ -1047,7 +1051,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1752,7 +1756,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2090,7 +2094,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2172,7 +2176,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2218,7 +2222,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2267,6 +2271,7 @@ if ($guide.holidays) {
   foreach ($k in @($guide.holidays.days.Keys)) { $waNames[$k] = [string]$info[$k].name }
   foreach ($n in 0..13) {
     $line = Get-HolidayDayLine (Get-HolidaysOnDay $guide.holidays $waToday.AddDays($n)) $waNames $BaseUrl
+    if ($guide.elections) { $line = "$(Get-VoteDayLine $guide.elections $waToday.AddDays($n) $waNames $BaseUrl)$line" }
     $dayKey = $waToday.AddDays($n).ToString('yyyy-MM-dd', $waInv)
     if ($line) { $waOff[$dayKey] = $line; if (-not $waDays.ContainsKey($dayKey)) { $waDays[$dayKey] = @() } }
   }
@@ -2307,8 +2312,8 @@ function show(){
 days.forEach(function(s){
 var d=s.getAttribute('data-day'),n=0,on=!day||day===d,more=s.querySelector('.wa-more');
 [].forEach.call(s.querySelectorAll('.wa li'),function(li){var hit=!cc||li.getAttribute('data-cc')===cc;if(hit)n++;li.hidden=!hit||(!open[d]&&!cc&&n>CAP)});
-var hol=s.querySelector('.wa-hol'),off=0;
-if(hol){[].forEach.call(hol.querySelectorAll('a'),function(a){var c=a.getAttribute('data-cc');a.hidden=cc?c!==cc:a.getAttribute('data-was')==='1';if(!a.hidden)off++});hol.hidden=!off}
+var off=0;
+[].forEach.call(s.querySelectorAll('.wa-hol'),function(hol){var h=0;[].forEach.call(hol.querySelectorAll('a'),function(a){var c=a.getAttribute('data-cc');a.hidden=cc?c!==cc:a.getAttribute('data-was')==='1';if(!a.hidden)h++});hol.hidden=!h;off+=h});
 s.hidden=!on||!(n||off);
 var over=!open[d]&&!cc?n-CAP:0;
 if(over>0){if(!more){more=document.createElement('button');more.type='button';more.className='wa-more';more.addEventListener('click',function(){open[d]=1;show();var li=s.querySelectorAll('.wa li')[CAP];if(li)li.querySelector('a').focus({preventScroll:true})});s.appendChild(more)}more.textContent='Show '+over+' more';more.hidden=false}else if(more)more.hidden=true;
@@ -2347,7 +2352,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2358,7 +2363,7 @@ $headFont
 $waPick
 <div id="wa-list">$($waBody.ToString())</div>
 $waScript
-<p class="wa-note">Dates are read from stories published in the last 30 days. A story that a later report says was postponed or called off is left out. Public holidays for the whole year: <a href="$BaseUrl/holidays/">all 55 countries</a>.</p>
+<p class="wa-note">Dates are read from stories published in the last 30 days. A story that a later report says was postponed or called off is left out. For the whole year: <a href="$BaseUrl/holidays/">public holidays</a> and <a href="$BaseUrl/elections/">elections</a>.</p>
 $footerHtml
 </div>
 </body>
@@ -2374,6 +2379,10 @@ if ($guide) {
   $farmCodes = @(Write-FarmPages $guide.facts $guide.words)
   Write-Host "[static] $rateCount exchange rate pages, $($farmCodes.Count + 1) farming pages" -ForegroundColor DarkGray
   if ($guide.holidays) { Write-Host "[static] $(@(Write-HolidayPages $guide.holidays $guide.words).Count + 1) holiday pages" -ForegroundColor DarkGray }
+  if ($guide.elections) {
+    $elStories = @($waPages | ForEach-Object { [pscustomobject]@{ code = $_.code; slug = $_.slug; headline = $_.brief.headline; topic = [string]$_.brief.topic; published = [string](Get-IsoInstant $_.brief.published) } })
+    Write-Host "[static] elections: $(Write-ElectionPage $guide.elections $guide.words $elStories) dated votes, checked $($guide.elections.checked.ToString('yyyy-MM-dd'))" -ForegroundColor DarkGray
+  }
 }
 
 # --- digest: the edition as posts to paste -----------------------------------------
@@ -2445,7 +2454,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2516,7 +2525,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

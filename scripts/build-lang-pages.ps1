@@ -47,6 +47,7 @@ $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $PSScriptRoot 'lang-script.ps1')   # Get-StrayWord, Get-StoryStrayWord
 . (Join-Path $PSScriptRoot 'country-guides.ps1') # Set-GuideEdition, Write-RatePages, Write-FarmPages
 . (Join-Path $PSScriptRoot 'holiday-pages.ps1') # Read-Holidays, Write-HolidayPages
+. (Join-Path $PSScriptRoot 'election-page.ps1') # Read-Elections, Write-ElectionPage
 $inv = [Globalization.CultureInfo]::InvariantCulture
 $utf8 = New-Object Text.UTF8Encoding($false)
 function Read-Json([string]$Path) { return ([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Json) }
@@ -145,7 +146,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.min.js?v=214" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.min.js?v=215" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -198,7 +199,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
@@ -217,7 +218,7 @@ function Get-Masthead([string]$crumbHtml, [string]$englishUrl, [string]$selfUrl)
   $langBtn = Get-LangMenu -Editions $langEditions -Current $Lang -Path $selfPath -SelfUrl $selfUrl -EnglishUrl $englishUrl -BaseUrl $BaseUrl -Label ([string]$i18n.app.Language) -AllLabel ([string]$T.langAll) -RegionalLabel ([string]$T.langRegional) -CountryName { param($c) Get-CountryName $c }
   $read = if ($T.menuRead) { "<p class=""asj-menu-h"">$(Esc $T.menuRead)</p>" } else { '' }
   $paper = if ($T.menuPaper) { "<p class=""asj-menu-h"">$(Esc $T.menuPaper)</p>" } else { '' }
-  $guideMenu = if ($guideWords) { "<a href=""$BaseUrl/$seg/rates/"">$(Esc $guideWords.menurates)</a><a href=""$BaseUrl/$seg/farming/"">$(Esc $guideWords.menufarming)</a><a href=""$BaseUrl/$seg/holidays/"">$(Esc $guideWords.menuholidays)</a>" } else { '' }
+  $guideMenu = if ($guideWords) { "<a href=""$BaseUrl/$seg/rates/"">$(Esc $guideWords.menurates)</a><a href=""$BaseUrl/$seg/farming/"">$(Esc $guideWords.menufarming)</a><a href=""$BaseUrl/$seg/holidays/"">$(Esc $guideWords.menuholidays)</a><a href=""$BaseUrl/$seg/elections/"">$(Esc $guideWords.menuelections)</a>" } else { '' }
   $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$guideMenu$paper<a href=""$BaseUrl/$seg/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a><a href=""$BaseUrl/terms/"">$(Esc $T.menuTerms)</a>"
   return "<header class=""masthead""><a class=""brand-lockup"" href=""$BaseUrl/$seg/""><em>The</em> African Street <b>Journal</b></a>$crumbHtml<details class=""asj-info asj-info--right""><summary>$(Esc $T.menu)</summary><div class=""asj-info-menu"">$menu</div></details>$langBtn</header>"
 }
@@ -834,6 +835,8 @@ $Scripts
     foreach ($p in $guideMoney.PSObject.Properties) { if (Test-Path (Join-Path $langRoot "rates\$($p.Name.ToLowerInvariant())\index.html")) { foreach ($c in @($p.Value.cc)) { $guideCcy[[string]$c] = $p.Name } } }
     $guideHolidays = Read-Holidays $root
     if ($guideHolidays) { foreach ($c in @(Write-HolidayPages $guideHolidays $guideWords)) { $guideOff[[string]$c] = 1 } }
+    $guideVotes = Read-Elections $root
+    if ($guideVotes) { [void](Write-ElectionPage $guideVotes $guideWords $all) }
     Write-Host "[$Lang] $rateCount exchange rate pages, $($guideFarm.Count + 1) farming pages, $($guideOff.Count + 1) holiday pages"
   } catch { Write-Host "::warning::[$Lang] exchange rate and farming pages: $($_.Exception.Message)" }
 }

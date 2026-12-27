@@ -141,10 +141,34 @@ Check 'week ahead: a day nobody is off says nothing' ((Get-HolidayDayLine @() $h
 $hics = Get-HolidayCalendar 'ke' $he $hol 'Public holidays, Kenya'
 Check 'the calendar file: short lines, one event a holiday and one for its extra day' (-not @($hics -split "`r`n" | Where-Object { [Text.Encoding]::UTF8.GetByteCount($_) -gt 75 }).Count -and [regex]::Matches($hics, 'BEGIN:VEVENT').Count -eq 6 -and $hics.Contains('X-WR-CALNAME:Public holidays\, Kenya') -and $hics.EndsWith("END:VCALENDAR`r`n")) ''
 
+# Elections (election-page.ps1): kept by hand, so every entry is held to the same shape.
+. (Join-Path $PSScriptRoot 'election-page.ps1')
+$el = Read-Elections $root
+$elRaw = Read-GuideJson (Join-Path $root 'data/elections.json')
+$elBad = @(foreach ($v in @($elRaw.votes) + @($elRaw.due)) {
+    foreach ($k in @($v.what, $v.note | Where-Object { $_ })) { foreach ($l in 'en', 'fr', 'pt', 'sw', 'ar') { if (-not $elRaw.words.$k.$l) { "$($v.cc) $k $l" } } }
+    if ($gcc -notcontains $v.cc -or -not $v.what -or -not $v.by -or $v.url -notmatch '^https://') { "$($v.cc) $($v.day)" }
+  })
+Check "$($el.votes.Count) elections: a country, a source and the words in five languages" ($el.votes.Count -gt 0 -and $elBad.Count -eq 0) ($elBad -join ', ')
+$elx = @{ votes = @([pscustomobject]@{ cc = 'aa'; day = (& $hd '2027-01-16'); what = 'pres' }, [pscustomobject]@{ cc = 'aa'; day = (& $hd '2027-02-06'); what = 'parl' }); words = $elRaw.words }
+Check 'the next vote is today''s until the day is over' ((Get-NextVote 'aa' $elx (& $hd '2027-01-16')).what -eq 'pres' -and (Get-NextVote 'aa' $elx (& $hd '2027-01-17')).what -eq 'parl' -and $null -eq (Get-NextVote 'aa' $elx (& $hd '2027-02-07'))) ''
+$els = @(
+  [pscustomobject]@{ code = 'aa'; slug = 'electoral-commission-names-the-day-1a2b3c'; headline = 'old'; topic = 'Politics'; published = '2027-01-02T08:00:00Z' },
+  [pscustomobject]@{ code = 'aa'; slug = 'court-clears-election-timetable-2a2b3c'; headline = 'new'; topic = 'Politics'; published = '2027-01-09T08:00:00Z' },
+  [pscustomobject]@{ code = 'aa'; slug = 'football-federation-sets-election-date-3a2b3c'; headline = 'sport'; topic = 'Sport'; published = '2027-01-10T08:00:00Z' },
+  [pscustomobject]@{ code = 'aa'; slug = 'governor-backs-the-president-as-polling-nears-4a2b3c'; headline = 'campaign'; topic = 'Politics'; published = '2027-01-10T09:00:00Z' },
+  [pscustomobject]@{ code = 'bb'; slug = 'electoral-commission-of-bb-meets-5a2b3c'; headline = 'abroad'; topic = 'Politics'; published = '2027-01-10T10:00:00Z' })
+Check 'the story under a vote: the newest on how it is run, from the country, never a campaign' ((Get-ElectionStory 'aa' $els (& $hd '2027-01-11')).headline -eq 'new' -and $null -eq (Get-ElectionStory 'aa' $els (& $hd '2027-03-11'))) ''
+$elLine = Get-VoteDayLine $elx (& $hd '2027-01-16') @{ aa = 'Aland' } 'https://x.test'
+Check 'week ahead: the day a country votes says so, any other day nothing' ($elLine -match '<b>Election</b> <a data-cc="aa"[^>]*>Aland \(President\)</a>' -and (Get-VoteDayLine $elx (& $hd '2027-01-17') @{ aa = 'Aland' } 'https://x.test') -eq '') $elLine
+# Not a failure: this also runs before the nightly edition, and an old list must not stop it.
+$elAge = ((Get-Date).ToUniversalTime().Date - $el.checked).Days
+if ($elAge -gt 31) { Write-Host "::warning::data/elections.json was last checked $elAge days ago: open each source and set ""checked""." }
+
 # The same pages in French, Portuguese, Swahili and Arabic (build-lang-pages.ps1).
 $gall = Read-GuideJson (Join-Path $root 'data/guides.json')
 # The figures at the top of a country file are English only, and so are their words.
-$gEnglishOnly = @('glance', 'glancesrc', 'geco', 'gpeople', 'gmoney', 'gsells', 'gports', 'gair', 'gnet', 'gfarm', 'gplant', 'gfood', 'gcities', 'pricesup', 'pricesdown', 'grew', 'shrank', 'online', 'ports', 'gholiday')
+$gEnglishOnly = @('glance', 'glancesrc', 'geco', 'gpeople', 'gmoney', 'gsells', 'gports', 'gair', 'gnet', 'gfarm', 'gplant', 'gfood', 'gcities', 'pricesup', 'pricesdown', 'grew', 'shrank', 'online', 'ports', 'gholiday', 'gvote')
 $gCodes = @($gm.PSObject.Properties | ForEach-Object { $_.Name })
 foreach ($l in 'fr', 'pt', 'sw', 'ar') {
   $lw = $gall.$l
@@ -408,6 +432,9 @@ if ($UnitOnly) {
     }
     Check "$($gdDirs.Count) /$($gd.dir)/ pages: complete, in the sitemap and on their list" ($gdDirs.Count -ge $gd.least -and $gdBad.Count -eq 0 -and $sm -match "/$($gd.dir)/</loc>") "$($gdDirs.Count) pages; wrong: $($gdBad -join ', ')"
   }
+  $elPage = if (Test-Path (Join-Path $root 'elections/index.html')) { [IO.File]::ReadAllText((Join-Path $root 'elections/index.html'), [Text.Encoding]::UTF8) } else { '' }
+  $elGone = @($el.votes | Where-Object { $_.day -ge (Get-Date).ToUniversalTime().Date -and -not $elPage.Contains([Net.WebUtility]::HtmlEncode($_.url)) } | ForEach-Object { "$($_.cc) $($_.day.ToString('yyyy-MM-dd'))" })
+  Check 'every coming vote is on /elections/, with its source, and the page is in the sitemap' ($elPage -and $elGone.Count -eq 0 -and $sm -match '/elections/</loc>') ($elGone -join ', ')
   $noFile = @($gcc | Where-Object { $f = Join-Path $root "$_/index.html"; -not (Test-Path $f) -or [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) -notmatch '<section class="cc-file">.*?/rates/[a-z]{3}/' })
   Check 'all 55 country pages carry the country at a glance, with its money' ($noFile.Count -eq 0) ($noFile -join ', ')
 
