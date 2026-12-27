@@ -6193,7 +6193,8 @@ function renderGlance(countryId) {
   cells = cells.map((c, i) => ({ ...c, i })).sort((a, b) => b.when - a.when || a.i - b.i);
   el.innerHTML =
     '<header class="cv-section-head"><h4>At a glance</h4><span class="meta">Newest first · tap for the detail</span></header>' +
-    '<div class="cv-glance-grid">' + cells.map(c => c.html).join('') + '</div>';
+    '<div class="cv-glance-grid">' + cells.map(c => c.html).join('') + '</div>' + holidayLineHtml(countryId);
+  loadHolidays();
 }
 
 // What the season calendar says about this month: the crops being harvested, or failing
@@ -6223,8 +6224,45 @@ function linkGuidePage(id, path) {
   const a = document.getElementById(id);
   if (!a) return;
   a.hidden = !path;
-  const own = LANG && ['fr', 'pt', 'sw', 'ar'].includes(LANG.code) ? '/' + LANG.code : '';
-  if (path) a.href = own + '/' + path + '/';
+  if (path) a.href = guideHref(path);
+}
+const GUIDE_LANGS = ['fr', 'pt', 'sw', 'ar'];
+function guideHref(path) {
+  return (LANG && GUIDE_LANGS.includes(LANG.code) ? '/' + LANG.code : '') + '/' + path + '/';
+}
+
+/* The next public holiday (27 Dec 2026): a line under At a glance, or in Quick facts on a
+   computer (country-sidebar.js). The dates are the ones the /holidays/ pages are built from,
+   fetched once, when the first country opens. Until they arrive the line keeps its place. */
+let holidayFile = null, holidayNames = null, holidayAsked = false;
+function loadHolidays() {
+  if (holidayAsked) return;
+  holidayAsked = true;
+  const get = path => fetch(path).then(r => r.ok ? r.json() : null).catch(() => null);
+  Promise.all([get('/data/holidays.json'), LANG && GUIDE_LANGS.includes(LANG.code) ? get('/data/holiday-names.json') : null]).then(([days, names]) => {
+    holidayFile = days?.c || {};
+    holidayNames = names?.n || null;
+    const line = document.getElementById('cv-holiday-page');
+    if (line) line.outerHTML = holidayLineHtml(line.dataset.cc);
+    window.__asjRailRender?.();
+  });
+}
+function nextHoliday(countryId) {
+  const href = guideHref('holidays/' + countryId);
+  if (!holidayFile) return { name: '\u00a0', when: '\u00a0', href };
+  const now = new Date(), two = n => String(n).padStart(2, '0');
+  const today = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate());
+  // A row is day, name, 1 when the moon decides, and the extra day off a Sunday may bring.
+  const next = (holidayFile[countryId]?.d || [])
+    .map(r => ({ day: r[0] >= today ? r[0] : r[3], name: r[1], moon: r[2] }))
+    .filter(r => r.day >= today).sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0))[0];
+  if (!next) return null;
+  const when = next.day === today ? 'Today' : new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(next.day + 'T12:00:00Z'));
+  return { name: holidayNames?.[next.name]?.[LANG?.code] || next.name, when: when + (next.moon ? ' \u00b7 the moon decides' : ''), href };
+}
+function holidayLineHtml(countryId) {
+  const h = nextHoliday(countryId);
+  return !h ? '' : '<a class="cv-all-markets cv-holiday" id="cv-holiday-page" data-cc="' + countryId + '" href="' + h.href + '"><span>Next holiday</span><b>' + escapeHtml(h.name) + '</b><span>' + escapeHtml(h.when) + '</span><i aria-hidden="true">&rarr;</i></a>';
 }
 
 // WFP retail prices for the four foods it tracks most at one market. Where WFP has no
