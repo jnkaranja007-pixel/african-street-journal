@@ -314,34 +314,69 @@ $writeable = Select-NewsWriteableCandidates @(
 Assert-Desk 'writeable candidates fill assignment slots before thin feeds' `
   ($writeable.Count -eq 2 -and $writeable[0].title -eq 'Ready middle score' -and $writeable[1].title -eq 'Ready lower score')
 
-# A thin day (26 Dec 2026): four papers had skipped Christmas Day, and Madagascar kept one
-# story, its third day running, while 15 the paper had never printed were a few hours too old.
-Write-Host '[ranking-test] a thin day' -ForegroundColor Cyan
+# Today's news only (27 Dec 2026). A short column used to be filled with stories two and
+# three days old or printed the day before; the owner wants the day's own.
+Write-Host '[ranking-test] today''s news only' -ForegroundColor Cyan
 function New-AgedItem([string]$Title, $AgeHours, [double]$Score) { return [pscustomobject]@{ title = $Title; url = "https://example.mg/$Title"; ageHours = $AgeHours; score = $Score } }
-function Get-ThinDay($Items, $Ran = @{}) {
+function Get-DayChoice($Items, $Ran = @{}) {
   $list = New-Object System.Collections.Generic.List[object]
   foreach ($x in $Items) { $list.Add($x) }
-  return Select-NewsForThinDay $list 36 72 3 $Ran 'mg'
+  return Select-NewsForToday $list 36 72 $Ran 'mg'
 }
 function Get-Titles($Choice) { return (@($Choice.Items) | ForEach-Object { $_.title } | Sort-Object) -join ' ' }
 $ran = @{ 'mg https://example.mg/police' = 'aaaa'; 'ke https://example.mg/vote' = 'bbbb' }
-$thin = Get-ThinDay @((New-AgedItem 'police' 40 20), (New-AgedItem 'vote' 41 12), (New-AgedItem 'rice' 47 11), (New-AgedItem 'port' 70 9), (New-AgedItem 'old' 90 18)) $ran
-Assert-Desk 'nothing new: three may run, none of them printed before or over 72 hours old' ($thin.Limit -eq 3 -and (Get-Titles $thin) -eq 'port rice vote')
-$thin = Get-ThinDay @((New-AgedItem 'today' 5 8), (New-AgedItem 'vote' 41 12), (New-AgedItem 'police' 40 20)) $ran
-Assert-Desk 'one new story: it stays, and unprinted older ones fill the column' ($thin.Limit -eq 3 -and (Get-Titles $thin) -eq 'today vote')
-$thin = Get-ThinDay @((New-AgedItem 'a' 5 8), (New-AgedItem 'b' 6 8), (New-AgedItem 'c' $null 8), (New-AgedItem 'vote' 41 30)) $ran
-Assert-Desk 'three new stories: no older one is let in' ($thin.Limit -eq 0 -and (Get-Titles $thin) -eq 'a b c')
-$thin = Get-ThinDay @((New-AgedItem 'police' 40 20), (New-AgedItem 'old' 90 9)) $ran
-Assert-Desk 'only much older ones left: one story, one not printed before' ($thin.Limit -eq 1 -and (Get-Titles $thin) -eq 'old')
-Assert-Desk 'the ones left out are kept in reserve' (@($thin.Spare).Count -eq 1 -and $thin.Spare[0].title -eq 'police')
-$thin = Get-ThinDay @((New-AgedItem 'police' 40 20)) $ran
-Assert-Desk 'all of it printed before: the page still keeps one story' ($thin.Limit -eq 1 -and (Get-Titles $thin) -eq 'police')
-$thin = Get-ThinDay @((New-AgedItem 'today' 5 8), (New-AgedItem 'police' 40 20)) $ran
-Assert-Desk 'one new story and nothing unprinted: the new one stands' ($thin.Limit -eq 0 -and (Get-Titles $thin) -eq 'today')
-$tagged = New-AgedItem 'police' 40 20
+$day = Get-DayChoice @((New-AgedItem 'today' 5 8), (New-AgedItem 'vote' 41 12), (New-AgedItem 'police' 20 20)) $ran
+Assert-Desk 'one new story: nothing older and nothing printed before is let in beside it' ($day.Limit -eq 0 -and (Get-Titles $day) -eq 'today' -and @($day.Spare).Count -eq 2)
+$day = Get-DayChoice @((New-AgedItem 'a' 5 8), (New-AgedItem 'b' 35 8), (New-AgedItem 'c' $null 8), (New-AgedItem 'vote' 41 30)) $ran
+Assert-Desk 'everything new from the last day and a half may run, and an item with no time' ($day.Limit -eq 0 -and (Get-Titles $day) -eq 'a b c')
+$day = Get-DayChoice @((New-AgedItem 'police' 10 20), (New-AgedItem 'rice' 47 11), (New-AgedItem 'old' 90 18)) $ran
+Assert-Desk 'nothing new at all: one story, unprinted and from the last days' ($day.Limit -eq 1 -and (Get-Titles $day) -eq 'rice' -and $day.Why)
+$day = Get-DayChoice @((New-AgedItem 'police' 40 20), (New-AgedItem 'old' 90 9)) $ran
+Assert-Desk 'only much older ones left: one story, one not printed before' ($day.Limit -eq 1 -and (Get-Titles $day) -eq 'old')
+Assert-Desk 'the ones left out are kept in reserve' (@($day.Spare).Count -eq 1 -and $day.Spare[0].title -eq 'police')
+$day = Get-DayChoice @((New-AgedItem 'police' 40 20)) $ran
+Assert-Desk 'all of it printed before: the page still keeps one story' ($day.Limit -eq 1 -and (Get-Titles $day) -eq 'police')
+$tagged = New-AgedItem 'police' 12 20
 $tagged.url = 'https://a.example/police/?utm_source=rss'
-$thin = Get-ThinDay @((New-AgedItem 'today' 5 8), $tagged) @{ 'mg https://a.example/police/' = 'x' }
-Assert-Desk 'a story that ran is known by its plain address' ((Get-Titles $thin) -eq 'today')
+$day = Get-DayChoice @((New-AgedItem 'today' 5 8), $tagged) @{ 'mg https://a.example/police/' = 'x' }
+Assert-Desk 'a story that ran is known by its plain address' ((Get-Titles $day) -eq 'today')
+
+# The second look of the day adds to a short page: it must know what is already on it.
+Write-Host '[ranking-test] the second look' -ForegroundColor Cyan
+$lyTerms = @('Libya', 'Libyan', 'Tripoli')
+function New-SeenItem([string]$Title, [string]$Summary, [string]$Url) {
+  return [pscustomobject]@{ title = $Title; url = $Url; _titleSig = (Get-NewsSignature $Title $lyTerms); _eventSig = (Get-NewsSignature ($Title + ' ' + $Summary) $lyTerms) }
+}
+$onPage = New-Object System.Collections.Generic.List[object]
+$onPage.Add([pscustomobject]@{ links = @{ 'https://a.example/oil' = $true }; title = 'Libya''s National Oil Corporation signs refinery deal with Turkish builder'; text = 'Libya''s National Oil Corporation signs refinery deal with Turkish builder The contract covers a refinery at Ubari in the south.'; _titleSig = $null; _eventSig = $null })
+Assert-Desk 'the same address is not new' (Test-NewsPrinted (New-SeenItem 'A new headline' 'Other words.' 'https://a.example/oil?utm_source=rss') $onPage $lyTerms)
+Assert-Desk 'the same event from another outlet is not new' (Test-NewsPrinted (New-SeenItem 'National Oil Corporation signs Ubari refinery deal with Turkish builder' 'The refinery in the south will be built by a Turkish builder.' 'https://b.example/ubari') $onPage $lyTerms)
+Assert-Desk 'another story is new' (-not (Test-NewsPrinted (New-SeenItem 'Central bank opens dollar sales to importers in Tripoli' 'Importers may buy at the official rate from Monday.' 'https://b.example/bank') $onPage $lyTerms))
+Assert-Desk 'a country that printed nothing has nothing to repeat' (-not (Test-NewsPrinted (New-SeenItem 'Any' 'Thing.' 'https://b.example/x') $null $lyTerms))
+$fakeState = [pscustomobject]@{
+  dates = [pscustomobject]@{ ly = '2026-12-27T02:49:40+00:00'; bw = '2026-12-26T02:26:41+00:00' }
+  byCountry = [pscustomobject]@{
+    ly = @([pscustomobject]@{ articleId = 'zz-new-1'; published = '2026-12-26T15:00:00Z' }, [pscustomobject]@{ articleId = 'zz-old-1'; published = '2026-12-24T15:00:00Z' })
+    bw = @([pscustomobject]@{ articleId = 'zz-new-2'; published = '2026-12-25T15:00:00Z' })
+  }
+}
+$todayCount = Get-StoriesToday (Split-Path $PSScriptRoot -Parent) $fakeState ([datetime]::Parse('2026-12-27T14:00:00Z', [Globalization.CultureInfo]::InvariantCulture))
+Assert-Desk 'only today''s stories count, not an old one or yesterday''s page' ($todayCount['ly'] -eq 1 -and $todayCount['bw'] -eq 0)
+
+# Continent-wide newsrooms (data/wires.json), read for all 55 countries.
+Write-Host '[ranking-test] continent-wide newsrooms' -ForegroundColor Cyan
+$wireList = @(Get-NewsWires (Split-Path $PSScriptRoot -Parent))
+Assert-Desk 'every wire has a name, a feed and a tier, and must name the country' ($wireList.Count -ge 20 -and -not @($wireList | Where-Object { -not $_.name -or $_.feed -notmatch '^https://' -or $_.tier -lt 1 -or $_.tier -gt 3 -or -not $_.requireMatch -or $_.scope -ne 'regional' }).Count)
+Assert-Desk 'no wire is listed twice' (@($wireList.feed | Select-Object -Unique).Count -eq $wireList.Count -and @($wireList.name | Select-Object -Unique).Count -eq $wireList.Count)
+$wireFeed = New-Object System.Collections.Generic.List[object]
+$wireFeed.Add([pscustomobject]@{ title = 'Boko Haram attacks kill 56 in Chad'; summary = 'The army said the attack was near the Niger border.'; url = 'https://w.example/1' })
+$wireFeed.Add([pscustomobject]@{ title = 'Equatorial Guinea signs gas deal with Chevron'; summary = 'The accord covers two fields.'; url = 'https://w.example/2' })
+$picked = @(Select-NewsWireItems $wireFeed)
+$gnPattern = Get-NewsNamePattern @('Guinea', 'Conakry')
+$gqPattern = Get-NewsNamePattern @('Equatorial Guinea', 'Malabo')
+Assert-Desk 'a wire story is offered to the countries it names' ($picked.Count -eq 2 -and @($picked | Where-Object { $_.names -match $gqPattern }).Count -eq 1 -and @($picked | Where-Object { $_.names -match (Get-NewsNamePattern @('Libya')) }).Count -eq 0)
+Assert-Desk 'and the relevance check still has the last word (Guinea is not Equatorial Guinea)' (@($picked | Where-Object { $_.names -match $gnPattern }).Count -eq 1 -and (Get-CountryRelevance 'Equatorial Guinea signs gas deal with Chevron' '' @('Guinea', 'Conakry') 'regional' $true @('Equatorial Guinea')).HardReject)
+Assert-Desk 'a country with no names matches nothing' (-not ('any text' -match (Get-NewsNamePattern @())))
 $ranFor = Get-RecentLeadIds (Split-Path $PSScriptRoot -Parent)
 Assert-Desk 'the last editions say what has run' ($ranFor.Count -gt 100)
 

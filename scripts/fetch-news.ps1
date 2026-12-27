@@ -46,14 +46,16 @@ param(
   # page or near it, and the site labelled them "2 days ago" under today's date. Items
   # older than this are dropped once ranked.
   [double]$MaxAgeHours = 36,
-  # A country with fewer than ThinCount newer stories fills up to that number with ones up
-  # to ThinAgeHours old that have not run here yet (Select-NewsForThinDay). The front page
-  # keeps its own 36-hour rule (write-briefs.ps1).
-  [double]$ThinAgeHours = 72,
-  [int]$ThinCount = 3,
+  # A country with nothing from today keeps one story, no older than this if there is one
+  # (Select-NewsForToday). Older stories no longer fill a short column (27 Dec 2026).
+  [double]$LastResortHours = 72,
+  # A full column. The second look asks for what is missing from it.
+  [int]$FullColumn = 5,
   # Six ranked candidates for five stories. Relevance and event uniqueness are hard
   # gates before selection, so the writer gets a tight desk rather than a noisy inbox.
-  [int]$PerCountry = 6,
+  # Nine since 27 Dec 2026: the writer only reaches the last three when earlier ones were
+  # dropped, and countries were ending the night on one or two for want of a next one.
+  [int]$PerCountry = 9,
   [double]$MinCandidateScore = 6.0,
   [int]$DelayMs = 150,
   [int]$TimeoutSec = 12,
@@ -61,6 +63,9 @@ param(
   [int]$ArticleHostFailureLimit = 2,
   [int]$MaxArticleEvidenceChars = 5200,
   [int]$MinEvidenceWords = 45,
+  # The second look (update-news.yml): only stories this paper has not printed, for a
+  # country whose page came out short. Nothing new found is a normal answer, not a failure.
+  [switch]$TopUp,
   [switch]$SkipArticleEnrichment
 )
 
@@ -474,6 +479,15 @@ $staleDroppedTotal = 0
 $thinDays = New-Object System.Collections.Generic.List[string]
 # What the last editions printed, by country and source address.
 $ranIds = Get-RecentLeadIds $root
+# The continent-wide newsrooms, read for every country (data/wires.json).
+$wires = @(Get-NewsWires $root)
+$wireItems = @{}
+$wireStories = 0
+# What each country has printed lately, for the second look: a report of the same event
+# from another outlet is not a new story.
+$printed = if ($TopUp) { Get-PrintedStories $root } else { @{} }
+$printedBefore = 0
+$printedToday = if ($TopUp) { Get-StoriesToday $root } else { @{} }
 
 foreach ($code in $codes) {
   $entry = $registry.$code
@@ -513,9 +527,23 @@ foreach ($code in $codes) {
   $pool = New-Object System.Collections.Generic.List[object]
   $liveSources = 0
   $editorialRejected = 0
-  foreach ($s in $usable) {
+  $known = @{}
+  foreach ($s in $usable) { $known[[string]$s.name] = $true; $known[[string]$s.feed] = $true }
+  $wiresHere = @($wires | Where-Object { -not $known[[string]$_.name] -and -not $known[[string]$_.feed] })
+  $ownPattern = Get-NewsNamePattern $matchTerms
+  foreach ($s in @($usable) + @($wiresHere)) {
+    $firstRead = -not $script:FEED_CACHE.ContainsKey([string]$s.feed)
     try {
-      $items = Read-Feed $s.feed
+      if ($s.wire) {
+        # A wire's feed is judged once for the run, not once per country, and only the
+        # items that name this country go on to the relevance check.
+        if (-not $wireItems.ContainsKey([string]$s.feed)) {
+          $wireItems[[string]$s.feed] = @(Select-NewsWireItems (Read-Feed $s.feed))
+        }
+        $items = @($wireItems[[string]$s.feed] | Where-Object { $_.names -match $ownPattern } | ForEach-Object { $_.item })
+      } else {
+        $items = Read-Feed $s.feed
+      }
       # liveSources is counted after filtering: a regional feed that named no story
       # here is not a source for this country, and the diversity cap divides by it.
       $kept = 0
@@ -529,6 +557,7 @@ foreach ($code in $codes) {
         $relevance = Get-CountryRelevance $it.title $it.summary $matchTerms ([string]$s.scope) $requireMatch $foreignTerms $foreignPlaces $deskTerms.Towns
         if ($relevance.HardReject) { continue }
         $kept++
+        if ($s.wire) { $wireStories++ }
         $pool.Add([pscustomobject]@{
           title     = $it.title
           url       = $it.url
@@ -548,7 +577,8 @@ foreach ($code in $codes) {
       if (-not $deadOutlets.Contains($outletName)) { $deadOutlets[$outletName] = [pscustomobject]@{ countries = 0; why = ((([string]$_.Exception.Message).Split("`n")[0].Trim()) -replace '^Exception calling "[^"]+" with "\d+" argument\(s\): "?', '' -replace '"$', '') } }
       $deadOutlets[$outletName].countries++
     }
-    Start-Sleep -Milliseconds $DelayMs
+    # The pause is for the outlet's sake: none is needed for a feed already read this run.
+    if ($firstRead) { Start-Sleep -Milliseconds $DelayMs }
   }
 
   if (-not $pool.Count) {
@@ -693,20 +723,34 @@ foreach ($code in $codes) {
   # two candidates judged to be the same event. A relaxed pass fills thin countries
   # without relaxing event uniqueness.
   $eligible = @($scored.ToArray() | Where-Object { $_.score -ge $MinCandidateScore })
-  # Today's news only (MaxAgeHours above). An item with no time is kept: the score
-  # already marks it down. A thin day is filled with older stories not yet printed.
+  if ($TopUp) {
+    $before = $eligible.Count
+    $eligible = @($eligible | Where-Object { ($null -eq $_.ageHours -or [double]$_.ageHours -le $MaxAgeHours) -and -not (Test-NewsPrinted $_ $printed[[string]$code] $matchTerms) })
+    $printedBefore += $before - $eligible.Count
+    if (-not $eligible.Count) {
+      Write-Host ("  {0}  {1,-26} nothing new since the edition ({2} seen)" -f $code, $name, $before) -ForegroundColor DarkYellow
+      continue
+    }
+  }
+  # Today's news only (MaxAgeHours above), and only what this paper has not printed. An
+  # item with no time is kept: the score already marks it down.
   # Big countries rank more candidates for their longer column (Get-NewsCountryExtraSlots).
   $countryLimit = $PerCountry + (Get-NewsCountryExtraSlots $code)
+  $want = 0
+  if ($TopUp) {
+    $want = [Math]::Max(1, $FullColumn - [int]$printedToday[[string]$code])
+    $countryLimit = $want + 3
+  }
   $spare = @()
   if ($MaxAgeHours -gt 0 -and $eligible.Count) {
-    $choice = Select-NewsForThinDay $eligible $MaxAgeHours $ThinAgeHours $ThinCount $ranIds $code
+    $choice = Select-NewsForToday $eligible $MaxAgeHours $LastResortHours $ranIds $code
     $left = $eligible.Count - @($choice.Items).Count
-    if ($choice.Older) {
-      Write-Host ("      {0}: a thin day; {1} older item(s) not run before may fill the column, up to {2} stories" -f $code, $choice.Older, $choice.Limit) -ForegroundColor DarkGray
+    if ($choice.Why) {
+      Write-Host ("      {0}: {1}" -f $code, $choice.Why) -ForegroundColor DarkGray
       $thinDays.Add($code)
     }
     if ($left -gt 0) {
-      Write-Host ("      {0}: dropped {1} item(s) older than {2}h" -f $code, $left, $MaxAgeHours) -ForegroundColor DarkGray
+      Write-Host ("      {0}: left out {1} item(s) older than {2}h or printed before" -f $code, $left, $MaxAgeHours) -ForegroundColor DarkGray
       $staleDroppedTotal += $left
     }
     if ($choice.Limit) { $countryLimit = $choice.Limit }
@@ -844,12 +888,15 @@ foreach ($code in $codes) {
 
   $corrob = @($ranked | Where-Object { $_.corroboration -gt 1 }).Count
   $result[[string]$code] = @{ country = $name; items = $ranked }
+  if ($TopUp) { $result[[string]$code].want = $want; $result[[string]$code].have = [int]$printedToday[[string]$code] }
   $totalItems += $ranked.Count
   Write-Host ("  {0}  {1,-26} {2,2} stories from {3} source(s), {4} corroborated" -f `
               $code, $name, $ranked.Count, $liveSources, $corrob) -ForegroundColor Green
 }
 
-if ($result.Count -eq 0) {
+if ($result.Count -eq 0 -and $TopUp) {
+  Write-Host "[fetch] second look: nothing new for $($codes -join ', ')" -ForegroundColor DarkYellow
+} elseif ($result.Count -eq 0) {
   Write-Host "[fetch] every feed returned nothing across $($codes.Count) countries - systemic failure, not a quiet news day" -ForegroundColor Red
   exit 1
 }
@@ -857,11 +904,14 @@ if ($result.Count -eq 0) {
 $payload = [ordered]@{
   fetched   = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
   days      = $Days
+  topUp     = [bool]$TopUp
   stats     = [ordered]@{
     durationSeconds = [Math]::Round($runTimer.Elapsed.TotalSeconds, 1)
     editorialRejected = $editorialRejectedTotal
     staleDropped = $staleDroppedTotal
     thinDays = ($thinDays.ToArray() -join ' ')
+    wireStories = $wireStories
+    printedBefore = $printedBefore
     countryLinkRejected = $countryLinkRejectedTotal
     placeRejected = $placeRejectedTotal
     splitFromClusters = $splitFromClusters
@@ -882,6 +932,7 @@ Write-Host "[fetch] $totalItems stories across $($result.Count) countries -> dat
 if (-not $SkipArticleEnrichment) {
   Write-Host "[fetch] article evidence: $articlePagesEnriched enriched, $articlePagesFailed fallback(s), $articlePagesAttempted requested, $articlePagesSuppressed suppressed" -ForegroundColor DarkGray
 }
+Write-Host "[fetch] continent-wide newsrooms: $($wires.Count) read, $wireStories country stories offered" -ForegroundColor DarkGray
 Write-Host "[fetch] editorial gate rejected $editorialRejectedTotal low-value item(s); runtime $([Math]::Round($runTimer.Elapsed.TotalSeconds, 1))s" -ForegroundColor DarkGray
 if ($countryLinkRejectedTotal) {
   Write-Host "[fetch] country-link gate rejected $countryLinkRejectedTotal single-source foreign item(s)" -ForegroundColor DarkGray

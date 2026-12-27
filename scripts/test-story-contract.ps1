@@ -417,6 +417,59 @@ foreach ($case in @(
 }
 Write-Host 'PASS millions and billions are read in Portuguese, Spanish and dirham short forms, and a wrong size is refused'
 
+# The figures a sound draft was refused for on 27 Dec 2026, when 38 were lost: thousands
+# written with a space, a range with one magnitude, Arabic magnitudes, a race time, a number
+# spelled out. Each with near misses that must still be refused.
+foreach ($case in @(
+  @('The festival expects 250,000 visitors in 13 days', 'Le 12e festival vise 250 000 festivaliers en treize jours'),
+  @('At least 1,167 people were killed', 'au moins 1 167 morts et 459 bless\u00E9s'),
+  @('It bought 100,000 metric tons, 35,000 of them itself', 'racheter 100 000 tonnes, dont 35 000 tonnes par le conseil'),
+  @('It bought 100 000 metric tons', 'racheter 100 000 tonnes'),
+  @('Transfers rise from 70 billion to 140 billion CFA francs', 'le doublement des transferts, de 70 \u00E0 140 milliards de FCFA'),
+  @('between 2 million and 3 million people', 'between 2 and 3 million people'),
+  @('Power was cut to more than 240,000 homes', '\u0627\u0646\u0642\u0637\u0639\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0621 \u0639\u0646 \u0623\u0643\u062B\u0631 \u0645\u0646 240 \u0623\u0644\u0641 \u0645\u0646\u0632\u0644'),
+  @('The loan is worth 3 million dollars, up 25%', '\u0642\u0631\u0636 \u0628\u0642\u064A\u0645\u0629 3 \u0645\u0644\u0627\u064A\u064A\u0646 \u062F\u0648\u0644\u0627\u0631 \u0628\u0632\u064A\u0627\u062F\u0629 25 \u0641\u064A \u0627\u0644\u0645\u0626\u0629'),
+  @('The bank lent 5 billion pounds', '\u0623\u0642\u0631\u0636 \u0627\u0644\u0628\u0646\u0643 5 \u0645\u0644\u064A\u0627\u0631\u0627\u062A \u062C\u0646\u064A\u0647'),
+  @('She set a school record of 10:58.39.', 'setting a school record of 10:58.39. Related News'),
+  @('The winner finished in 59:39', 'won the race in 59:39 on Saturday'),
+  @('Prices rose 12%', 'prices rose by 12 per cent'),
+  @('Exports fell 4.5 percent', 'as exporta\u00E7\u00F5es ca\u00EDram 4,5 por cento'),
+  @('The line is 35 kilometres long and carries 300 megawatts', 'une ligne de 35 km pour 300 MW'),
+  @('The road runs 120 km', 'the road runs 120 kilometres'),
+  @('Farmers got 40,000 bags', 'wakulima walipata 40 elfu'))) {
+  $got = @(Get-UngroundedNumbers $case[0] ([regex]::Unescape($case[1])))
+  if ($got.Count) { throw "a correct figure was refused: '$($case[0])' from '$($case[1])': $($got -join ', ')" }
+}
+foreach ($case in @(
+  @('The festival expects 25,000 visitors', 'Le 12e festival vise 250 000 festivaliers'),
+  @('At least 167 people were killed', 'au moins 1 167 morts et 459 bless\u00E9s'),
+  @('Power was cut to 240 million homes', '\u0627\u0646\u0642\u0637\u0639\u062A \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0621 \u0639\u0646 \u0623\u0643\u062B\u0631 \u0645\u0646 240 \u0623\u0644\u0641 \u0645\u0646\u0632\u0644'),
+  @('It has 5 million staff', 'the ministry has 5 offices and 3 million users'),
+  @('It has 5 million staff', 'it hired 5 and paid 3 million'),
+  @('She ran 10:58.93', 'setting a school record of 10:58.39'),
+  @('The festival lasts 20 days', 'le festival dure vingt-cinq jours'),
+  @('It opened 9 branches', 'ouvre de neuf points de vente'),
+  @('The plant makes 300 GW', 'une centrale de 300 MW'),
+  @('It opened 11 branches', 'the bank once opened branches'),
+  @('In 2026 the group paid 26,300 people', 'en 2026 300 personnes'))) {
+  if (-not @(Get-UngroundedNumbers $case[0] ([regex]::Unescape($case[1]))).Count) { throw "a wrong figure passed: '$($case[0])' from '$($case[1])'" }
+}
+Write-Host 'PASS spaced thousands, ranges, Arabic sizes, race times and spelled-out numbers are read, and near misses are refused'
+foreach ($case in @(
+  @('She was killed on 17 November 2021 and honoured in October 2022', '\u0627\u0631\u062A\u0642\u062A \u0641\u064A 17 \u0646\u0648\u0641\u0645\u0628\u0631 2021 \u0648\u0645\u064F\u0646\u062D\u062A \u0627\u0644\u062C\u0627\u0626\u0632\u0629 \u0641\u064A \u0623\u0643\u062A\u0648\u0628\u0631 2022'),
+  @('The dam opens in January', '\u064A\u0641\u062A\u062D \u0627\u0644\u0633\u062F \u0641\u064A \u064A\u0646\u0627\u064A\u0631 \u0627\u0644\u0645\u0642\u0628\u0644'),
+  @('The vote is in December', 'uchaguzi utafanyika Desemba'),
+  @('It ran from May to November', '\u0645\u0646 \u0645\u0627\u064A\u0648 \u0648\u0646\u0648\u0641\u0645\u0628\u0631'))) {
+  $got = @(Get-UngroundedMonths $case[0] ([regex]::Unescape($case[1])) $null)
+  if ($got.Count) { throw "a correct month was refused: '$($case[0])' from '$($case[1])': $($got -join ', ')" }
+}
+foreach ($case in @(
+  @('She was killed in March 2021', '\u0627\u0631\u062A\u0642\u062A \u0641\u064A 17 \u0646\u0648\u0641\u0645\u0628\u0631 2021'),
+  @('The vote is in June', 'uchaguzi utafanyika Desemba'))) {
+  if (-not @(Get-UngroundedMonths $case[0] ([regex]::Unescape($case[1])) $null).Count) { throw "a wrong month passed: '$($case[0])' from '$($case[1])'" }
+}
+Write-Host 'PASS months are read in Arabic and Swahili, and a month the source does not give is refused'
+
 # House style: numerals from 10 up, set only after grounding has passed. Each case is
 # one the desk actually wrote, or one a careless converter would get wrong.
 foreach ($case in @(

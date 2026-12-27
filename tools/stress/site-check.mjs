@@ -508,8 +508,8 @@ for (const mode of ['save-data', 'prose-fails']) {
     if (kisumu) { pick.value = kisumu.value; pick.dispatchEvent(new Event('change', { bubbles: true })); await wait(500); }
     const got = { first, rows: rows.length, today: rows[0], wet: rows[2], second: card(), kept: localStorage.getItem('asj:towns'), wide: document.getElementById('country-view').scrollWidth - innerWidth };
     localStorage.removeItem('asj:towns');
-    return got.first === 'Rain, next 7 days 14 mm Most on Wednesday · Nairobi' && got.rows === 7 && /^Today Clear 28° 16° 0 mm$/.test(got.today) && /^Wednesday Rain .* 12 mm$/.test(got.wet) &&
-      got.second === 'Rain, next 7 days 8 mm Most on Wednesday · Kisumu' && /"ke"/.test(got.kept || '') && got.wide <= 0 ? '' : JSON.stringify(got);
+    return got.first === 'Rain, next 7 days 14 mm Most on Wednesday \u00b7 Nairobi' && got.rows === 7 && /^Today Clear 28\u00b0 16\u00b0 0 mm$/.test(got.today) && /^Wednesday Rain .* 12 mm$/.test(got.wet) &&
+      got.second === 'Rain, next 7 days 8 mm Most on Wednesday \u00b7 Kisumu' && /"ke"/.test(got.kept || '') && got.wide <= 0 ? '' : JSON.stringify(got);
   });
   if (days) fail('the seven days of weather are not right: ' + days);
   await ctx.unroute('https://api.open-meteo.com/**');

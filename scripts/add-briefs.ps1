@@ -19,7 +19,13 @@
 #>
 param(
   [string]$InFile = 'data/manual-briefs.json',
-  [int]$ArchiveDays = 30
+  [int]$ArchiveDays = 30,
+  # The second look of the day (update-news.yml): a country already written today keeps
+  # those stories and the new ones join them. Without this a second run replaces the page,
+  # so a country with one story in the morning and one in the afternoon still showed one.
+  [switch]$TopUp,
+  # A story the morning ran only because it had nothing newer leaves once there is.
+  [double]$TopUpMaxAgeHours = 48
 )
 
 $ErrorActionPreference = 'Stop'
@@ -151,6 +157,27 @@ function Get-RepeatOf([string]$Code, $Story, $Earlier) {
   }
   return $null
 }
+# Today's column with new stories added: strongest first, ranks counted again.
+# $Now and $New are untyped on purpose (JSON objects).
+function Merge-TodaysColumn($Now, $New, [double]$MaxAgeHours) {
+  $floor = (Get-Date).ToUniversalTime().AddHours(-$MaxAgeHours).ToString('yyyy-MM-ddTHH:mm:ssZ')
+  $have = @{}
+  $all = New-Object System.Collections.Generic.List[object]
+  foreach ($s in @($New)) { if ($s) { $have[[string]$s.articleId] = $true; $all.Add($s) } }
+  foreach ($s in @($Now)) {
+    if (-not $s -or $have[[string]$s.articleId]) { continue }
+    # Dates are strings under 5.1 and [datetime] under pwsh 7: one form before comparing.
+    $when = if ($s.published -is [datetime]) { $s.published.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } else { [string]$s.published }
+    if ($when -and [string]::CompareOrdinal($when, $floor) -lt 0) { continue }
+    $all.Add($s)
+  }
+  $place = 0
+  $ranked = @($all.ToArray() | ForEach-Object { [pscustomobject]@{ story = $_; score = [double]$_.selectionScore; at = $place }; $place++ } |
+    Sort-Object -Property @{ Expression = { $_.score }; Descending = $true }, @{ Expression = { $_.at } } | ForEach-Object { $_.story })
+  for ($r = 0; $r -lt $ranked.Count; $r++) { $ranked[$r] | Add-Member -NotePropertyName countryRank -NotePropertyValue ($r + 1) -Force }
+  return ,$ranked
+}
+$editionDayUtc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
 $repeatsDropped = 0
 $added = 0
 $stories = 0
@@ -175,6 +202,10 @@ foreach ($p in $incoming.PSObject.Properties) {
   }
   if (-not $kept.Count) { Write-Host "  skip $code (all stories defective or repeats; it keeps what it had)" -ForegroundColor DarkYellow; continue }
   $list = $kept.ToArray()
+  if ($TopUp -and (Get-IsoDay $dates[$code]) -eq $editionDayUtc) {
+    $list = Merge-TodaysColumn $byCountry[$code] $list $TopUpMaxAgeHours
+    Write-Host ("  {0}  {1} added to today's page" -f $code, $kept.Count) -ForegroundColor Green
+  }
   $byCountry[$code] = $list
   $dates[$code] = $generated
   $added++
@@ -182,6 +213,7 @@ foreach ($p in $incoming.PSObject.Properties) {
   Write-Host ("  {0}  {1} stories" -f $code, $list.Count) -ForegroundColor Green
 }
 
+if ($added -eq 0 -and $TopUp) { Write-Host '[add] second look: nothing new to add; the pages stay as they are' -ForegroundColor DarkYellow; exit 0 }
 if ($added -eq 0) { Write-Host '[add] nothing to merge' -ForegroundColor Red; exit 1 }
 
 function ConvertTo-JsBlock($obj) {

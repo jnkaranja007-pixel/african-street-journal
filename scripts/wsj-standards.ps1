@@ -124,7 +124,9 @@ function Test-WsjBar($Brief) {
   $why = ''
   # Conflict runs when the desk judged it national news (reach 3 or more); a skirmish
   # it scored 1 or 2 is a casualty report like any other. Reach 0 = not recorded.
-  if ($class -eq 'conflict' -and $reach -ge 1 -and $reach -le 2) {
+  # A hundred or more dead is national news here too, as it is below: on 27 Dec 2026
+  # "Heavy rains kill at least 115 in Kinshasa" was dropped as a minor conflict report.
+  if ($class -eq 'conflict' -and $reach -ge 1 -and $reach -le 2 -and $toll -lt 100) {
     $pass = $false
     $why = "conflict report the desk judged minor (reach $reach)"
   }

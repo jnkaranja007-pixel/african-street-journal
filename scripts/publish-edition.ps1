@@ -37,6 +37,8 @@ param(
   [int]$MinFreshCountries = 10,
   [int]$FreshStoriesPerCountry = 1,
   [string]$RequiredFreshCountries = '',
+  # The second look of the day adds to the pages already out (add-briefs.ps1 -TopUp).
+  [switch]$TopUp,
   [int]$Attempts = 3
 )
 
@@ -60,7 +62,9 @@ function Update-OnNewMain {
     Write-Host '[publish] data/auto-briefs.json is missing - nothing to re-merge.'
     return $false
   }
-  if (-not (Invoke-Step 'merge' { & powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/add-briefs.ps1 -InFile data/auto-briefs.json })) { return $false }
+  $merge = @('-InFile', 'data/auto-briefs.json')
+  if ($TopUp) { $merge += '-TopUp' }
+  if (-not (Invoke-Step 'merge' { & powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/add-briefs.ps1 @merge })) { return $false }
   $gate = @('-MinCountries', $MinCountries, '-MinStoryPackages', $MinStoryPackages,
             '-MinFreshCountries', $MinFreshCountries, '-FreshStoriesPerCountry', $FreshStoriesPerCountry)
   if ($RequiredFreshCountries) { $gate += @('-RequiredFreshCountries', $RequiredFreshCountries) }
