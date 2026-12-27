@@ -56,6 +56,29 @@ function Get-NextHoliday($Country, [datetime]$Today) {
   }
   return ($soon | Sort-Object from | Select-Object -First 1)
 }
+# The countries off on one day, the extra day a Sunday holiday brings included.
+function Get-HolidaysOnDay($Holidays, [datetime]$Day) {
+  foreach ($cc in @($Holidays.days.Keys | Sort-Object)) {
+    foreach ($r in @($Holidays.days[$cc].d)) {
+      if ($r.day -eq $Day -or ($r.off -and $r.off -eq $Day)) { [pscustomobject]@{ code = [string]$cc; name = $r.name; moon = $r.moon }; break }
+    }
+  }
+}
+# The line under a day on /week-ahead/ (27 Dec 2026): each country by name up to eight, then
+# their number. The rest are in the page, hidden, for the reader who picks a country.
+function Get-HolidayDayLine($Off, $Names, [string]$BaseUrl) {
+  $off = @($Off | Sort-Object { [string]$Names[$_.code] })
+  if (-not $off.Count) { return '' }
+  $many = $off.Count -gt 8
+  $hide = if ($many) { ' hidden' } else { '' }
+  $links = foreach ($o in $off) {
+    $said = Esc ([string]$Names[$o.code])
+    $moon = if ($o.moon) { ' (the moon decides)' } else { '' }
+    "<a data-cc=""$($o.code)"" data-country=""$said""$hide href=""$BaseUrl/holidays/$($o.code)/"" title=""$(Esc $o.name)"">$said$moon</a>"
+  }
+  $count = if ($many) { "<a class=""wa-hol-all"" href=""$BaseUrl/holidays/"">$($off.Count) countries</a>" } else { '' }
+  return "<p class=""wa-hol""><b>Public holiday</b> $count$($links -join '')</p>"
+}
 # Three days off or more in a row, with a holiday in them. A day the moon decides is left
 # out: a long weekend that may not come is worse than none. No weekend on file, no list.
 function Get-LongWeekends($Country, [int]$Year) {

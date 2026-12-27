@@ -128,6 +128,13 @@ Check 'all 55 countries have their public holidays' ($hbad.Count -eq 0) ($hbad -
 $hn = @($hol.days.Values | ForEach-Object { $_.d } | ForEach-Object { $_.name } | Sort-Object -Unique)
 $hgone = @($hn | Where-Object { $x = $hol.names.$_; -not $x -or @('fr', 'pt', 'sw', 'ar' | Where-Object { -not $x.$_ }).Count })
 Check "$($hn.Count) holiday names, almost all of them in the other languages" ($hgone.Count -le 5) ($hgone -join ', ')
+if (-not (Get-Command Esc -ErrorAction SilentlyContinue)) { function Esc([string]$Text) { return [Net.WebUtility]::HtmlEncode($Text) } }
+# The week ahead page: a few countries by name, more than eight by number, none at all as nothing.
+$hoNames = @{}; foreach ($k in $hol.days.Keys) { $hoNames[$k] = [string]$k }
+$hoFew = @(Get-HolidaysOnDay $hol (& $hd '2026-12-28')); $hoNew = Get-HolidayDayLine (Get-HolidaysOnDay $hol (& $hd '2027-01-01')) $hoNames 'https://x.test'
+Check 'week ahead: who is off that day' ($hoFew.code -contains 'bw' -and $hoFew.code -notcontains 'ke' -and $hoFew.Count -le 8 -and -not (Get-HolidayDayLine $hoFew $hoNames 'https://x.test').Contains(' hidden')) "28 December: $($hoFew.code -join ' ')"
+Check 'week ahead: New Year is a number of countries, each still in the page' ($hoNew -match '>(\d+) countries</a>' -and [int]$Matches[1] -gt 40 -and [regex]::Matches($hoNew, 'data-cc="[a-z]{2}"').Count -eq [int]$Matches[1])
+Check 'week ahead: a day nobody is off says nothing' ((Get-HolidayDayLine @() $hoNames 'https://x.test') -eq '')
 $hics = Get-HolidayCalendar 'ke' $he $hol 'Public holidays, Kenya'
 Check 'the calendar file: short lines, one event a holiday and one for its extra day' (-not @($hics -split "`r`n" | Where-Object { [Text.Encoding]::UTF8.GetByteCount($_) -gt 75 }).Count -and [regex]::Matches($hics, 'BEGIN:VEVENT').Count -eq 6 -and $hics.Contains('X-WR-CALNAME:Public holidays\, Kenya') -and $hics.EndsWith("END:VCALENDAR`r`n")) ''
 
