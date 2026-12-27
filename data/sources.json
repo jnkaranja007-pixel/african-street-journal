@@ -90,9 +90,9 @@
       {
         "name": "Novo Jornal",
         "home": "https://novojornal.co.ao/",
-        "feed": "https://novojornal.co.ao/feed/",
+        "feed": "https://novojornal.co.ao/google_news.ashx",
         "tier": 2,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Ver Angola",
@@ -144,13 +144,6 @@
         "tier": 3,
         "scope": "regional",
         "state": "error"
-      },
-      {
-        "name": "Rede Angola",
-        "home": "https://www.redeangola.info/",
-        "feed": "https://www.redeangola.info/feed/",
-        "tier": 3,
-        "state": "ok"
       },
       {
         "name": "RFI Portugues Africa",
@@ -2453,9 +2446,9 @@
       {
         "name": "The High Street Journal",
         "home": "https://thehighstreetjournal.com/",
-        "feed": "https://thehighstreetjournal.com/feed/",
+        "feed": "https://thehighstreetjournal.com/news-sitemap.xml",
         "tier": 3,
-        "state": "missing"
+        "state": "ok"
       }
     ]
   },
@@ -3328,9 +3321,9 @@
       {
         "name": "Le360",
         "home": "https://fr.le360.ma/",
-        "feed": "https://fr.le360.ma/rss",
+        "feed": "https://fr.le360.ma/arc/outboundfeeds/sitemap-news/",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Yabiladi",
@@ -4565,7 +4558,7 @@
       {
         "name": "Radio Dabanga",
         "home": "https://www.dabangasudan.org/en",
-        "feed": "https://www.dabangasudan.org/en/all-news/rss",
+        "feed": "https://www.dabangasudan.org/en/feed",
         "tier": 1,
         "state": "ok"
       },
