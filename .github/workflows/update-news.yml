@@ -23,7 +23,18 @@ on:
     # ~150 runner-minutes a day for six weeks; the desk now fails fast on API errors,
     # and one retry two hours later still lands before East Africa wakes.
     - cron: '40 1 * * *'    # 04:40 EAT - first attempt, well before dawn
-    - cron: '40 3 * * *'    # 06:40 EAT - retry if the first was queued or failed
+    # The second and third look of the day (27 Dec 2026). The edition is made at 01:40, so
+    # anything a country's papers report after that waited for the next night, and countries
+    # with a small press stood at one or two stories all day. These go back for those
+    # countries alone (scripts/thin-countries.ps1), add what is new to today's page and
+    # leave every other page as it is. With nothing short they stop in a few seconds. If
+    # the edition is not out, they make it, as the old 03:40 attempt did. GitHub starts
+    # them five to seven hours late: about 13:00 and 18:00 UTC.
+    # The second look costs up to about ten cents a day, so it runs on the timer only once
+    # the owner has said yes:   gh variable set ASJ_SECOND_LOOK --body on   (any other
+    # value stops it). By hand, Run workflow with fill = yes always works.
+    - cron: '40 6 * * *'
+    - cron: '10 11 * * *'
   workflow_dispatch:
     inputs:
       only:
@@ -40,6 +51,10 @@ on:
         default: ''
       timed:
         description: 'Set to yes by the on-time trigger (tools/desk-trigger): the run then behaves like a scheduled one and is skipped if today''s edition is out. Leave empty to force a run.'
+        required: false
+        default: ''
+      fill:
+        description: 'Set to yes for a second look now: only the countries short of today''s stories, added to their pages.'
         required: false
         default: ''
 
@@ -69,6 +84,10 @@ jobs:
         shell: pwsh
         env:
           ASJ_TIMED: ${{ github.event.inputs.timed }}
+          ASJ_ONLY: ${{ github.event.inputs.only }}
+          ASJ_FILL: ${{ github.event.inputs.fill }}
+          ASJ_SCHEDULE: ${{ github.event.schedule }}
+          ASJ_SECOND_LOOK: ${{ vars.ASJ_SECOND_LOOK }}
         run: |
           # The second daily attempt exists only to cover a delayed or failed first one.
           # If the edition is already out, every step below is skipped and the run costs
@@ -81,9 +100,11 @@ jobs:
           # The on-time trigger (tools/desk-trigger) starts the desk by dispatch, because
           # GitHub runs the schedule five to seven hours late; it says timed=yes so it is
           # treated as the schedule and never makes a second edition.
-          if ($env:GITHUB_EVENT_NAME -ne 'schedule' -and $env:ASJ_TIMED -ne 'yes') {
+          $secondLook = $env:ASJ_FILL -eq 'yes' -or ($env:ASJ_SECOND_LOOK -eq 'on' -and $env:GITHUB_EVENT_NAME -eq 'schedule' -and $env:ASJ_SCHEDULE -ne '40 1 * * *')
+          if ($env:GITHUB_EVENT_NAME -ne 'schedule' -and $env:ASJ_TIMED -ne 'yes' -and -not $secondLook) {
             Write-Host "event=$env:GITHUB_EVENT_NAME - not a scheduled run, proceeding regardless"
             "stale=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            "only=$("$env:ASJ_ONLY".Trim())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
             exit 0
           }
           # Read the edition stamp from the newest main, not from this checkout. A run
@@ -117,6 +138,21 @@ jobs:
               Write-Host "edition generated $genDay, today $today, $covered countries written today, stale=$stale"
             }
           }
+          # The edition is out and this is a second look: which countries are short of today's
+          # stories? Counted on the newest main, like the stamp above.
+          if ($stale -eq 'false' -and $secondLook) {
+            $stateNow = git show FETCH_HEAD:data/briefs-state.json 2>$null
+            $statePath = Join-Path $env:RUNNER_TEMP 'briefs-state-now.json'
+            if ($LASTEXITCODE -eq 0 -and $stateNow) { [IO.File]::WriteAllText($statePath, ($stateNow -join "`n"), (New-Object Text.UTF8Encoding($false))) }
+            else { Copy-Item data/briefs-state.json $statePath }
+            $short = "$(./scripts/thin-countries.ps1 -StateFile $statePath)".Trim()
+            if ($short) {
+              Write-Host "second look for: $short"
+              $stale = 'true'
+              "fill=true"   | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+              "only=$short" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+            } else { Write-Host 'every country has its stories; nothing to do' }
+          }
           "stale=$stale" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Test assignment ranking
@@ -136,8 +172,9 @@ jobs:
         run: |
           # No API key needed for this step. Feeds are public RSS, spread across ~200
           # domains so no single host sees more than a handful of requests.
-          $only = '${{ github.event.inputs.only }}'
-          if ($only.Trim()) { ./scripts/fetch-news.ps1 -Only $only.Trim() }
+          $only = '${{ steps.guard.outputs.only }}'
+          if ('${{ steps.guard.outputs.fill }}' -eq 'true') { ./scripts/fetch-news.ps1 -Only $only -TopUp }
+          elseif ($only) { ./scripts/fetch-news.ps1 -Only $only }
           else { ./scripts/fetch-news.ps1 }
 
       - name: Restore story cache
@@ -230,7 +267,7 @@ jobs:
             Write-Host 'Add it with: gh secret set OPENROUTER_API_KEY'
             exit 1
           }
-          $only = '${{ github.event.inputs.only }}'
+          $only = '${{ steps.guard.outputs.only }}'
           # Tee to a file: the alarm step cannot read this run's log through the API while
           # the run is still going, so it reads the reason from here instead.
           if ($only.Trim()) { ./scripts/write-briefs.ps1 -Only $only.Trim() -JsonMode -OutFile data/auto-briefs.json *>&1 | Tee-Object -FilePath desk-write.log }
@@ -244,14 +281,19 @@ jobs:
           # add-briefs writes BOTH data/briefs.js and data/briefs-state.json. The state
           # file is the merge memory that lets a country keep its last good briefs when
           # a run covers only part of the map.
-          ./scripts/add-briefs.ps1 -InFile data/auto-briefs.json
+          if ('${{ steps.guard.outputs.fill }}' -eq 'true') { ./scripts/add-briefs.ps1 -InFile data/auto-briefs.json -TopUp }
+          else { ./scripts/add-briefs.ps1 -InFile data/auto-briefs.json }
 
       - name: Validate before publishing
         if: steps.guard.outputs.stale == 'true'
         shell: pwsh
         run: |
-          $only = '${{ github.event.inputs.only }}'
-          if ($only.Trim()) {
+          $only = '${{ steps.guard.outputs.only }}'
+          if ('${{ steps.guard.outputs.fill }}' -eq 'true') {
+            # A second look: the whole paper must still be sound, and a country it found
+            # nothing for keeps what it had.
+            ./scripts/validate-briefs.ps1 -MinCountries 55 -MinStoryPackages 150 -MinFreshCountries 1 -FreshStoriesPerCountry 1
+          } elseif ($only.Trim()) {
             $requested = @($only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }).Count
             # Same floor as the full run. Leaving this at five while the writer publishes
             # from three would fail a targeted run for a country that filed four sound
@@ -293,7 +335,8 @@ jobs:
           $auto = Get-Content data/auto-briefs.json -Raw -Encoding utf8 | ConvertFrom-Json
           foreach ($p in $auto.PSObject.Properties) { $p.Value = @($p.Value | Where-Object { $ids -notcontains [string]$_.articleId }) }
           [IO.File]::WriteAllText("$PWD/data/auto-briefs.json", ($auto | ConvertTo-Json -Depth 12), (New-Object Text.UTF8Encoding($false)))
-          ./scripts/add-briefs.ps1 -InFile data/auto-briefs.json
+          if ('${{ steps.guard.outputs.fill }}' -eq 'true') { ./scripts/add-briefs.ps1 -InFile data/auto-briefs.json -TopUp }
+          else { ./scripts/add-briefs.ps1 -InFile data/auto-briefs.json }
           if ($LASTEXITCODE -ne 0) { exit 1 }
           ./scripts/validate-briefs.ps1 -MinCountries 55 -MinStoryPackages 150 -MinFreshCountries 1 -FreshStoriesPerCountry 1
           if ($LASTEXITCODE -ne 0) { exit 1 }
@@ -450,14 +493,27 @@ jobs:
           # the run it rebuilds the edition on top of it rather than rebasing generated
           # files - a rebase of 290 regenerated pages cannot succeed, and on 21 October
           # it threw away 41 minutes of finished, audited stories.
-          $only = '${{ github.event.inputs.only }}'
-          if ($only.Trim()) {
+          $only = '${{ steps.guard.outputs.only }}'
+          if ('${{ steps.guard.outputs.fill }}' -eq 'true') {
+            ./scripts/publish-edition.ps1 -MinCountries 55 -MinStoryPackages 150 -MinFreshCountries 1 -FreshStoriesPerCountry 1 -TopUp
+          } elseif ($only.Trim()) {
             $requested = @($only -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ }).Count
             ./scripts/publish-edition.ps1 -MinCountries 50 -MinStoryPackages $requested -MinFreshCountries $requested -RequiredFreshCountries $only -FreshStoriesPerCountry 1
           } else {
             ./scripts/publish-edition.ps1 -MinCountries 55 -MinStoryPackages 150 -MinFreshCountries 10 -FreshStoriesPerCountry 1
           }
           exit $LASTEXITCODE
+
+      # How many of today's stories every country has, on the run's summary page, and one
+      # issue while a country stays short for three days. Until 27 Dec 2026 nothing said
+      # that ten countries had one story: the owner found it on a phone.
+      - name: Report how full each country is
+        if: steps.guard.outputs.stale == 'true'
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/thin-countries.ps1 -Report -Issue
 
       - name: Ping IndexNow with new stories
         if: steps.guard.outputs.stale == 'true'
@@ -477,7 +533,7 @@ jobs:
       # of ids is not worth the noise. Losing it costs at most a day of repeats, because
       # post-social.ps1 only considers stories from the last 24 hours.
       - name: Restore the social post log
-        if: steps.guard.outputs.stale == 'true'
+        if: steps.guard.outputs.stale == 'true' && steps.guard.outputs.fill != 'true'
         uses: actions/cache/restore@v5
         with:
           path: data/social-posted.json
@@ -485,7 +541,7 @@ jobs:
           restore-keys: asj-social-v1-
 
       - name: Post new stories to Telegram, Bluesky and email
-        if: steps.guard.outputs.stale == 'true'
+        if: steps.guard.outputs.stale == 'true' && steps.guard.outputs.fill != 'true'
         continue-on-error: true
         shell: pwsh
         env:
