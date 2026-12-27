@@ -181,4 +181,8 @@
 @media (max-width:374px){
 .mk-rank{gap:0 8px}
 .mk-rank button{gap:5px;padding:0;font-size:14px}
+.mk-tabs button{padding:0 2px;font-size:15px}
+.mk-tabs button::after{left:2px;right:2px}
+.mk-say-x{white-space:normal}
+.mk-board>.mk-say{min-height:63px}
 }

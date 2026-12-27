@@ -527,7 +527,9 @@ function Repair-LineCase([string]$Line, [string]$Reference) {
 # Asked for twice more, after two and four seconds, before its place closes: on a weak
 # connection, or when Wikimedia is busy for a moment, one miss is not the end (25 Dec 2026;
 # pictureAgain in app.js does the same). No angle brackets: pages are searched for "<img".
-$script:PICTURE_AGAIN = 'onerror="var i=this;if(i.n==2)i.parentNode.remove();else{i.n=i.n?2:1;setTimeout(function(){if(i.srcset)i.srcset=i.srcset;i.src=i.src},i.n*2000)}"'
+# crossorigin: Wikimedia sets two cookies with every picture, and the Privacy page says a
+# reader gets none; asked for this way, none is kept (27 Dec 2026, app.js likewise).
+$script:PICTURE_AGAIN = 'crossorigin="anonymous" onerror="var i=this;if(i.n==2)i.parentNode.remove();else{i.n=i.n?2:1;setTimeout(function(){if(i.srcset)i.srcset=i.srcset;i.src=i.src},i.n*2000)}"'
 
 # --- the page's own files --------------------------------------------------------------
 # The styles, the menu and the share buttons are asked for once more when they do not come.
