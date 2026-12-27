@@ -224,6 +224,8 @@ function Get-GuideRate($Fx, [string]$Code) {
   return [pscustomobject]@{ now = $last.v; day = $last.day; points = $pts.ToArray(); week = $(if ($steady) { & $back 7 3 } else { $null }); month = $(if ($steady) { & $back 30 5 } else { $null }) }
 }
 
+# A dollar that buys 25% more of a currency means that currency is worth 20% less.
+function Get-GuideWorth([double]$DollarPct) { return (1.0 / (1.0 + $DollarPct / 100.0) - 1.0) * 100.0 }
 function Get-GuideMove($Pct, [string]$Up, [string]$Down, [string]$Flat) {
   if ($null -eq $Pct) { return '' }
   if ([Math]::Abs($Pct) -lt 0.05) { return $Flat }
@@ -433,7 +435,9 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
   # Every currency in one table.
   $rows = ($codes | ForEach-Object {
     $m = $Money.$_; $r = $rates[$_]
-    $mv = if ($null -eq $r.month) { '&ndash;' } else { Format-GuideChange $r.month 0.05 1 }
+    # What the currency is worth in dollars, the way Markets shows it: a minus is a fall. (Until
+    # 27 Dec 2026 this column was what a dollar buys, so the two pages had opposite signs.)
+    $mv = if ($null -eq $r.month) { '&ndash;' } else { Format-GuideChange (Get-GuideWorth $r.month) 0.05 1 }
     $eu = if ($eur) { '<td class="n">' + (Format-GuideRate ($r.now / $eur.now)) + '</td>' } else { '' }
     $where = Get-GuideList @($m.cc | ForEach-Object { $info[[string]$_].name }) $W
     "<tr><th scope=""row""><a href=""$base/rates/$($_.ToLowerInvariant())/"">$(Esc (Format-GuideCap $m.one))</a><small>$(Esc $where)</small></th><td class=""n"">$(Format-GuideRate $r.now)</td>$eu<td class=""n"">$mv</td></tr>" }) -join ''

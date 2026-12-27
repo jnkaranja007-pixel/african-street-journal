@@ -950,6 +950,15 @@ foreach ($prop in $byCountry.PSObject.Properties) {
   $whenShown = $when
   $wd = [datetime]::MinValue
   if ([datetime]::TryParseExact($when, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, 'None', [ref]$wd)) { $whenShown = $wd.ToString('d MMM', [Globalization.CultureInfo]::InvariantCulture) }
+  # On a short day the page gives the date and leaves out the count, as app.js does (v218).
+  $whenLine = "Updated $whenShown"
+  if ($stories.Count -ge 3 -or -not $whenShown) {
+    $storyWord = 'stories'; if ($stories.Count -eq 1) { $storyWord = 'story' }
+    $srcWord = 'sources'; if ($srcCount -eq 1) { $srcWord = 'source' }
+    $whenLine = "$($stories.Count) $storyWord"
+    if ($srcCount) { $whenLine += " from $srcCount $srcWord" }
+    if ($whenShown) { $whenLine += " &middot; updated $whenShown" }
+  }
 
   $body = New-Object System.Text.StringBuilder
   $storyIndex = 0
@@ -1077,7 +1086,7 @@ $headFont
 <main id="main" class="cc-main">
 <div class="cc-bar">
 <nav class="cc-tabs" aria-label="$(Esc $name) sections"><a href="$canonical" aria-current="page">News</a><a href="$BaseUrl/#/$code/signals">Signals</a><a href="$BaseUrl/#/$code/atlas">Atlas</a></nav>
-<p class="cc-when"><span>$($stories.Count) $(if($stories.Count -eq 1){'story'}else{'stories'})$(if($srcCount){" from $srcCount $(if($srcCount -eq 1){'source'}else{'sources'})"})$(if($whenShown){" &middot; updated $whenShown"})</span><a href="$BaseUrl/$code/feed.xml" title="Add this address to a news reader app such as Feedly">RSS</a></p>
+<p class="cc-when"><span>$whenLine</span><a href="$BaseUrl/$code/feed.xml" title="Add this address to a news reader app such as Feedly">RSS</a></p>
 </div>
 <div class="cc-news">
 $($body.ToString())</div>
