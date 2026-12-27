@@ -16,11 +16,13 @@ function Get-KitForm([string]$Root) {
   return ''
 }
 
-# The strongest new story from each of -Max countries, best first by the desk's own score.
+# One new story from each of -Max countries, in the order the desk ranked that day's front
+# page; stories it did not rank follow by their own score.
 function Get-MailStories {
   param($State, $Names, [string]$BaseUrl, [int]$Max = 6, [int]$Hours = 24, [datetime]$Now = [datetime]::UtcNow, [scriptblock]$HasPage)
   $inv = [Globalization.CultureInfo]::InvariantCulture
   $cutoff = $Now.AddHours(-$Hours)
+  $ranked = [string](@($State.byCountry.PSObject.Properties | ForEach-Object { $_.Value } | Where-Object { $_.frontRankOn } | ForEach-Object { Get-IsoDay $_.frontRankOn } | Sort-Object) | Select-Object -Last 1)
   $rows = foreach ($prop in $State.byCountry.PSObject.Properties) {
     $code = $prop.Name
     foreach ($b in @($prop.Value | Where-Object { Test-StoryIsRenderable $_ })) {
@@ -32,12 +34,14 @@ function Get-MailStories {
       if ($HasPage -and -not (& $HasPage $code $slug)) { continue }
       $score = 0.0
       if ($null -ne $b.selectionScore) { [void][double]::TryParse([string]$b.selectionScore, [Globalization.NumberStyles]::Float, $inv, [ref]$score) }
-      [pscustomobject]@{ code = $code; country = $(if ($Names[$code]) { [string]$Names[$code] } else { $code.ToUpperInvariant() })
+      $front = 0
+      if (-not $ranked -or (Get-IsoDay $b.frontRankOn) -ne $ranked -or -not [int]::TryParse([string]$b.frontRank, [ref]$front) -or $front -lt 1) { $front = 9999 }
+      [pscustomobject]@{ front = $front; code = $code; country = $(if ($Names[$code]) { [string]$Names[$code] } else { $code.ToUpperInvariant() })
         headline = [string]$b.headline; dek = [string]$b.dek; url = "$BaseUrl/$code/$slug/"; score = $score; id = [string]$b.articleId }
     }
   }
   $seen = @{}
-  $out = foreach ($r in @($rows | Sort-Object -Property @{ Expression = { $_.score }; Descending = $true }, @{ Expression = { $_.id } })) {
+  $out = foreach ($r in @($rows | Sort-Object -Property @{ Expression = { $_.front } }, @{ Expression = { $_.score }; Descending = $true }, @{ Expression = { $_.id } })) {
     if ($seen.ContainsKey($r.code)) { continue }
     $seen[$r.code] = $true
     $r
@@ -49,7 +53,9 @@ function Get-MailStories {
 # "Sudan: food inflation passes 102%", but not "Sudan: Sudan's food inflation passes 102%".
 function Get-MailSubject($Lead) {
   $s = [string]$Lead.headline
-  if ($s.IndexOf([string]$Lead.country, [StringComparison]::OrdinalIgnoreCase) -lt 0) { $s = "$($Lead.country): $s" }
+  # Headlines write Ivory Coast; the label is Cote d'Ivoire.
+  $named = $s.IndexOf([string]$Lead.country, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or ($Lead.code -eq 'ci' -and $s -match 'Ivory Coast|Ivorian')
+  if (-not $named) { $s = "$($Lead.country): $s" }
   if ($s.Length -gt 110) { $s = $s.Substring(0, 107).TrimEnd() + '...' }
   return $s
 }

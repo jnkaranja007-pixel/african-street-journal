@@ -23,6 +23,13 @@ $names = @{ ke = 'Kenya'; ng = 'Nigeria'; gh = 'Ghana' }
 $got = @(Get-MailStories -State $state -Names $names -BaseUrl 'https://x.test' -Now $now)
 if (-not $got.Count) { Write-Host 'note: the sample stories are not renderable, so the rules below cannot be read' }
 Check 'one story a country, best first, nothing older than a day' (($got | ForEach-Object { $_.code + ':' + $_.score }) -join ' ' -eq 'ng:90 ke:80') (($got | ForEach-Object { $_.code + ':' + $_.score }) -join ' ')
+# The day's front page leads the email; a rank left over from an earlier day counts for nothing.
+$state.byCountry.ke[0] | Add-Member -NotePropertyName frontRank -NotePropertyValue 2
+$state.byCountry.ke[0] | Add-Member -NotePropertyName frontRankOn -NotePropertyValue '2027-01-05'
+$state.byCountry.ng[0] | Add-Member -NotePropertyName frontRank -NotePropertyValue 1
+$state.byCountry.ng[0] | Add-Member -NotePropertyName frontRankOn -NotePropertyValue '2027-01-04'
+$led = (Get-MailStories -State $state -Names $names -BaseUrl 'https://x.test' -Now $now | ForEach-Object { $_.code + ':' + $_.score }) -join ' '
+Check 'the front page''s own order leads, and only that day''s' ($led -eq 'ke:60 ng:90') $led
 $few = @(Get-MailStories -State $state -Names $names -BaseUrl 'https://x.test' -Now $now -Max 1)
 Check 'no more than asked for' ($few.Count -eq 1) "$($few.Count)"
 $paged = @(Get-MailStories -State $state -Names $names -BaseUrl 'https://x.test' -Now $now -HasPage { param($c, $s) $c -eq 'ke' })
@@ -30,6 +37,7 @@ Check 'a story without a page is left out' ($paged.Count -eq 1 -and $paged[0].co
 
 Check 'the subject names the country' ((Get-MailSubject ([pscustomobject]@{ country = 'Nigeria'; headline = 'Lagos opens a second rail line' })) -eq 'Nigeria: Lagos opens a second rail line')
 Check 'but not twice' ((Get-MailSubject ([pscustomobject]@{ country = 'Kenya'; headline = 'Kenya cuts its lending rate' })) -eq 'Kenya cuts its lending rate')
+Check 'nor under its other name' ((Get-MailSubject ([pscustomobject]@{ code = 'ci'; country = 'Cote d''Ivoire'; headline = 'Ivory Coast sends 750 soldiers to Haiti' })) -eq 'Ivory Coast sends 750 soldiers to Haiti')
 
 $html = Get-MailHtml @([pscustomobject]@{ country = 'Kenya'; headline = 'Rates <b>& {{ prices }}'; dek = 'A & B'; url = 'https://x.test/ke/a-aaaaaa/' }) '5 January 2027' 'https://x.test'
 Check 'a story cannot write code or a Kit tag into the email' ($html.Contains('Rates &lt;b&gt;&amp; &#123;&#123; prices &#125;&#125;') -and -not $html.Contains('{{'))
