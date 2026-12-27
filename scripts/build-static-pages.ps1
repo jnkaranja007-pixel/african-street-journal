@@ -592,9 +592,10 @@ $footerHtml = '<footer class="site-foot">' +
 
 # The top bar (24 Dec 2026): the sections by name on computers, one Menu button on phones
 # (the CSS above picks), and About. info-panel.js gives pages built before then the same.
+# "Search" opens the app's one search, for countries, stories and pages (27 Dec 2026).
 $infoMenu = '<nav class="asj-bar" aria-label="Sections"><a href="'+$BaseUrl+'/markets/">Markets</a><a href="'+$BaseUrl+'/week-ahead/">Week ahead</a><a href="'+$BaseUrl+'/countries/">Countries</a></nav>' +
   '<details class="asj-info asj-info--right"><summary><span class="asj-w-m">Menu</span><span class="asj-w-d">About</span></summary><div class="asj-info-menu">' +
-  '<p class="asj-menu-h">Read</p><a class="asj-menu-in-bar" href="'+$BaseUrl+'/markets/">Markets</a><a class="asj-menu-in-bar" href="'+$BaseUrl+'/week-ahead/">Week ahead</a><a href="'+$BaseUrl+'/topics/">Topics</a><a href="'+$BaseUrl+'/countries/">All countries (text only)</a>' +
+  '<p class="asj-menu-h">Read</p><a href="'+$BaseUrl+'/#find">Search</a><a class="asj-menu-in-bar" href="'+$BaseUrl+'/markets/">Markets</a><a class="asj-menu-in-bar" href="'+$BaseUrl+'/week-ahead/">Week ahead</a><a href="'+$BaseUrl+'/topics/">Topics</a><a href="'+$BaseUrl+'/countries/">All countries (text only)</a>' +
   '<p class="asj-menu-h">The paper</p><a href="'+$BaseUrl+'/about/">About</a><a href="'+$BaseUrl+'/contact/">Contact</a><a href="'+$BaseUrl+'/corrections/">Corrections</a><a href="'+$BaseUrl+'/privacy/">Privacy</a><a href="'+$BaseUrl+'/terms/">Terms</a></div></details>'
 # The one language button, after the menu in every masthead: this page in each language
 # that has it (lang-menu.ps1).
