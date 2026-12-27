@@ -17,7 +17,9 @@
 #>
 param(
   [string]$CacheDir = (Join-Path ([IO.Path]::GetTempPath()) 'asj-cropcal-cache'),
-  [switch]$Refresh
+  [switch]$Refresh,
+  # Only re-read data/crop-calendar-briefs.json and leave the countries FAO's service lists as they are.
+  [switch]$BriefsOnly
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -56,8 +58,44 @@ function Get-MonthSpan([int]$From, [int]$To) {
   return $out
 }
 
+# One country's crops: the months most of a crop's zones share.
+function Join-CalendarZones($ByLabel) {
+  $out = [ordered]@{}
+  foreach ($label in $ByLabel.Keys) {
+    $zones = @($ByLabel[$label].Values)
+    $picked = @{}
+    foreach ($kind in 's', 'h') {
+      # Zones with a window of this kind; at least half of them must share a month for
+      # it to show. If no month reaches that, the month(s) most zones share.
+      $counts = @{}
+      $withWindow = @($zones | Where-Object { $_[$kind].get_Count() -gt 0 })
+      foreach ($z in $withWindow) { foreach ($mo in $z[$kind].get_Keys()) { $counts[[int]$mo] = 1 + [int]$counts[[int]$mo] } }
+      if (-not $counts.get_Count()) { $picked[$kind] = @(); continue }
+      $need = [Math]::Ceiling($withWindow.Count / 2.0)
+      $top = ($counts.Values | Measure-Object -Maximum).Maximum
+      $bar = [Math]::Min($need, $top)
+      $picked[$kind] = @($counts.get_Keys() | Where-Object { $counts[$_] -ge $bar } | Sort-Object)
+    }
+    # Some entries carry no dates at all (Ghana's cashew); leave those to typical months.
+    if (-not $picked.s.Count -and -not $picked.h.Count) { continue }
+    $out[$label] = [ordered]@{ s = @($picked.s | ForEach-Object { [int]$_ }); h = @($picked.h | ForEach-Object { [int]$_ }); zones = $zones.Count }
+  }
+  return $out
+}
+
 # Only the countries FAO lists are asked for; the rest would each wait on a timeout.
+$countries = [ordered]@{}
+$covered = 0
+if ($BriefsOnly) {
+  $kept = [IO.File]::ReadAllText($outPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  foreach ($p in $kept.countries.PSObject.Properties) {
+    $had = [ordered]@{}
+    foreach ($q in $p.Value.PSObject.Properties) { $had[$q.Name] = $q.Value }
+    $countries[$p.Name] = $had
+  }
+}
 $listPath = Join-Path $CacheDir 'countries.json'
+if (-not $BriefsOnly) {
 if ($Refresh -or -not (Test-Path $listPath)) {
   Invoke-WebRequest -Uri 'https://api-cropcalendar.apps.fao.org/api/v1/countries?language=en' -OutFile $listPath -UseBasicParsing -TimeoutSec 120
 }
@@ -65,8 +103,6 @@ if ($Refresh -or -not (Test-Path $listPath)) {
 # ForEach-Object unrolls it on both PowerShells.
 $faoCodes = @(([IO.File]::ReadAllText($listPath, [Text.Encoding]::UTF8) | ConvertFrom-Json) | ForEach-Object { $_ } | ForEach-Object { [string]$_.id })
 
-$countries = [ordered]@{}
-$covered = 0
 foreach ($cc in $CODES) {
   $iso = $cc.ToUpperInvariant()
   if ($faoCodes -notcontains $iso) { continue }
@@ -98,29 +134,34 @@ foreach ($cc in $CODES) {
     }
   }
   if (-not $byLabel.Count) { continue }
-  $out = [ordered]@{}
-  foreach ($label in $byLabel.Keys) {
-    $zones = @($byLabel[$label].Values)
-    $picked = @{}
-    foreach ($kind in 's', 'h') {
-      # Zones with a window of this kind; at least half of them must share a month for
-      # it to show. If no month reaches that, the month(s) most zones share.
-      $counts = @{}
-      $withWindow = @($zones | Where-Object { $_[$kind].get_Count() -gt 0 })
-      foreach ($z in $withWindow) { foreach ($mo in $z[$kind].get_Keys()) { $counts[[int]$mo] = 1 + [int]$counts[[int]$mo] } }
-      if (-not $counts.get_Count()) { $picked[$kind] = @(); continue }
-      $need = [Math]::Ceiling($withWindow.Count / 2.0)
-      $top = ($counts.Values | Measure-Object -Maximum).Maximum
-      $bar = [Math]::Min($need, $top)
-      $picked[$kind] = @($counts.get_Keys() | Where-Object { $counts[$_] -ge $bar } | Sort-Object)
-    }
-    # Some entries carry no dates at all (Ghana's cashew); leave those to typical months.
-    if (-not $picked.s.Count -and -not $picked.h.Count) { continue }
-    $out[$label] = [ordered]@{ s = @($picked.s | ForEach-Object { [int]$_ }); h = @($picked.h | ForEach-Object { [int]$_ }); zones = $zones.Count }
-  }
+  $out = Join-CalendarZones $byLabel
   $countries[$cc] = $out
   $covered++
   Write-Host ("  {0}  {1}" -f $cc, ($out.Keys -join ', '))
+}
+}
+# The countries FAO's service does not cover: the crop calendar in FAO's own country briefs,
+# one row per bar (data/crop-calendar-briefs.json). Nigeria, South Africa and eleven more had
+# no planting months at all until 27 December 2026.
+$briefsPath = Join-Path $root 'data\crop-calendar-briefs.json'
+if (Test-Path $briefsPath) {
+  $briefs = [IO.File]::ReadAllText($briefsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  foreach ($p in $briefs.countries.PSObject.Properties) {
+    if ($countries.Contains($p.Name) -and -not $countries[$p.Name].Contains('_brief')) { continue }
+    $byLabel = [ordered]@{}
+    foreach ($row in @($p.Value.rows)) {
+      $label = [string]$row[0]; $zone = 'z' + [string]$row[1]
+      if (-not $byLabel.Contains($label)) { $byLabel[$label] = @{} }
+      if (-not $byLabel[$label].ContainsKey($zone)) { $byLabel[$label][$zone] = @{ s = @{}; h = @{} } }
+      foreach ($mo in @($row[2])) { $byLabel[$label][$zone].s[[int]$mo] = $true }
+      foreach ($mo in @($row[3])) { $byLabel[$label][$zone].h[[int]$mo] = $true }
+    }
+    $out = Join-CalendarZones $byLabel
+    $out['_brief'] = ([datetime]$p.Value.on).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+    $countries[$p.Name] = $out
+    $covered++
+    Write-Host ("  {0}  {1}  (country brief)" -f $p.Name, ($out.Keys -join ', '))
+  }
 }
 # Which food crops a country grows most, by land: FAOSTAT's area harvested (element
 # 5312), the last three years averaged. FAO's calendar zone count is no measure of it -
@@ -172,7 +213,7 @@ Write-Host "[cropcal] FAOSTAT area harvested for $($area.get_Count()) countries 
 
 $payload = [ordered]@{
   generated = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
-  source = 'FAO Crop Calendar (cropcalendar.apps.fao.org); food crops ranked by FAOSTAT area harvested, ' + $areaPeriod + ' average'
+  source = 'FAO Crop Calendar (cropcalendar.apps.fao.org) and FAO GIEWS country briefs; food crops ranked by FAOSTAT area harvested, ' + $areaPeriod + ' average'
   countries = $countries
 }
 [IO.File]::WriteAllText($outPath, ($payload | ConvertTo-Json -Depth 6 -Compress), (New-Object Text.UTF8Encoding($false)))

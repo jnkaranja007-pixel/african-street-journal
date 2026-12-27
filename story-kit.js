@@ -265,10 +265,10 @@
   }
 
   /* ── The story's own number ── */
-  var RE_MONEY = /(?:US\$|USD\s?|[A-Z]{1,3}\$|\$|€|£|₦|GH₵|₵|KSh\s?|Ksh\s?|TSh\s?|Tsh\s?|USh\s?|Ush\s?|Sh(?=\d)|FCFA\s?|CFA\s?|ZiG\s?|R(?=\d)|N(?=\d)|K(?=\d)|[A-Z]{3}\s(?=\d))\d[\d,]*(?:\.\d+)?(?:\s?(?:trillion|billion|million|bn|tn|mn|[MBKmbk])\b)?/;
+  var RE_MONEY = /(?:US\$|USD\s?|[A-Z]{1,3}\$|\$|€|£|₦|GH₵|₵|NLe\s?|Rs\s?(?=\d)|D(?=\d)|KSh\s?|Ksh\s?|TSh\s?|Tsh\s?|USh\s?|Ush\s?|Sh(?=\d)|FCFA\s?|CFA\s?|ZiG\s?|R(?=\d)|N(?=\d)|K(?=\d)|[A-Z]{3}\s(?=\d))\d[\d,]*(?:\.\d+)?(?:\s?(?:trillion|billion|million|bn|tn|mn|[MBKmbk])\b)?/;
   var RE_PCT = /\d+(?:\.\d+)?\s?(?:%|percent\b|per cent\b)/;
   var RE_MAGN = /\d[\d,]*(?:\.\d+)?\s(?:trillion|billion|million)\b/;
-  var RE_UNIT = /\d[\d,]*(?:\.\d+)?\s?(?:MW|GW|megawatts|km|kilometres|kilometers|tonnes|tons|hectares|barrels|litres|liters)\b/;
+  var RE_UNIT = /\d[\d,]*(?:\.\d+)?\s?(?:MW|GW|megawatts|km\/h|km|kilometres|kilometers|tonnes|tons|hectares|barrels|litres|liters)\b/;
   var RE_COMMA = /\b\d{1,3}(?:,\d{3})+\b/;
   function moneyOk(m) {
     var hasMag = /(trillion|billion|million|bn|tn|mn|[MBKmbk])$/.test(m);
@@ -276,6 +276,7 @@
     var plain = Number(num.replace(/,/g, ''));
     var code = /^[A-Z]{3}\s/.exec(m);
     if (code && !KNOWN_CODES[code[0].trim()]) return false;
+    if (/^D\d/.test(m) && !hasMag) return false;   // D8, a road or a vitamin; D38 million, dalasi
     if (/^[RNK]\d/.test(m) && !hasMag && plain < 100) return false;
     if (!hasMag && /^\d{4}$/.test(num) && plain >= 1900 && plain <= 2100) return false;
     return true;
@@ -288,38 +289,55 @@
       if (n === 0 && !moneyOk(m[0])) return;
       if (!best || m.index < best.index || (m.index === best.index && m[0].length > best.text.length)) best = { index: m.index, text: m[0] };
     });
+    if (best) best.text = best.text.replace(/,+$/, '');   // "US$500, a 90% cut"
     // "$2.3" inside "$2.3 billion": the money pattern stops at the number when the
     // magnitude is a separate word it did not take; let the longer reading win.
     if (best) {
       var tail = /^\s(?:trillion|billion|million)\b/.exec(text.slice(best.index + best.text.length));
       if (tail && !/(trillion|billion|million)$/.test(best.text)) best.text += tail[0];
+      // "30-35%" is one figure; "the 5,150-megawatt dam" and "a 26-year-old" are descriptions.
+      var range = /\d[\d.,]*\s?[-\u2013]\s?$/.exec(text.slice(0, best.index));
+      if (range) { best.index = range.index; best.text = range[0].replace(/\s/g, '') + best.text; }
+      if (/^-[a-z]/i.test(text.slice(best.index + best.text.length))) return null;
     }
     return best;
   }
-  var CLAUSE_END = /[,;:.!?()—–"“”]|\s-\s/;
-  var TRAIL = /^(to|by|at|of|a|an|the|about|nearly|over|around|some|almost|up|down|as|with|and|in|for|on|from|than|more|is|are|was|were)$/i;
-  // "keeps key rate at 12 per cent as inflation rises": the words after the figure start
-  // another clause, so the figure is not "as inflation rises" - it is the key rate.
+  // The words beside the number must say what it counts, on their own. Until 27 Dec 2026 they
+  // were the few words after it ("25%, of GDP despite higher oil prices"; "497,299, births
+  // and 15"), and half of them said nothing. Now they are either the thing counted ("139,000,
+  // ecstasy tablets at Algiers port") or the whole statement the number stands in ("The Fund
+  // projects the 2026 deficit will exceed 25% of GDP"). Neither fits: no number.
+  var FIG_END = /[;:!?()\u2013\u2014"\u201c\u201d]|[.,](?!\d)|\s-\s/;
+  var SENTENCE = /[;:!?()\u2014"\u201c\u201d]|(?:[a-z\d%)]\.)(?=\s|$)/g;
+  // "reaches 36.6% as household costs strain budgets": what follows is another statement.
   var NEW_CLAUSE = /^(as|while|after|amid|despite|because|since|when|but|though|although|following|ahead|before|until|unless|whereas|if|even)$/i;
+  var NOT_A_THING = /^(of|in|on|at|to|from|for|by|with|per|and|or|into|onto|over|under|than|a|an|the|each|every|this|that|is|are|was|were|has|have|had|will|would|could|can|may|more|less|as|up|down|above|below|across|out|off|last|next)$/i;
+  var VERB = /^(is|are|was|were|will|would|has|have|had|could|can|may|must|should|that|which|who|whose|designed|includes?|began|says?|said|remains?)$/i;
+  function wordsOf(s) { return String(s || '').trim().split(/\s+/).filter(Boolean); }
   function caption(text, fig) {
-    var afterRaw = text.slice(fig.index + fig.text.length);
-    var cut = CLAUSE_END.exec(afterRaw);
-    var afterWords = (cut ? afterRaw.slice(0, cut.index) : afterRaw).trim().split(/\s+/).filter(Boolean);
-    var beforeRaw = text.slice(0, fig.index);
-    var parts = beforeRaw.split(CLAUSE_END);
-    var beforeWords = (parts[parts.length - 1] || '').trim().split(/\s+/).filter(Boolean);
-    while (beforeWords.length && TRAIL.test(beforeWords[beforeWords.length - 1])) beforeWords.pop();
-    var words, clipped = false;
-    if ((afterWords.length >= 3 && !(beforeWords.length >= 2 && NEW_CLAUSE.test(afterWords[0]))) || !beforeWords.length) {
-      words = afterWords;
-      if (words.length > 7) { words = words.slice(0, 7); clipped = true; }
-      while (clipped && words.length > 3 && TRAIL.test(words[words.length - 1])) words.pop();
-    } else {
-      words = beforeWords.slice(-7);
-    }
-    var out = words.join(' ');
-    return out ? out + (clipped ? '…' : '') : '';
+    var before = text.slice(0, fig.index), after = text.slice(fig.index + fig.text.length), i;
+    // The thing counted.
+    var cut = FIG_END.exec(after), thing = wordsOf(cut ? after.slice(0, cut.index) : after);
+    for (i = 0; i < thing.length; i++) if (NEW_CLAUSE.test(thing[i]) || (i > 0 && VERB.test(thing[i]))) { thing = thing.slice(0, i); break; }
+    if (thing.length >= 2 && thing.length <= 9 && /^\s/.test(after) && !NOT_A_THING.test(thing[0]) && !NOT_A_THING.test(thing[thing.length - 1]) && !/^\d/.test(thing[0])) return thing.join(' ');
+    // The whole statement.
+    var start = 0, m;
+    SENTENCE.lastIndex = 0;
+    while ((m = SENTENCE.exec(before))) start = m.index + m[0].length;
+    var head = before.slice(start);
+    var turn = /^[\s\S]*,\s(?:while|but|although|though|whereas|and)\s+(?=\S+\s\S+)/i.exec(head) || /^[\s\S]*\s(?:as|while|because|although|though|whereas)\s+(?=\S+\s\S+)/i.exec(head);
+    if (turn) head = head.slice(turn[0].length);
+    var tail = wordsOf((cut = FIG_END.exec(after)) ? after.slice(0, cut.index) : after);
+    for (i = 0; i < tail.length; i++) if (NEW_CLAUSE.test(tail[i])) { tail = tail.slice(0, i); break; }
+    var joined = /^\s/.test(after) || !tail.length ? ' ' : '';
+    var first = wordsOf(head);
+    // A statement needs its subject and verb before the number, and no loose "it" or "they".
+    if (first.length < 2 || /^(it|they|he|she|this|that|these|those|which|who|and|or)$/i.test(first[0]) || first.length + tail.length > 17) return '';
+    if (tail.length && NOT_A_THING.test(tail[tail.length - 1])) return '';
+    var line = (first.join(' ') + ' ' + fig.text + joined + tail.join(' ')).trim();
+    return line.charAt(0).toUpperCase() + line.slice(1);
   }
+  function plainWords(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function bigNumber(headline, dek) {
     var sources = [String(headline || ''), String(dek || '')];
     for (var i = 0; i < sources.length; i++) {
@@ -327,9 +345,24 @@
       if (!fig) continue;
       var value = fig.text.replace(/\s?(percent|per cent)$/i, '%').replace(/\s+/g, ' ').trim();
       if (value.length > 16) continue;
-      return { value: value, caption: caption(sources[i], fig) };
+      var says = caption(sources[i], fig);
+      // The headline over again is not news.
+      if (!says || plainWords(says) === plainWords(headline)) continue;
+      return { value: value, caption: says };
     }
     return null;
+  }
+  // "Inflation topped 21% in November" beside a World Bank figure of 2.1% for 2024: when the
+  // story has its own, newer figure for the same thing, the older one is left out.
+  var OWN_FIGURE = {
+    inflation: /\b(inflation|consumer prices?)\b/i, growth: /\b(gdp|growth|economy)\b/i, unemployment: /\bunemploy/i,
+    extDebt: /\bdebt\b/i, fdi: /\b(fdi|foreign (direct )?investment)\b/i, exports: /\bexports?\b/i, remitUsd: /\bremittances?\b/i
+  };
+  function hasOwnFigure(key, texts) {
+    var re = OWN_FIGURE[key];
+    return !!re && (texts || []).some(function (t) {
+      return String(t || '').split(/[.;](?!\d)/).some(function (s) { return re.test(s) && (RE_PCT.test(s) || RE_MONEY.test(s)); });
+    });
   }
 
   /* ── Where it happened ── */
@@ -489,6 +522,7 @@
     try { big = bigNumber(o.headline, o.dek); } catch (e) {}
     var want = null;
     try { want = pickSignal(text, o.topic); } catch (e) {}
+    if (want && want.kind === 'wb' && hasOwnFigure(want.key, [o.headline, o.dek].concat(o.paragraphs || []))) want = null;
     return Promise.all([ensureFacts(o.cc), locator(), resolveSignal(want, o.cc)]).then(function (got) {
       if (host.getAttribute('data-kit-token') !== token) return false;
       var f = got[0], loc = got[1], signal = got[2];

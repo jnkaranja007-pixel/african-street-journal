@@ -563,6 +563,18 @@ async function runSelfTest() {
     add('smoke: story reader carries copy and citations',
       document.querySelectorAll('#story-reader-copy p').length > 0 && document.querySelectorAll('#story-reader-sources a').length > 0,
       document.querySelectorAll('#story-reader-copy p').length + ' paragraphs, ' + document.querySelectorAll('#story-reader-sources a').length + ' sources');
+    // The big number beside a story: the words with it make sense on their own, and a
+    // figure that only repeats the headline is left out (27 Dec 2026).
+    {
+      const big = (h, d) => { const r = window.ASJ_STORY_KIT.bigNumber(h, d); return r ? r.value + ': ' + r.caption : 'none'; };
+      const wrong = [
+        [big('IMF urges Libya to unify 2027 budget', 'The Fund projects the 2026 deficit will exceed 25% of GDP despite higher oil prices.'), '25%: The Fund projects the 2026 deficit will exceed 25% of GDP'],
+        [big('Benin records 497,299 births and 15,624 deaths in 2025', ''), '497,299: births and 15,624 deaths in 2025'],
+        [big('Mauritius reservoir falls to 29.5% as CWA seeks to avoid holiday cuts', ''), '29.5%: Mauritius reservoir falls to 29.5%'],
+        [big('Central African Republic salaries absorb 81% of tax and customs revenue', ''), 'none']
+      ].filter(([got, want]) => got !== want).map(([got]) => got);
+      add('reader: the big number says what it counts', !wrong.length, wrong.join('; '));
+    }
     add('story reader uses the active lens without rewriting copy',
       /for investors/.test(document.getElementById('story-reader-why')?.textContent || '') &&
         document.querySelector('#story-reader-copy p')?.textContent === storyParagraphs(findPublishedStory(openedStoryKey)?.story)[0],
