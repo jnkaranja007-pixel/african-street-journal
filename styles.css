@@ -1591,12 +1591,6 @@ main{position:relative}
   .cv-rail-fact dt{color:var(--text-muted);font-size:14px}
   .cv-rail-fact dd{margin:0;font-weight:600;font-size:15px}
   .cv-rail-fact dd small{display:block;font-weight:400;font-size:13px;color:var(--text-muted)}
-  .cv-rail-index{margin-top:14px}
-  .cv-rail-index .cv-index-line{font-size:15px;margin:0}
-  .cv-rail-index .cv-index-asof{font-size:13px}
-  .cv-rail-follow{width:100%;min-height:44px;border:1px solid rgba(102,187,106,.45);border-radius:999px;background:transparent;color:var(--green-ink);font:600 15px/1 var(--sans);cursor:pointer}
-  .cv-rail-follow[aria-pressed="true"]{background:rgba(102,187,106,.14)}
-  .cv-rail-follow:hover,.cv-rail-follow:focus-visible{border-color:var(--front-green);outline:none}
   .cv-rail-list{list-style:none;margin:0;padding:0}
   .cv-rail-list li+li{border-top:1px solid var(--rule)}
   .cv-rail-list a{display:block;padding:10px 0;color:var(--text);text-decoration:none;font:600 15px/1.4 var(--sans)}
@@ -2038,7 +2032,6 @@ main{position:relative}
 /* glance-v1: six figures at the top of Signals, its Overview tab (renderGlance). */
 .cv-glance{display:none}
   #cv-panel-signals .cv-glance:not(:empty){display:block;margin:14px 0 6px}
-  .cv-glance .cv-section-head{margin-bottom:8px}
   .cv-glance-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .cv-glance-cell{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:88px;padding:10px 11px;border:1px solid var(--rule);border-radius:10px;background:rgba(var(--ink-rgb),.03);color:var(--text);text-align:left;font:inherit;cursor:pointer}
   .cv-glance-cell:hover,.cv-glance-cell:focus-visible{border-color:var(--green-dim);outline:none}
@@ -2781,4 +2774,17 @@ a.ask-story{text-decoration:none}
   .cv-find{top:8px;left:8px;right:8px;width:auto}
   .cv-map-portal.active .cv-find-btn{width:44px;height:44px;justify-content:center;padding:0}
   .cv-map-portal.active .cv-find-btn span{display:none}
+}
+/* Each number once (27 Dec 2026, the owner: "make things simple, I still like the content").
+   The strip of four figures under a country's name repeated the cards right below it, and
+   growth stood in the header as well, so one screen said it three times. On a computer the
+   strip is gone: its weather and stock market are in Quick facts, the rest was in the cards.
+   A phone keeps the strip where it was, inside the folded country file. */
+.cv-star-w{display:none}
+@media (min-width:1100px){
+  #country-view .cv-almanac{display:none}
+  #country-view .cv-star{width:auto;padding:0 18px;border-radius:999px;border-color:rgba(102,187,106,.45);color:var(--green-ink);font:600 15px/1 var(--sans);white-space:nowrap}
+  #country-view .cv-star[aria-pressed="true"]{background:rgba(102,187,106,.14)}
+  .cv-star-s{display:none}.cv-star-w{display:inline}
+  .cv-rail-fact .cv-index-chg{font-weight:600}
 }

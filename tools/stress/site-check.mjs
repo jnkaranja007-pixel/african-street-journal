@@ -446,6 +446,22 @@ for (const mode of ['save-data', 'prose-fails']) {
     if (steady.n !== 55 || steady.odd.length) fail('country header jumps at ' + w + (open ? ' (open)' : '') + ': ' + steady.odd.slice(0, 4).join('; ') + '; the others at ' + steady.usual);
     if (steady.cut.length) fail('country name cut off at ' + w + ': ' + steady.cut.join(','));
   }
+  // Each number once (27 Dec 2026, the owner: simpler, with the same content). On a laptop the
+  // investors' page said growth three times and inflation twice, and had two Follow buttons.
+  await pg.setViewportSize({ width: 1280, height: 550 }); await pg.goto(BASE + '#/ng/investors', { waitUntil: 'load' }); await pg.waitForTimeout(3000);
+  const once = await pg.evaluate(() => {
+    const seen = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
+    const text = [...document.querySelectorAll('#country-view span,#country-view b,#country-view div,#country-view button')].filter(e => !e.children.length && seen(e)).map(e => e.textContent.trim());
+    return { growth: text.filter(t => t === 'GDP growth').length, inflation: text.filter(t => t === 'Inflation').length, follow: text.filter(t => /Follow/.test(t)).length,
+      cards: [...document.querySelectorAll('#cv-glance .cv-glance-cell')].filter(e => e.getBoundingClientRect().bottom <= innerHeight).length, facts: document.querySelector('.cv-rail-facts')?.innerText || '',
+      asked: performance.getEntriesByType('resource').filter(r => /open-meteo/.test(r.name)).map(r => new URL(r.name).searchParams.get('latitude') + ',' + new URL(r.name).searchParams.get('longitude')) };
+  });
+  if (once.growth !== 1 || once.inflation !== 1) fail('country page says growth ' + once.growth + ' and inflation ' + once.inflation + ' times on one laptop screen');
+  if (once.follow !== 1) fail('country page has ' + once.follow + ' Follow buttons on a laptop');
+  // Abuja, and only Abuja: the page used to ask for 0 N 20 E while its map was on the way.
+  if (!once.asked.length || once.asked.some(p => !/^9\.\d*,7\.\d*$/.test(p))) fail('Nigeria\'s weather is asked for ' + (once.asked.join(' and ') || 'nowhere') + ', not for Abuja');
+  if (once.cards < 6) fail('only ' + once.cards + ' of the six figures show without scrolling at 1280x550');
+  if (!/Weather/.test(once.facts) || !/Stock market/.test(once.facts)) fail('Quick facts lost the weather or the stock market: ' + once.facts.replace(/\s+/g, ' ').slice(0, 120));
   const late = await ctx.newPage(); await late.setViewportSize({ width: 390, height: 844 });
   await late.route(/story-photos\.json/, async r => { await new Promise(done => setTimeout(done, 3000)); await r.continue(); });
   await late.goto(BASE + '#/ke/news', { waitUntil: 'load' }); await late.waitForTimeout(1800);

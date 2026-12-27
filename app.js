@@ -3158,6 +3158,7 @@ let audioChannel = { type: null, id: null };
 let activeCountryMap = null;
 let countryPopTimer = null;
 let countryUtilityTimer = null;
+let weatherAskedFor = '';
 let storySlideTimer = null;
 let activeStoryIndex = 0;
 let activeStoryFeed = [];
@@ -3562,16 +3563,10 @@ if (window.IntersectionObserver) {
   }, { root: countryView, rootMargin: '-56px 0px 0px 0px' }).observe(document.getElementById('cv-name'));
 }
 
-// Header meta line: growth (with vintage), live USD reference rate, and market code.
+// Header meta line: live USD reference rate and market code. Growth is said once, in Signals.
 // FX may arrive after open — the fx-ready listener re-runs this.
 function renderHeaderMeta(countryId, info) {
   const inv = investorForCountry(countryId, info);
-  const growthEl = document.getElementById('cv-growth');
-  if (growthEl) {
-    growthEl.textContent = Number.isFinite(inv.gdp_growth)
-      ? (inv.gdp_growth > 0 ? '+' : '') + inv.gdp_growth + '%' + (inv.growthYear ? ' · ' + inv.growthYear : '/yr')
-      : '—';
-  }
   const fxWrap = document.getElementById('cv-fx');
   if (fxWrap) {
     fxWrap.style.display = 'none';
@@ -6192,7 +6187,7 @@ function renderGlance(countryId) {
   // years ago, and anything with no figure last. Ties keep the order above.
   cells = cells.map((c, i) => ({ ...c, i })).sort((a, b) => b.when - a.when || a.i - b.i);
   el.innerHTML =
-    '<header class="cv-section-head"><h4>At a glance</h4><span class="meta">Newest first · tap for the detail</span></header>' +
+    '<h4 class="sr-only">At a glance</h4>' +
     '<div class="cv-glance-grid">' + cells.map(c => c.html).join('') + '</div>' + holidayLineHtml(countryId);
   loadHolidays();
 }
@@ -6250,8 +6245,9 @@ function loadHolidays() {
 function nextHoliday(countryId) {
   const href = guideHref('holidays/' + countryId);
   if (!holidayFile) return { name: '\u00a0', when: '\u00a0', href };
-  const now = new Date(), two = n => String(n).padStart(2, '0');
-  const today = now.getFullYear() + '-' + two(now.getMonth() + 1) + '-' + two(now.getDate());
+  // The day it is in Africa, not where the reader is: in Seattle a holiday was still "Today"
+  // half a day after it had ended in Nairobi.
+  const today = new Date(Date.now() + 2 * 3600000).toISOString().slice(0, 10);
   // A row is day, name, 1 when the moon decides, and the extra day off a Sunday may bring.
   const next = (holidayFile[countryId]?.d || [])
     .map(r => ({ day: r[0] >= today ? r[0] : r[3], name: r[1], moon: r[2] }))
@@ -6403,6 +6399,11 @@ function renderAudienceKpis(countryId, info) {
     renderFarmerKpis(countryId);
     loadCountryUtility(countryId, info);
     return;
+  }
+  // Quick facts on a computer gives every reader the weather, asked for once a country.
+  if (weatherAskedFor !== countryId && window.__asjWeather?.id !== countryId && countryFocusPoint(countryId, info) && matchMedia('(min-width:1100px)').matches) {
+    weatherAskedFor = countryId;
+    loadCountryUtility(countryId, info);
   }
   if (mode === 'diaspora') {
     renderDiasporaKpis(countryId, info);
@@ -6868,8 +6869,7 @@ function countryFocusPoint(countryId, info) {
   const seat = gis.places.find(place => normalizeName(place.name) === capitalName);
   return (seat && { ...seat, name: info.capital }) ||
     gis.places.find(place => place.capital) ||
-    gis.places[0] ||
-    { name: info.capital, lat: 0, lon: 20 };
+    gis.places[0] || null;
 }
 
 // Accents folded first: without it "Lomé" was "lom" and never matched "Lome".
@@ -6891,8 +6891,12 @@ function weatherCodeLabel(code) {
 }
 
 async function loadCountryUtility(countryId, info) {
-  const point = countryFocusPoint(countryId, info);
   if (countryUtilityTimer) { clearInterval(countryUtilityTimer); countryUtilityTimer = null; }
+  // The country's map data brings the capital's position, and draws this page again when it
+  // lands. Until 27 Dec 2026 the wait was filled with 0 N 20 E, so every country opened on the
+  // weather of a forest in Congo under its own capital's name.
+  const point = countryFocusPoint(countryId, info);
+  if (!point) return;
 
   const setWeatherCell = (value, sub) => {
     if (document.body.dataset.audience !== 'farmers') return;
@@ -6902,6 +6906,12 @@ async function loadCountryUtility(countryId, info) {
     el.textContent = value;
     el.className = 'cv-alm-val';
     document.getElementById('cv-pop-sub').textContent = sub;
+  };
+  // The same reading for Quick facts on a computer, which keeps a line for it meanwhile.
+  const tellRail = (value, sub) => {
+    if (!activeCountryMap || activeCountryMap.countryId !== countryId) return;
+    window.__asjWeather = { id: countryId, value, sub };
+    document.dispatchEvent(new Event('weather-ready'));
   };
 
   try {
@@ -6916,11 +6926,14 @@ async function loadCountryUtility(countryId, info) {
     const label = weatherCodeLabel(c.weather_code);
     const temp = c.temperature_2m != null ? Math.round(c.temperature_2m) + '°C / ' + Math.round(c.temperature_2m * 9/5 + 32) + '°F' : '—';
     const wind = c.wind_speed_10m != null ? Math.round(c.wind_speed_10m) + ' km/h' : '';
-    const update = () => setWeatherCell(label + ' · ' + temp, point.name + (wind ? ' · ' + wind + ' wind' : ''));
+    const place = point.name + (wind ? ' · ' + wind + ' wind' : '');
+    const update = () => setWeatherCell(label + ' · ' + temp, place);
     update();
+    tellRail(label + ' · ' + temp, place);
     countryUtilityTimer = setInterval(update, 60000);
   } catch {
     setWeatherCell('Offline', point.name + ' station unreachable');
+    tellRail('Offline', point.name + ' station unreachable');
   }
 }
 
@@ -7790,7 +7803,10 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
       if (!Number.isFinite(item.lon) || !Number.isFinite(item.lat)) continue;
       const [x, y] = project(item.lon, item.lat);
       noteAtlasHit(item.kind, item, item.label, x, y);
-      if (mapLayers.labels && !labelledInfra.has(item) && !besideNamesake(item, x, y)) {
+      // The whole country in view: the main port and airport are named (above), the others are
+      // a mark, named once the reader zooms in or taps it. Nigeria's four airports and four
+      // ports were eight names among its twenty cities.
+      if (mapLayers.labels && atlasView.k > 1.2 && !labelledInfra.has(item) && !besideNamesake(item, x, y)) {
         countryMapCtx.font = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif';
         drawSmartLabel(item.label, x, y, '#fff0a9', placedLabels, width, height, 'right') ||
           (item.short && drawSmartLabel(item.short, x, y, '#fff0a9', placedLabels, width, height, 'right'));
@@ -9953,7 +9969,9 @@ function updateStarButton(countryId) {
   const on = getWatchlist().includes(countryId);
   const countryName = COUNTRY_INFO[countryId]?.name || 'this country';
   btn.setAttribute('aria-pressed', String(on));
-  btn.textContent = on ? '★' : '☆';
+  // A star alone on a phone; the word with it on a computer, where the side column had a
+  // second Follow button until 27 Dec 2026.
+  btn.innerHTML = '<span class="cv-star-s">' + (on ? '★' : '☆') + '</span><span class="cv-star-w">' + (on ? '★ Following' : '☆ Follow') + '</span>';
   btn.title = on ? 'Unfollow ' + countryName : 'Follow ' + countryName;
   btn.setAttribute('aria-label', btn.title);
 }
