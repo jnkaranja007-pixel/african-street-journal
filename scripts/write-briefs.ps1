@@ -2353,7 +2353,7 @@ function Add-KeptStyleCounts($Brief, $Item, $AskedKinds) {
       Write-Host ("      {0}#{1}: skipped, a low-scored single-outlet report and the country has {2} stories" -f $code, $i, $briefList.Count) -ForegroundColor DarkGray
       continue
     }
-    $earlierId = $recentLeadIds["$code $($it.url)"]
+    $earlierId = $recentLeadIds["$code $(Get-PlainLink ([string]$it.url))"]
     if ($earlierId -and $earlierId -ne [string]$it.itemId) {
       Write-Host ("      {0}#{1}: same report as story {2}; keeping that id" -f $code, $i, $earlierId) -ForegroundColor DarkGray
       $it.itemId = $earlierId
@@ -2927,10 +2927,10 @@ weekday, write that instead of a month. Do not add facts while repairing.
 
     # Cite every outlet that carried the story, not just the one whose text was used.
     $srcList = New-Object System.Collections.Generic.List[object]
-    $srcList.Add(@{ name = [string]$src.source; url = [string]$src.url; published = (Get-IsoInstant $src.published) })
+    $srcList.Add(@{ name = [string]$src.source; url = (Get-PlainLink ([string]$src.url)); published = (Get-IsoInstant $src.published) })
     foreach ($o in @($src.alsoSources)) {
       if ($o -and ([string]$o.url) -match '^https?://') {
-        $srcList.Add(@{ name = [string]$o.name; url = [string]$o.url; published = (Get-IsoInstant $o.published) })
+        $srcList.Add(@{ name = [string]$o.name; url = (Get-PlainLink ([string]$o.url)); published = (Get-IsoInstant $o.published) })
       }
     }
 

@@ -338,6 +338,10 @@ $thin = Get-ThinDay @((New-AgedItem 'police' 40 20)) $ran
 Assert-Desk 'all of it printed before: the page still keeps one story' ($thin.Limit -eq 1 -and (Get-Titles $thin) -eq 'police')
 $thin = Get-ThinDay @((New-AgedItem 'today' 5 8), (New-AgedItem 'police' 40 20)) $ran
 Assert-Desk 'one new story and nothing unprinted: the new one stands' ($thin.Limit -eq 0 -and (Get-Titles $thin) -eq 'today')
+$tagged = New-AgedItem 'police' 40 20
+$tagged.url = 'https://a.example/police/?utm_source=rss'
+$thin = Get-ThinDay @((New-AgedItem 'today' 5 8), $tagged) @{ 'mg https://a.example/police/' = 'x' }
+Assert-Desk 'a story that ran is known by its plain address' ((Get-Titles $thin) -eq 'today')
 $ranFor = Get-RecentLeadIds (Split-Path $PSScriptRoot -Parent)
 Assert-Desk 'the last editions say what has run' ($ranFor.Count -gt 100)
 
@@ -442,6 +446,18 @@ Assert-Desk 'Congolese refugees in Cibitoke are Burundi''s news' (-not (Get-Home
 Assert-Desk 'the Office du Niger is Malian' (-not (Get-HomeMatch 'ml' 'Segou : l''Office du Niger vise 936 000 tonnes de riz paddy').HardReject)
 Assert-Desk 'a neighbour alone is still abroad' ((Get-HomeMatch 'bi' 'Les refugies congolais confrontes a la faim').HardReject)
 Assert-Desk 'a pan-African wire still has to name the country' ((Get-HomeMatch 'bi' 'Cibitoke : les refugies congolais confrontes a la faim' 'regional').HardReject)
+
+Write-Host '[ranking-test] links without tracking tags' -ForegroundColor Cyan
+$links = @(
+  @('https://a.example/x/?utm_source=rss&utm_medium=feed&utm_campaign=feed-news', 'https://a.example/x/'),
+  @('https://a.example/?p=92291', 'https://a.example/?p=92291'),
+  @('https://a.example/?p=5&utm_source=rss#top', 'https://a.example/?p=5#top'),
+  @('https://a.example/y?at_medium=RSS&at_campaign=rss', 'https://a.example/y'),
+  @('https://a.example/en/a-1?maca=en-rss-en-africa-8291-rdf', 'https://a.example/en/a-1'),
+  @('https://a.example/spip.php?article2124', 'https://a.example/spip.php?article2124'),
+  @('https://a.example/plain', 'https://a.example/plain')
+)
+foreach ($l in $links) { Assert-Desk ("link: {0}" -f $l[0]) ((Get-PlainLink $l[0]) -ceq $l[1]) }
 
 Write-Host '[ranking-test] words that only look alike' -ForegroundColor Cyan
 Assert-Desk 'electricity is not an election' ((ConvertTo-CanonicalNewsText 'electricity electrique elections electorale') -eq 'electricity electrique election election')
