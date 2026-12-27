@@ -54,6 +54,7 @@ function Get-LangAlternates([string]$Canonical) {
 
 # Get-IsoDay lives here so the page builder, the merge and the publication gate all
 # read a date stamp the same way. See the note in story-shape.ps1.
+. (Join-Path $PSScriptRoot 'page-files.ps1')    # Read-PageHtml, Write-PageHtml
 . (Join-Path $PSScriptRoot 'story-shape.ps1')   # Get-IsoDay, Get-StorySlug, Import-PublishedEdition
 . (Join-Path $PSScriptRoot 'share-image.ps1')   # New-StoryShareImage
 . (Join-Path $PSScriptRoot 'news-ranking.ps1')  # Get-NewsDeskTerms, Get-StoryPlaceIssue
@@ -90,11 +91,9 @@ $dates = $edition.dates
 
 # The paper's headline font, in the head of every page here (24 Dec 2026: Topics, Week ahead,
 # About and the rest had none, so the paper's own name changed letters between pages). Not
-# the text-only edition: it promises small data.
+# the text-only edition: it promises small data. Data saver, 3G and slower never fetch it (60 to
+# 90 KB on a first visit), the same rule as the app.
 $headFont = @'
-<!-- Headline font, non-blocking (display=swap: Georgia first, Playfair when it arrives).
-     Data saver: with Save-Data on, or on 3G and slower, it is not fetched at all (~60-90 KB
-     on a first visit), the same rule as the app. -->
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
 '@
@@ -724,7 +723,7 @@ function Write-MovedStoryPage($Page, [string]$Target) {
 </body>
 </html>
 "@
-  [IO.File]::WriteAllText((Join-Path $Page.dir 'index.html'), $html, (New-Object Text.UTF8Encoding($false)))
+  Write-PageHtml (Join-Path $Page.dir 'index.html') $html
   $share = Join-Path $Page.dir 'share.jpg'
   if (Test-Path $share) { Remove-Item -LiteralPath $share -Force }
 }
@@ -790,7 +789,7 @@ foreach ($c in $pageCodes) {
       $placeIssue = Get-StoryPlaceIssue ([pscustomobject]@{ headline = $head.Headline; dek = $head.Dek; paragraphs = @($head.Opening) }) $placeDesk
       if ($placeIssue -and -not $head.Opening) {
         # A long citation list can push the opening past the 16 KB the head read covers.
-        $op = [regex]::Match([IO.File]::ReadAllText($page, [Text.Encoding]::UTF8), '<h1>.*?</h1>.*?<p>(.*?)</p>', 'Singleline')
+        $op = [regex]::Match((Read-PageHtml $page), '<h1>.*?</h1>.*?<p>(.*?)</p>', 'Singleline')
         $opening = [Net.WebUtility]::HtmlDecode([regex]::Replace($op.Groups[1].Value, '<[^>]+>', ''))
         $placeIssue = Get-StoryPlaceIssue ([pscustomobject]@{ headline = $head.Headline; dek = $head.Dek; paragraphs = @($opening) }) $placeDesk
       }
@@ -1101,7 +1100,7 @@ $footerHtml
 
   $dir = Join-Path $root $code
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
-  [IO.File]::WriteAllText((Join-Path $dir 'index.html'), $html, (New-Object Text.UTF8Encoding($false)))
+  Write-PageHtml (Join-Path $dir 'index.html') $html
   $urls.Add($canonical)
   $built++
 }
@@ -1186,7 +1185,7 @@ $archivePatched = 0
 foreach ($p in @($archiveWanted.Values)) {
   $pageFile = Join-Path $p.dir 'index.html'
   if (-not (Test-Path $pageFile)) { continue }
-  $html = [IO.File]::ReadAllText($pageFile, [Text.Encoding]::UTF8)
+  $html = (Read-PageHtml $pageFile)
   $patched = $html.Replace('>Read in the ASJ desk &rarr;<', '>Open today''s edition &rarr;<')
   $patched = [regex]::Replace($patched, '<li><a href="https?://[^/"]+/([a-z]{2})/([^/"]+)/">(?:(?!</li>).)*</li>', {
     param($lm)
@@ -1194,7 +1193,7 @@ foreach ($p in @($archiveWanted.Values)) {
     return ''
   })
   if ($patched -cne $html) {
-    [IO.File]::WriteAllText($pageFile, $patched, (New-Object Text.UTF8Encoding($false)))
+    Write-PageHtml $pageFile $patched
     $archivePatched++
   }
 }
@@ -1534,7 +1533,7 @@ foreach ($p in $pagesOnDisk) {
   if (-not $p.dir) { continue }
   $pageFile = Join-Path $p.dir 'index.html'
   if (-not (Test-Path $pageFile)) { continue }
-  $html = [IO.File]::ReadAllText($pageFile, [Text.Encoding]::UTF8)
+  $html = (Read-PageHtml $pageFile)
   $sh = $html.IndexOf('<header class="story-head"')
   if ($sh -lt 0) { continue }
   $he = $html.IndexOf('</header>', $sh)
@@ -1550,7 +1549,7 @@ foreach ($p in $pagesOnDisk) {
     $he2 = $rest.IndexOf('</header>', $rest.IndexOf('<header class="story-head"'))
     $lead = $rest.IndexOf('</p>', $he2)
     if ($lead -lt 0) { continue }
-    [IO.File]::WriteAllText($pageFile, $rest.Insert($lead + 4, "`n" + $figHtml), (New-Object Text.UTF8Encoding($false)))
+    Write-PageHtml $pageFile ($rest.Insert($lead + 4, "`n" + $figHtml))
     $keptPhotoMoved++
     continue
   }
@@ -1574,7 +1573,7 @@ foreach ($p in $pagesOnDisk) {
     if ($hl -lt 0) { $hl = $new.IndexOf('</head>') }
     if ($hl -ge 0) { $new = $new.Insert($hl, $photoHeadScript + "`n") }
   }
-  [IO.File]::WriteAllText($pageFile, $new, (New-Object Text.UTF8Encoding($false)))
+  Write-PageHtml $pageFile $new
   $keptPhotoAdded++
 }
 if ($keptPhotoAdded -or $keptPhotoMoved) { Write-Host "[static] kept pages: a picture added to $keptPhotoAdded, moved below the opening paragraph on $keptPhotoMoved" -ForegroundColor DarkGray }
@@ -1614,7 +1613,7 @@ foreach ($sp in $pagesToWrite) {
   # does not: with no photo in the list, the one on its page was turned down.
   $keptFigure = ''
   if (-not $photo -and -not $todayKeys.ContainsKey($pageKey) -and (Test-Path (Join-Path $storyDirPath 'index.html'))) {
-    $fm = $figLine.Match([IO.File]::ReadAllText((Join-Path $storyDirPath 'index.html'), [Text.Encoding]::UTF8))
+    $fm = $figLine.Match((Read-PageHtml (Join-Path $storyDirPath 'index.html')))
     if ($fm.Success -and $fm.Value -match 'src="https://(?:upload|thumb)\.wikimedia\.org/' -and (Test-FigureAllowed $fm.Value)) { $keptFigure = $fm.Value.Trim() }
   }
   if (-not $photo) { $photo = Get-StoryPhoto $sp.code ([string]$b.headline) ([string]$dek) ([string]$sp.country) ([string]$b.topic) }
@@ -1828,15 +1827,15 @@ $threadHtml
     # country's "Earlier stories" are worked out from $pagesOnDisk below), and is only
     # written when it reads differently, so an unchanged page is not a daily commit.
     $before = if (Test-Path $pageFile) { [IO.File]::ReadAllText($pageFile, [Text.Encoding]::UTF8) } else { '' }
-    if ($before -cne $storyHtml) {
+    if ($before -cne (Get-ShortLinks $storyHtml)) {
       if (-not $before) { New-Item -ItemType Directory -Path $storyDirPath -Force | Out-Null }
-      [IO.File]::WriteAllText($pageFile, $storyHtml, (New-Object Text.UTF8Encoding($false)))
+      Write-PageHtml $pageFile $storyHtml
       $archiveRebuilt++
     }
     continue
   }
   if (-not (Test-Path $storyDirPath)) { New-Item -ItemType Directory -Path $storyDirPath -Force | Out-Null }
-  [IO.File]::WriteAllText($pageFile, $storyHtml, (New-Object Text.UTF8Encoding($false)))
+  Write-PageHtml $pageFile $storyHtml
   $storyKept["$($sp.code)/$($sp.slug)"] = $true
   $urls.Add($storyCanonical)
   $imgFile = if ($hasShare) { $shareFile } elseif ($bigPhotoFile) { $bigPhotoFile } else { Join-Path $root "og\$($sp.code).jpg" }
@@ -1972,7 +1971,7 @@ foreach ($sp in ($storyPages | Sort-Object -Property @{ Expression = { if ($_.br
   $aRegion = [string]$info[$sp.code].region
   $aFile = Join-Path (Join-Path (Join-Path $root $sp.code) $sp.slug) 'index.html'
   if ($aboutRegions[$aRegion] -or -not (Test-Path $aFile)) { continue }
-  $aPhoto = Get-ListPhotoHtml ([IO.File]::ReadAllText($aFile, [Text.Encoding]::UTF8)) $aboutSeen
+  $aPhoto = Get-ListPhotoHtml ((Read-PageHtml $aFile)) $aboutSeen
   if (-not $aPhoto) { continue }
   $aboutRegions[$aRegion] = $true
   $aboutStories.Add("<li><a href=""$BaseUrl/$($sp.code)/$($sp.slug)/"">$aPhoto<span class=""rel-topic"">$(Esc $sp.country)</span>$(Esc $sp.brief.headline)</a></li>")
@@ -2142,7 +2141,7 @@ $footerHtml
 "@
   $tpDir = Join-Path $root $slug
   if (-not (Test-Path $tpDir)) { New-Item -ItemType Directory -Path $tpDir -Force | Out-Null }
-  [IO.File]::WriteAllText((Join-Path $tpDir 'index.html'), $tpHtml, (New-Object Text.UTF8Encoding($false)))
+  Write-PageHtml (Join-Path $tpDir 'index.html') $tpHtml
   $urls.Add($tpUrl)
 }
 
@@ -2178,7 +2177,7 @@ foreach ($ts in $topicOrder) {
   $tItems = ($tList | ForEach-Object {
     $day = if ($_.when) { $_.when.ToString('d MMM yyyy', [Globalization.CultureInfo]::InvariantCulture) } else { '' }
     $tPage = Join-Path (Join-Path (Join-Path $root $_.code) $_.slug) 'index.html'
-    $tPhoto = if (Test-Path $tPage) { Get-ListPhotoHtml ([IO.File]::ReadAllText($tPage, [Text.Encoding]::UTF8)) $tSeen } else { '' }
+    $tPhoto = if (Test-Path $tPage) { Get-ListPhotoHtml ((Read-PageHtml $tPage)) $tSeen } else { '' }
     "<li><a href=""$BaseUrl/$($_.code)/$($_.slug)/"">$tPhoto<span class=""rel-topic"">$(Esc $_.country)$(if ($day) { ' &middot; ' + $day })</span>$(Esc $_.headline)</a></li>"
   }) -join ''
   $tOthers = ($topicOrder | Where-Object { $_ -ne $ts } | ForEach-Object { "<li><a href=""$BaseUrl/topics/$_/"">$(Esc $topicPages[$_])</a></li>" }) -join ''
@@ -2226,7 +2225,7 @@ $footerHtml
 "@
   $tDir = Join-Path $topicsRoot $ts
   New-Item -ItemType Directory -Force -Path $tDir | Out-Null
-  [IO.File]::WriteAllText((Join-Path $tDir 'index.html'), $tHtml, (New-Object Text.UTF8Encoding($false)))
+  Write-PageHtml (Join-Path $tDir 'index.html') $tHtml
   $urls.Add($tUrl)
   # The newest headline under each subject. "60 stories" stood on every line (24 Dec 2026).
   $tTop = [string]$tList[0].headline
@@ -2235,7 +2234,7 @@ $footerHtml
   $tiPic = ''
   foreach ($te in @($tList | Select-Object -First 12)) {
     $tePage = Join-Path (Join-Path (Join-Path $root $te.code) $te.slug) 'index.html'
-    if (Test-Path $tePage) { $tiPic = Get-ListPhotoHtml ([IO.File]::ReadAllText($tePage, [Text.Encoding]::UTF8)) $tiSeen }
+    if (Test-Path $tePage) { $tiPic = Get-ListPhotoHtml ((Read-PageHtml $tePage)) $tiSeen }
     if ($tiPic) { break }
   }
   [void]$topicIndex.Append("<li><a href=""$tUrl"">$tiPic$(Esc $tName)<span class=""wa-line"">$(Esc $tTop)</span></a></li>")
@@ -2269,7 +2268,7 @@ $footerHtml
 </body>
 </html>
 "@
-[IO.File]::WriteAllText((Join-Path $topicsRoot 'index.html'), $tiHtml, (New-Object Text.UTF8Encoding($false)))
+Write-PageHtml (Join-Path $topicsRoot 'index.html') $tiHtml
 $urls.Add($tiUrl)
 Write-Host "[static] $($topicOrder.Count) topic pages" -ForegroundColor DarkGray
 
@@ -2402,7 +2401,7 @@ $footerHtml
 </body>
 </html>
 "@
-[IO.File]::WriteAllText((Join-Path $waRoot 'index.html'), $waHtml, (New-Object Text.UTF8Encoding($false)))
+Write-PageHtml (Join-Path $waRoot 'index.html') $waHtml
 $urls.Add($waUrl)
 Write-Host "[static] week ahead: $($waEntries.Count) dated entries" -ForegroundColor DarkGray
 
@@ -2514,7 +2513,7 @@ document.addEventListener('click', function (e) {
 "@
 $digestDir = Join-Path $root 'digest'
 New-Item -ItemType Directory -Force -Path $digestDir | Out-Null
-[IO.File]::WriteAllText((Join-Path $digestDir 'index.html'), $digestHtml, (New-Object Text.UTF8Encoding($false)))
+Write-PageHtml (Join-Path $digestDir 'index.html') $digestHtml
 Write-Host "[static] digest: $($top.Count) lead stories, posts for $(@($digestPicks | Select-Object -ExpandProperty code -Unique).Count) countries" -ForegroundColor DarkGray
 
 # --- countries hub: the text-only edition ------------------------------------------
@@ -2580,7 +2579,7 @@ $footerHtml
 "@
 $hubDir = Join-Path $root 'countries'
 if (-not (Test-Path $hubDir)) { New-Item -ItemType Directory -Path $hubDir -Force | Out-Null }
-[IO.File]::WriteAllText((Join-Path $hubDir 'index.html'), $hubHtml, (New-Object Text.UTF8Encoding($false)))
+Write-PageHtml (Join-Path $hubDir 'index.html') $hubHtml
 $urls.Add("$BaseUrl/countries/")
 # /markets/ is a committed page (markets/index.html), not built here; list it for search.
 if (Test-Path (Join-Path $root 'markets\index.html')) { $urls.Add("$BaseUrl/markets/") }

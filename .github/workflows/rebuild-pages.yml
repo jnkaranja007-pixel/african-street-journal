@@ -9,6 +9,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/build-static-pages.ps1'
+      - 'scripts/page-files.ps1'
+      - 'scripts/shorten-links.ps1'
       - 'scripts/country-guides.ps1'
       - 'scripts/holiday-pages.ps1'
       - 'scripts/election-page.ps1'
@@ -49,6 +51,8 @@ jobs:
         run: |
           ./scripts/build-static-pages.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-static-pages.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # Pages nothing builds again (old stories, language pages) get short links too.
+          ./scripts/shorten-links.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       # If anything else published meanwhile, its commit goes first and this one is put on top.
       # When the two do not fit together the pages are left alone: tonight's run makes them.
@@ -58,6 +62,7 @@ jobs:
           git config user.name 'asj-news-bot'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
           . ./scripts/edition-files.ps1; Add-EditionFiles
+          git add -u -- '*/index.html'
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { Write-Host 'The pages are already up to date.'; exit 0 }
           git diff --cached --shortstat
