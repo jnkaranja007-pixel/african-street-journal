@@ -7884,7 +7884,7 @@ function loadAtlasExtras() {
   if (atlasExtras && atlasExtras !== 'failed') return;
   atlasExtras = 'loading';
   const script = document.createElement('script');
-  script.src = 'atlas.js?v=' + (window.ASJ_ASSET_VERSION || '1');
+  script.src = 'atlas.min.js?v=' + (window.ASJ_ASSET_VERSION || '1');
   script.async = true;
   script.onerror = () => { atlasExtras = 'failed'; script.remove(); };
   document.head.appendChild(script);
