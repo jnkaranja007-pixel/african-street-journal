@@ -5,5 +5,7 @@
 //   bluesky:   the full handle, e.g. 'africanstreetjournal.bsky.social'
 //   x, instagram, youtube: the handle without the @
 //   whatsapp:  the WhatsApp Channel's id, the part after whatsapp.com/channel/
+//   kitForm:   the number of the sign-up form at kit.com. It switches on the sign-up page,
+//              /email/, and the links to it (scripts/morning-mail.ps1)
 // The About-menu Follow row lives in info-panel.js; keep its handles in step with these.
-window.ASJ_SOCIAL = { whatsapp: '0029Vb9FDpiCRs1xMjnqBy3Q', telegram: 'theafricanstreetjournal', bluesky: '', x: 'thestreetafrica', instagram: 'theafricanstreetjournal', youtube: 'theafricanstreetjournal' };
+window.ASJ_SOCIAL = { whatsapp: '0029Vb9FDpiCRs1xMjnqBy3Q', telegram: 'theafricanstreetjournal', bluesky: '', x: 'thestreetafrica', instagram: 'theafricanstreetjournal', youtube: 'theafricanstreetjournal', kitForm: '' };

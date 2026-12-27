@@ -549,7 +549,8 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
           BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
-          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          KIT_API_KEY: ${{ secrets.KIT_API_KEY }}
+          KIT_MODE: ${{ vars.KIT_MODE }}
         run: |
           # Each service switches on when its secrets are set (Settings > Secrets and
           # variables > Actions); with none set this logs one line and sends nothing.
@@ -558,7 +559,7 @@ jobs:
           # A separate note when a free-floating African currency moved 2% or more
           # against the dollar since the last reference rate (Telegram only).
           ./scripts/fx-alerts.ps1
-          # The morning email (Buttondown), once BUTTONDOWN_API_KEY is set.
+          # The morning email (Kit), once KIT_API_KEY is set: a draft until KIT_MODE is 'send'.
           ./scripts/send-newsletter.ps1
 
       - name: Save the social post log

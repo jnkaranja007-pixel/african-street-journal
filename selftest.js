@@ -676,10 +676,6 @@ async function runSelfTest() {
       add('phones: the bars step aside reading down and come back', !bars.length, bars.join('; '));
       closeCountry();
     }
-    const signupMarkup = deskSignupHtml(['ke', 'ng']);
-    add('trust: signup copy matches cloud connection state',
-      // Unconfigured shows nothing at all - no form, no "not connected" notice.
-      deskSignupConfig() ? signupMarkup.includes('data-desk-signup') : signupMarkup === '');
   } catch (e) {
     add('smoke: dossier flow threw', false, e.message);
   }

@@ -163,7 +163,7 @@ body:not(.mk-one) .mk-section[data-view="chart"]>:is(.mk-period,.mk-table-wrap),
 .mk-w{display:none}.mk-w:only-child{display:inline}
 .mk-s{display:inline}
 .mk-board{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;min-height:744px;margin-bottom:14px}
-#mk-board-fx{min-height:701px}
+.mk-section:not([data-view="table"])>#mk-board-fx{min-height:701px}
 .mk-board>.mk-say{grid-column:1;grid-row:1;min-height:42px}
 .mk-board>.mk-view{grid-column:2;grid-row:1}
 .mk-view .mk-w{display:none}
