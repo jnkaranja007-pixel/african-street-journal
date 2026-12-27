@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 207 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 208 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -39,7 +39,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=207"` finds them.
+   `share.js`). `grep -rn "v=208"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -82,6 +82,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (27 Dec 2026, v208) | **On the front-page map a shade means only day or night, approved by the owner from a picture.** Until now today's top countries were lit lime and quiet ones greyed, and at night the owner read the lit ones as places where it was morning. The country of the story in the card is now marked by a white outline and a pin, which move as the stories slide. The key says "Day now" and "Night now". Nothing moved and nothing changed size; `front-lock.json` records it. |
 | (27 Dec 2026, v207) | **Terms of use at `/terms/`, approved by the owner.** In plain words: AI writes the stories and can be wrong, prices and planting months are information and not advice, quote and link freely but ask before copying a whole story. Linked beside Privacy in every menu, in the footer and on the 404 page; the page itself is in English, like Privacy. No lawyer has read it. The text is in `$trustPages` in `build-static-pages.ps1`: change the "Last changed on" date with it. |
 | (27 Dec 2026) | **Public holidays in all 55 countries, in five languages.** `/holidays/` lists the next day off in every country; `/holidays/<cc>/` has the year with weekdays, days off moved from a weekend, long weekends, and a file that puts the days in a phone's calendar. Each `/<cc>/` page names its next holiday. The dates come from the open `holidays` project (`scripts/build-holidays.py`, monthly: `holidays.yml`), the names in French, Portuguese, Swahili and Arabic from `data/holiday-names.json`, the pages from `scripts/holiday-pages.ps1`. Islamic days are marked as able to move. Where two sources disagree about a country's weekend (nine countries) no long weekends are shown. |
 | (27 Dec 2026, v206) | **The site's code is a quarter lighter to download.** `app.js`, `styles.css` and nine more files reached readers with their notes and indentation. `scripts/shrink-code.ps1` now writes a small copy of each beside it (`app.min.js` and so on) and the pages load those: 329 KB compressed became about 240. Nothing is renamed or rewritten, and the full files stay where they were, for editing and for pages built earlier. Checks fail when a small copy is behind its full file, and an outside tool (esbuild) reads both and must come to the same code. |

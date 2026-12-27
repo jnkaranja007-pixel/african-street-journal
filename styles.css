@@ -581,8 +581,7 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .map-key{position:absolute;right:59%;bottom:8px;width:max-content;max-width:calc(50vw - 9% - 8px);z-index:1;display:grid;margin:0;font:500 11px/1.3 var(--sans);color:var(--text-dim);pointer-events:none}
 .map-key span{display:flex;align-items:center;gap:6px}
 .map-key span::before{content:"";width:10px;height:10px;border-radius:2px;background:#86cf55;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.map-key .mk-quiet::before{background:#2b4a2e}
-:root[data-theme="light"] .map-key .mk-quiet::before{background:#6f8571}
+.map-key .mk-day::before{background:#43a047}
 .map-key .mk-night::before{background:radial-gradient(circle at 60% 40%,#ffe296 0 1.6px,#14322f 2.2px)}
 .map-key .mk-set{grid-area:1/1;display:flex;flex-direction:column;gap:3px;font-style:normal}
 .map-key .mk-up::before{background:linear-gradient(90deg,#74b95c 50%,#1f7a33 50%)}

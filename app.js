@@ -2390,55 +2390,83 @@ function pingCountry(id) {
   })();
 }
 
-/* Today's news on the map (Dec 2026). The map was the same green every day; now it says
-   what the paper says:
-   - the countries of today's top stories (the same list as the cards beside or under the
-     map, renderHomeFront) are lit a brighter green;
-   - the lead story's country is outlined, and the outline breathes three times when the
-     map settles, then stays (still at once with reduced motion or on a slow phone);
-   - a country with no new story in two days is faded;
-   - hovering a country shows its top headline under its name.
-   A key in the corner of the map says what the shades mean. */
-const MAP_LIT = '#86cf55';
-let mapLit = new Set(), mapQuiet = new Set(), mapLeadIdx = -1;
-const mapHeadline = {};
-let leadGlowStart = 0, leadGlowRaf = 0;
-const LEAD_GLOW_MS = 2400, LEAD_GLOW_CYCLES = 3;
-function leadGlowAlpha() {
-  if (!leadGlowStart) return 0.75;
-  const t = (performance.now() - leadGlowStart) / LEAD_GLOW_MS;
-  if (t >= LEAD_GLOW_CYCLES) return 0.75;
-  return 0.25 + 0.75 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2));
+/* The map and the story card (Dec 2026). A shade of green on the map means one thing only:
+   day or night. It used to mean three (today's top countries were lit, quiet ones faded, and
+   the country passing in the strip flashed), and the owner read the lit ones as places where
+   it was morning. So the country of the story showing in the card is marked another way, with
+   an outline and a pin that move as the stories slide. Hovering a country shows its top
+   headline under its name. */
+let mapStory = -1, mapStoryWas = -1, mapStoryAt = 0, mapStoryRaf = 0, mapToday = false;
+const mapHeadline = {}, pinSpots = {};
+const STORY_FADE = 450;
+// The most inland point of a country, found once: the middle of its box can lie in the sea
+// (Somalia) or in the neighbour (Senegal).
+function pinSpot(i) {
+  if (pinSpots[i]) return pinSpots[i];
+  const island = islandHitTargets.find(t => t.idx === i);
+  if (island) return (pinSpots[i] = [island.cx, island.cy]);
+  const c = paths[i], b = c.bbox, n = 26, inside = [], outside = [];
+  const w = (b.maxX - b.minX) / n, h = (b.maxY - b.minY) / n;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let y = -1; y <= n + 1; y++) for (let x = -1; x <= n + 1; x++) {
+    const p = [b.minX + x * w, b.minY + y * h];
+    (ctx.isPointInPath(c.shape, p[0], p[1]) ? inside : outside).push(p);
+  }
+  ctx.restore();
+  let best = [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2], far = -1;
+  for (const p of inside) {
+    let near = Infinity;
+    for (const q of outside) { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < near) { near = d; if (d <= far) break; } }
+    if (near > far) { far = near; best = p; }
+  }
+  return (pinSpots[i] = best);
 }
-function drawLeadOutline() {
-  if (mapLeadIdx < 0 || mapView !== 'news') return;
-  const c = paths[mapLeadIdx];
-  ctx.save(); ctx.translate(0.41, 2); ctx.lineJoin = 'round';
-  ctx.globalAlpha = leadGlowAlpha();
-  ctx.shadowColor = 'rgba(120,220,126,0.9)'; ctx.shadowBlur = 10;
-  ctx.lineWidth = Math.max(1.6, 3 * HAIR);
-  ctx.strokeStyle = mapLight() ? '#1b5e20' : 'rgba(232,248,233,0.98)';
-  ctx.stroke(c.shape);
+function drawStoryMark(i, alpha) {
+  if (i < 0 || alpha <= 0) return;
+  const u = 1000 / (canvas.getBoundingClientRect().width || 1000), [x, y] = pinSpot(i);
+  ctx.save(); ctx.translate(0.41, 2); ctx.lineJoin = 'round'; ctx.globalAlpha = alpha;
+  if (!islandHitTargets.some(t => t.idx === i)) {
+    ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 5 * dpr;
+    ctx.lineWidth = 1.6 * u; ctx.strokeStyle = '#ffffff'; ctx.stroke(paths[i].shape);
+  }
+  // A map pin: its point on the country, its head above.
+  const r = 7 * u, top = y - 13 * u;
+  ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 4 * dpr; ctx.shadowOffsetY = dpr;
+  ctx.beginPath(); ctx.arc(x, top, r, Math.PI * 0.82, Math.PI * 0.18); ctx.lineTo(x, y); ctx.closePath();
+  ctx.fillStyle = '#ffffff'; ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.beginPath(); ctx.arc(x, top, 3.6 * u, 0, Math.PI * 2); ctx.fillStyle = '#2e7d32'; ctx.fill();
   ctx.restore();
 }
-function startLeadGlow() {
-  if (mapLeadIdx < 0 || !assemblyDone) return;
-  cancelAnimationFrame(leadGlowRaf);
-  if (MAP_STATIC || document.hidden) { leadGlowStart = 0; render(3.5); return; }
-  leadGlowStart = performance.now();
-  (function glowFrame() {
-    if ((performance.now() - leadGlowStart) >= LEAD_GLOW_MS * LEAD_GLOW_CYCLES) { leadGlowStart = 0; render(3.5); return; }
+function drawStory() {
+  if (mapView !== 'news') return;
+  const t = mapStoryAt ? Math.min(1, (performance.now() - mapStoryAt) / STORY_FADE) : 1;
+  drawStoryMark(mapStoryWas, 1 - t);
+  drawStoryMark(mapStory, t);
+}
+// The story in the card has changed: its country's mark fades in as the last one fades out.
+function setMapStory(code) {
+  const i = paths.findIndex(p => p.id === code);
+  if (i === mapStory) return;
+  mapStoryWas = mapStory; mapStory = i;
+  if (!assemblyDone) return;
+  cancelAnimationFrame(mapStoryRaf);
+  if (MAP_STATIC || document.hidden) { mapStoryAt = 0; mapStoryWas = -1; render(3.5); return; }
+  mapStoryAt = performance.now();
+  (function step() {
+    if (performance.now() - mapStoryAt >= STORY_FADE) { mapStoryAt = 0; mapStoryWas = -1; render(3.5); return; }
     render(3.5);
-    leadGlowRaf = requestAnimationFrame(glowFrame);
+    mapStoryRaf = requestAnimationFrame(step);
   })();
 }
+window.addEventListener('asj:front-story', event => setMapStory(event.detail && event.detail.code));
 function mapLabel(english) { return (LANG && LANG.app && LANG.app[english]) || english; }
 
 /* Night on the map, and the money view (both chosen by the owner from six drawings, 26 Dec
    2026). Neither moves, shrinks or covers a country: night is one more layer over the land,
    the money view is the same map in other colours.
    - Night: where the sun is down right now, worked out from the clock (sunNow), with the
-     lights of the big cities. Today's lit countries stay bright through it.
+     lights of the big cities.
    - Money: each country coloured by what its currency did against the US dollar in the past
      month: the same sum as the Markets page and the country's own page (fx-trend.js, from
      data/fx-history.json, saved daily by the desk), fetched on first use. */
@@ -2478,9 +2506,7 @@ function buildNight() {
   for (const p of paths) land.addPath(p.shape);
   x.translate(0.41, 2);
   x.save(); x.clip(land); x.imageSmoothingQuality = 'high'; x.drawImage(small, 0, 0, 1000, 1000);
-  x.globalCompositeOperation = 'destination-out'; x.fillStyle = 'rgba(0,0,0,0.62)';
-  for (const p of paths) if (mapLit.has(p.id)) x.fill(p.shape);
-  if (LAKES) { x.fillStyle = '#000'; x.fill(LAKES); }
+  if (LAKES) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.fill(LAKES); }
   x.restore();
   for (const row of CITY_LIGHTS.split(' ')) {
     const [cx, cy, size] = row.split(',').map(Number);
@@ -2545,13 +2571,13 @@ function moneyLine(id) {
 function paintMapKey() {
   const key = document.getElementById('map-key');
   if (!key) return;
-  if (!mapLit.size && mapView === 'news') return;
+  if (!mapToday && mapView === 'news') return;
   // Both keys lie in one place and only one shows, so the key never changes its size: on a
   // phone the question button stands on it.
   const line = (cls, text) => '<span class="' + cls + '">' + escapeHtml(mapLabel(text)) + '</span>';
   const set = (view, lines) => '<i class="mk-set"' + (view === mapView ? '' : ' style="visibility:hidden"') + '>' + lines + '</i>';
   key.innerHTML =
-    set('news', line('mk-lit', 'In today’s top stories') + line('mk-quiet', 'Nothing new in two days') + line('mk-night', 'Night now')) +
+    set('news', line('mk-day', 'Day now') + line('mk-night', 'Night now')) +
     set('money', line('mk-up', 'Up on the dollar') + line('mk-down', 'Down on the dollar') + line('mk-flat', 'Little change in a month'));
   key.hidden = false;
 }
@@ -2574,21 +2600,13 @@ document.getElementById('map-view')?.addEventListener('click', event => {
   loadMoney().then(ok => { if (ok) setMapView('money'); });
 });
 function setMapToday(leads) {
-  const codes = (leads || []).map(it => it && it.code).filter(code => pathById[code]);
-  mapLit = new Set(codes);
-  mapQuiet = new Set();
+  mapToday = true;
   for (const code of Object.keys(pathById)) {
     const list = Array.isArray(AI_BRIEFS[code]) ? AI_BRIEFS[code].filter(s => s && s.headline) : [];
     mapHeadline[code] = list[0] ? String(list[0].headline) : '';
-    const newest = list.reduce((m, s) => { const d = String(s.published || '').slice(0, 10); return d > m ? d : m; }, String(AI_BRIEFS_DATES[code] || '').slice(0, 10));
-    if (!list.length || (newest && isBeforeEdition(newest, 1))) mapQuiet.add(code);
   }
-  const lead = codes[0] ? paths.findIndex(p => p.id === codes[0]) : -1;
-  const leadChanged = lead !== mapLeadIdx;
-  mapLeadIdx = lead;
-  baseLayer = nightLayer = null;
+  if (mapStory < 0 && leads && leads[0]) setMapStory(leads[0].code);
   paintMapKey();
-  if (assemblyDone) { if (leadChanged) startLeadGlow(); else render(3.5); }
 }
 window.addEventListener('asj:front-leads', event => setMapToday(event.detail));
 
@@ -2648,12 +2666,7 @@ function buildBase() {
   x.save(); x.translate(0.41, 2);
   x.fillStyle = FRONT_GREEN;
   for (const p of paths) x.fill(p.shape);
-  // Today's map (setMapToday): lit and faded countries.
-  for (const p of paths) {
-    if (mapView === 'money') { x.fillStyle = moneyShade(p.id); x.fill(p.shape); }
-    else if (mapLit.has(p.id)) { x.fillStyle = MAP_LIT; x.fill(p.shape); }
-    else if (mapQuiet.has(p.id)) { x.fillStyle = mapLight() ? 'rgba(96,104,98,0.42)' : 'rgba(10,16,12,0.45)'; x.fill(p.shape); }
-  }
+  if (mapView === 'money') for (const p of paths) { x.fillStyle = moneyShade(p.id); x.fill(p.shape); }
   x.restore();
   paintLight(x);
   x.save(); x.translate(0.41, 2);
@@ -2698,13 +2711,12 @@ function render(elapsed) {
     if (!baseLayer) buildBase();
     ctx.drawImage(baseLayer, 0, 0, 1000, 1001);
     drawNight();
-    if (pulseIdx >= 0 && pulse > 0 && pulseIdx !== hoveredIdx && mapView === 'news') {
-      ctx.save(); ctx.globalAlpha = pulse;
-      drawCountryOverlay(paths[pulseIdx], '#66b56a', false);
+    // The country passing in the strip: an outline that comes and goes, never a shade.
+    if (pulseIdx >= 0 && pulse > 0 && pulseIdx !== hoveredIdx && pulseIdx !== mapStory && mapView === 'news') {
+      ctx.save(); ctx.translate(0.41, 2); ctx.globalAlpha = pulse * 0.75; ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(1, 1.8 * HAIR); ctx.strokeStyle = '#b9e4bb'; ctx.stroke(paths[pulseIdx].shape);
       ctx.restore();
-      ctx.save(); ctx.translate(0.41, 2); strokeBorders(ctx, paths[pulseIdx].shape); ctx.restore();
     }
-    drawLeadOutline();
     if (hoveredIdx >= 0) {
       const c = paths[hoveredIdx];
       drawCountryOverlay(c, mapView === 'money' ? moneyShade(c.id) : '#58b25c', true);
@@ -2714,6 +2726,7 @@ function render(elapsed) {
       ctx.restore();
     }
     drawIslandMarkers(elapsed);
+    drawStory();
     return;
   }
   // Draw-in: countries ease into place; the shade and lakes fade in as they land.
@@ -2780,7 +2793,6 @@ function finishAssembly() {
   assemblySprites = null;
   if (fitPending) { fitPending = false; fitMapResolution(); }
   render(3.5);
-  startLeadGlow();
   startNight();
 }
 function frame(now) {
@@ -9671,6 +9683,8 @@ canvas.addEventListener('click', (e) => {
         const at = ' (' + (i + 1) + '/' + n + ')';
         [next, el.querySelector('.hf-next')].forEach(b => b?.setAttribute('aria-label', mapLabel('Next top story') + at));
         el.querySelector('.hf-prev')?.setAttribute('aria-label', mapLabel('Previous top story') + at);
+        // The map marks the country of the story showing (setMapStory).
+        if (track.offsetParent && items[i]) window.dispatchEvent(new CustomEvent('asj:front-story', { detail: { code: items[i].code } }));
       };
       const put = i => track.scrollTo({ left: sign * i * track.clientWidth, behavior: 'auto' });
       // A browser short of frames can drop a smooth scroll half-way: a second later the card

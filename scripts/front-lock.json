@@ -1,10 +1,10 @@
 {
-    "why":  "The owner chose night on the map and the News or Money switch from six drawings (26 Dec 2026). The continent, the six stories and the key keep their places and sizes.",
-    "recorded":  "2026-12-26",
+    "why":  "Asked for by the owner: a shade on the map means only day or night; the story in the card is marked by a pin and an outline. Nothing moved or changed size.",
+    "recorded":  "2026-12-27",
     "pieces":  {
-                   "styles of the continent and the story card (styles.css)":  "3e3f21d06f1d3314d853fa284c870bf67e15a63867f76c9d3bef28cb140b25b4",
-                   "how the continent is drawn and sized (app.js)":  "c47ab19e65d39dedaab214ddc1619512e53b47b67ff696d72f52b5ad79a66bf2",
-                   "how the six stories slide (app.js)":  "84121594ffb15d5f6d252752a4122a5fd486d5eb32fb15f533b5d4324f53bbc9",
+                   "styles of the continent and the story card (styles.css)":  "9fe0c5a41f4f4757e1870e13ec551c10ea9e7e0747957363b48286c69ee048cf",
+                   "how the continent is drawn and sized (app.js)":  "6f6363675c770ab00ae152d8bea78364d3b7f2b78b383af7b199c7f4fd562f16",
+                   "how the six stories slide (app.js)":  "68b2cfc94063e27d481e365038b6ecfbd522ece4073953bb59779f359850e0c3",
                    "the shapes of the 55 countries (data/app-core.js)":  "12e36bead96d6d4911fa912d26d1a2f64d0e482d9925723d2b9175623d391021",
                    "their place on the page (index.html)":  "cdbb3a3ab9746ffdb54f881cfa70109884e3d8517429a00b1c6e8c1d109700de",
                    "phones: the page ends at the bar, no band (styles.css)":  "e45d7142ac791fd0fe957b2e69568d28977733ee12d8c65ad59825d71b749655",
