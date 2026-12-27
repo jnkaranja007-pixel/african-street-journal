@@ -608,17 +608,10 @@ function LangMenu([string]$Path, [string]$Url) {
 # The config file loads async and the loader runs when it arrives: as a plain script in
 # <head> it held the first paint of every page for one round trip (~170 ms on Nov 2026
 # measurements) to fetch a few bytes that nothing on the page needs to draw.
+# Since 28 Dec 2026 the loader itself lives in that file too: it was 840 bytes on each of
+# 20,000 pages.
 $analytics = @'
-<script>
-function asjAnalytics(){var c=window.ASJ_ANALYTICS;if(!c)return;
-if(navigator.doNotTrack==='1'||window.doNotTrack==='1')return;var s;
-try{var q=location.search;if(/[?&]notrack=1(&|$)/.test(q))localStorage.setItem('asj-notrack','1');else if(/[?&]notrack=0(&|$)/.test(q))localStorage.removeItem('asj-notrack');if(localStorage.getItem('asj-notrack')==='1')return;}catch(e){}
-if(c.goatcounter){s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
-s.setAttribute('data-goatcounter','https://'+c.goatcounter+'.goatcounter.com/count');document.head.appendChild(s);}
-if(c.cloudflare){s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';
-s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.head.appendChild(s);}}
-</script>
-<script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
+<script src="/data/analytics-config.js" async onload="window.asjAnalytics&&asjAnalytics()"></script>
 '@
 
 $built = 0
