@@ -466,7 +466,7 @@ function Get-NewsLongestMatchLength([string]$NormalText, [string[]]$Phrases) {
   return $longest
 }
 
-function Get-CountryRelevance([string]$Title, [string]$Summary, [string[]]$Terms, [string]$Scope, [bool]$RequireMatch = $false, [string[]]$ForeignTerms = @(), [string[]]$ForeignPlaces = @()) {
+function Get-CountryRelevance([string]$Title, [string]$Summary, [string[]]$Terms, [string]$Scope, [bool]$RequireMatch = $false, [string[]]$ForeignTerms = @(), [string[]]$ForeignPlaces = @(), [string[]]$Towns = @()) {
   $titleText = ConvertTo-NewsText $Title
   $lede = if ($Summary) { $Summary.Substring(0, [Math]::Min(140, $Summary.Length)) } else { '' }
   $ledeText = ConvertTo-NewsText $lede
@@ -486,6 +486,16 @@ function Get-CountryRelevance([string]$Title, [string]$Summary, [string[]]$Terms
   $titleExternalHits = (Get-NewsPlaceHits $titleText @() $externalTerms).Foreign
   $ledeExternalHits = (Get-NewsPlaceHits $ledeText @() $externalTerms).Foreign
 
+  # A home outlet that names a neighbour and one of its own towns is writing about home:
+  # "Cibitoke : les refugies congolais" is Burundi's news (27 Dec 2026).
+  $homeTown = $false
+  if (@($Towns).Count -and $Scope -ne 'regional' -and -not $RequireMatch -and
+      (($titlePlaces.Foreign -and -not $titlePlaces.Own) -or ($ledePlaces.Foreign -and -not $ledePlaces.Own))) {
+    $homeTown = (Get-NewsPlaceHits $titleText $Towns @()).Own -gt 0
+  }
+  if ($homeTown -and -not $titlePlaces.Own) {
+    return [pscustomobject]@{ HardReject = $false; Score = 0.5; Match = 'domestic'; Reason = 'home outlet names one of its own towns' }
+  }
   if ($titlePlaces.Foreign -and -not $titlePlaces.Own) {
     return [pscustomobject]@{ HardReject = $true; Score = -20.0; Match = 'foreign'; Reason = 'headline names another country' }
   }
@@ -889,6 +899,9 @@ $script:NEWS_PLACE_NEUTRAL = @(
   'River Niger','Niger River','Fleuve Niger','Congo River','Fleuve Congo','Congo Basin','Bassin du Congo',
   'Senegal River','Fleuve Senegal','Gambia River','Lake Malawi','Lac Malawi','Papua New Guinea',
   'Indian Ocean','Ocean Indien','Oceano Indico','Indian hemp','Chanvre indien',
+  # 27 Dec 2026: Mali's irrigation agency, a street in Mindelo, the first ladies ("damas" is also Damascus), and the
+  # order that runs hospitals in Cameroon.
+  'Office du Niger','Rua de Lisboa','Primeras Damas','Primeiras Damas','Ordre de Malte','Saint Jean de Malte','Order of Malta',
   # Currencies are not places: "from United States dollars to Chinese renminbi" is how
   # the Zimbabwe Independent described a Zimbabwean utility's loan (9 Nov 2026).
   'United States dollar','United States dollars','American dollar','American dollars','dollar americain',
@@ -902,13 +915,44 @@ $script:NEWS_PLACE_NEUTRAL = @(
 # but they do not make a written story foreign.
 $script:NEWS_SHARED_COMPETITIONS = @('premier league','champions league','ligue 1')
 # Town names that are ordinary words or names in English copy.
-$script:NEWS_TOWN_SKIP = @('george','nigel','brits','orkney','lira','same','victoria','praia')
+$script:NEWS_TOWN_SKIP = @('george','nigel','brits','orkney','lira','same','victoria','praia',
+  'waterloo','greenville','harper','buchanan','dundee','bethlehem','heidelberg','carnot','mango','berber',
+  'songo','delmas','trinidad','santiago','alexandria','marina','central','kingston','newcastle','richmond',
+  'cambridge','oxford','florida','palma','sandton city','new halfa','mbera')
+# Provinces, districts and small towns by the names newspapers use, for the desks whose
+# own list was one or two names long. On 27 Dec 2026 a storm that took the roofs off 400
+# homes in Massingir, in Mozambique's Gaza province, was turned away as news from the Gaza
+# Strip. A story that names one of these is the desk's own.
+$script:NEWS_COUNTRY_PLACES = @{
+  bw = @('Chobe','Okavango','Kgalagadi','Ngamiland','Kweneng','Kgatleng','Orapa','Selibe Phikwe','Makgadikgadi')
+  cf = @('Ouham','Vakaga','Mbomou','Haut-Mbomou','Basse-Kotto','Haute-Kotto','Ouaka','Nana-Mambere','Mambere-Kadei','Lobaye','Birao','Begoua')
+  cm = @('Adamaoua','Mfoundi','Wouri','Bakassi','Logone-et-Chari','Moungo','Extreme-Nord')
+  cv = @('Santo Antao','Sao Vicente','Sao Nicolau','Tarrafal','Cha das Caldeiras','Ribeira Grande de Santiago')
+  dj = @('Tadjourah','Ali Sabieh','Balbala','Doraleh','Damerjog')
+  eh = @('Laayoune','El Aaiun','Dakhla','Tindouf','Guerguerat','Tifariti','Bir Lehlou')
+  er = @('Massawa','Assab','Mendefera','Dekemhare','Gash Barka','Dahlak','Adi Keyh','Nakfa')
+  gm = @('Serrekunda','Serekunda','Brikama','Bakau','Kanifing','Kololi','Kerewan','Janjanbureh','Niumi')
+  gq = @('Bioko','Annobon','Rio Muni','Wele-Nzas','Kie-Ntem','Djibloho','Oyala','Obiang')
+  gw = @('Bissagos','Bijagos','Quinara','Tombali','Biombo','Bubaque','Canchungo','Mansoa')
+  km = @('Anjouan','Moheli','Grande Comore','Ngazidja','Ndzuwani','Mwali','Domoni','Mitsamiouli')
+  lr = @('Nimba','Montserrado','Grand Gedeh','Grand Bassa','Lofa','Bong County','Margibi','Grand Cape Mount','Sinoe','Maryland County','River Gee','Gbarpolu','Paynesville')
+  ls = @('Leribe','Mafeteng','Quthing','Semonkong','Katse','Polihali','Mohale Dam')
+  ly = @('Cyrenaica','Fezzan','Tripolitania','Misrata','Zintan','Zuwara','Zawiya','Sabha','Derna','Tobruk','Ajdabiya','Brega','Ras Lanuf','Sirte','Kufra','Murzuq','Sebha')
+  mu = @('Pointe-aux-Canonniers','Grand Baie','Flic-en-Flac','Curepipe','Quatre-Bornes','Vacoas','Beau-Bassin','Rodrigues','Agalega','Pamplemousses','Riviere du Rempart','Trou-aux-Biches','Plaine Verte')
+  mz = @('Gaza Province','Provincia de Gaza','Massingir','Bilene','Chicualacuala','Mabalane','Guija','Massangena','Manjacaze','Mandlakazi','Cabo Delgado','Niassa','Zambezia','Sofala','Inhambane','Inhassoro','Macomia','Limpopo Valley')
+  na = @('Kunene','Erongo','Omusati','Oshana','Oshikoto','Ohangwena','Hardap','Omaheke','Otjozondjupa','Khomas','Kharas','Oranjemund','Opuwo','Arandis','Oshakati')
+  sc = @('Mahe','Praslin','La Digue','Aldabra','Beau Vallon','Anse Royale','Baie Lazare','Ile Perseverance','Sesel','Seselwa')
+  st = @('Agua Grande','Cantagalo','Lobata','Regiao Autonoma do Principe')
+  sz = @('Manzini','Lubombo','Hhohho','Shiselweni','Matsapha','Nhlangano','Lavumisa','Ezulwini','Mhlume','Simunye')
+}
 
 # One desk's names: its own (registry name, match terms, the aliases above and its
 # capital) and everyone else's. Returns Name, Own, Foreign (other countries' names, for
 # Get-CountryRelevance), Places (other African capitals, Get-ForeignCapitalTerms) and
-# Towns (the country's towns of 100,000 or more from its map chunk, for
-# Get-StoryPlaceIssue only: "US Navy destroyer arrives in Mombasa" is Kenyan news).
+# Towns (the country's towns on our own map, and NEWS_COUNTRY_PLACES; for the place checks
+# only: "US Navy destroyer arrives in Mombasa" is Kenyan news). Until 27 Dec 2026 a town
+# needed 100,000 people, so Botswana's desk knew one town and Namibia's did not know
+# Walvis Bay.
 function Get-NewsDeskTerms($Registry, [string]$Code, [string]$Root) {
   $entry = $Registry.$Code
   $name = [string]$entry.name
@@ -937,12 +981,22 @@ function Get-NewsDeskTerms($Registry, [string]$Code, [string]$Root) {
   if (Test-Path $chunk) {
     $js = [IO.File]::ReadAllText($chunk, [Text.Encoding]::UTF8)
     foreach ($m in [regex]::Matches($js, '\{"name":"([^"]+)","lon":[-\d.]+,"lat":[-\d.]+,"pop":(\d+)')) {
-      if ([long]$m.Groups[2].Value -lt 100000) { continue }
+      $people = [long]$m.Groups[2].Value
+      if ($people -lt 5000) { continue }
       $k = ConvertTo-NewsText $m.Groups[1].Value
-      if ($k.Length -lt 4 -or $named.ContainsKey($k) -or $ownKeys.ContainsKey($k) -or $script:NEWS_TOWN_SKIP -contains $k) { continue }
+      # A smaller town needs a longer name: four letters are too often a word.
+      if ($k.Length -lt $(if ($people -ge 100000) { 4 } else { 5 })) { continue }
+      if ($named.ContainsKey($k) -or $ownKeys.ContainsKey($k) -or $script:NEWS_TOWN_SKIP -contains $k) { continue }
       $ownKeys[$k] = $true
       $towns.Add($m.Groups[1].Value)
     }
+  }
+  foreach ($t in @($script:NEWS_COUNTRY_PLACES[$Code])) {
+    if (-not $t) { continue }
+    $k = ConvertTo-NewsText $t
+    if ($named.ContainsKey($k) -or $ownKeys.ContainsKey($k)) { continue }
+    $ownKeys[$k] = $true
+    $towns.Add($t)
   }
   return [pscustomobject]@{ Name = $name; Own = $own.ToArray(); Foreign = $foreign.ToArray(); Places = $places; Towns = $towns.ToArray()
                             StoryOwn = @($own) + @($towns)

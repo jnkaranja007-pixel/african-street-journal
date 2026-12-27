@@ -526,7 +526,7 @@ foreach ($code in $codes) {
         # country in the headline or opening. Domestic outlets may use local shorthand,
         # but implicit relevance receives only a small score and cannot dominate.
         $requireMatch = ($s.scope -eq 'regional' -or [bool]$s.requireMatch)
-        $relevance = Get-CountryRelevance $it.title $it.summary $matchTerms ([string]$s.scope) $requireMatch $foreignTerms $foreignPlaces
+        $relevance = Get-CountryRelevance $it.title $it.summary $matchTerms ([string]$s.scope) $requireMatch $foreignTerms $foreignPlaces $deskTerms.Towns
         if ($relevance.HardReject) { continue }
         $kept++
         $pool.Add([pscustomobject]@{
