@@ -1160,10 +1160,10 @@
       },
       {
         "name": "Masiwa Komor",
-        "home": "https://masiwa.info/",
-        "feed": "https://masiwa.info/feed/",
-        "tier": 3,
-        "state": "error"
+        "home": "https://masiwa-comores.com/",
+        "feed": "https://masiwa-comores.com/feed/",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "RFI Afrique",
