@@ -860,7 +860,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const seen = new Map();
   // The country page's own parts (Signals, Atlas, the country file) and Compare: labels and
   // figures only, never a headline.
-  const PANELS = '#cv-panel-signals,#cv-panel-atlas,#cv-country-file,.cv-rail-fact,.cv-rail-index,.cv-deskfile,#wire-compare-body,.wire-movement-line';
+  const PANELS = '#cv-panel-signals,#cv-panel-atlas,#cv-map-portal,#cv-country-file,.cv-rail-fact,.cv-rail-index,.cv-deskfile,#wire-compare-body,.wire-movement-line';
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   function setWord(en, local, panel) {
     exact.set(en, { local, panel });
@@ -6974,10 +6974,22 @@ function atlasInfraForCountry(countryId) {
 // Natural Earth places, minus any that fall in a neighbour. The capital is the one the
 // country file names: Natural Earth flags the old or biggest city (Bujumbura, Cotonou,
 // Dar es Salaam), all three of South Africa's, and none for Juba or Laayoune.
+// Natural Earth's spellings are old or its own: Ruhengeri (Musanze since 2006), Loubomo
+// (Dolisie since 1991), Nazret, Banghazi, Bur Said. The checked list of cities behind
+// Signals has the name in use, so the map says Adama and Port Said as the stories do.
+// aka keeps the other spelling, for stories and searches that use it.
+function currentTownName(countryId, place) {
+  const near = (countryFacts(countryId)?.cities || []).find(c => Math.abs(c.lon - place.lon) < 0.02 && Math.abs(c.lat - place.lat) < 0.02);
+  const id = normalizeName(place.name), now = near && normalizeName(near.name);
+  if (!now || now === id || now === id + 'city' || id === 'gedaref') return place;
+  // A language that knows only the old spelling keeps it, and Somali has its own.
+  if (LANG && (LANG.code === countryId || (window.ASJ_MAP_NAME && window.ASJ_MAP_NAME(near.name) === near.name && window.ASJ_MAP_NAME(place.name) !== place.name))) return place;
+  return { ...place, name: near.name, aka: place.name };
+}
 function atlasPlaces(countryId) {
   const capital = normalizeName(COUNTRY_INFO[countryId]?.capital);
   const isCapital = place => { const key = normalizeName(place.name); return key === capital || key + 'city' === capital; };
-  const places = (COUNTRY_GIS[countryId]?.places || []).filter(place => insideCountry(countryId, place.lon, place.lat, 5));
+  const places = (COUNTRY_GIS[countryId]?.places || []).filter(place => insideCountry(countryId, place.lon, place.lat, 5)).map(place => currentTownName(countryId, place));
   if (!capital || !places.some(isCapital)) return places;
   // The capital is spelled as in the heading: "N'Djamena", "Yaoundé".
   const spelled = place => normalizeName(place.name) === capital ? COUNTRY_INFO[countryId].capital : place.name;
@@ -7068,7 +7080,7 @@ function drawCountryMap(countryId, countryPath) {
     view.k, view.ux, view.uy, JSON.stringify(mapLayers), !!window.ASJ_SAVE_DATA, !!RELIEF.index,
     reliefReady(RELIEF.images.get(countryId)), reliefReady(RELIEF.images.get(countryId + '-s')),
     reliefReady(RELIEF.images.get(countryId + '-focus')), !!COUNTRY_GIS[countryId],
-    !!countryFacts(countryId), document.fonts?.status || ''].join('|');
+    !!countryFacts(countryId), document.fonts?.status || '', window.ASJ_ATLAS?.stamp() || ''].join('|');
   if (signature === lastAtlasSignature && countryMapCanvas.width === width * mapDpr) return;
   lastAtlasSignature = '';
   countryMapCanvas.width = width * mapDpr;
@@ -7097,8 +7109,13 @@ function drawCountryMap(countryId, countryPath) {
     return [offsetX + x * scale, offsetY + y * scale];
   };
   const placedLabels = [];
+  // What is around the country, today's stories and the places a tap can open (atlas.js).
+  const extras = window.ASJ_ATLAS;
+  const frame = { countryId, project, ox: offsetX, oy: offsetY, scale, width, height, locator: null, shape: mapPath.shape };
+  atlasHits = [];
 
   fillMapBackdrop(width, height);
+  extras?.under(countryMapCtx, frame);
   countryMapCtx.save();
   applyMapClip(mapPath, offsetX, offsetY, scale, mapDpr);
   countryMapCtx.fillStyle = FRONT_GREEN;
@@ -7109,6 +7126,7 @@ function drawCountryMap(countryId, countryPath) {
   countryMapCtx.restore();
 
   drawCountryOutline(mapPath, offsetX, offsetY, scale);
+  extras?.lines(countryMapCtx, frame);
   // The part of the country on screen, in map units. Wherever some of the country is off
   // it - an island crop, or the reader zoomed in - a locator inset shows the whole. Reserved
   // before the labels are placed, so none lands under it; drawn over them.
@@ -7116,17 +7134,26 @@ function drawCountryMap(countryId, countryPath) {
   const locator = atlasLocatorBox(mapPath, visible, width, height, offsetX, offsetY, scale);
   if (locator) placedLabels.push({ left: locator.x - 4, top: locator.y - 4, right: locator.x + locator.w + 4, bottom: locator.y + locator.h + 4, reserved: true });
   // So are the buttons over the map (fullscreen, zoom): a label under one could not be read.
-  for (const button of countryMapCanvas.parentElement?.querySelectorAll('button') || []) {
+  for (const button of countryMapCanvas.closest('.cv-map-wrap')?.querySelectorAll('.cv-map-fs,.cv-map-zoom button,.cv-find-btn,.cv-layer-menu summary') || []) {
     const b = button.getBoundingClientRect();
     if (b.width) placedLabels.push({ left: b.left - rect.left - 4, top: b.top - rect.top - 4, right: b.right - rect.left + 4, bottom: b.bottom - rect.top + 4, reserved: true });
   }
-  drawGisLayers(countryId, project, placedLabels, width, height, mapPath, offsetX, offsetY, scale, mapDpr);
+  frame.locator = locator;
+  const namedInNews = extras?.reserve(countryMapCtx, frame, placedLabels);
+  drawGisLayers(countryId, project, placedLabels, width, height, mapPath, offsetX, offsetY, scale, mapDpr, namedInNews);
+  extras?.over(countryMapCtx, frame, placedLabels);
   if (locator) drawAtlasLocator(countryId, mapPath, visible, locator);
   ATLAS_FRAME.width = width; ATLAS_FRAME.height = height; ATLAS_FRAME.dpr = mapDpr;
+  atlasGesture.map = frame;
   // Set only once the draw has completed: one that threw part-way is not taken as done.
   lastAtlasSignature = signature;
 }
 let lastAtlasSignature = '';
+// The places on the map as last drawn, for a tap: { kind, name, lon, lat, x, y, box }.
+let atlasHits = [];
+function noteAtlasHit(kind, item, name, x, y, box) {
+  atlasHits.push({ kind, name, lon: item.lon, lat: item.lat, x, y, box: box || null });
+}
 // The last full draw's size, for the gesture preview.
 const ATLAS_FRAME = { width: 0, height: 0, dpr: 1 };
 
@@ -7182,7 +7209,7 @@ function syncAtlasZoomControls() {
 // While a gesture runs, each frame redraws the last full draw moved and scaled - one image
 // copy, where a full draw is 6-75 ms on a laptop and more on a phone - and the full draw
 // follows when the gesture ends.
-const atlasGesture = { snapshot: null, from: null, frame: 0, settle: 0 };
+const atlasGesture = { snapshot: null, from: null, frame: 0, settle: 0, map: null };
 function beginAtlasGesture() {
   if (atlasGesture.from || !countryMapCanvas.width) return;
   const snap = atlasGesture.snapshot || (atlasGesture.snapshot = document.createElement('canvas'));
@@ -7201,6 +7228,12 @@ function previewAtlasGesture() {
     const r = atlasView.k / from.k;
     countryMapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     fillMapBackdrop(w, h);
+    const tx = (atlasView.ux - from.ux * r) * w, ty = (atlasView.uy - from.uy * r) * h;
+    if (atlasGesture.map && window.ASJ_ATLAS) {
+      const m = atlasGesture.map;
+      window.ASJ_ATLAS.under(countryMapCtx, { countryId: m.countryId, ox: m.ox * r + tx, oy: m.oy * r + ty, scale: m.scale * r, width: w, height: h, shape: m.shape });
+      window.ASJ_ATLAS.follow(r, tx, ty);
+    }
     countryMapCtx.setTransform(dpr * r, 0, 0, dpr * r, dpr * (atlasView.ux - from.ux * r) * w, dpr * (atlasView.uy - from.uy * r) * h);
     countryMapCtx.drawImage(atlasGesture.snapshot, 0, 0, w, h);
     countryMapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -7359,15 +7392,16 @@ function drawAtlasLocator(countryId, mapPath, view, box) {
   ctx.save();
   ctx.beginPath();
   ctx.roundRect ? ctx.roundRect(box.x, box.y, box.w, box.h, 6) : ctx.rect(box.x, box.y, box.w, box.h);
-  ctx.fillStyle = 'rgba(10,14,11,0.9)';
+  const light = mapLight();
+  ctx.fillStyle = light ? 'rgba(251,249,244,0.94)' : 'rgba(10,14,11,0.9)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(230,248,231,0.18)';
+  ctx.strokeStyle = light ? 'rgba(40,46,40,0.22)' : 'rgba(230,248,231,0.18)';
   ctx.lineWidth = 1;
   ctx.stroke();
   ctx.font = '600 10px system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(230,248,231,0.72)';
+  ctx.fillStyle = light ? 'rgba(40,46,40,0.8)' : 'rgba(230,248,231,0.72)';
   ctx.fillText(pageWord('Whole country'), box.x + pad, box.y + cap / 2 + 3);
   ctx.save();
   ctx.translate(ox, oy);
@@ -7388,7 +7422,7 @@ function drawAtlasLocator(countryId, mapPath, view, box) {
   const cx = ox + (view.minX + view.maxX) / 2 * s, cy = oy + (view.minY + view.maxY) / 2 * s;
   const left = Math.max(box.x + 3, cx - rw / 2), right = Math.min(box.x + box.w - 3, cx + rw / 2);
   const top = Math.max(box.y + cap, cy - rh / 2), bottom = Math.min(box.y + box.h - 3, cy + rh / 2);
-  ctx.strokeStyle = 'rgba(244,250,244,0.92)';
+  ctx.strokeStyle = light ? 'rgba(20,28,21,0.85)' : 'rgba(244,250,244,0.92)';
   ctx.lineWidth = 1.25;
   if (right > left && bottom > top) ctx.strokeRect(left, top, right - left, bottom - top);
   ctx.restore();
@@ -7516,7 +7550,7 @@ function boxesOverlap(a, b) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
-function drawGisLayers(countryId, project, placedLabels, width, height, mapPath, offsetX, offsetY, scale, mapDpr) {
+function drawGisLayers(countryId, project, placedLabels, width, height, mapPath, offsetX, offsetY, scale, mapDpr, namedInNews) {
   const gis = COUNTRY_GIS[countryId] || { places: [], rivers: [], lakes: [] };
 
   if (mapLayers.water) {
@@ -7585,6 +7619,7 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
     countryMapCtx.font = '700 13px system-ui, -apple-system, "Segoe UI", sans-serif';
     drawSmartLabel(capitalPlace.name, x, y, '#f1f7ef', placedLabels, width, height, 'right', true);
     labelledPlaces.add(capitalPlace);
+    noteAtlasHit('capital', capitalPlace, capitalPlace.name, x, y, placedLabels[placedLabels.length - 1]);
   }
   // Label order: capital, cities of a million or more, the main port and gateway
   // airports, landmarks, other cities, small towns. Cape Town lost its name to "Cape Town
@@ -7618,12 +7653,15 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
     countryMapCtx.stroke();
   };
   const drawPlace = (place, town = false) => {
+    // A town in today's news has its pin and its name already (atlas.js).
+    if (!place.capital && namedInNews?.has(normalizeName(place.name))) return;
     const [x, y] = project(place.lon, place.lat);
     let labelDrawn = labelledPlaces.has(place);
     const shouldLabel = (!town && majorPlace(place)) || labelCount() < minorBudget;
     if (mapLayers.labels && shouldLabel && !labelDrawn) {
       countryMapCtx.font = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif';
       labelDrawn = drawSmartLabel(place.name, x, y, '#e0ecdf', placedLabels, width, height, 'top');
+      if (labelDrawn) noteAtlasHit('town', place, place.name, x, y, placedLabels[placedLabels.length - 1]);
     }
     // A small dot under every labelled town, so a label nudged aside by a
     // neighbour still shows which point it names.
@@ -7664,6 +7702,7 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
         const labelDrawn = drawSmartLabel(landmark.name, x, y, '#eef6ec', placedLabels, width, height, landmark.kind === 'water' ? 'left' : 'right');
         if (!labelDrawn) continue;
       }
+      noteAtlasHit(landmark.kind, landmark, landmark.name, x, y, mapLayers.labels ? placedLabels[placedLabels.length - 1] : null);
       const color = landmark.kind === 'water' ? '#55b8df' : '#e7eadf';
       countryMapCtx.beginPath();
       countryMapCtx.arc(x, y, 5.5, 0, Math.PI * 2);
@@ -7699,6 +7738,7 @@ function drawGisLayers(countryId, project, placedLabels, width, height, mapPath,
     for (const item of infraItems) {
       if (!Number.isFinite(item.lon) || !Number.isFinite(item.lat)) continue;
       const [x, y] = project(item.lon, item.lat);
+      noteAtlasHit(item.kind, item, item.label, x, y);
       if (mapLayers.labels && !labelledInfra.has(item) && !besideNamesake(item, x, y)) {
         countryMapCtx.font = '600 12px system-ui, -apple-system, "Segoe UI", sans-serif';
         drawSmartLabel(item.label, x, y, '#fff0a9', placedLabels, width, height, 'right') ||
@@ -7831,9 +7871,22 @@ const reliefReady = img => !!img && img.__ready && img.naturalWidth > 0;
 // appeared flat and the relief arrived a beat later (and an island crop a beat after
 // that). Not in data-saver mode or on a slow connection, where relief is not drawn.
 function prefetchRelief(countryId) {
+  loadAtlasExtras();
   if (window.ASJ_SAVE_DATA) return;
   RELIEF.waitStart.set(countryId, performance.now());
   startReliefLoad(countryId);
+}
+// atlas.js: the sea, the neighbours, today's stories on the map, the card of a place. Not
+// needed by a reader who never opens a country, so it is not part of the page.
+let atlasExtras = '';
+function loadAtlasExtras() {
+  if (atlasExtras && atlasExtras !== 'failed') return;
+  atlasExtras = 'loading';
+  const script = document.createElement('script');
+  script.src = 'atlas.js?v=' + (window.ASJ_ASSET_VERSION || '1');
+  script.async = true;
+  script.onerror = () => { atlasExtras = 'failed'; script.remove(); };
+  document.head.appendChild(script);
 }
 function prefetchReliefPreview(countryId) {
   if (window.ASJ_SAVE_DATA) return;
@@ -7868,7 +7921,9 @@ function reliefDrawable(countryId) {
 }
 function holdAtlasForRelief(countryId) {
   if (!RELIEF.waitStart.has(countryId)) RELIEF.waitStart.set(countryId, performance.now());
-  const waiting = mapLayers.terrain && !window.ASJ_SAVE_DATA && !reliefDrawable(countryId);
+  loadAtlasExtras();
+  // The land around arrives with it, so the map does not change under the reader.
+  const waiting = !window.ASJ_SAVE_DATA && ((mapLayers.terrain && !reliefDrawable(countryId)) || !(window.ASJ_ATLAS_READY || atlasExtras === 'failed'));
   const waited = performance.now() - RELIEF.waitStart.get(countryId);
   const left = RELIEF_WAIT_MS - waited;
   if (waiting && left > 0) {

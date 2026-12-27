@@ -10,7 +10,7 @@
 // v16. Nothing broke - the fetch handler matches with ignoreSearch, and GitHub Pages
 // ignores query strings - but the numbers lied, and a version that lies is worse than
 // no version. Bump V alone; index.html's ?v= must match it.
-const V = '203';
+const V = '204';
 const CACHE = 'asj-v' + V;
 // briefs-full.js (~500 KB of prose) is no longer precached on install; app.js fetches
 // it after first paint and the network-first handler caches it then.
@@ -28,10 +28,10 @@ const SHELL = ['./', 'index.html', 'data/country-facts.js?v=' + V, 'styles.css?v
 const MAP_CACHE = 'asj-maps-v1';
 // The photos of the stories a reader saved (reader-tools.js). Theirs to remove, never ours.
 const SAVED_PHOTOS = 'asj-saved-photos';
-const MAP_ASSET = /\/data\/(relief\/[a-z]{2}(-s|-focus)?\.jpg|countries\/[a-z]{2}\.js|facts\/[a-z]{2}\.js|locator\.json)$/;
+const MAP_ASSET = /\/data\/(relief\/[a-z]{2}(-s|-focus)?\.jpg|countries\/[a-z]{2}\.js|facts\/[a-z]{2}\.js|locator\.json|atlas-around\.json)$/;
 // Front-end code that ships with a ?v= stamp. Data files carry the stamp too
 // (data/briefs.js?v=V) but the desk rewrites them every morning, so they are not here.
-const CODE_ASSET = /\/(app\.js|styles\.css|story-kit\.js|reader-tools\.js|country-sidebar\.js|data\/country-facts\.js)$/;
+const CODE_ASSET = /\/(app\.js|atlas\.js|styles\.css|story-kit\.js|reader-tools\.js|country-sidebar\.js|data\/country-facts\.js)$/;
 // How long a page or data request waits on the network before a cached copy answers.
 const NETWORK_WAIT_MS = 3500;
 
