@@ -508,6 +508,41 @@ $oneXml = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:new
 Assert-Desk 'a list of one story gives one' (@(Get-NewsListItems ([xml]$oneXml)).Count -eq 1)
 Assert-Desk 'a plain sitemap gives none' (@(Get-NewsListItems ([xml]'<urlset><url><loc>https://a.example/about</loc></url></urlset>')).Count -eq 0)
 Assert-Desk 'a feed is not a news list' (@(Get-NewsListItems ([xml]'<rss><channel><item><title>x</title></item></channel></rss>')).Count -eq 0)
+
+# A paper's own page of headlines, for papers with no feed (27 Dec 2026, Get-NewsPageItems).
+$pageNow = (Get-Date).ToUniversalTime()
+$pd = { param([int]$Ago, [string]$As) $pageNow.AddDays(-$Ago).ToString($As, [Globalization.CultureInfo]::InvariantCulture) }
+# Seychelles Nation: picture link, headline link, then the date; a short label is no headline.
+$pageNation = '<nav><a href="/category/1/business">Business and all of its many pages</a></nav>' + ((0..3 | ForEach-Object {
+  '<article><a href="/articles/3373' + $_ + '/a"><img src="uploads/2026-12/3373' + $_ + '.jpg" alt="x"></a><h1><a href="/articles/3373' + $_ + '/a">Monetary policy rate unchanged, report number ' + $_ + '</a> <span class="date">|' + (& $pd $_ 'dd.MM.yyyy') + '</span></h1></article>' }) -join "`n") +
+  '<article><h1><a href="/articles/9/boxing">Boxing</a> <span class="date">|' + (& $pd 0 'dd.MM.yyyy') + '</span></h1></article>'
+$pn = @(Get-NewsPageItems $pageNation 'https://www.nation.example/')
+Assert-Desk 'a page of headlines gives each story its own date, not its neighbour''s' ($pn.Count -eq 4 -and $pn[0].pubDate -eq (& $pd 0 'yyyy-MM-ddT00:00:00Z') -and $pn[3].pubDate -eq (& $pd 3 'yyyy-MM-ddT00:00:00Z')) (@($pn | ForEach-Object { $_.pubDate }) -join ' ')
+Assert-Desk 'its links become whole addresses on the paper''s own site' ($pn[0].link -eq 'https://www.nation.example/articles/33730/a' -and $pn[0].title -eq 'Monetary policy rate unchanged, report number 0')
+# The date printed above the headline, in words, in French and Portuguese.
+$frm = 'janvier','fevrier','mars','avril','mai','juin','juillet','aout','septembre','octobre','novembre','decembre'
+$ptm = 'janeiro','fevereiro','marco','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'
+$pageAbove = (0..2 | ForEach-Object { $d = $pageNow.AddDays(-$_); '<li><span>' + $d.Day + ' ' + $frm[$d.Month - 1] + ' ' + $d.Year + '</span><h2><a href="https://a.example/s/' + $_ + '">Le gouvernement annonce la mesure ' + $_ + '</a></h2><p>Un long texte de presentation pour separer les articles entre eux, sans aucune date dedans.</p></li>' }) -join ''
+$pa = @(Get-NewsPageItems $pageAbove 'https://a.example/')
+Assert-Desk 'a date above the headline belongs to the headline under it' ($pa.Count -eq 3 -and $pa[0].pubDate -eq (& $pd 0 'yyyy-MM-ddT00:00:00Z') -and $pa[2].pubDate -eq (& $pd 2 'yyyy-MM-ddT00:00:00Z')) (@($pa | ForEach-Object { $_.pubDate }) -join ' ')
+$ptDay = $pageNow.AddDays(-1)
+Assert-Desk 'a Portuguese date reads' (@(Get-NewsPageDate ('Publicado a ' + $ptDay.Day + ' de ' + $ptm[$ptDay.Month - 1] + ' de ' + $ptDay.Year))[0].when -eq $ptDay.Date)
+Assert-Desk 'the day comes first, unless the second number can only be a day' (@(Get-NewsPageDate '05/12/2026')[0].when.Month -eq 12 -and @(Get-NewsPageDate '12/27/2026')[0].when.Day -eq 27)
+Assert-Desk 'a clock time counts with its zone and not without' (@(Get-NewsPageDate '2026-12-27T01:30:00+03:00')[0].when -eq [datetime]'2026-12-26T22:30:00' -and @(Get-NewsPageDate '2026-12-27T18:30:00')[0].when -eq [datetime]'2026-12-27')
+Assert-Desk 'a season or a score is no date' (@(Get-NewsPageDate 'League 2026/2027 ends 3-2 on 31/02/2026').Count -eq 0)
+# The date in the address; other sites, undated and future stories stay out.
+$pageUrl = (0..2 | ForEach-Object { '<a href="/' + (& $pd $_ 'yyyy/MM/dd') + '/story-' + $_ + '">Kinshasa : le marche central rouvre ses portes ' + $_ + '</a>' }) -join ' '
+$pageUrl += '<a href="https://elsewhere.example/' + (& $pd 0 'yyyy/MM/dd') + '/x">A story that belongs to another paper entirely</a><a href="/about/the-paper">All about this paper and the people who make it</a>' +
+  '<a href="/' + $pageNow.AddDays(9).ToString('yyyy/MM/dd', [Globalization.CultureInfo]::InvariantCulture) + '/later">A date that has not come yet cannot be a story</a>'
+$pu = @(Get-NewsPageItems $pageUrl 'https://b.example/')
+Assert-Desk 'the date in the address is used, and nothing undated, future or from another site comes in' ($pu.Count -eq 3 -and -not @($pu | Where-Object { $_.link -notmatch '^https://b\.example/20\d\d/' }).Count) "$($pu.Count)"
+$pageLabel = '<a href="/' + (& $pd 0 'yyyy/MM/dd') + '/one"><span>Politique</span><div class="gap">&nbsp;</div>Le nouveau Code des impots rejete en commission...</a>' + ($pageUrl -replace '<a href="https.*$', '') + '<a href="/' + (& $pd 0 'yyyy/MM/dd') + '/one">Le nouveau Code des impots rejete en commission, vote lundi</a>'
+$pl = @(Get-NewsPageItems $pageLabel 'https://b.example/')
+Assert-Desk 'a section name inside the link is left out, and a headline cut short is completed' ($pl[0].title -eq 'Le nouveau Code des impots rejete en commission, vote lundi') $pl[0].title
+Assert-Desk 'one or two dated links are not a list of news' (@(Get-NewsPageItems ('<a href="/2026/12/27/a">Only one story with a date on this whole page</a>') 'https://b.example/').Count -eq 0)
+Assert-Desk 'an empty page gives nothing' (@(Get-NewsPageItems '' 'https://b.example/').Count -eq 0)
+$listed = @((ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'data/sources.json'), [Text.Encoding]::UTF8))).PSObject.Properties | Where-Object { $_.Name -ne '_comment' } | ForEach-Object { $_.Value.sources } | Where-Object { $_.feed -like '*#list*' })
+Assert-Desk 'a page of headlines is read only over the web address of the outlet itself' ($listed.Count -ge 10 -and -not @($listed | Where-Object { $_.feed -notmatch '^https://[^#]+#list$' -or ([Uri]$_.feed).Host -ne ([Uri]$_.home).Host }).Count) "$($listed.Count)"
 $slip = ConvertTo-FeedXml '<rss><channel><item><title>Kinshasa &ndash; Mais de 100 &amp; R&D &eacute; &nope; &#233;</title></item></channel></rss>'
 Assert-Desk 'a feed with HTML names and a bare ampersand is read' ([string]$slip.rss.channel.item.title -ceq ('Kinshasa ' + [char]0x2013 + ' Mais de 100 & R&D ' + [char]0xE9 + ' &nope; ' + [char]0xE9))
 $broken = $false; try { $null = ConvertTo-FeedXml '<html><p>Not found' } catch { $broken = $true }

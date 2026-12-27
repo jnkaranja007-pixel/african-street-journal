@@ -221,7 +221,7 @@ function Get-NewsWordCount([string]$Text) {
 # electability" was filed with the same voice as a cholera briefing, with nothing to
 # tell a reader it was one person's argument. This paper's whole claim is sourced fact,
 # so a column has to be declined rather than laundered.
-$script:NEWS_OPINION_PATHS = '/opinion|/opinions|/columnist|/column/|/editorial|/commentary|/analysis/|/blog/|/blogs/|/perspective|/viewpoint|/op-ed'
+$script:NEWS_OPINION_PATHS = '/opinion|/opinions|/ponto-de-vista/|/columnist|/column/|/editorial|/commentary|/analysis/|/blog/|/blogs/|/perspective|/viewpoint|/op-ed'
 
 # Photo galleries and picture roundups are not reports: "24 hours in pictures: Diwali,
 # Matlala at the Madlanga commission and more" (The Citizen, 9 Nov 2026) became the
@@ -1326,5 +1326,132 @@ function Get-NewsListItems($Xml) {
     $out.Add([pscustomobject]@{ title = "$title".Trim(); link = "$loc".Trim(); pubDate = "$date".Trim() })
     if ($out.Count -ge 120) { break }
   }
+  return $out
+}
+
+# The date in a scrap of a page's text, in UTC, or $null. Day first, as African papers write it,
+# unless the second number can only be a day. English, French, Portuguese and Spanish months.
+function Get-NewsPageDate([string]$Text) {
+  $plain = ([string]$Text).Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', ''
+  $found = New-Object System.Collections.Generic.List[object]
+  $add = {
+    param([int]$At, [int]$End, [int]$Y, [int]$M, [int]$D, [string]$Rest)
+    if ($M -gt 12 -and $D -le 12) { $M, $D = $D, $M }
+    $day = [datetime]::MinValue
+    if (-not [datetime]::TryParseExact(('{0:0000}-{1:00}-{2:00}' -f $Y, $M, $D), 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$day)) { return }
+    $day = [datetime]::SpecifyKind($day, [DateTimeKind]::Utc)
+    # A clock time counts only with its zone; without one the day is all we know.
+    if ($Rest -match '^[T ](\d{2}):(\d{2})(?::\d{2})?(?:\.\d+)?\s*(Z|[+-]\d{2}:?\d{2})') {
+      $shift = 0
+      if ($Matches[3] -ne 'Z') { $z = $Matches[3] -replace ':', ''; $shift = [int]$z.Substring(1, 2) * 60 + [int]$z.Substring(3, 2); if ($z[0] -eq '-') { $shift = -$shift } }
+      $day = $day.AddMinutes([int]$Matches[1] * 60 + [int]$Matches[2] - $shift)
+    }
+    $found.Add([pscustomobject]@{ at = $At; end = $End; when = $day })
+  }
+  foreach ($m in [regex]::Matches($plain, '\b(20\d{2})[-/](\d{1,2})[-/](\d{1,2})(?!\d)')) {
+    $rest = $plain.Substring($m.Index + $m.Length, [Math]::Min(40, $plain.Length - $m.Index - $m.Length))
+    & $add $m.Index ($m.Index + $m.Length) ([int]$m.Groups[1].Value) ([int]$m.Groups[2].Value) ([int]$m.Groups[3].Value) $rest
+  }
+  foreach ($m in [regex]::Matches($plain, '(?<![\d./-])(\d{1,2})[./-](\d{1,2})[./-](20\d{2})\b')) {
+    & $add $m.Index ($m.Index + $m.Length) ([int]$m.Groups[3].Value) ([int]$m.Groups[2].Value) ([int]$m.Groups[1].Value) ''
+  }
+  $names = '(jan|ene|feb|fev|mar|apr|abr|avr|may|mai|jun|juin|jul|juil|aug|aou|ago|sep|set|oct|out|nov|dec|dez|dic)[a-z]{0,8}'
+  $number = @{ jan = 1; ene = 1; feb = 2; fev = 2; mar = 3; apr = 4; abr = 4; avr = 4; may = 5; mai = 5; jun = 6; juin = 6; jul = 7; juil = 7
+               aug = 8; aou = 8; ago = 8; sep = 9; set = 9; oct = 10; out = 10; nov = 11; dec = 12; dez = 12; dic = 12 }
+  foreach ($m in [regex]::Matches($plain, "(?i)\b(\d{1,2})(?:er|st|nd|rd|th)?\s+(?:de\s+)?$names\.?,?\s+(?:de\s+)?(20\d{2})\b")) {
+    & $add $m.Index ($m.Index + $m.Length) ([int]$m.Groups[3].Value) $number[$m.Groups[2].Value.ToLowerInvariant()] ([int]$m.Groups[1].Value) ''
+  }
+  foreach ($m in [regex]::Matches($plain, "(?i)\b$names\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b")) {
+    & $add $m.Index ($m.Index + $m.Length) ([int]$m.Groups[3].Value) $number[$m.Groups[1].Value.ToLowerInvariant()] ([int]$m.Groups[2].Value) ''
+  }
+  return $found
+}
+
+# The stories on a paper's own page of headlines, for papers with neither a feed nor a news
+# sitemap (27 Dec 2026: Seychelles Nation, the country's daily, was never read, and Seychelles
+# had gone nine days without a story). Only for an outlet whose address in data/sources.json
+# ends in "#list", put there after a person has compared the result with the page.
+# A story needs a headline that links to the paper itself and a date the page prints beside it,
+# or in the address; one without a date is left out, never given today's.
+function Get-NewsPageItems([string]$Html, [string]$BaseUrl) {
+  $out = New-Object System.Collections.Generic.List[object]
+  if (-not $Html) { return $out }
+  $page = [regex]::Replace($Html, '(?is)<!--.*?-->|<(script|style|noscript|svg)\b.*?</\1\s*>', ' ')
+  $base = [Uri]$BaseUrl
+  $asked = [regex]::Match($page, '(?is)<base\b[^>]*\bhref\s*=\s*["'']\s*(https?://[^"''\s]+)')
+  if ($asked.Success) { $base = [Uri]$asked.Groups[1].Value }
+  $site = ([Uri]$BaseUrl).Host -replace '^www\.', ''
+  $plain = {
+    param([string]$H)
+    $t = [regex]::Replace($H, '(?is)<time\b[^>]*\bdatetime\s*=\s*["'']([^"'']+)["''][^>]*>', ' $1 ')
+    $t = [regex]::Replace($t, '(?s)<[^>]+>', ' ')
+    return ([regex]::Replace([Net.WebUtility]::HtmlDecode($t), '\s+', ' ')).Trim()
+  }
+  # The same, with every tag turned into as many spaces: how far a date stands from a headline
+  # is measured in the page's code, where a neighbour's date is far off even when it looks near.
+  $spread = {
+    param([string]$H)
+    $t = [regex]::Replace($H, '(?is)<time\b[^>]*\bdatetime\s*=\s*["'']([^"'']+)["''][^>]*>', { param($x) (' ' + $x.Groups[1].Value).PadRight($x.Length) })
+    $t = [regex]::Replace($t, '(?s)<[^>]*>', { param($x) ' ' * $x.Length })
+    return [Net.WebUtility]::HtmlDecode($t)
+  }
+  $links = New-Object System.Collections.Generic.List[object]
+  $seen = @{}
+  foreach ($m in [regex]::Matches($page, '(?is)<a\b[^>]*?\bhref\s*=\s*["'']([^"''#]+)[^"'']*["''][^>]*>(.*?)</a\s*>')) {
+    $u = $null
+    if (-not [Uri]::TryCreate($base, [Net.WebUtility]::HtmlDecode($m.Groups[1].Value.Trim()), [ref]$u)) { continue }
+    if ($u.Scheme -notmatch '^https?$' -or ($u.Host -replace '^www\.', '') -ne $site) { continue }
+    if ($u.AbsolutePath -match '(?i)^/?$|/(?:tag|tags|category|categorie|categories|author|auteur|page|search|video|videos)/') { continue }
+    # A card can be one big link: its heading is then the headline.
+    $inner = $m.Groups[2].Value
+    $h = [regex]::Match($inner, '(?is)<h[1-6]\b[^>]*>(.*?)</h[1-6]\s*>')
+    if ($h.Success) { $title = & $plain $h.Groups[1].Value }
+    else {
+      # A section's name or a date on a line of its own inside the link is not the headline.
+      $title = ''
+      foreach ($part in [regex]::Split($inner, '(?i)</?(?:div|p|br|li|ul|figure|figcaption|picture)\b[^>]*>')) {
+        $part = & $plain $part
+        if ($part.Length -gt $title.Length) { $title = $part }
+      }
+    }
+    if ($title.Length -lt 25 -or $title.Length -gt 220 -or @($title -split ' ').Count -lt 4) { continue }
+    if ($seen.ContainsKey($u.AbsoluteUri)) {
+      # The same story again, with its headline in full this time.
+      $first = $seen[$u.AbsoluteUri]
+      if ($first.title -match '(?:\.\.\.|\u2026)$' -and $title -notmatch '(?:\.\.\.|\u2026)$') { $first.title = $title }
+      continue
+    }
+    $one = [pscustomobject]@{ url = $u; title = $title; at = $m.Index; end = $m.Index + $m.Length; inner = $inner }
+    $seen[$u.AbsoluteUri] = $one
+    $links.Add($one)
+    if ($links.Count -ge 120) { break }
+  }
+  # Beside a headline means after it on most pages and before it on some. Whichever the page
+  # does more closely is used for the whole page, so a date never slips to its neighbour.
+  $after = @{}; $before = @{}; $farAfter = 0.0; $farBefore = 0.0
+  for ($i = 0; $i -lt $links.Count; $i++) {
+    $l = $links[$i]
+    $stop = $page.Length; if ($i + 1 -lt $links.Count) { $stop = $links[$i + 1].at }
+    $text = & $spread ($l.inner + ' ' + $page.Substring($l.end, [Math]::Min(1500, [Math]::Max(0, $stop - $l.end))))
+    $d = @(Get-NewsPageDate $text | Sort-Object at)
+    if ($d.Count) { $after[$i] = $d[0].when; $farAfter += $d[0].at }
+    $start = 0; if ($i -gt 0) { $start = $links[$i - 1].end }
+    $from = [Math]::Max($start, $l.at - 1500)
+    $text = & $spread ($page.Substring($from, [Math]::Max(0, $l.at - $from)) -replace '^[^<]*>', '')
+    $d = @(Get-NewsPageDate $text | Sort-Object at)
+    if ($d.Count) { $before[$i] = $d[-1].when; $farBefore += $text.Length - $d[-1].end }
+  }
+  $dates = $after
+  if ($before.Count -ge 3 -and ($after.Count -lt 3 -or $farBefore / $before.Count -lt $farAfter / $after.Count)) { $dates = $before }
+  $latest = (Get-Date).ToUniversalTime().AddHours(14)
+  for ($i = 0; $i -lt $links.Count; $i++) {
+    $l = $links[$i]; $when = $null
+    if ($l.url.AbsolutePath -match '/(20\d{2})/(\d{1,2})/(\d{1,2})/') { $d = @(Get-NewsPageDate "$($Matches[1])-$($Matches[2])-$($Matches[3])"); if ($d.Count) { $when = $d[0].when } }
+    if (-not $when -and $dates.ContainsKey($i)) { $when = $dates[$i] }
+    if (-not $when -or $when -gt $latest) { continue }
+    $out.Add([pscustomobject]@{ title = $l.title; link = $l.url.AbsoluteUri; pubDate = $when.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) })
+  }
+  # One or two dated links are a page's odds and ends, not its list of news.
+  if ($out.Count -lt 3) { $out.Clear() }
   return $out
 }

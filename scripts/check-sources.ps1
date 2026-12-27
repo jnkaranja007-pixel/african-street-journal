@@ -147,6 +147,12 @@ function Test-Feed([string]$url, [string]$expectHost) {
 
   $txt = $r.text
   if (-not $txt -or $txt.Length -lt 80) { return @{ items = 0; state = 'notfeed'; code = 200 } }
+  # "#list": a paper's own page of headlines, for papers with no feed (Get-NewsPageItems).
+  if ($url -match '#list$') {
+    $n = @(Get-NewsPageItems $txt ($url -replace '#list$', '')).Count
+    if ($n -eq 0) { return @{ items = 0; state = 'notfeed'; code = 200 } }
+    return @{ items = [int]$n; state = 'ok'; code = 200 }
+  }
   # Strip a BOM or leading whitespace that would make [xml] refuse the document.
   $txt = $txt.TrimStart([char]0xFEFF, ' ', "`t", "`r", "`n")
   if ($txt -notmatch '(?i)<(rss|feed|rdf:RDF|urlset)') { return @{ items = 0; state = 'notfeed'; code = 200 } }

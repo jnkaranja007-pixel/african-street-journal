@@ -720,9 +720,10 @@
       {
         "name": "Santiago Magazine",
         "home": "https://santiagomagazine.cv/",
-        "feed": "https://santiagomagazine.cv/feed/",
+        "feed": "https://santiagomagazine.cv/#list",
         "tier": 3,
-        "state": "missing"
+        "pause": 5,
+        "state": "ok"
       },
       {
         "name": "Balai Cabo Verde",
@@ -1110,9 +1111,10 @@
       {
         "name": "Al-Watwan",
         "home": "https://alwatwan.net/",
-        "feed": "https://alwatwan.net/feed/",
+        "feed": "https://alwatwan.net/#list",
         "tier": 1,
-        "state": "missing"
+        "pause": 10,
+        "state": "ok"
       },
       {
         "name": "Comores Infos",
@@ -1355,9 +1357,9 @@
       {
         "name": "7sur7.cd",
         "home": "https://7sur7.cd/",
-        "feed": "https://7sur7.cd/feed",
+        "feed": "https://7sur7.cd/#list",
         "tier": 2,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Mediacongo",
@@ -1411,9 +1413,10 @@
       {
         "name": "Koaci",
         "home": "https://www.koaci.com/",
-        "feed": "https://www.koaci.com/rss",
+        "feed": "https://www.koaci.com/#list",
         "tier": 2,
-        "state": "missing"
+        "requireMatch": true,
+        "state": "ok"
       },
       {
         "name": "Abidjan.net",
@@ -1792,9 +1795,9 @@
       {
         "name": "Guinea Ecuatorial Press",
         "home": "https://www.guineaecuatorialpress.com/",
-        "feed": "https://www.guineaecuatorialpress.com/feed/",
+        "feed": "https://www.guineaecuatorialpress.com/#list",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Diario Rombe",
@@ -1850,7 +1853,7 @@
         "home": "https://tesfanews.net/",
         "feed": "https://tesfanews.net/feed/",
         "tier": 3,
-        "state": "missing"
+        "state": "hijacked"
       },
       {
         "name": "Awate",
@@ -2270,9 +2273,9 @@
       {
         "name": "Foroyaa",
         "home": "https://foroyaa.net/",
-        "feed": "https://foroyaa.net/feed/",
+        "feed": "https://foroyaa.net/#list",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "The Standard Gambia",
@@ -2458,9 +2461,9 @@
       {
         "name": "Guineenews",
         "home": "https://guineenews.org/",
-        "feed": "https://guineenews.org/feed/",
+        "feed": "https://guineenews.org/#list",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Africaguinee",
@@ -2676,9 +2679,9 @@
       {
         "name": "The Star",
         "home": "https://www.the-star.co.ke/",
-        "feed": "https://www.the-star.co.ke/rss/",
+        "feed": "https://www.the-star.co.ke/#list",
         "tier": 2,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Business Daily Africa",
@@ -3307,9 +3310,9 @@
       {
         "name": "Le Matin",
         "home": "https://lematin.ma/",
-        "feed": "https://lematin.ma/feed",
+        "feed": "https://lematin.ma/#list",
         "tier": 2,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Medias24",
@@ -3546,9 +3549,9 @@
       {
         "name": "Nigerdiaspora",
         "home": "https://nigerdiaspora.net/",
-        "feed": "https://nigerdiaspora.net/feed/",
+        "feed": "https://nigerdiaspora.net/#list",
         "tier": 3,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "RFI Afrique",
@@ -4073,9 +4076,9 @@
       {
         "name": "Seychelles Nation",
         "home": "https://www.nation.sc/",
-        "feed": "https://www.nation.sc/rss.xml",
+        "feed": "https://www.nation.sc/#list",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Seychelles News Agency",
