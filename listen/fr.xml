@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<channel>
+<title>The African Street Journal : l’essentiel du jour</title>
+<link>https://africanstreetjournal.com/listen/?lang=fr</link>
+<atom:link href="https://africanstreetjournal.com/listen/fr.xml" rel="self" type="application/rss+xml"/>
+<description>L’essentiel de l’actualité africaine, dans les 55 pays du continent, lu à voix haute en une dizaine de minutes. Chaque article cite ses sources sur africanstreetjournal.com. Lu par une voix de synthèse.</description>
+<language>fr</language>
+<itunes:author>The African Street Journal</itunes:author>
+<itunes:type>episodic</itunes:type>
+<itunes:owner><itunes:name>The African Street Journal</itunes:name><itunes:email>hello@africanstreetjournal.com</itunes:email></itunes:owner>
+<itunes:image href="https://africanstreetjournal.com/listen/cover.jpg"/>
+<itunes:explicit>false</itunes:explicit>
+<itunes:category text="News"><itunes:category text="Daily News"/></itunes:category>
+</channel>
+</rss>

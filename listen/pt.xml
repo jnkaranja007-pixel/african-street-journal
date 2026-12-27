@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+<channel>
+<title>The African Street Journal: as principais notícias do dia</title>
+<link>https://africanstreetjournal.com/listen/?lang=pt</link>
+<atom:link href="https://africanstreetjournal.com/listen/pt.xml" rel="self" type="application/rss+xml"/>
+<description>As principais notícias do dia em África, dos 55 países do continente, lidas em voz alta em cerca de dez minutos. Cada notícia cita as suas fontes em africanstreetjournal.com. Lido por uma voz de computador.</description>
+<language>pt</language>
+<itunes:author>The African Street Journal</itunes:author>
+<itunes:type>episodic</itunes:type>
+<itunes:owner><itunes:name>The African Street Journal</itunes:name><itunes:email>hello@africanstreetjournal.com</itunes:email></itunes:owner>
+<itunes:image href="https://africanstreetjournal.com/listen/cover.jpg"/>
+<itunes:explicit>false</itunes:explicit>
+<itunes:category text="News"><itunes:category text="Daily News"/></itunes:category>
+</channel>
+</rss>
