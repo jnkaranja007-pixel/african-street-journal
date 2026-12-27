@@ -1511,7 +1511,7 @@ main{position:relative}
 #cv-panel-signals .cv-cal-months,#cv-panel-signals .cv-cal-row{grid-template-columns:120px repeat(12,minmax(0,1fr))!important;gap:3px!important}
 #cv-panel-signals .cv-cal-months u{font:500 12px/1 var(--sans)!important;color:var(--text-muted)!important}
 #cv-panel-signals .cv-cal-row{padding:6px 0}
-#cv-panel-signals .cv-cal-row i,#cv-panel-signals .cv-cal-row i b{font:500 14px/1.3 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--text)!important}
+#cv-panel-signals .cv-cal-row i,#cv-panel-signals .cv-cal-row i b{white-space:normal;overflow-wrap:break-word;text-overflow:clip;font:500 14px/1.3 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--text)!important}
 #cv-panel-signals .cv-cal-row i small{font:400 12px/1.3 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--text-muted)!important}
 #cv-panel-signals .cv-cal-cell{height:14px;border-radius:2px}
 #cv-panel-signals .cv-cal-legend,#cv-panel-signals .cv-cal-legend *{font:500 13px/1.4 var(--sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--text-muted)!important}
@@ -1529,7 +1529,7 @@ main{position:relative}
   #cv-panel-signals .cv-audience-tabs{grid-template-columns:repeat(3,minmax(0,auto))!important}
   /* A name too long for the three to share a line (Hausa "Mazauna kasashen waje") takes two. */
   #cv-panel-signals .cv-audience-tab{min-width:0;padding:4px!important;min-height:44px!important;white-space:normal;overflow-wrap:break-word;line-height:1.15!important}
-  #cv-panel-signals .cv-cal-months,#cv-panel-signals .cv-cal-row{grid-template-columns:84px repeat(12,minmax(0,1fr))!important;gap:2px!important}
+  #cv-panel-signals .cv-cal-months,#cv-panel-signals .cv-cal-row{grid-template-columns:96px repeat(12,minmax(0,1fr))!important;gap:2px!important}
   #cv-panel-signals .cv-cal-months u{font-size:11px!important}
   #cv-panel-signals .cv-infra-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
@@ -2061,7 +2061,7 @@ main{position:relative}
   .cv-glance-cell.gain .cv-glance-val{color:var(--up)}
   .cv-glance-cell.loss .cv-glance-val{color:var(--down)}
   .cv-glance-cell.is-missing .cv-glance-val{color:var(--text-dim)}
-  .cv-glance-sub{font:400 12px/1.35 var(--sans);color:var(--text-dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .cv-glance-sub{font:400 12px/1.35 var(--sans);color:var(--text-dim);overflow-wrap:break-word}
   .cv-glance-cmp{margin-top:auto;padding-top:4px;font:500 12px/1.3 var(--sans);color:var(--text-muted)}
 @media (min-width:721px){
   .cv-glance-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}

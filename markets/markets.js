@@ -284,9 +284,11 @@
               where: e.cs.length > 1 ? 'West Africa' : NAMES[home], sort: { name: c.name, price: price / per, day: chg } });
           });
         });
+        // "Rainbow Tourism Group Limited" ran to four lines on a phone; its ending says nothing.
+        function shortName(n) { return String(n).replace(/[,\s]+(?:limited|ltd|plc)\.?$/i, '') || n; }
         function money(v) { return v >= 1000 ? Math.round(v).toLocaleString('en-US') : v >= 1 ? v.toFixed(2) : v.toPrecision(2); }
         var paint = sortable(table, rows, function (x) {
-          return '<tr><th scope="row"><span class="mk-name">' + esc(x.c.name) + '</span><span class="mk-sub">' + esc(x.c.t) + ', ' + esc(x.where) + ', ' + esc(day(x.asOf)) + '</span></th>' +
+          return '<tr><th scope="row"><span class="mk-name">' + esc(shortName(x.c.name)) + '</span><span class="mk-sub">' + esc(x.c.t) + ', ' + (chosen && x.cs.length === 1 ? '' : esc(x.where) + ', ') + esc(day(x.asOf)).replace(' ', '&nbsp;') + '</span></th>' +
             '<td class="num"><span class="mk-val">' + esc(x.ccy + ' ' + money(Number(x.c.cap))) + '</span></td>' +
             '<td class="num mk-usd"><span class="mk-val mk-soft">' + (isFinite(x.sort.price) ? '$' + esc(money(x.sort.price)) : '\u2013') + '</span></td>' + move('day', x.sort.day) + '</tr>';
         }, 'day', 'descending', {

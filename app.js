@@ -6142,6 +6142,7 @@ function renderGlance(countryId) {
   // port); item.cmp: how it sits against the rest of Africa, where that is known.
   const cell = (item, mode, target, cls = '') => ({
     when: item.value === '—' ? -1 : Number(item.when) || 0,
+    empty: item.value === '—' || item.value === 'Landlocked',
     html: '<button type="button" class="cv-glance-cell' + cls + (item.value === '—' ? ' is-missing' : '') + '" data-glance-mode="' + mode + '" data-glance-target="' + target + '">' +
       '<span class="cv-glance-key">' + escapeHtml(item.key) + '</span>' +
       '<span class="cv-glance-val">' + escapeHtml(item.value) + '</span>' +
@@ -6200,7 +6201,8 @@ function renderGlance(countryId) {
     return k;
   };
   const mode = ['farmers', 'investors', 'diaspora'].includes(audienceSelect?.value) ? audienceSelect.value : 'farmers';
-  let cells;
+  let cells, spare;
+  const SPARE_AT = { farmers: 'cv-ag', investors: 'cv-sectors', diaspora: 'cv-dia-sectors' };
   if (mode === 'investors') {
     const idx = indexForCountry(countryId);
     const pct = idx && Number.isFinite(idx.changePct) ? idx.changePct : null;
@@ -6218,6 +6220,7 @@ function renderGlance(countryId) {
       cell(fact('exports'), mode, 'cv-sectors'),
       cell(fact('extDebt'), mode, 'cv-sectors')
     ];
+    spare = ['unemployment'];
   } else if (mode === 'diaspora') {
     const ccy = investorForCountry(countryId, COUNTRY_INFO[countryId]).currency;
     const rate = (window.__FX || {})[ccy];
@@ -6232,11 +6235,12 @@ function renderGlance(countryId) {
       cell(fact('internet'), mode, 'cv-dia-sectors'),
       cell(fact('electricity'), mode, 'cv-dia-sectors')
     ];
+    spare = ['inflation'];
   } else {
     cells = [
       // FAOSTAT's 2022-24 average, dated to its middle year.
       cell({ key: 'Top farm export', value: topExport ? topExport.label : '—', when: Date.UTC(2023, 6, 1), sub: topExport ? formatFactValue('usd', topExport.usd) + ' a year' : 'Not published' }, mode, 'cv-ag'),
-      cell(foodItem, mode, 'cv-food', median === null ? '' : median > 0 ? ' up' : ' down'),
+      cell(foodItem, mode, 'cv-food', median === null || !Math.round(median) ? '' : median > 0 ? ' up' : ' down'),
       // About this month, so it is the freshest thing on the farmers' card.
       cell({ ...seasonGlanceItem(countryId), when: Date.now() }, mode, 'cv-crop-cal'),
       cell(fact('agJobs', 'Jobs in farming'), mode, 'cv-ag'),
@@ -6245,6 +6249,16 @@ function renderGlance(countryId) {
       // farmer opens the page for.
       cell({ ...rainGlanceItem(countryId), when: Date.now() }, mode, 'cv-days')
     ];
+    spare = ['cerealYield', 'agShare', 'agLand', 'undernourished'];
+  }
+  // A box with a dash in it tells the reader nothing: 77 of the 165 overviews had one (27 Dec
+  // 2026). Another figure the country does report takes its place, and "Landlocked" gives way
+  // the same way. The section behind each box still says what is not reported.
+  for (const key of spare) {
+    const gap = cells.findIndex(c => c.empty);
+    if (gap < 0) break;
+    const c = cell(fact(key), mode, SPARE_AT[mode]);
+    if (!c.empty) cells[gap] = c;
   }
   // Newest first: today's exchange rate or stock move before a World Bank figure from two
   // years ago, and anything with no figure last. Ties keep the order above.
@@ -6572,7 +6586,8 @@ const FACT_DEFS = {
 const FACT_GROUPS = {
   farmers:   ['agShare', 'agJobs', 'agLand', 'cerealYield', 'undernourished'],
   investors: ['growth', 'inflation', 'fdi', 'exports', 'unemployment', 'extDebt'],
-  diaspora:  ['remitUsd', 'remitGdp', 'remitCost', 'internet', 'electricity']
+  // Inflation: how far the money sent home goes.
+  diaspora:  ['remitUsd', 'remitGdp', 'remitCost', 'inflation', 'internet', 'electricity']
 };
 
 function countryFacts(countryId) {
@@ -10755,6 +10770,7 @@ function applyRoute() {
         setPanel(panel);
         updateAudienceMeta();
         renderAudienceKpis(parts[0], COUNTRY_INFO[parts[0]]);
+        renderGlance(parts[0]);
       }
     }
   } finally { routeApplying = false; }

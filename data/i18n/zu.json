@@ -195,7 +195,7 @@
     "Close": "Vala",
     "{n} stories": "izindaba ezingu-{n}",
     "All {n} stories from {n} countries →": "Zonke izindaba ezingu-{n} ezivela emazweni angu-{n} →",
-    "{n} stories from {n} sources": "Izindaba ezingu-{n} ezivela emithonjeni engu-{n}",
+    "{n} stories from {n} sources": "Izindaba: {n}, imithombo: {n}",
     "{n} stories from {n} outlets across {n} countries": "Izindaba ezingu-{n}, abezindaba abangu-{n}, amazwe angu-{n}",
     "{n} min": "imizuzu engu-{n}",
     "☆ Follow {s}": "☆ Landela {s}",
