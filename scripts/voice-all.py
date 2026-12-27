@@ -111,7 +111,7 @@ def say_in(lang, text, words):
     group = r'[. ]' if lang == 'pt' else ' '
     text = re.sub(r'(?<![\d.,])(\d{1,3})((?:' + group + r'\d{3})+)(?!\d)', lambda m: m.group(1) + re.sub(r'\D', '', m.group(2)), text)
     big = r'(?:millions?|milliards?|billions?|milh(?:\u00f5es|\u00e3o)|bili(?:\u00f5es|\u00e3o))'
-    amount = r'(\d+(?:[.,]\d+)?)((?:\s(?:mille|mil|' + big + r'))*)'
+    amount = r'(\d+(?:[.,]\d+)?)((?:\s(?:mille|mil|' + big + r')\b)*)'
     for code, name in words['money']:
         def spoken(m, name=name):
             scale = m.group(2) or ''
@@ -333,6 +333,7 @@ def check():
         ('French money, thousands and units are said in words', say_in('fr', 'Un fonds de 41,6 milliards N$, soit 48\u202f800 US$, \u00e0 5 km', fr) == 'Un fonds de 41,6 milliards de dollars namibiens, soit 48800 dollars am\u00e9ricains, \u00e0 5 kilom\u00e8tres'),
         ('a sign before the amount goes after it', say_in('fr', 'NLe760,08 millions et FCFA 2 500', fr) == '760,08 millions de leones et 2500 francs CFA'),
         ('Portuguese likewise', say_in('pt', 'custa 70.000 FCFA ou N$26,08', pt) == 'custa 70000 francos CFA ou 26,08 d\u00f3lares namibianos'),
+        ('a million is not cut to a thousand', say_in('pt', 'US$3 milh\u00f5es e US$ 5 mil', pt) == '3 milh\u00f5es de d\u00f3lares americanos e 5 mil d\u00f3lares americanos'),
         ('francs CFA already in words stay as they are', say_in('fr', '3 millions de francs CFA et 500 francs CFA', fr) == '3 millions de francs CFA et 500 francs CFA'),
         ('years, dates and decimals are left alone', say_in('pt', 'em 2026, 25 de dezembro, 6,5%', pt) == 'em 2026, 25 de dezembro, 6,5%'),
         ('a French file starts with its language', file_name('fr', 'ci', 'abc') == 'fr-ci-abc.mp3' and file_name('en', 'ke', 'abc') == 'ke-abc.mp3'),
