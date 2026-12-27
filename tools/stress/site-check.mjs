@@ -446,6 +446,24 @@ for (const mode of ['save-data', 'prose-fails']) {
     view('table'); if (both() !== 'false,true') out.push('Table shows ' + both());
     view('chart'); cc('ke'); if (both() !== 'true,true') out.push('a chosen country has no row under the chart');
     cc(''); if (both() !== 'true,false') out.push('all countries bring the table back under the chart');
+    // Table, pressed on both tabs, with and without a country: its first row is right there
+    // (27 Dec 2026, the owner on a phone: "table does nothing". Currencies kept the chart's
+    // empty 700 px above the rows, and only Stocks was checked).
+    for (const [tab, board, rows] of [['stocks', '#mk-board-idx', '#mk-idx'], ['currencies', '#mk-board-fx', '#mk-fx']]) {
+      const at = tabs.find(x => x.getAttribute('aria-controls') === tab); at.click(); await wait(200);
+      for (const c of ['', 'ke', 'ly']) {
+        cc(c); await wait(60);
+        const b = $(board + ' .mk-view button[data-view="table"]');
+        if (!b || !b.offsetHeight) { out.push('no Table button on ' + tab + (c ? ' for ' + c : '')); continue; }
+        b.click(); await wait(60);
+        const row = [...document.querySelectorAll(rows + ' tbody tr')].find(r => r.offsetHeight > 0);
+        const gap = row ? Math.round(row.getBoundingClientRect().top - b.getBoundingClientRect().bottom) : 9999;
+        if (gap > 220) out.push('Table on ' + tab + (c ? ' for ' + c : '') + (row ? ' leaves ' + gap + ' px empty above its first row' : ' shows no rows'));
+        $(board + ' .mk-view button[data-view="chart"]').click();
+      }
+      cc('');
+    }
+    tabs[0].click(); await wait(200);
     return out;
   });
   if (views.length) fail('markets views: ' + views.slice(0, 5).join('; '));
