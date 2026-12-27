@@ -140,14 +140,15 @@ foreach ($cc in $CODES) {
   Write-Host ("  {0}  {1}" -f $cc, ($out.Keys -join ', '))
 }
 }
-# The countries FAO's service does not cover: the crop calendar in FAO's own country briefs,
-# one row per bar (data/crop-calendar-briefs.json). Nigeria, South Africa and eleven more had
-# no planting months at all until 27 December 2026.
+# The crop calendar in FAO's own country briefs, one row per bar (data/crop-calendar-briefs.json).
+# Thirteen countries (Nigeria, South Africa...) are not in FAO's service at all. For the rest the
+# brief wins for the crops it lists, and the service keeps the others: it counts every zone alike,
+# irrigated plots included, so it had Mali's maize planted in February and Cabo Verde's in
+# December, when the crop most farmers grow goes in with the rains (27 December 2026).
 $briefsPath = Join-Path $root 'data\crop-calendar-briefs.json'
 if (Test-Path $briefsPath) {
   $briefs = [IO.File]::ReadAllText($briefsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
   foreach ($p in $briefs.countries.PSObject.Properties) {
-    if ($countries.Contains($p.Name) -and -not $countries[$p.Name].Contains('_brief')) { continue }
     $byLabel = [ordered]@{}
     foreach ($row in @($p.Value.rows)) {
       $label = [string]$row[0]; $zone = 'z' + [string]$row[1]
@@ -157,7 +158,14 @@ if (Test-Path $briefsPath) {
       foreach ($mo in @($row[3])) { $byLabel[$label][$zone].h[[int]$mo] = $true }
     }
     $out = Join-CalendarZones $byLabel
-    $out['_brief'] = ([datetime]$p.Value.on).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+    $on = ([datetime]$p.Value.on).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+    if ($countries.Contains($p.Name) -and -not $countries[$p.Name].Contains('_brief')) {
+      foreach ($label in @($out.Keys)) { $countries[$p.Name][$label] = $out[$label] }
+      $countries[$p.Name]['_briefToo'] = $on
+      Write-Host ("  {0}  {1}  (country brief over FAO's zones)" -f $p.Name, ($out.Keys -join ', '))
+      continue
+    }
+    $out['_brief'] = $on
     $countries[$p.Name] = $out
     $covered++
     Write-Host ("  {0}  {1}  (country brief)" -f $p.Name, ($out.Keys -join ', '))
@@ -184,7 +192,7 @@ $FAO_AREAS = @{ 'Algeria'='dz'; 'Angola'='ao'; 'Benin'='bj'; 'Botswana'='bw'; 'B
 $FOOD_ITEMS = @(
   @('^Maize \(corn\)$', 'Maize'), @('^Rice$', 'Rice'), @('^Sorghum$', 'Sorghum'), @('^Millet$', 'Millet'), @('^Cassava, fresh$', 'Cassava'),
   @('^Wheat$', 'Wheat'), @('^Yams$', 'Yams'), @('^Sweet potatoes$', 'Sweet potatoes'), @('^Potatoes$', 'Potatoes'), @('^Barley$', 'Barley'),
-  @('^(Beans|Cow peas|Pigeon peas|Chick peas|Lentils|Peas|Bambara beans|Broad beans and horse beans), dry$', 'Pulses'),
+  @('^(Beans|Cow peas|Pigeon peas|Chick peas|Lentils|Peas|Bambara beans|Broad beans and horse beans), dry$|^Other pulses n\.e\.c\.$', 'Pulses'),
   @('^(Bananas|Plantains and cooking bananas)$', 'Banana'), @('^Groundnuts, excluding shelled$', 'Groundnuts')
 )
 $inv = [Globalization.CultureInfo]::InvariantCulture

@@ -8,7 +8,7 @@
   The calendar showed a country's top farm exports only, so Kenya's read tea, cut
   flowers and coffee - none of them in FAO's calendar for Kenya, so all three on
   "typical months" - and never maize or beans, which most Kenyan farmers grow. It now
-  shows the two food crops FAO lists in the most zones, then the exports.
+  shows the food crops on the most land, then the exports.
 #>
 $script:CALENDAR_FOOD_CROPS = @('Maize', 'Rice', 'Sorghum', 'Millet', 'Cassava', 'Wheat', 'Teff', 'Yams',
   'Sweet potatoes', 'Potatoes', 'Pulses', 'Barley', 'Banana', 'Groundnuts')
@@ -27,8 +27,9 @@ function Get-CropCalendarFacts($CalCountry, [string[]]$ExportLabels) {
     $ha = if ($areaHa) { [double]$areaHa.$label } else { 0 }
     $ranked.Add([pscustomobject]@{ Label = $label; Area = $ha; Zones = [int]$c.zones; Order = $i })
   }
-  # A country brief has food crops only, none of the exports: five of them, not two.
-  $shown = if ($CalCountry._brief) { 5 } else { 2 }
+  # A country brief has food crops only, none of the exports: five of them, not two. Where a
+  # brief sits on top of FAO's zones, three, so two of the five rows are still exports.
+  $shown = if ($CalCountry._brief) { 5 } elseif ($CalCountry._briefToo) { 3 } else { 2 }
   $staples = @($ranked | Sort-Object -Property @{ Expression = 'Area'; Descending = $true }, @{ Expression = 'Zones'; Descending = $true }, @{ Expression = 'Order'; Descending = $false } |
     Select-Object -First $shown | ForEach-Object { $_.Label })
   $months = [ordered]@{}

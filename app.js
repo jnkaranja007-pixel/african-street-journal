@@ -10526,17 +10526,17 @@ function seasonRowNote(spec) {
 function renderCropCalendar(countryId) {
   const el = document.getElementById('cv-crop-cal');
   if (!el) return;
-  // The two food crops FAO lists in the most zones, then the main exports: Kenya's showed
+  // The food crops on the most land, then the main exports: Kenya's showed
   // tea, cut flowers and coffee, and never maize or beans (scripts/crop-calendar-facts.ps1).
   const staples = (countryFacts(countryId)?.staples || []).filter(Boolean);
   const crops = Array.from(new Set([...staples, ...farmExportsForCountry(countryId).slice(0, 3)])).slice(0, 5);
   if (!crops.length) { el.innerHTML = '<div class="cv-heat-empty">' + escapeHtml(countryFacts(countryId)?.farm?.note || 'No farm exports on file.') + '</div>'; return; }
   const months = ['J','F','M','A','M','J','J','A','S','O','N','D'];
   let html = '<div class="cv-cal-months"><i></i>' + months.map(m => '<u>' + m + '</u>').join('') + '</div>';
-  const fromFao = [], typical = [];
+  let fromFao = false; const typical = [];
   for (const crop of crops) {
     const spec = seasonSpecForCountry(countryId, crop);
-    (spec?.source === 'FAO' ? fromFao : typical).push(crop);
+    if (spec?.source === 'FAO') fromFao = true; else typical.push(crop);
     const note = seasonRowNote(spec);
     const sow = new Set(spec?.s || []);
     const harvest = new Set(spec?.h || []);
@@ -10549,12 +10549,12 @@ function renderCropCalendar(countryId) {
       return '<span class="' + cls + '"></span>';
     }).join('') + '</div>';
   }
-  // Say where each row's months come from: FAO's calendar for this country, or typical
-  // months for the crop where FAO does not list it (tea, cocoa, livestock...).
+  // Say where the months come from: FAO's calendar for this country, or typical months for
+  // the crops FAO does not list (tea, cocoa, livestock...). Two phrases every language has.
   const sourceNote = [
-    fromFao.length ? 'FAO Crop Calendar for ' + fromFao.join(', ') + ' (months most growing zones share)' : '',
+    fromFao ? 'Season calendar, FAO' : '',
     typical.length ? 'typical months for ' + typical.join(', ') : ''
-  ].filter(Boolean).join('; ');
+  ].filter(Boolean).join(' · ');
   html += '<div class="cv-cal-legend"><span><em class="h"></em>Harvest / market</span><span><em class="s"></em>Planting / establish</span><span>' + escapeHtml(sourceNote) + '</span></div>';
   el.innerHTML = html;
 }
