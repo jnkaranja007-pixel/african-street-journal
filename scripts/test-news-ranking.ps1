@@ -494,6 +494,26 @@ $links = @(
 )
 foreach ($l in $links) { Assert-Desk ("link: {0}" -f $l[0]) ((Get-PlainLink $l[0]) -ceq $l[1]) }
 
+Write-Host '[ranking-test] papers with a news list and no feed' -ForegroundColor Cyan
+$listXml = '<?xml version="1.0" encoding="iso-8859-1"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">' +
+  '<url><loc>http://a.example/sociedade/1.html</loc><news:news><news:publication><news:name>A</news:name><news:language>pt</news:language></news:publication><news:publication_date>2026-12-26T11:03:00+00:00' + "`n    " + '</news:publication_date><news:title>Servi' + [char]0xE7 + 'o de Protec' + [char]0xE7 + [char]0xE3 + 'o Civil</news:title><news:keywords /></news:news></url>' +
+  '<url><loc>https://a.example/2</loc><news:news><news:publication_date>2026-12-27T18:25:21.406Z</news:publication_date><news:title><![CDATA[Pensions: plus de 986.000 cas]]></news:title></news:news></url>' +
+  '<url><loc>https://a.example/about</loc></url></urlset>'
+$list = @(Get-NewsListItems ([xml](ConvertFrom-FeedBytes ([Text.Encoding]::GetEncoding('iso-8859-1').GetBytes($listXml)))))
+Assert-Desk 'a news list gives its dated headlines and not the other pages' ($list.Count -eq 2)
+Assert-Desk 'a headline in an old character set keeps its accents' ($list[0].title -ceq ('Servi' + [char]0xE7 + 'o de Protec' + [char]0xE7 + [char]0xE3 + 'o Civil'))
+Assert-Desk 'its address and time are read' ($list[0].link -ceq 'http://a.example/sociedade/1.html' -and ([datetime]::Parse($list[0].pubDate)).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm') -eq '2026-12-26T11:03')
+Assert-Desk 'a headline wrapped in CDATA is read' ($list[1].title -ceq 'Pensions: plus de 986.000 cas')
+$oneXml = '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9"><url><loc>https://a.example/2</loc><news:news><news:publication_date>2026-12-27</news:publication_date><news:title>One</news:title></news:news></url></urlset>'
+Assert-Desk 'a list of one story gives one' (@(Get-NewsListItems ([xml]$oneXml)).Count -eq 1)
+Assert-Desk 'a plain sitemap gives none' (@(Get-NewsListItems ([xml]'<urlset><url><loc>https://a.example/about</loc></url></urlset>')).Count -eq 0)
+Assert-Desk 'a feed is not a news list' (@(Get-NewsListItems ([xml]'<rss><channel><item><title>x</title></item></channel></rss>')).Count -eq 0)
+$slip = ConvertTo-FeedXml '<rss><channel><item><title>Kinshasa &ndash; Mais de 100 &amp; R&D &eacute; &nope; &#233;</title></item></channel></rss>'
+Assert-Desk 'a feed with HTML names and a bare ampersand is read' ([string]$slip.rss.channel.item.title -ceq ('Kinshasa ' + [char]0x2013 + ' Mais de 100 & R&D ' + [char]0xE9 + ' &nope; ' + [char]0xE9))
+$broken = $false; try { $null = ConvertTo-FeedXml '<html><p>Not found' } catch { $broken = $true }
+Assert-Desk 'a page that is not a feed still fails' $broken
+Assert-Desk 'UTF-8 is read as UTF-8, whatever it declares' ((ConvertFrom-FeedBytes ([Text.Encoding]::UTF8.GetBytes('<?xml encoding="iso-8859-1"?>' + [char]0xE7))).EndsWith([string][char]0xE7))
+
 Write-Host '[ranking-test] words that only look alike' -ForegroundColor Cyan
 Assert-Desk 'electricity is not an election' ((ConvertTo-CanonicalNewsText 'electricity electrique elections electorale') -eq 'electricity electrique election election')
 Assert-Desk 'an investigation is not an investment' ((ConvertTo-CanonicalNewsText 'investigation investors investissement') -eq 'investigation investment investment')

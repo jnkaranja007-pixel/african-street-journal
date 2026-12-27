@@ -305,8 +305,9 @@ function Get-Url([string]$url) {
   $req.Accept = 'application/rss+xml, application/atom+xml, application/xml, text/xml'
   $resp = $req.GetResponse()
   try {
-    $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
-    return $sr.ReadToEnd()
+    $ms = New-Object IO.MemoryStream
+    $resp.GetResponseStream().CopyTo($ms)
+    return ConvertFrom-FeedBytes $ms.ToArray()
   } finally { $resp.Close() }
 }
 
@@ -359,16 +360,16 @@ function Read-Feed([string]$url) {
 }
 
 function Read-FeedUncached([string]$url) {
-  # Returns a list of raw items normalised across RSS 2.0, RDF and Atom.
+  # Returns a list of raw items normalised across RSS 2.0, RDF, Atom and news sitemaps.
   $txt = Get-Url $url
-  $txt = $txt.TrimStart([char]0xFEFF, ' ', "`t", "`r", "`n")
-  $xml = [xml]$txt
+  $xml = ConvertTo-FeedXml $txt
   $out = New-Object System.Collections.Generic.List[object]
 
   $nodes = @($xml.rss.channel.item)
   if (-not $nodes -or $nodes.Count -eq 0 -or -not $nodes[0]) { $nodes = @($xml.RDF.item) }
   $isAtom = $false
-  if (-not $nodes -or $nodes.Count -eq 0 -or -not $nodes[0]) { $nodes = @($xml.feed.entry); $isAtom = $true }
+  if ((-not $nodes -or $nodes.Count -eq 0 -or -not $nodes[0]) -and $xml.urlset) { $nodes = @(Get-NewsListItems $xml) }
+  elseif (-not $nodes -or $nodes.Count -eq 0 -or -not $nodes[0]) { $nodes = @($xml.feed.entry); $isAtom = $true }
   if (-not $nodes -or -not $nodes[0]) { return $out }
 
   foreach ($n in $nodes) {

@@ -68,6 +68,10 @@ $ErrorActionPreference = 'Stop'
 # A cert warning now reads as ERROR, which is honest and is what the state column is
 # for. That is a far smaller price than the checker being blind.
 
+# The desk's own readers of feeds and news lists, so this check and the desk agree on what
+# can be read.
+. (Join-Path $PSScriptRoot 'news-ranking.ps1')
+
 $root = Split-Path $PSScriptRoot -Parent
 $srcPath = Join-Path $root 'data\sources.json'
 if (-not (Test-Path $srcPath)) { Write-Host '[sources] data/sources.json not found' -ForegroundColor Red; exit 1 }
@@ -111,8 +115,9 @@ function Get-Url([string]$url) {
     $resp = $req.GetResponse()
     try {
       $final = [string]$resp.ResponseUri
-      $sr = New-Object IO.StreamReader($resp.GetResponseStream(), [Text.Encoding]::UTF8)
-      return @{ text = $sr.ReadToEnd(); code = 200; state = 'ok'; finalUrl = $final }
+      $ms = New-Object IO.MemoryStream
+      $resp.GetResponseStream().CopyTo($ms)
+      return @{ text = (ConvertFrom-FeedBytes $ms.ToArray()); code = 200; state = 'ok'; finalUrl = $final }
     } finally { $resp.Close() }
   } catch [Net.WebException] {
     $code = 0
@@ -144,12 +149,16 @@ function Test-Feed([string]$url, [string]$expectHost) {
   if (-not $txt -or $txt.Length -lt 80) { return @{ items = 0; state = 'notfeed'; code = 200 } }
   # Strip a BOM or leading whitespace that would make [xml] refuse the document.
   $txt = $txt.TrimStart([char]0xFEFF, ' ', "`t", "`r", "`n")
-  if ($txt -notmatch '(?i)<(rss|feed|rdf:RDF)') { return @{ items = 0; state = 'notfeed'; code = 200 } }
+  if ($txt -notmatch '(?i)<(rss|feed|rdf:RDF|urlset)') { return @{ items = 0; state = 'notfeed'; code = 200 } }
   try {
-    $xml = [xml]$txt
-    $n = @($xml.rss.channel.item).Count
-    if ($n -eq 0) { $n = @($xml.feed.entry).Count }
-    if ($n -eq 0) { $n = @($xml.RDF.item).Count }
+    $xml = ConvertTo-FeedXml $txt
+    # Where-Object drops the $null a missing element gives: @($null).Count is 1, so until
+    # 27 Dec 2026 a feed with no stories in it passed as "OK, 1 item".
+    $n = @($xml.rss.channel.item | Where-Object { $_ }).Count
+    if ($n -eq 0) { $n = @($xml.feed.entry | Where-Object { $_ }).Count }
+    if ($n -eq 0) { $n = @($xml.RDF.item | Where-Object { $_ }).Count }
+    # A news sitemap counts by its dated headlines; a plain one, listing pages, counts none.
+    if ($n -eq 0) { $n = @(Get-NewsListItems $xml).Count }
     if ($n -eq 0) { return @{ items = 0; state = 'notfeed'; code = 200 } }
     return @{ items = [int]$n; state = 'ok'; code = 200 }
   } catch { return @{ items = 0; state = 'notfeed'; code = 200 } }
