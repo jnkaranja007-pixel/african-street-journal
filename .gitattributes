@@ -1,0 +1,2 @@
+# A calendar file keeps its CRLF line ends, as the format asks (/holidays/<cc>/<cc>.ics).
+*.ics -text

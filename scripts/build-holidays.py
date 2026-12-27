@@ -28,6 +28,11 @@ MARK = re.compile(r"\s*\((?:estimated|observed|observed, estimated|estimated, ob
 
 KEEP_YEARS = 2          # this year and next
 LEAST_DAYS = 5          # fewer than this in a year is a fault in the source, not a hard-working country
+# Libya rests on Friday and Saturday and Mauritania, since 2014, on Saturday and Sunday; the
+# project has them the other way round. Where a second source (Wikipedia, "Workweek and
+# weekend") disagrees or says nothing, no weekend is given and the page names no long weekends.
+WEEKEND = {"ly": [5, 6], "mr": [0, 6]}
+NO_WEEKEND = ("cd", "dj", "eh", "er", "gq", "km", "ne", "so", "td")
 
 
 def plain(name):
@@ -61,7 +66,8 @@ def country(code, years, alias):
             seen.add((day, name))
             out.append([day.isoformat(), name, guess, extra])
     # Python counts days from Monday, .NET (the page builder) from Sunday.
-    return {"w": sorted((d + 1) % 7 for d in kind.weekend), "d": out}, {d[1] for d in out}
+    rest = [] if code in NO_WEEKEND else WEEKEND.get(code) or sorted((d + 1) % 7 for d in kind.weekend)
+    return {"w": rest, "d": out}, {d[1] for d in out}
 
 
 def main():

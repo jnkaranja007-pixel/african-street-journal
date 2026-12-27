@@ -60,6 +60,7 @@ function Get-LangAlternates([string]$Canonical) {
 . (Join-Path $PSScriptRoot 'story-threads.ps1') # New-StoryThreadIndex, Get-StoryThread
 . (Join-Path $PSScriptRoot 'week-ahead.ps1')    # Get-WeekAhead
 . (Join-Path $PSScriptRoot 'country-guides.ps1') # Write-RatePages, Write-FarmPages, Get-CountryGlance
+. (Join-Path $PSScriptRoot 'holiday-pages.ps1') # Read-Holidays, Write-HolidayPages, Get-NextHoliday
 $placeRegistry = [IO.File]::ReadAllText((Join-Path $root 'data\sources.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
 $BaseUrl = $BaseUrl.TrimEnd('/')
 
@@ -560,7 +561,7 @@ $footerHtml = '<footer class="site-foot">' +
   '<p class="foot-promise">News from all 55 African countries, every day. Every story names and links its sources.</p>' +
   $(if ($footButtons.Count) { '<div class="foot-follow"><span>Follow the paper</span>' + ($footButtons -join '') + '</div>' } else { '' }) +
   '<nav class="foot-regions" aria-label="Countries by region"><h2>All 55 countries</h2>' + ($footRegions -join '') + '</nav>' +
-  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/listen/"">Listen to the news</a><a href=""$BaseUrl/rates/"">Exchange rates</a><a href=""$BaseUrl/farming/"">What to plant</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
+  "<nav class=""foot-links"" aria-label=""About the paper""><a href=""$BaseUrl/"">Today's edition</a><a href=""$BaseUrl/markets/"">Markets</a><a href=""$BaseUrl/week-ahead/"">Week ahead</a><a href=""$BaseUrl/listen/"">Listen to the news</a><a href=""$BaseUrl/rates/"">Exchange rates</a><a href=""$BaseUrl/farming/"">What to plant</a><a href=""$BaseUrl/holidays/"">Public holidays</a><a href=""$BaseUrl/topics/"">Topics</a><a href=""$BaseUrl/guess/"">Guess the country</a><a href=""$BaseUrl/countries/"">All countries (text only)</a><a href=""$BaseUrl/about/"">About</a><a href=""$BaseUrl/contact/"">Contact</a><a href=""$BaseUrl/corrections/"">Corrections</a><a href=""$BaseUrl/privacy/"">Privacy</a></nav>" +
   $siteScript + '</footer>'
 
 # The top bar (24 Dec 2026): the sections by name on computers, one Menu button on phones
@@ -899,6 +900,7 @@ try {
               fx = (Read-GuideJson (Join-Path $root 'data/fx-history.json')); facts = (Read-GuideFacts $root); ccy = @{} }
   foreach ($gp in $guide.money.PSObject.Properties) { foreach ($gc in @($gp.Value.cc)) { $guide.ccy[[string]$gc] = $gp.Name } }
   $guide.people = Get-CountryPeople $root ((Get-Date).ToUniversalTime())
+  $guide.holidays = Read-Holidays $root
 } catch { $guide = $null; Write-Host "[static] country files unreadable, left out: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 
 foreach ($prop in $byCountry.PSObject.Properties) {
@@ -959,7 +961,9 @@ foreach ($prop in $byCountry.PSObject.Properties) {
     try {
       $gRate = if ($gCcy) { Get-GuideRate $guide.fx $gCcy } else { $null }
       $gFarm = [bool](@(Get-GuideCrops $gf $guide.words).Count -or ($gf.food -and @($gf.food.items).Count))
-      $glanceHtml = Get-CountryGlance $code $gf $gRate $(if ($gCcy) { $guide.money.$gCcy } else { $null }) $gCcy $gFarm $guide.people[$code] $guide.words
+      $gNext = if ($guide.holidays -and $guide.holidays.days[$code]) { Get-NextHoliday $guide.holidays.days[$code] ((Get-Date).ToUniversalTime().Date) } else { $null }
+      $gOff = if ($gNext) { "<a href=""$BaseUrl/holidays/$code/"">$(Esc "$($gNext.name), $(Format-HolidayDates $gNext.from $gNext.to $guide.words)")</a>" } else { '' }
+      $glanceHtml = Get-CountryGlance $code $gf $gRate $(if ($gCcy) { $guide.money.$gCcy } else { $null }) $gCcy $gFarm $guide.people[$code] $guide.words $gOff
     } catch { Write-Host "[static] $code`: country file left out: $($_.Exception.Message)" -ForegroundColor DarkYellow }
   }
 
@@ -2310,6 +2314,7 @@ if ($guide) {
   $rateCount = Write-RatePages $guide.fx $guide.money $guide.facts $guide.words
   $farmCodes = @(Write-FarmPages $guide.facts $guide.words)
   Write-Host "[static] $rateCount exchange rate pages, $($farmCodes.Count + 1) farming pages" -ForegroundColor DarkGray
+  if ($guide.holidays) { Write-Host "[static] $(@(Write-HolidayPages $guide.holidays $guide.words).Count + 1) holiday pages" -ForegroundColor DarkGray }
 }
 
 # --- digest: the edition as posts to paste -----------------------------------------

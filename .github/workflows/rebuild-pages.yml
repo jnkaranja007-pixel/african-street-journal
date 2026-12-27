@@ -10,10 +10,13 @@ on:
     paths:
       - 'scripts/build-static-pages.ps1'
       - 'scripts/country-guides.ps1'
+      - 'scripts/holiday-pages.ps1'
       - 'scripts/about-page.ps1'
       - 'scripts/lang-menu.ps1'
       - 'scripts/week-ahead.ps1'
       - 'data/guides.json'
+      - 'data/holidays.json'
+      - 'data/holiday-names.json'
       - 'data/currencies.json'
       - '.github/workflows/rebuild-pages.yml'
   workflow_dispatch: {}
