@@ -53,6 +53,8 @@
   function tone(p) { return !isFinite(p) || Math.abs(p) < 0.005 ? '' : p > 0 ? ' is-up' : ' is-down'; }
 
   var BOARD = window.ASJ_BOARD, DAYMS = 864e5;
+  // No chart to show: the table stands alone.
+  function noBoard(box) { box.classList.add('is-off'); box.closest('section').removeAttribute('data-view'); }
   function pick(sel) { return document.querySelector(sel); }
   function monthOf(points, days) {
     var c = BOARD && points && points.length > 1 ? BOARD.cut(points, points[points.length - 1].t, days) : null;
@@ -128,9 +130,11 @@
     var asked = (/[?&]country=([a-z]{2})(?:&|$)/i.exec(location.search) || [])[1];
     asked = asked ? asked.toLowerCase() : '';
     if (Object.prototype.hasOwnProperty.call(NAMES, asked)) { chosen = asked; sel.value = asked; }
+    document.body.classList.toggle('mk-one', !!chosen);
     box.hidden = false;
     sel.addEventListener('change', function () {
       chosen = sel.value;
+      document.body.classList.toggle('mk-one', !!chosen);
       paints.forEach(function (paint) { paint(); });
       chart();
       var rest = location.search.replace(/^\?/, '').split('&').filter(function (p) { return p && !/^country=/i.test(p); });
@@ -197,7 +201,7 @@
     var table = document.getElementById('mk-idx');
     var data = window.ASJ_INDICES && window.ASJ_INDICES.indices;
     if (!table) return;
-    if (!data) { table.querySelector('tbody').innerHTML = '<tr><td colspan="8" class="mk-loading">Market data is unavailable right now. Please try again shortly.</td></tr>'; pick('#mk-board-idx').classList.add('is-off'); return; }
+    if (!data) { table.querySelector('tbody').innerHTML = '<tr><td colspan="8" class="mk-loading">Market data is unavailable right now. Please try again shortly.</td></tr>'; noBoard(pick('#mk-board-idx')); return; }
     function num(v, cap) { return typeof v === 'number' && isFinite(v) && Math.abs(v) <= cap ? v : NaN; }
     var rows = Object.keys(data).map(function (k) { return data[k]; })
       .filter(function (r) { return r && isFinite(r.level) && r.level > 0; })
@@ -222,7 +226,7 @@
 
     Promise.all([CLOSES, KEEP]).then(function (got) {
       var h = got[0], fx = got[1], box = pick('#mk-board-idx');
-      if (!h || !h.levels || !BOARD) { box.classList.add('is-off'); return; }
+      if (!h || !h.levels || !BOARD) { noBoard(box); return; }
       var items = [];
       rows.forEach(function (x) {
         var pts = (Array.isArray(h.levels[x.r.code]) ? h.levels[x.r.code] : [])
@@ -238,9 +242,9 @@
           title: (x.r.name || x.r.label) + (x.cs.length > 1 ? ', ' + countriesText(x.cs) : ''), points: { local: pts, usd: usd } });
       });
       repaint();
-      if (items.length < 5) { box.classList.add('is-off'); return; }
+      if (items.length < 5) { noBoard(box); return; }
       whenOpen('stocks', function () {
-        var board = BOARD.mount(box, { id: 'idx', items: items, picks: ['JSE', 'NGX', 'EGX', 'NSE'], what: 'Change in each stock market',
+        var board = BOARD.mount(box, { id: 'idx', items: items, picks: ['JSE', 'NGX', 'EGX', 'NSE'], what: 'Change in each stock market', noun: 'markets', hint: 'Every market at its latest close. Tap a heading to sort.',
           modeName: 'Count in', modes: [{ key: 'local', text: 'Local money', short: 'Local', say: 'in local money' }, { key: 'usd', text: 'US dollars', short: 'US $', say: 'in US dollars' }] });
         var of = {};
         items.forEach(function (i) { i.cs.forEach(function (c) { of[c] = i.id; }); });
@@ -337,14 +341,14 @@
       var asOf = rows.map(function (x) { return x.points.length ? x.points[x.points.length - 1].d : ''; }).filter(Boolean).sort().pop();
       document.getElementById('mk-fx-source').innerHTML = rows.length + ' currencies across the 55 countries. The changes are in what the currency is worth in dollars: a minus means it buys fewer. ' + (jumpy.length ? 'In our source the ' + jumpy.join(' and the ') + ' jumps between levels from day to day, so no change is shown for it. ' : '') + '<a href="/rates/">Every currency, with its history and common amounts</a>. Reference rates: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">ExchangeRate-API</a>' +
         (asOf ? ', ' + esc(KIT.dayLabel(asOf)) : live && live.time_last_update_utc ? ', ' + esc(day(new Date(live.time_last_update_utc).toISOString())) : '') + '.';
-      if (!asOf || !BOARD) { box.classList.add('is-off'); return; }
+      if (!asOf || !BOARD) { noBoard(box); return; }
       whenOpen('currencies', function () {
         var bases = [['USD', 'US dollar', '$'], ['EUR', 'Euro', '\u20ac'], ['GBP', 'Pound', '\u00a3']].filter(function (b) { return b[0] === 'USD' || KIT.series(h, b[0]).length > 5; });
         var items = rows.filter(function (x) { return x.points.length > 4 && !x.wild; }).map(function (x) {
           var p = {}; bases.forEach(function (b) { p[b[0]] = worth(h, x.ccy, b[0]); });
           return { id: x.ccy, name: x.ccy === 'XOF' ? 'CFA franc (West)' : x.ccy === 'XAF' ? 'CFA franc (Central)' : x.cs.length === 1 ? SHORT[x.cs[0]] || NAMES[x.cs[0]] : NAMES[x.cs.indexOf('ma') >= 0 ? 'ma' : x.cs[0]], tag: x.ccy === 'XOF' ? 'CFA (West)' : x.ccy === 'XAF' ? 'CFA (Central)' : '', title: CCY_NAME[x.ccy], points: p };
         });
-        var board = BOARD.mount(box, { id: 'fx', items: items, ends: 6, picks: ['ZAR', 'NGN', 'EGP', 'KES'], what: 'Change in what each currency is worth', modeName: 'Against',
+        var board = BOARD.mount(box, { id: 'fx', items: items, ends: 6, picks: ['ZAR', 'NGN', 'EGP', 'KES'], what: 'Change in what each currency is worth', noun: 'currencies', hint: 'Every currency against the dollar. Tap a heading to sort.', modeName: 'Against',
           modes: bases.map(function (b) { return { key: b[0], text: b[1], short: b[2], say: 'against the ' + (b[0] === 'USD' ? 'US dollar' : b[1].toLowerCase()) }; }) });
         boards.push({ board: board, of: CURRENCY }); if (chosen) board.pick(CURRENCY[chosen]);
       });
@@ -402,7 +406,7 @@
         if (live && live.rates) { live.rates = sane(live.rates); converter(live.rates); }
         if (!cv) document.getElementById('mk-convert').innerHTML = '<p class="mk-note">Exchange rates are unavailable right now. Please try again shortly.</p>';
         if (fresh) return;
-        if (!live && !h) { table.querySelector('tbody').innerHTML = '<tr><td colspan="6" class="mk-loading">Exchange rates are unavailable right now. Please try again shortly.</td></tr>'; box.classList.add('is-off'); return; }
+        if (!live && !h) { table.querySelector('tbody').innerHTML = '<tr><td colspan="6" class="mk-loading">Exchange rates are unavailable right now. Please try again shortly.</td></tr>'; noBoard(box); return; }
         build(live ? null : h, live);
       });
     });

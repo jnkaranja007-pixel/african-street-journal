@@ -111,8 +111,8 @@ for (const theme of ['light', 'dark']) {
     await check('Wire');
     // Compare countries, with its bars, colour swatches and story columns.
     await pg.evaluate(() => document.getElementById('wire-compare-toggle').click()); await wait(500);
-    const cmp = await pg.evaluate(() => ({ cards: document.querySelectorAll('#wire-compare-panel .cmp-card').length, stories: document.querySelectorAll('#wire-compare-panel .cmp-story').length }));
-    if (cmp.cards < 6 || !cmp.stories) fail(tag + ': Compare countries drew ' + cmp.cards + ' figure cards and ' + cmp.stories + ' stories');
+    const cmp = await pg.evaluate(() => ({ cards: document.querySelectorAll('#wire-compare-panel .cmp-line').length, stories: document.querySelectorAll('#wire-compare-panel .cmp-story').length }));
+    if (cmp.cards < 6 || !cmp.stories) fail(tag + ': Compare countries drew ' + cmp.cards + ' lines of figures and ' + cmp.stories + ' stories');
     await check('Wire compare');
     await pg.evaluate(() => document.getElementById('wire-compare-toggle').click());
     await pg.evaluate(() => document.getElementById('wire-close').click()); await wait(400);

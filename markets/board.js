@@ -1,6 +1,8 @@
 /* The charts on /markets/ (26 Dec 2026). Two things:
-   ASJ_BOARD.mount: many markets on one chart, each as its change from the same day, with a
-   ranking beside it. Tap a row to put that market on the chart (four at most).
+   ASJ_BOARD.mount: a few markets on one chart, each as its change from the same day, with a
+   ranking of them all beside it. Tap a row to put that market on the chart (four at most);
+   point at one to see its line. Until 27 Dec every other market was a grey line behind
+   these, and the owner found it too much. The table of every figure is behind Table.
    ASJ_BOARD.line: one series, for the converter's pair of currencies.
    Nothing here makes up a figure: a market with no close near the start of the period has a
    dash in the ranking and no line. */
@@ -91,6 +93,21 @@
     if (opt.modes.length > 1) group(opt.modeName, opt.modes, 'mode');
     var say = html('p', 'mk-say', null, el);
     say.setAttribute('aria-live', 'polite');
+    // Chart or Table: the section shows one of the two, so no market is listed twice.
+    var section = el.closest('section'), hint = html('p', 'mk-say mk-hint', opt.hint || '', el), views = html('div', 'mk-seg mk-view', null, el);
+    views.setAttribute('role', 'group'); views.setAttribute('aria-label', 'Show as');
+    [['chart', 'Chart', 'M3 3v18h18M7 15l4-5 4 3 5-7'], ['table', 'Table', 'M3 5h18v14H3zM3 10h18M3 14.5h18M10 5v14']].forEach(function (v) {
+      var b = html('button', '', null, views);
+      b.type = 'button'; b.dataset.view = v[0]; b.setAttribute('aria-label', v[1]); b.title = v[1];
+      html('span', 'mk-w', v[1], b);
+      make('path', { d: v[2] }, make('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', 'class': 'mk-s' }, b));
+      b.setAttribute('aria-pressed', String(section.dataset.view === v[0]));
+      b.addEventListener('click', function () {
+        section.dataset.view = v[0];
+        views.querySelectorAll('button').forEach(function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+        if (v[0] === 'chart') draw();
+      });
+    });
     var grid = html('div', 'mk-grid', null, el), plot = html('div', 'mk-plot', null, grid);
     var svg = make('svg', { tabindex: '0', role: 'img' }, plot), tip = html('div', 'mk-tip', null, plot);
     tip.hidden = true;
@@ -123,11 +140,9 @@
       say.textContent = '';
       if (state.note) { say.textContent = state.note; return; }
       if (!have.length) { say.textContent = 'We do not have enough closes for this period yet.'; return; }
-      var mode = opt.modes.filter(function (m) { return m.key === state.mode; })[0];
-      var over = c.range.key === 'week' ? 'Over a week' : c.range.key === 'month' ? 'Over a month' : 'Since ' + label(c.from);
-      var up = have.filter(function (x) { return x.change >= 0.05; }).length;
-      var top = have[0], low = have[have.length - 1];
-      html('span', '', over + ' ' + mode.say + ', ' + up + ' of ' + have.length + ' rose. ', say);
+      var up = have.filter(function (x) { return x.change >= 0.05; }).length, top = have[0], low = have[have.length - 1];
+      var first = html('span', '', up + ' of ' + have.length + ' ', say);
+      html('span', 'mk-noun', opt.noun + ' ', first); first.appendChild(document.createTextNode('rose. '));
       html('span', 'mk-say-x', 'Best ' + top.item.name + ' ' + pct(top.change) + ', worst ' + low.item.name + ' ' + pct(low.change) + '.', say);
     }
 
@@ -149,6 +164,7 @@
         var track = html('span', 'mk-track', null, b), fill = html('i', tone(x.change).trim(), null, track);
         if (isFinite(x.change)) { fill.style.width = (Math.abs(x.change) / peak * 50).toFixed(1) + '%'; fill.style[x.change < 0 ? 'right' : 'left'] = '50%'; }
         html('span', 'mk-v' + tone(x.change), pct(x.change), b);
+        if (!on) { b.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') peek(x); }); b.addEventListener('pointerleave', function () { peek(null); }); }
         b.addEventListener('click', function () { if (on) { if (state.picks.length > 1) drop(x.item.id); } else pick(x.item.id); draw(); });
         if (had === x.item.id) b.focus({ preventScroll: true });
       });
@@ -163,10 +179,8 @@
       var on = state.picks.map(function (id) { return have.filter(function (x) { return x.item.id === id; })[0]; }).filter(Boolean);
       var names = w >= 520, box = { l: 6, r: names ? 112 : 10, t: 12, b: 24 };
       if (!have.length) { now = null; return; }
-      // The chosen lines and most of the others set the scale; one wild market does not
-      // flatten the rest, its grey line runs off the edge.
-      var ends = have.map(function (x) { return x.change; }).sort(function (a, b) { return a - b; });
-      var lo = Math.min(0, ends[Math.floor((ends.length - 1) * 0.1)]), hi = Math.max(0, ends[Math.ceil((ends.length - 1) * 0.9)]), start = Infinity;
+      // The chosen lines set the scale.
+      var lo = 0, hi = 0, start = Infinity;
       on.forEach(function (x) { x.cut.line.forEach(function (p) { lo = Math.min(lo, p.v); hi = Math.max(hi, p.v); }); });
       have.forEach(function (x) { start = Math.min(start, x.cut.from); });
       if (c.range.days) start = Math.max(start, c.end - (c.range.days + 5) * DAY); else start = c.from;
@@ -190,7 +204,7 @@
       }
       function path(line) { return line.map(function (p, k) { return (k ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.v).toFixed(1); }).join(''); }
       var g = make('g', { 'clip-path': 'url(#' + id + ')' }, svg);
-      have.forEach(function (x) { if (on.indexOf(x) < 0) make('path', { d: path(x.cut.line), 'class': 'mk-faint' }, g); });
+      var under = make('g', {}, g);
       on.forEach(function (x) { make('path', { d: path(x.cut.line), 'class': 'mk-main s' + slots[x.item.id] }, g); });
       var tags = on.map(function (x) { var p = x.cut.line[x.cut.line.length - 1]; return { x: x, px: X(p.t), py: Y(p.v), y: Y(p.v) }; }).sort(function (a, b) { return a.y - b.y; });
       tags.forEach(function (q) { make('circle', { cx: q.px, cy: q.py, r: 4.5, 'class': 'mk-dot s' + slots[q.x.item.id] }, svg); });
@@ -206,9 +220,12 @@
       var days = {};
       on.forEach(function (x) { x.cut.line.forEach(function (p) { if (p.t >= start) days[p.t] = 1; }); });
       now = { X: X, Y: Y, w: w, h: h, box: box, on: on, days: Object.keys(days).map(Number).sort(function (a, b) { return a - b; }), at: -1,
-        cross: make('line', { y1: box.t, y2: h - box.b, x1: 0, x2: 0, 'class': 'mk-cross', visibility: 'hidden' }, svg), dots: make('g', {}, svg) };
+        cross: make('line', { y1: box.t, y2: h - box.b, x1: 0, x2: 0, 'class': 'mk-cross', visibility: 'hidden' }, svg), dots: make('g', {}, svg), under: under, path: path };
       svg.setAttribute('aria-label', opt.what + '. ' + on.map(function (x) { return x.item.name + ' ' + pct(x.change); }).join(', ') + '. Arrow keys read each day.');
     }
+
+    // The line of a market that is not chosen, while the mouse is on its row.
+    function peek(x) { if (!now) return; now.under.textContent = ''; if (x && x.cut) make('path', { d: now.path(x.cut.line), 'class': 'mk-faint' }, now.under); }
 
     /* The readout: every chosen market on the day under the finger, not only the nearest line. */
     function value(x, t) { var v = null; x.cut.line.forEach(function (p) { if (p.t <= t && t - p.t <= 6 * DAY) v = p; }); return v; }

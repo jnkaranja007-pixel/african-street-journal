@@ -35,8 +35,8 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
      on a first visit), the same rule as the app. -->
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="/static-pages.css?v=208">
-<link rel="stylesheet" href="/markets/markets.min.css?v=208">
+<link rel="stylesheet" href="/static-pages.css?v=209">
+<link rel="stylesheet" href="/markets/markets.min.css?v=209">
 </head>
 <body>
 <div class="wrap page markets-page">
@@ -45,7 +45,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <div class="mk-tabs" role="tablist" aria-label="Markets"><button type="button" role="tab" id="mk-tab-stocks" aria-controls="stocks" aria-selected="true">Stocks</button><button type="button" role="tab" id="mk-tab-companies" aria-controls="companies" aria-selected="false" tabindex="-1">Companies</button><button type="button" role="tab" id="mk-tab-currencies" aria-controls="currencies" aria-selected="false" tabindex="-1">Currencies</button><button type="button" role="tab" id="mk-tab-convert" aria-controls="convert" aria-selected="false" tabindex="-1">Converter</button></div>
 <p class="wa-where mk-where" id="mk-where" hidden><label for="mk-cc">Country</label><select id="mk-cc" aria-controls="mk-idx mk-co mk-fx"><option value="">All countries</option></select></p></div>
 
-<section class="mk-section" id="stocks" role="tabpanel" aria-labelledby="mk-tab-stocks">
+<section class="mk-section" id="stocks" data-view="chart" role="tabpanel" aria-labelledby="mk-tab-stocks">
   <h2 class="mk-h" id="mk-idx-title">Stock markets</h2>
   <div class="mk-board" id="mk-board-idx"></div>
   <div class="mk-period" role="group" aria-label="Show the change over"><button type="button" data-move="day" aria-pressed="true">Day</button><button type="button" data-move="week" aria-pressed="false">Week</button><button type="button" data-move="month" aria-pressed="false">Month</button><button type="button" data-move="usd" aria-pressed="false" aria-label="Month in US dollars">In $</button><button type="button" data-move="ytd" aria-pressed="false">Year</button></div>
@@ -81,7 +81,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
   <p class="mk-source" id="mk-co-source"></p>
 </section>
 
-<section class="mk-section" id="currencies" role="tabpanel" aria-labelledby="mk-tab-currencies">
+<section class="mk-section" id="currencies" data-view="chart" role="tabpanel" aria-labelledby="mk-tab-currencies">
   <h2 class="mk-h">Currencies</h2>
   <div class="mk-board" id="mk-board-fx"></div>
   <div class="mk-period" role="group" aria-label="Show the change over"><button type="button" data-move="week" aria-pressed="false">Week</button><button type="button" data-move="month" aria-pressed="true">Month</button><button type="button" data-move="all" aria-pressed="false" data-since>All</button></div>
@@ -106,12 +106,12 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 
 <noscript><p>This page needs JavaScript to show the latest figures. Each <a href="/countries/">country page</a> lists its own market and exchange rate.</p></noscript>
 <p class="mk-foot">Reference figures only, not quotes for trading or money transfers. Before you send money, compare licensed transfer services. <a href="/methods/">How we check our figures</a>.</p>
-<footer>The African Street Journal &middot; from the streets, for the streets<script src="/info-panel.min.js?v=208" defer></script></footer>
+<footer>The African Street Journal &middot; from the streets, for the streets<script src="/info-panel.min.js?v=209" defer></script></footer>
 </div>
-<script src="/fx-trend.min.js?v=208"></script>
-<script src="/converter.min.js?v=208"></script>
-<script src="/data/indices.js?v=208" onerror="window.ASJ_INDICES=null"></script>
-<script src="/markets/board.js?v=208"></script>
-<script src="/markets/markets.min.js?v=208"></script>
+<script src="/fx-trend.min.js?v=209"></script>
+<script src="/converter.min.js?v=209"></script>
+<script src="/data/indices.js?v=209" onerror="window.ASJ_INDICES=null"></script>
+<script src="/markets/board.js?v=209"></script>
+<script src="/markets/markets.min.js?v=209"></script>
 </body>
 </html>

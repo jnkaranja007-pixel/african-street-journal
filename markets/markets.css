@@ -7,6 +7,10 @@
 .mk-source,.mk-foot{font-size:15px;color:var(--c-a8a39d);margin-top:12px}
 .mk-section{margin-top:10px}
 .mk-section[hidden]{display:none}
+/* A link to one tab (#currencies) opens the page at its top, not past the tabs. */
+.mk-section{scroll-margin-top:240px}
+/* Chart or Table, never both, except that one chosen country keeps its row under the chart. */
+body:not(.mk-one) .mk-section[data-view="chart"]>:is(.mk-period,.mk-table-wrap),.mk-section[data-view="table"] :is(.mk-bar,.mk-grid,.mk-say:not(.mk-hint)),.mk-section:not([data-view="table"]) .mk-hint{display:none}
 .mk-table-wrap{border:1px solid var(--c-2a2a2a);border-radius:10px;overflow:hidden}
 .mk-table{width:100%;border-collapse:collapse;font:400 16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-e8e6e3);font-variant-numeric:tabular-nums}
 .mk-table thead th{background:var(--mk-head);padding:0;text-align:left;border-bottom:1px solid var(--c-2a2a2a)}
@@ -60,6 +64,7 @@
 .mk-seg button[aria-pressed="true"],.mk-period button[aria-pressed="true"]{background:var(--c-1d3a24);color:var(--c-f3efe8)}
 .mk-seg button:focus-visible,.mk-period button:focus-visible{outline:2px solid var(--c-66bb6a);outline-offset:-2px}
 .mk-s{display:none}
+.mk-view svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .page .mk-say{margin:0;max-width:none;font:400 15px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-cfcac3)}
 .mk-say-x{white-space:nowrap}
 
@@ -75,7 +80,7 @@
 .mk-ax{font:400 12.5px/1 system-ui,-apple-system,'Segoe UI',sans-serif;fill:var(--c-a8a39d);font-variant-numeric:tabular-nums}
 .mk-tag{font:600 13.5px/1 system-ui,-apple-system,'Segoe UI',sans-serif;fill:var(--c-e8e6e3)}
 .mk-lead{fill:none;stroke:var(--c-8a847b);stroke-width:1}
-.mk-faint{fill:none;stroke:var(--c-8a847b);stroke-width:1;opacity:.38}
+.mk-faint{fill:none;stroke:var(--c-8a847b);stroke-width:1.75}
 .mk-main{fill:none;stroke-width:2.25;stroke-linejoin:round;stroke-linecap:round}
 .mk-main.s1{stroke:var(--s1)}.mk-main.s2{stroke:var(--s2)}.mk-main.s3{stroke:var(--s3)}.mk-main.s4{stroke:var(--s4)}
 .mk-dot{stroke:var(--c-131313);stroke-width:2}
@@ -86,7 +91,7 @@
 .page .mk-tip p{margin:0 0 2px;font:400 13px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
 .mk-tip div{display:flex;align-items:center;gap:8px}
 .mk-tip b{min-width:52px;font-weight:650;font-variant-numeric:tabular-nums}
-.mk-key{flex:0 0 14px;width:14px;height:4px;border-radius:2px;background:var(--c-3a3733)}
+.mk-key{flex:0 0 14px;width:14px;height:4px;border-radius:2px}
 .mk-key.s1{background:var(--s1)}.mk-key.s2{background:var(--s2)}.mk-key.s3{background:var(--s3)}.mk-key.s4{background:var(--s4)}
 
 .page .mk-rank{list-style:none;margin:0;padding:0}
@@ -113,7 +118,7 @@
 .mk-more{display:block;width:100%;min-height:44px;margin-top:10px;border:1px solid var(--c-3a3733);border-radius:8px;background:none;color:var(--c-66bb6a);font:600 15px/1 system-ui,-apple-system,'Segoe UI',sans-serif;cursor:pointer}
 .mk-more[hidden]{display:none}
 .mk-more:hover{background:var(--c-1f241f)}
-.page .mk-source,.page .mk-foot{max-width:none}
+.page .mk-source,.page .mk-foot{max-width:none;font-size:14px;line-height:1.5}
 
 .mk-two{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:20px 40px;align-items:start}
 #mk-convert{min-height:214px}
@@ -129,8 +134,10 @@
 
 /* Wide: every column, one line a row. */
 @media (min-width:861px){
-.mk-board{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 20px}
+.mk-board{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 20px}
 .mk-board>.mk-grid{grid-column:1 / -1}
+.mk-board>.mk-hint{grid-column:1 / 3}
+.mk-board>.mk-view{grid-column:3;grid-row:1}
 .mk-period{display:none}
 .mk-table tbody th,.mk-table tbody td{padding:8px 12px;vertical-align:middle}
 .mk-table thead button,.mk-table thead th>span{padding:0 12px;min-height:40px;font-size:14.5px}
@@ -155,9 +162,16 @@
 .mk-bar{flex-wrap:nowrap;justify-content:space-between;gap:8px}
 .mk-w{display:none}.mk-w:only-child{display:inline}
 .mk-s{display:inline}
-.mk-board{min-height:744px}
+.mk-board{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 10px;min-height:744px;margin-bottom:14px}
 #mk-board-fx{min-height:701px}
-.mk-board>.mk-say{margin-top:8px;min-height:42px}
+.mk-board>.mk-say{grid-column:1;grid-row:1;min-height:42px}
+.mk-board>.mk-view{grid-column:2;grid-row:1}
+.mk-view .mk-w{display:none}
+.mk-view button{display:grid;place-items:center;width:44px;padding:0}
+.mk-board>:is(.mk-bar,.mk-grid){grid-column:1 / -1}
+.mk-grid{margin-top:0}
+.mk-noun{display:none}
+.mk-say-x{white-space:normal}
 .mk-grid{grid-template-columns:minmax(0,1fr);gap:10px}
 .mk-plot{height:250px}
 .mk-plot-one{height:210px}
@@ -186,3 +200,9 @@
 .mk-say-x{white-space:normal}
 .mk-board>.mk-say{min-height:63px}
 }
+
+/* The table view keeps only its own height. */
+.mk-one .mk-hint{visibility:hidden}
+.mk-section[data-view="table"]>.mk-board{min-height:0;margin-bottom:12px}
+/* The week-ahead page's place for this box (static-pages.css) put it under the masthead here. */
+@media (min-width:1180px){.page .mk-where.wa-where:not([hidden]){position:static;width:auto;min-height:0;margin:0 0 0 auto}}
