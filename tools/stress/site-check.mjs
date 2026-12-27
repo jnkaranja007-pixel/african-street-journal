@@ -366,6 +366,12 @@ for (const mode of ['save-data', 'prose-fails']) {
     if ([rows('#mk-idx').length, rows('#mk-fx').length].join() !== all || /country=/.test(location.search)) out.bad.push('"All countries" did not bring everything back');
     return out;
   });
+  // On a laptop the country box stands clear of the masthead (it sat half under it until v209).
+  const mkSize = pg.viewportSize();
+  await pg.setViewportSize({ width: 1280, height: 550 });
+  const boxTop = await pg.evaluate(() => Math.round(document.getElementById('mk-cc').getBoundingClientRect().top - document.querySelector('.masthead').getBoundingClientRect().bottom));
+  if (boxTop < 8) fail('the markets country box is under the masthead by ' + -boxTop + ' px');
+  await pg.setViewportSize(mkSize);
   if (byCountry.n !== 55 || byCountry.bad.length) fail('markets country box: ' + byCountry.n + ' countries, ' + byCountry.bad.slice(0, 5).join('; '));
   // The four views (26 Dec 2026): each tab shows its own part and no other, the chart draws,
   // the ranking has every exchange, dollars change the figures, and the list matches the table.
@@ -394,6 +400,15 @@ for (const mode of ['save-data', 'prose-fails']) {
     const off = box.querySelector('.mk-rank button[aria-pressed=false]'); const id = off.dataset.id; off.click();
     if (box.querySelector('.mk-rank button[data-id="' + id + '"]').getAttribute('aria-pressed') !== 'true') out.push('a tap on the ranking does not put a market on the chart');
     if (box.querySelectorAll('.mk-rank button[aria-pressed=true]').length > 4) out.push('more than four markets in colour');
+    // Calmer (27 Dec 2026, the owner's call): only the chosen lines are drawn, the chart and the
+    // table of the same markets are never both on the page, and a chosen country keeps its row.
+    if (box.querySelector('.mk-plot path.mk-faint')) out.push('markets nobody chose are drawn behind the chart');
+    const both = () => [$('#mk-board-idx .mk-grid').offsetHeight > 0, $('#mk-idx').offsetHeight > 0].join();
+    const view = v => box.querySelector('.mk-view button[data-view="' + v + '"]').click(), cc = v => { const s = document.getElementById('mk-cc'); s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); };
+    if (both() !== 'true,false') out.push('Chart shows ' + both());
+    view('table'); if (both() !== 'false,true') out.push('Table shows ' + both());
+    view('chart'); cc('ke'); if (both() !== 'true,true') out.push('a chosen country has no row under the chart');
+    cc(''); if (both() !== 'true,false') out.push('all countries bring the table back under the chart');
     return out;
   });
   if (views.length) fail('markets views: ' + views.slice(0, 5).join('; '));
