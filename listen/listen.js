@@ -22,7 +22,19 @@
   el('past-h').textContent = W.past;
   el('pick').setAttribute('aria-label', W.langs);
   el('seek').setAttribute('aria-label', W.title);
-  if (lang !== 'en') document.title = W.title + ' | The African Street Journal';
+  if (lang !== 'en') {
+    document.title = W.title + ' | The African Street Journal';
+    // The Menu as on that language's own pages, with the words the map game has for it.
+    var G = NAMES[lang] || {};
+    if (G.m) {
+      var a = function (href, t) { return '<a href="' + href + '">' + esc(t) + '</a>'; }, p = '/' + G.path + '/', menu = document.querySelector('.asj-info-menu');
+      if (menu) menu.innerHTML = '<p class="asj-menu-h">' + esc(G.m.menuRead) + '</p>' + a(p, G.m.edition) + a(p + '#all-countries', G.m.menuCountries) + a('/markets/', G.m.menuMarkets) +
+        '<p class="asj-menu-h">' + esc(G.m.menuPaper) + '</p>' + a(p + 'about/', G.m.menuAbout) + a('/contact/', G.m.menuContact) + a('/corrections/', G.m.menuCorrections) + a('/privacy/', G.m.menuPrivacy);
+    }
+    var sum = document.querySelector('.asj-info > summary'); if (sum) sum.textContent = W.nav;
+    var bar = document.querySelector('.asj-bar'); if (bar) bar.remove();
+    var foot = document.querySelector('footer'); if (foot && foot.firstChild) foot.firstChild.textContent = 'The African Street Journal \u00b7 ' + W.foot;
+  }
 
   var data = {}, voice = 'en', now = null, clip = null, seekTo = 0, shown = -1, dragging = false;
 
@@ -73,7 +85,8 @@
     clip.preload = 'none';
     clip.addEventListener('loadedmetadata', function () { if (seekTo) { clip.currentTime = seekTo; seekTo = 0; } });
     clip.addEventListener('timeupdate', function () { if (seekTo) return; paint(); if (Math.floor(clip.currentTime) % 5 === 0) keep(clip.currentTime); });
-    ['play', 'pause'].forEach(function (t) { clip.addEventListener(t, paint); });
+    clip.addEventListener('play', paint);
+    clip.addEventListener('pause', function () { paint(); if (!clip.ended && clip.currentTime) keep(clip.currentTime); });
     clip.addEventListener('playing', function () { note(''); });
     clip.addEventListener('ended', function () { keep(0); seekTo = 0; clip.currentTime = 0; shown = -2; paint(); });
     clip.addEventListener('error', function () { if (clip.getAttribute('src')) { note(W.lost); paint(); } });
@@ -102,9 +115,9 @@
     el('go').disabled = el('seek').disabled = false;
     el('seek').max = e.s;
     note('');
-    var home = voice === 'en' ? '/' : '/' + voice + '/', names = (NAMES[voice] || NAMES.en || {}).names || {};
+    var home = voice === 'en' ? '/' : '/' + voice + '/', names = (NAMES[lang] || NAMES.en || {}).names || {};
     el('list').innerHTML = e.stories.map(function (s) {
-      return '<li><button type="button" data-at="' + (+s.at) + '"><span class="ls-at" dir="ltr">' + clock(s.at) + '</span><span class="ls-h" lang="' + voice + '" dir="ltr"><small>' + esc(names[s.cc] || '') + '</small>' + esc(s.h) + '</span></button>' +
+      return '<li><button type="button" data-at="' + (+s.at) + '"><span class="ls-at" dir="ltr">' + clock(s.at) + '</span><span class="ls-h"><small>' + esc(names[s.cc] || '') + '</small><span lang="' + voice + '" dir="ltr">' + esc(s.h) + '</span></span></button>' +
         '<a href="' + home + esc(s.cc) + '/' + esc(s.slug) + '/" aria-label="' + esc(s.h) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>';
     }).join('');
     past(); paint();

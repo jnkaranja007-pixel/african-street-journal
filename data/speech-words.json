@@ -4,7 +4,7 @@
 "en": {
 "title": "The African Street Journal: today's top stories",
 "about": "The day's top stories from across Africa, from all 55 countries, read aloud in about ten minutes. Every story names its sources at africanstreetjournal.com. Read by a computer voice.",
-"date": "{w}, {d} {m} {y}", "short": "{d} {m} {y}",
+"date": "{w} the {nth} of {m}, {y}", "short": "{d} {m} {y}",
 "days": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
 "months": ["January","February","March","April","May","June","July","August","September","October","November","December"],
 "intro": "This is The African Street Journal, for {date}. Here are the top stories.",

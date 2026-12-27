@@ -235,6 +235,7 @@
       '<p class="asj-menu-h">' + esc(W.m.menuPaper) + '</p>' + a(p + 'about/', W.m.menuAbout) + a('/contact/', W.m.menuContact) + a('/corrections/', W.m.menuCorrections) + a('/privacy/', W.m.menuPrivacy);
     var sum = document.querySelector('.asj-info > summary'); if (sum) sum.textContent = W.menu;
     var bar = document.querySelector('.asj-bar'); if (bar) bar.remove();
+    var foot = document.querySelector('footer'); if (foot && foot.firstChild) foot.firstChild.textContent = 'The African Street Journal \u00b7 ' + W.foot;
   }
   fetch('/data/locator.json').then(function (r) { return r.json(); }).then(function (raw) {
     shapes = prepare(raw);

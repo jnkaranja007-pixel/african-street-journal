@@ -54,8 +54,10 @@ def words_for(lang):
 def spoken_date(day, w, weekday=True):
     d = datetime.date.fromisoformat(day)
     number = w.get('first', str(d.day)) if d.day == 1 else str(d.day)
+    # Said in English as "Saturday the 26th of December"; the other two say the plain number.
+    nth = str(d.day) + ('th' if d.day in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(d.day % 10, 'th'))
     form = w['date'] if weekday else w['short']
-    return form.format(w=w['days'][d.weekday()], d=number, m=w['months'][d.month - 1], y=d.year)
+    return form.format(w=w['days'][d.weekday()], d=number, nth=nth, m=w['months'][d.month - 1], y=d.year)
 
 
 def load_list():
@@ -256,7 +258,7 @@ def make(args):
 
 def check():
     en, fr, pt = words_for('en'), words_for('fr'), words_for('pt')
-    ok = [('the date is said as people say it', spoken_date('2026-12-27', en) == 'Sunday, 27 December 2026' and spoken_date('2026-12-27', fr) == 'dimanche 27 d\u00e9cembre 2026'),
+    ok = [('the date is said as people say it', spoken_date('2026-12-27', en) == 'Sunday the 27th of December, 2026' and spoken_date('2026-12-02', en).startswith('Wednesday the 2nd') and spoken_date('2026-12-12', en).startswith('Saturday the 12th') and spoken_date('2026-12-27', fr) == 'dimanche 27 d\u00e9cembre 2026'),
           ('the first of the month in French', spoken_date('2027-01-01', fr) == 'vendredi 1er janvier 2027'),
           ('and in Portuguese', spoken_date('2027-03-02', pt) == 'ter\u00e7a-feira, 2 de mar\u00e7o de 2027')]
     for lang, w in (('en', en), ('fr', fr), ('pt', pt)):

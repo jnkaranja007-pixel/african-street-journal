@@ -1,10 +1,11 @@
 /* /listen/: the day's top stories in one recording. The page frame is static-pages.css. */
-.listen-page{max-width:1040px}
-.ls h1{margin:14px 0 4px;font-size:clamp(30px,5vw,42px);line-height:1.1}
+.listen-page{max-width:1120px}
+.ls h1{margin:18px 0 6px;font-size:clamp(30px,5vw,42px);line-height:1.1}
 .ls h2{margin:26px 0 6px;font:650 17px/1.3 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-e8e6e3);text-transform:none;letter-spacing:0}
 .ls p,.ls ol,.ls ul,.ls li{margin:0;padding:0;list-style:none;max-width:none;letter-spacing:0}
 .ls .ls-intro{margin:0 0 20px;font:400 17px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d)}
-.ls-board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:52px;align-items:start}
+.ls-board{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:start}
+.ls-side{padding-top:22px}
 .ls [hidden]{display:none!important}
 .ls .ls-day{margin-bottom:12px;min-height:22px;font:600 16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-e8e6e3)}
 .ls-row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
@@ -33,9 +34,10 @@
 .ls-feed button:hover,.ls-feed a:hover{text-decoration:underline;text-underline-offset:3px}
 .ls .ls-list li{display:flex;align-items:stretch;border-top:1px solid var(--c-232323)}
 .ls .ls-list li:last-child{border-bottom:1px solid var(--c-232323)}
-.ls-list button{flex:1;min-width:0;display:flex;align-items:baseline;gap:14px;padding:7px 0;border:0;background:none;color:var(--c-e8e6e3);text-align:start;cursor:pointer}
+.ls-list button{flex:1;min-width:0;display:flex;align-items:baseline;gap:14px;padding:6px 0;border:0;background:none;color:var(--c-e8e6e3);text-align:start;cursor:pointer}
 .ls-at{flex:none;width:40px;font:500 13px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-a8a39d);font-variant-numeric:tabular-nums}
 .ls-h{min-width:0;font:500 15px/1.35 system-ui,-apple-system,'Segoe UI',sans-serif}
+.ls-h>span{display:block}
 .ls-h small{display:block;font:600 12px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-66bb6a)}
 .ls-list button:hover .ls-h{color:var(--c-66bb6a)}
 .ls-list .is-on .ls-h{font-weight:700}
@@ -53,6 +55,7 @@
   .ls-board{grid-template-columns:minmax(0,1fr);gap:0}
   /* The stories come before the podcast address. */
   .ls-play,.ls-side{display:contents}
+  .ls .ls-intro{margin-top:0}
   .ls-play>*{order:1}
   .ls-side>*{order:2}
   .ls .ls-list{margin-top:14px}
