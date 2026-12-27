@@ -42,8 +42,9 @@ $codes = @('AOA','BIF','BWP','CDF','CVE','DJF','DZD','EGP','ERN','ETB','EUR','GB
 
 function Round-Rate([double]$v) {
   if ($v -le 0 -or [double]::IsNaN($v) -or [double]::IsInfinity($v)) { return $null }
-  # Six significant figures: 129.482, 0.861234, 26.7699.
-  $digits = [Math]::Max(0, 5 - [int][Math]::Floor([Math]::Log10($v)))
+  # Eight significant figures: with six, 129.9648 was saved as 129.965 and the page showed
+  # 129.97 beside a converter that said 129.96 (27 Dec 2026).
+  $digits = [Math]::Max(0, 7 - [int][Math]::Floor([Math]::Log10($v)))
   return [Math]::Round($v, [Math]::Min(8, $digits))
 }
 

@@ -20,8 +20,8 @@ $script:EDITION_PATHS = @(
   # The week-ahead page (Dec 2026) was built every run but never published until it was
   # listed here: every page linked to a 404.
   'week-ahead',
-  # Exchange rates, planting months and public holidays, rebuilt from the day's data (Dec 2026).
-  'rates','farming','holidays',
+  # Exchange rates, planting months, public holidays and elections, rebuilt from the day's data (Dec 2026).
+  'rates','farming','holidays','elections',
   # The front page's top-story blocks (build-home-front.ps1, 4 Dec 2026). Only those two
   # blocks change; a hand edit elsewhere in index.html merges on the rebase.
   'index.html'

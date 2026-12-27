@@ -326,7 +326,7 @@ $twins<meta property="og:site_name" content="The African Street Journal">
 $analytics
 $headFont
 $ld
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=214">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=215">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $(Get-GuideStyle)
 </head>
@@ -426,7 +426,7 @@ function Write-RatePages($Fx, $Money, $Facts, $W) {
     [void]$b.Append("<p class=""gd-all""><a href=""$base/rates/"">$(Esc $W.allrates)</a></p><p class=""gd-note"">$(Esc $W.ratenote) <a href=""https://www.exchangerate-api.com"" rel=""noopener"">ExchangeRate-API</a>, $(Esc $day). $(Esc $W.wbnote)</p>")
     $ld = "<script type=""application/ld+json"">{""@context"":""https://schema.org"",""@type"":""ExchangeRateSpecification"",""currency"":""USD"",""currentExchangeRate"":{""@type"":""UnitPriceSpecification"",""price"":$($r.now.ToString('0.######', $script:GUIDE_INV)),""priceCurrency"":""$c"",""validFrom"":""$($r.day)""}}</script>"
     $js = '<script>window.ASJ_GUIDE_RATES=' + '{' + ((@('EUR', 'GBP') + $codes | ForEach-Object { $x = Get-GuideRate $Fx $_; if ($x) { """$_"":$($x.now.ToString('0.######', $script:GUIDE_INV))" } }) -join ',') + '}</script>' +
-      "<script src=""$BaseUrl/converter.min.js?v=214""></script>" +
+      "<script src=""$BaseUrl/converter.min.js?v=215""></script>" +
       '<script>(function(){var el=document.getElementById("gd-cv"),r=window.ASJ_GUIDE_RATES;if(!window.ASJ_CONVERTER){el.parentNode.hidden=true;return}var c=window.ASJ_CONVERTER.mount(el,{rates:function(){return r},local:"' + $cc[0] + '",lang:document.documentElement.lang' + $(if ($script:GUIDE_ED) { $script:GUIDE_ED.converter }) + '});el.style.minHeight="";fetch("https://open.er-api.com/v6/latest/USD",{cache:"no-store"}).then(function(x){return x.ok?x.json():null}).then(function(j){if(j&&j.rates&&j.rates.KES>0){r=j.rates;c.update()}}).catch(function(){})})()</script>' + $script:GUIDE_CHART_JS
     Write-GuidePage "rates/$($c.ToLowerInvariant())" (Join-GuideText $W.rt $v) (Join-GuideText $W.rd $v) (Join-GuideText $W.rh $v) $b.ToString() @(@{ name = [string]$W.rih; url = "$base/rates/" }) $ld $js
   }
@@ -565,7 +565,7 @@ function Write-FarmPages($Facts, $W) {
 }
 
 # --- the country file on /<cc>/ -------------------------------------------------------
-function Get-CountryGlance([string]$Code, $Fact, $Rate, $Money, [string]$Ccy, [bool]$HasFarmPage, $People, $W, [string]$NextHoliday = '') {
+function Get-CountryGlance([string]$Code, $Fact, $Rate, $Money, [string]$Ccy, [bool]$HasFarmPage, $People, $W, [string]$NextHoliday = '', [string]$NextVote = '') {
   $name = $info[$Code].name; $place = Get-GuidePlace $name
   $rows = New-Object System.Collections.Generic.List[string]
   $add = { param([string]$Label, [string]$Html) if ($Html) { $rows.Add("<div><dt>$(Esc $Label)</dt><dd>$Html</dd></div>") } }
@@ -576,6 +576,7 @@ function Get-CountryGlance([string]$Code, $Fact, $Rate, $Money, [string]$Ccy, [b
     & $add $W.gpeople (Esc (Format-GuideBig $n $W))
   }
   & $add $W.gholiday $NextHoliday
+  & $add $W.gvote $NextVote
   # Names only: the sources disagree by millions on how many people live in some of them.
   $cities = @($Fact.cities | Where-Object { $_.pop -ge 1000 } | Select-Object -First 3 | ForEach-Object { $_.name })
   & $add $W.gcities (Esc ($cities -join $W.semi))

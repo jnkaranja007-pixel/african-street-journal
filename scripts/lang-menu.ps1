@@ -46,7 +46,7 @@ function Get-LangEditionList([string]$Root) {
     }
     # Its exchange rate and farming pages (country-guides.ps1): "rates", "rates/kes", "farming/ke".
     $guides = New-Object System.Collections.Generic.HashSet[string]
-    foreach ($g in 'rates', 'farming', 'holidays') {
+    foreach ($g in 'rates', 'farming', 'holidays', 'elections') {
       $gd = Join-Path (Join-Path $Root $seg) $g
       if (-not (Test-Path (Join-Path $gd 'index.html'))) { continue }
       [void]$guides.Add($g)
