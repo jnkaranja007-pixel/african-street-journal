@@ -1,0 +1,39 @@
+name: Voice trial
+on:
+  push:
+    branches: [feat/voice-fr-pt]
+    paths: ['scripts/voice-trial.py', '.github/workflows/voice-trial.yml']
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lang: fr, voices: 'ff_siwis', n: 6 }
+          - { lang: pt, voices: 'pf_dora,pm_alex', n: 5 }
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            scripts
+            data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null
+          python -m pip install --quiet --upgrade pip
+          python -m pip install --quiet 'torch<2.16' --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --quiet -r scripts/voice-requirements.txt faster-whisper
+      - run: python scripts/voice-trial.py ${{ matrix.lang }} ${{ matrix.voices }} ${{ matrix.n }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: trial-${{ matrix.lang }}
+          path: trial/
+          retention-days: 3
