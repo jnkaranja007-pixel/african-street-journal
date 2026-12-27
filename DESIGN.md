@@ -16,10 +16,12 @@ out as `static-pages.css`) are the source; this file explains them.
 
 ## The signature
 
-The map of Africa is the front page. It shows the day's news: the countries of today's top
-stories are lit lime green (`#86cf55`), the lead story's country is outlined, and a
-country with no new story in two days is greyed. Hovering a country shows its top
-headline. Nothing else on the home page competes with it.
+The map of Africa is the front page. A shade of green on it means one
+thing: day or night, right now, with the big cities' lights on after dark. The country of
+the story showing in the card has a white outline and a pin, which move as the stories
+slide. Until 27 Dec 2026 today's top countries were lit lime green and quiet ones greyed;
+the owner read the lit ones as places where it was morning. Hovering a country shows its
+top headline. Nothing else on the home page competes with it.
 
 Today's top stories are written into the front page's own HTML at every edition
 (`scripts/build-home-front.ps1`), as links to their pages, so a reader on a slow
