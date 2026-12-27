@@ -36,6 +36,7 @@ from faster_whisper import WhisperModel
 ear = WhisperModel('small', device='cpu', compute_type='int8')
 pipe = KPipeline(lang_code={'fr': 'f', 'pt': 'p'}[lang], repo_id='hexgrad/Kokoro-82M')
 import subprocess, time
+import numpy as np
 os.makedirs('trial', exist_ok=True)
 for v in voices:
     total = []
@@ -46,7 +47,8 @@ for v in voices:
         took = time.time() - t0
         path = 'trial/%s-%s-%d.mp3' % (lang, v, k)
         vs.encode_mp3(s, path, r['headline'])
-        segs, _ = ear.transcribe(path, language=lang)
+        raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1', '-ar', '16000', '-'], capture_output=True, check=True).stdout
+        segs, _ = ear.transcribe(np.frombuffer(raw, dtype=np.float32), language=lang)
         heard = ' '.join(x.text for x in segs)
         a, b = words(' '.join(parts)), words(heard)
         e = wer(a, b); secs = len(s) / vs.SAMPLE_RATE
