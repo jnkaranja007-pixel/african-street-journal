@@ -729,7 +729,7 @@
         "home": "https://www.balai.cv/",
         "feed": "https://www.balai.cv/feed/",
         "tier": 2,
-        "state": "ok"
+        "state": "error"
       },
       {
         "name": "O Pais Cabo Verde",
@@ -980,7 +980,7 @@
         "home": "https://tchadinfos.com/",
         "feed": "https://tchadinfos.com/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "missing"
       },
       {
         "name": "Ialtchad Presse",
@@ -1540,7 +1540,7 @@
         "home": "https://www.rtd.dj/",
         "feed": "https://rtd.dj/feed/",
         "tier": 2,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "La Nation Djibouti",
@@ -1836,7 +1836,7 @@
         "home": "https://shabait.com/",
         "feed": "https://shabait.com/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "error"
       },
       {
         "name": "Eritrean Press",
@@ -2827,7 +2827,7 @@
         "home": "https://www.liberianobserver.com/",
         "feed": "http://www.liberianobserver.com/search/?f=rss&amp;t=article&amp;l=50&amp;s=start_time&amp;sd=desc&amp;k%5B%5D=%23topstory",
         "tier": 1,
-        "state": "ok"
+        "state": "blocked"
       },
       {
         "name": "The New Dawn Liberia",
@@ -2995,7 +2995,7 @@
         "home": "https://mwnation.com/",
         "feed": "https://mwnation.com/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "error"
       },
       {
         "name": "Malawi24",
@@ -3400,7 +3400,7 @@
         "home": "https://aimnews.org/",
         "feed": "https://aimnews.org/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "missing"
       },
       {
         "name": "Jornal Noticias",
@@ -3828,7 +3828,7 @@
       {
         "name": "RSTP",
         "home": "https://rstp.st/",
-        "feed": "https://www.rstp.st/feed/",
+        "feed": "https://rstp.st/feed/",
         "tier": 2,
         "state": "ok"
       },
@@ -4207,7 +4207,7 @@
         "home": "https://www.thesierraleonetelegraph.com/",
         "feed": "https://www.thesierraleonetelegraph.com/feed/",
         "tier": 2,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Politico SL",
@@ -4717,7 +4717,7 @@
         "home": "https://dailynews.co.tz/",
         "feed": "https://dailynews.co.tz/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "missing"
       },
       {
         "name": "IPP Media",
@@ -4950,7 +4950,7 @@
         "home": "https://www.tap.info.tn/en",
         "feed": "https://www.tap.info.tn/en/rss",
         "tier": 1,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Tunisie Numerique",
@@ -5001,14 +5001,14 @@
         "home": "https://lapresse.tn/",
         "feed": "https://lapresse.tn/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "blocked"
       },
       {
         "name": "Leaders",
         "home": "https://www.leaders.com.tn/",
         "feed": "https://www.leaders.com.tn/rss",
         "tier": 2,
-        "state": "error"
+        "state": "ok"
       }
     ]
   },
