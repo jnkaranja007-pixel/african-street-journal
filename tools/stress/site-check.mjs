@@ -448,7 +448,7 @@ for (const mode of ['save-data', 'prose-fails']) {
   }
   // Each number once (27 Dec 2026, the owner: simpler, with the same content). On a laptop the
   // investors' page said growth three times and inflation twice, and had two Follow buttons.
-  await pg.setViewportSize({ width: 1280, height: 550 }); await pg.goto(BASE + '#/ng/investors', { waitUntil: 'load' }); await pg.waitForTimeout(3000);
+  await pg.setViewportSize({ width: 1280, height: 550 }); await pg.goto(BASE + '?once=1#/ng/investors', { waitUntil: 'load' }); await pg.waitForTimeout(3000);
   const once = await pg.evaluate(() => {
     const seen = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
     const text = [...document.querySelectorAll('#country-view span,#country-view b,#country-view div,#country-view button')].filter(e => !e.children.length && seen(e)).map(e => e.textContent.trim());
