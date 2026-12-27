@@ -4221,9 +4221,9 @@ function mountHearList(hostId, rows) {
 }
 const hearRow = (el, title, more) => {
   const text = sel => (el.querySelector(sel)?.textContent || '').trim();
-  // The story's recording is listed as "cc/slug"; a translated story has none.
+  // The story's recording is listed as "cc/slug", in the language it is shown in.
   const from = findPublishedStory((el.matches('[data-story-key]') ? el : el.querySelector('[data-story-key]'))?.dataset.storyKey);
-  const key = from?.story.slug && !from.story.lang ? from.context.countryCode + '/' + from.story.slug : '';
+  const key = from?.story.slug && (from.story.lang || '') === (LANG ? LANG.code : '') ? from.context.countryCode + '/' + from.story.slug : '';
   return { el, key, title: text(title), texts: more.concat(title).map(text).filter(Boolean) };
 };
 function mountCountryListen() {
