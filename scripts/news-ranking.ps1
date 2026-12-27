@@ -118,10 +118,13 @@ $script:NEWS_HARM_EXEMPT = @('election','budget','tax','debt','inflation','inter
                              # An activist's disappearance is politics; a forensic cover-up of a vice
                              # president's crash is a state story; freed hostages, a steel plant shut.
                              'activist','activists','disappearance','vice president','forensic','military court',
-                             'freed','cost','costs','steel','factory','shutdown','school closures')
+                             'freed','cost','costs','steel','factory','shutdown','school closures',
+                             # People driven from their homes: the Gallabat attacks, Sudan, 27 Dec 2026.
+                             'displaced','displacement')
 $script:NEWS_PUBLIC = @('election','budget','tax','debt','inflation','interest rate','monetary policy','policy rate','currency','court','law','bill','parliament',
                         'strike','protest','security','hospital','health','school','university',
-                        'fuel','food','power','electricity','unemployment','jobs','wage','sanctions','treaty')
+                        'fuel','food','power','electricity','unemployment','jobs','wage','sanctions','treaty',
+                        'drinking water','water supply','water shortage','water crisis','water cuts','shortage','shortages')
 $script:NEWS_ECONOMIC = @('investment','trade','export','import','mine','mining','oil','gas','agriculture','harvest','infrastructure',
                           'rail','port','telecom','bank','business','market','factory','industry')
 $script:NEWS_JUNK = @('celebrity','wedding','romance','dating','gossip','horoscope','recipe','red carpet','lingerie','net worth',
@@ -206,7 +209,11 @@ $script:NEWS_EXTERNAL_COUNTRIES = @(
   'uruguay','uruguai','montevideo','argentine','argentinian','buenos aires','brasil','sao paulo',
   'rio de janeiro','new york','los angeles','california','californie','florida','floride','texas',
   'chicago','miami','san francisco','white house','maison blanche','pentagon','toronto','montreal',
-  'vancouver','ottawa','formula 1','formula one','formule 1'
+  'vancouver','ottawa','formula 1','formula one','formule 1',
+  # 27 Dec 2026: Hezbollah's chief of staff and the end of the USSR stood near the top of
+  # Mozambique's list, because neither names a country above.
+  'hezbollah','hamas','houthi','houthis','houthie','houthies','urss','soviet union','uniao sovietica','union sovietique',
+  'israelien','israelienne','israeliens','israelita','israelitas','israelense','eua'
 )
 
 function Get-NewsWordCount([string]$Text) {
@@ -570,12 +577,101 @@ function Get-CountryRelevance([string]$Title, [string]$Summary, [string[]]$Terms
   return [pscustomobject]@{ HardReject = $false; Score = 0.5; Match = 'domestic'; Reason = 'domestic outlet, implicit relevance' }
 }
 
+# The desk's word lists are in English and most of its papers are not. On 27 Dec 2026, of the
+# stories in the feeds, 56% of the French ones, 71% of the Portuguese and 97% of the Arabic
+# scored nothing for public importance, against 32% of the English: "Penurie d'eau a Moroni"
+# counted for nothing, and a French crash report was never marked down. data/desk-words.json
+# holds the same words in those languages. They are swapped in for scoring only, and only
+# when the text is in that language: "mort" and "coup" mean nothing in an English story.
+$script:NEWS_LANGUAGE_MARKS = @{
+  en = @('the','of','and','to','in','for','on','with','is','was','at','by','from','that','its')
+  fr = @('le','la','les','des','du','est','une','dans','pour','sur','et','aux','ce','qui','au','un','l','d')
+  pt = @('o','os','da','do','das','dos','uma','em','para','com','que','na','no','nao','ao','pelo','pela')
+  es = @('el','los','las','del','una','en','con','por','que','se','su','al','un','y')
+}
+function Get-NewsLanguage([string]$PlainText) {
+  if (-not $PlainText) { return '' }
+  if ($PlainText -match '[\u0600-\u06FF]{3}') { return 'ar' }
+  $words = @{}
+  $n = 0
+  foreach ($w in ($PlainText -split ' ')) { $words[$w] = $true; $n++; if ($n -ge 80) { break } }
+  $best = 1; $lang = ''; $tie = $false
+  foreach ($l in 'en','fr','pt','es') {
+    $hits = 0
+    foreach ($m in $script:NEWS_LANGUAGE_MARKS[$l]) { if ($words.ContainsKey($m)) { $hits++ } }
+    if ($hits -gt $best) { $best = $hits; $lang = $l; $tie = $false }
+    elseif ($hits -eq $best) { $tie = $true }
+  }
+  if ($tie) { return '' }
+  return $lang
+}
+
+function Get-DeskWords([string]$Lang) {
+  if (-not $script:DESK_WORDS) {
+    $script:DESK_WORDS = @{}
+    $path = Join-Path (Split-Path $PSScriptRoot -Parent) 'data\desk-words.json'
+    if (Test-Path $path) {
+      $doc = [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) | ConvertFrom-Json
+      foreach ($l in $doc.PSObject.Properties) {
+        if ($l.Name -eq '_comment') { continue }
+        $single = @{}; $phrases = New-Object System.Collections.Generic.List[object]
+        foreach ($p in $l.Value.PSObject.Properties) {
+          foreach ($w in @($p.Value)) {
+            $k = ConvertTo-NewsText ([string]$w)
+            if (-not $k) { continue }
+            if ($k.Contains(' ')) { $phrases.Add([pscustomobject]@{ From = " $k "; To = $p.Name }) } else { $single[$k] = $p.Name }
+          }
+        }
+        # The longer phrase first: "taux d'interet" inside a longer one must not go before it.
+        $script:DESK_WORDS[$l.Name] = @{ Single = $single; Phrases = @($phrases | Sort-Object { $_.From.Length } -Descending) }
+      }
+    }
+  }
+  return $script:DESK_WORDS[$Lang]
+}
+
+# Arabic writes "the", "and", "for" and "by" onto the front of a word.
+$script:NEWS_ARABIC_FRONTS = @('\u0648\u0627\u0644','\u0628\u0627\u0644','\u0644\u0644','\u0627\u0644','\u0648','\u0628','\u0644') | ForEach-Object { [regex]::Unescape($_) }
+
+# The text as ConvertTo-NewsText gives it, with the words of that language the desk knows
+# turned into the English ones its lists hold. $Lang '' or 'en' changes nothing.
+function ConvertTo-DeskEnglish([string]$Text, [string]$Lang) {
+  $plain = ConvertTo-NewsText $Text
+  if (-not $plain -or -not $Lang -or $Lang -eq 'en') { return $plain }
+  $words = Get-DeskWords $Lang
+  if (-not $words) { return $plain }
+  $line = " $plain "
+  # A phrase is held with "~" until the end, so its words are not looked up a second time.
+  foreach ($p in $words.Phrases) { if ($line.Contains($p.From)) { $line = $line.Replace($p.From, (' ~' + ($p.To -replace ' ', ' ~') + ' ')) } }
+  $out = New-Object System.Collections.Generic.List[string]
+  foreach ($w in $line.Trim().Split(' ')) {
+    if (-not $w) { continue }
+    if ($w[0] -eq '~') { $out.Add($w.Substring(1)); continue }
+    $to = $words.Single[$w]
+    if (-not $to -and $Lang -eq 'ar') {
+      foreach ($f in $script:NEWS_ARABIC_FRONTS) {
+        if ($w.Length -gt $f.Length + 2 -and $w.StartsWith($f, [StringComparison]::Ordinal)) {
+          $rest = $w.Substring($f.Length)
+          $to = $words.Single[$rest]
+          if (-not $to) { $to = $words.Single[$script:NEWS_ARABIC_FRONTS[3] + $rest] }
+          if ($to) { break }
+        }
+      }
+    }
+    if ($to -eq '-') { continue }
+    $out.Add($(if ($to) { $to } else { $w }))
+  }
+  return ($out.ToArray() -join ' ')
+}
+
+
 function Get-NewsTopicHint([string]$Title, [string]$Summary) {
-  $headline = ConvertTo-CanonicalNewsText $Title
+  $lang = Get-NewsLanguage (ConvertTo-NewsText "$Title $Summary")
+  $headline = ConvertTo-CanonicalNewsText (ConvertTo-DeskEnglish $Title $lang)
   foreach ($topic in $script:NEWS_TOPIC_RULES.Keys) {
     if ((Get-NewsMatchCount $headline $script:NEWS_TOPIC_RULES[$topic] 1) -gt 0) { return [string]$topic }
   }
-  $text = ConvertTo-CanonicalNewsText $Summary
+  $text = ConvertTo-CanonicalNewsText (ConvertTo-DeskEnglish $Summary $lang)
   foreach ($topic in $script:NEWS_TOPIC_RULES.Keys) {
     if ((Get-NewsMatchCount $text $script:NEWS_TOPIC_RULES[$topic] 1) -gt 0) { return [string]$topic }
   }
@@ -635,7 +731,11 @@ function Get-EditorialScore($Item, [int]$OutletCount, [datetime]$Now) {
     $reasons.Add('publication time missing')
   }
 
-  $text = ConvertTo-CanonicalNewsText ($Item.title + ' ' + $Item.summary)
+  # Scored in English words whatever language the paper prints in (ConvertTo-DeskEnglish).
+  $lang = Get-NewsLanguage (ConvertTo-NewsText ($Item.title + ' ' + $Item.summary))
+  $plainTitle = ConvertTo-DeskEnglish ([string]$Item.title) $lang
+  $plainText = ConvertTo-DeskEnglish ([string]$Item.title + ' ' + [string]$Item.summary) $lang
+  $text = ConvertTo-CanonicalNewsText $plainText
   $urgent = Get-NewsMatchCount $text $script:NEWS_URGENT 2
   $public = Get-NewsMatchCount $text $script:NEWS_PUBLIC 2
   $economic = Get-NewsMatchCount $text $script:NEWS_ECONOMIC 2
@@ -646,13 +746,12 @@ function Get-EditorialScore($Item, [int]$OutletCount, [datetime]$Now) {
   # church succession story is background, not a casualty report.
   # Plain text: the canonical form reads "terrorism" as "attack", which made a terrorism
   # designation or trial a casualty report.
-  $plainHarm = ConvertTo-NewsText ([string]$Item.title + ' ' + [string]$Item.summary)
-  $harm = (Get-NewsMatchCount (ConvertTo-NewsText ([string]$Item.title)) $script:NEWS_ROUTINE_HARM 1) -or
-    ((Get-NewsMatchCount $plainHarm $script:NEWS_ROUTINE_HARM 2) -ge 2)
+  $harm = (Get-NewsMatchCount $plainTitle $script:NEWS_ROUTINE_HARM 1) -or
+    ((Get-NewsMatchCount $plainText $script:NEWS_ROUTINE_HARM 2) -ge 2)
   # The exemptions are read on the plain text: the canonical form turns "investigation"
   # into "investment", which made a murder inquiry business news.
-  if ($harm -and -not $urgent -and -not (Get-NewsMatchCount (ConvertTo-NewsText ([string]$Item.title + ' ' + [string]$Item.summary)) $script:NEWS_HARM_EXEMPT 1) -and
-      -not (Get-NewsMatchCount (ConvertTo-NewsText ([string]$Item.title + ' ' + [string]$Item.summary)) $script:NEWS_CONFLICT_ACTORS 1)) {
+  if ($harm -and -not $urgent -and -not (Get-NewsMatchCount $plainText $script:NEWS_HARM_EXEMPT 1) -and
+      -not (Get-NewsMatchCount $plainText $script:NEWS_CONFLICT_ACTORS 1)) {
     $breakdown.penalties -= 3.0
     $reasons.Add('routine crime or casualty report')
   }
@@ -676,7 +775,7 @@ function Get-EditorialScore($Item, [int]$OutletCount, [datetime]$Now) {
   elseif ($summaryWords -lt 25) { $breakdown.penalties -= 1.5; $reasons.Add('thin source evidence') }
   elseif ($summaryWords -lt 45) { $breakdown.penalties -= 0.75; $reasons.Add('limited source evidence') }
 
-  $headlineText = ConvertTo-CanonicalNewsText $Item.title
+  $headlineText = ConvertTo-CanonicalNewsText $plainTitle
   $headlineActions = Get-NewsMatchCount $headlineText $script:NEWS_ACTION 2
   if ($headlineActions) {
     $breakdown.materiality = [Math]::Min($headlineActions, 2) * 1.25
@@ -696,7 +795,7 @@ function Get-EditorialScore($Item, [int]$OutletCount, [datetime]$Now) {
   }
 
   $junk = Get-NewsMatchCount $text $script:NEWS_JUNK 1
-  $low = Get-NewsMatchCount (ConvertTo-CanonicalNewsText $Item.title) $script:NEWS_LOW_VALUE 2
+  $low = Get-NewsMatchCount $headlineText $script:NEWS_LOW_VALUE 2
   if ($junk) { $breakdown.penalties -= 6.0; $reasons.Add('low-value entertainment') }
   if ($low) { $breakdown.penalties -= ([Math]::Min($low, 2) * 2.0); $reasons.Add('opinion, speech, or desk filler') }
   if ((ConvertTo-NewsText $Item.title) -match '^(daily|weekly|(?:eritrea )?haddas|(?:eritrea )?alhaditha)\b.*\b20\d{2}$') {
