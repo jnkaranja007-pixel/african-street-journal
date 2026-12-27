@@ -88,8 +88,21 @@ function Get-WeekDates([string]$Sentence, [datetime]$Published, [switch]$Headlin
       if ($day -lt 1 -or $day -gt 31) { continue }
       $year = if ($m.Groups['y'].Success) { [int]$m.Groups['y'].Value } else { $Published.Year }
       try { $dt = [datetime]::new($year, $mn, $day) } catch { continue }
-      # "15 January" in a December story is next year's.
-      if (-not $m.Groups['y'].Success -and $dt -lt $Published.Date.AddDays(-60)) { $dt = $dt.AddYears(1) }
+      # "15 January" in a December story is next year's, unless the line counts from it to a
+      # day just gone: "2,553 crashes from 1 January to 15 November" (27 Dec 2026).
+      if (-not $m.Groups['y'].Success -and $dt -lt $Published.Date.AddDays(-60)) {
+        $rest = $Sentence.Substring($m.Index + $m.Length)
+        if ($before -match "(?i)\bsince\s+$wd$") { continue }
+        if ($rest -match "^\s*(?:-|\u2013|to|and|until|through)\s+$wd(?:(\d{1,2})(?:st|nd|rd|th)?\s+$mon\b|$mon\.?\s+(\d{1,2})\b)") {
+          $endMonth = $script:WeekMonths[$(if ($Matches[2]) { $Matches[2] } else { $Matches[3] })]
+          $endDay = [int]$(if ($Matches[1]) { $Matches[1] } else { $Matches[4] })
+          # A count for the year ends a little before the story; "4 to 7 January" does not.
+          $endOn = $null
+          try { $endOn = [datetime]::new($Published.Year, $endMonth, $endDay) } catch { continue }
+          if ($endOn -le $Published.Date -and $endOn -gt $Published.Date.AddDays(-100)) { continue }
+        }
+        $dt = $dt.AddYears(1)
+      }
       if ($dt -eq $Published.Date -and $before -notmatch "(?i)\bfrom\s+$wd$") {
         $past = $Sentence.Substring(0, $m.Index)
         if ($past -notmatch $script:WeekAheadRx -and $script:WeekPastRx.IsMatch($script:WeekNowRx.Replace($past, ''))) { continue }

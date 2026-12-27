@@ -58,6 +58,22 @@ $arch = @(Get-ArchiveAddresses '{"byCountry": {"cd": [{"articleId":"4486ccae9093
 Check 'both stories are read, each with its country' ($arch.Count -eq 2 -and $arch[0].code -eq 'cd' -and $arch[1].code -eq 'ke') "got $($arch.Count)"
 Check 'with the address its headline gives' ($arch[0].slug -eq 'patients-flee-clinics-in-south-kivu-4486cc' -and $arch[1].slug -eq 'nairobi-s-day-aaaaaa') "got $($arch[0].slug), $($arch[1].slug)"
 
+Write-Host '[static-pages] dates of the week ahead'
+if (-not (Get-Command Get-WeekDates -ErrorAction SilentlyContinue)) { . (Join-Path $PSScriptRoot 'week-ahead.ps1') }
+$filed = [datetime]'2026-12-20'
+foreach ($wk in @(
+    @('Namibia recorded 2,553 crashes from 1 January to 15 November.', ''),
+    @('The council retrieved 220 bodies between January 7 and October 8.', ''),
+    @('The registry published that number between 1 January and 30 November.', ''),
+    @('Schools have been shut since 5 January.', ''),
+    @('Committees are scheduled to meet from 4 January to 7 January.', '2027-01-04'),
+    @('Candidates can register from 4 January to 2 February.', '2027-01-04'),
+    @('The ban runs from 28 December to 3 January.', '2026-12-28'),
+    @('FIBA Africa is due to announce the host on 5 January.', '2027-01-05'))) {
+  $got = @(Get-WeekDates $wk[0] $filed | ForEach-Object { $_.ToString('yyyy-MM-dd') }) -join ','
+  Check "'$($wk[0])'" ($got -eq $wk[1]) "got '$got'"
+}
+
 Write-Host '[static-pages] Listen on a translated story'
 foreach ($lf in Get-ChildItem (Join-Path $root 'data\i18n') -Filter '*.json') {
   $li = [IO.File]::ReadAllText($lf.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json

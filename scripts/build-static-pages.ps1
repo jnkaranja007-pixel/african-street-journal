@@ -478,6 +478,11 @@ h1{font-size:clamp(30px,3.1vw,40px);line-height:1.08;margin:20px 0 8px}
 .hub-names a:hover,.hub-names a:focus-visible{color:var(--c-66bb6a)}
 .hub-intro{max-width:none!important}
 }
+/* Week ahead: the country beside the days, so the first entries are on a low laptop window. */
+@media (min-width:1180px){
+.page .wa-where:not([hidden]){position:relative;z-index:6;width:fit-content;min-height:52px;margin:-63px 0 11px auto}
+.wa-where select{width:220px}
+}
 /* laptop-v3 (27 Dec 2026): a story on a computer has its photo beside the headline and more
    stories under it, so the first screen holds the headline, the picture and the first lines.
    In the page itself the photo stays after the first paragraph, for phones. */
