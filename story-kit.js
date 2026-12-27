@@ -634,10 +634,12 @@
   // host: an element to fill. getParts(): the text to read, as an array of strings.
   // opts.audioKey: "cc/slug", to play the recorded voice when the story has one.
   // opts.tracks(): for a list of stories, { key: "cc/slug", title } for each text of getParts().
+  // opts.roam: in the app, a reading goes on when its page makes way for another (app.js shows
+  // the bar at the foot of the screen); the button here then belongs to the new page.
   function mountListen(host, getParts, opts) {
     if (!host) return null;
     opts = opts || {};
-    if (listenCurrent && listenCurrent.host === host) listenCurrent.stop();
+    if (listenCurrent && listenCurrent.host === host && !(opts.roam && listenCurrent.busy())) listenCurrent.stop();
     host.className = 'asj-listen';
     // opts.words: the player's words in the page's language, from the page. In the app the
     // words are put into the reader's language after they are drawn, so none are given.
@@ -843,7 +845,7 @@
       paint(); part(partOf[at]);
       setTimeout(function () { step(r); }, 60);
     }
-    var api = { host: host, stop: stop, toggle: function () { play.click(); }, skip: skip };
+    var api = { host: host, stop: stop, toggle: function () { play.click(); }, skip: skip, busy: function () { return state !== 'idle'; }, controls: [play, stopBtn, note] };
     paint();
     if (audioKey) {
       findRecording(audioKey, lang).then(function (r) { if (!r) return; found[audioKey] = r; clipLen = Number(r.s) || 0; host.hidden = false; if (state === 'idle') paint(); });

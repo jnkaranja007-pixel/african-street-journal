@@ -496,6 +496,39 @@ for (const mode of ['save-data', 'prose-fails']) {
     return order === '0,voice,2' ? '' : order || 'silence';
   });
   if (heard) fail('Listen above the country list does not play the recordings in turn: ' + heard);
+  // The reading goes on in another country and over a story, and stops on the front page
+  // (27 Dec 2026). The voice is stood in for: it starts and never ends.
+  const roams = await late.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), was = SpeechSynthesis.prototype.speak, bar = () => document.querySelector('.hear-bar .hear-now span')?.textContent || '';
+    SpeechSynthesis.prototype.speak = () => {};
+    const got = {};
+    mountCountryListen(); document.querySelector('#cv-listen .asj-listen-play').click(); await wait(400);
+    const first = bar();
+    location.hash = '#/ug/news'; await wait(1500);
+    got.uganda = document.getElementById('cv-name').textContent === 'Uganda' && bar() === first;
+    document.querySelector('.hear-now')?.click(); await wait(1200);
+    got.story = storyReader.classList.contains('open') && storyReader.textContent.includes(first) && bar() === first;
+    history.back(); await wait(700);
+    got.after = !storyReader.classList.contains('open') && bar() === first;
+    closeCountry(); await wait(400);
+    got.front = !bar();
+    SpeechSynthesis.prototype.speak = was;
+    return first && Object.values(got).every(Boolean) ? '' : JSON.stringify({ first, ...got });
+  });
+  if (roams) fail('a reading does not carry on between pages, or does not stop on the front page: ' + roams);
+  // One search for countries, money, pages and stories, opened with / on a computer.
+  const search = await late.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), box = document.getElementById('cf-input'), sheet = document.getElementById('country-finder');
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })); await wait(300);
+    if (sheet.hidden) return '/ does not open it';
+    const top = q => { box.value = q; box.dispatchEvent(new Event('input')); const li = document.querySelector('#cf-list li'); return li ? li.className + ' ' + li.textContent : 'nothing'; };
+    const blank = (top(''), document.querySelectorAll('#cf-list li').length);
+    const head = Object.values(AI_BRIEFS).flat().find(s => s && s.headline).headline, story = (top(head), [...document.querySelectorAll('#cf-list .cf-story')].some(li => li.textContent === head));
+    const got = { blank, kenya: top('kenya'), naira: top('naira'), planting: top('planting'), story };
+    window.__countryFinder.close(); await wait(300);
+    return blank === 55 && /^cf-country Kenya/.test(got.kenya) && /^cf-rate /.test(got.naira) && got.planting === 'cf-page What to plant' && story ? '' : JSON.stringify(got);
+  });
+  if (search) fail('Search does not find what it should: ' + search);
   await late.goto(BASE + 'markets/', { waitUntil: 'load' }); await late.waitForTimeout(1500);
   const typed = await late.evaluate(async () => {
     document.getElementById('mk-tab-convert')?.click(); await new Promise(r => setTimeout(r, 600));
