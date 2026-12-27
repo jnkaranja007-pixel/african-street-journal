@@ -141,7 +141,8 @@ function Get-WeekLine([string]$Text, [datetime]$Date) {
   $last = if ($stop.Success -and $stop.Index -lt 60) { $end + $stop.Index } else { $end }
   $first = [Math]::Max(0, $last - 150)
   $lead = $t.Substring($first, $last - $first) -replace '^\S*\s+', ''
-  return '... ' + $lead + $(if ($last -lt $t.Length - 1) { ' ...' } else { '.' })
+  # The date above may have taken the full stop with it ("27 December.").
+  return '... ' + $lead.TrimEnd('.') + $(if ($last -lt $t.Length - 1) { ' ...' } else { '.' })
 }
 
 $script:WeekOffRx = '(?i)\b(postpone[sd]?|delay(?:s|ed)|cancel(?:s|led|ed)|calls? off|called off|scraps?|scrapped|suspend(?:s|ed))\b'

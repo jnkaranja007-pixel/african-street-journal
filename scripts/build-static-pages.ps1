@@ -443,11 +443,44 @@ h1{font-size:clamp(30px,3.1vw,40px);line-height:1.08;margin:20px 0 8px}
 }
 @media (min-width:900px){
 .country-hub{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:start}
-.wrap:has(>main>.country-hub){max-width:960px}
+.wrap:has(>main>.country-hub){max-width:1120px}
+}
+/* laptop-v2 (27 Dec 2026): a computer's window is used to its sides. Country pages keep the
+   news on the left and the country's facts beside it; topics and names run in columns. */
+.hub-names{display:none}
+@media (min-width:1000px){
+.wrap:has(>.cc-main),.wrap:has(.tp-list),.wrap:has(>.tp-index),.wrap:has(#wa-list){max-width:1120px}
+.cc-main{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:0 52px;align-items:start}
+.cc-main:not(:has(>.cc-file)){grid-template-columns:1fr}
+.cc-main>*{grid-column:1;min-width:0}
+.cc-main>.cc-bar{grid-column:1/-1}
+.cc-main>.cc-file{grid-column:2;grid-row:2/span 2;position:sticky;top:64px;margin:18px 0 0}
+.cc-bar{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:1px solid var(--c-232323)}
+.cc-bar .cc-tabs{border-bottom:0}
+.cc-bar .cc-when{margin:0;gap:0 18px;flex-wrap:nowrap}
+.cc-file dl>div{grid-template-columns:92px 1fr;padding:9px 0;font-size:15px}
+.cc-file dd a{margin:-9px 0;padding:9px 0}
+.tp-list ul{display:grid;grid-template-columns:1fr 1fr;gap:0 52px}
+.tp-list ul,.tp-index ul,.tp-others ul,.hub-names ul{max-width:none!important}
+.tp-list li,.tp-index li,.tp-others li{max-width:none!important}
+.tp-index ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 40px}
+.tp-index .cc-photo{width:104px;height:70px;margin:2px 0 2px 14px}
+.tp-index .cc-photo.is-portrait{width:62px;height:78px}
+.tp-others ul{display:flex;flex-wrap:wrap;gap:0 28px}
+.tp-others li a{border-bottom:0!important}
+.wa-day .wa{display:grid;grid-template-columns:1fr 1fr;gap:0 52px}
+.page .wa-day .wa li{max-width:none}
+.wa-days{flex-wrap:wrap}
+.hub-names{display:block;margin:10px 0 26px}
+.hub-names ul{list-style:none;margin:0;padding:0;columns:5;column-gap:28px}
+.hub-names li{break-inside:avoid;max-width:none}
+.hub-names a{display:block;padding:5px 0;font:600 15px/1.35 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-e8e6e3);text-decoration:none}
+.hub-names a:hover,.hub-names a:focus-visible{color:var(--c-66bb6a)}
+.hub-intro{max-width:none!important}
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=197" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.js?v=198" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -943,7 +976,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=198">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -951,11 +984,16 @@ $headFont
 <div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu $code $canonical)</div>
 <header class="cc-head"><div><h1>$(Esc $name)</h1>
 <div class="meta">$(Esc $meta.region)$(if($meta.capital){" &middot; Capital $(Esc $meta.capital)"})</div></div>$flagHtml</header>
+<main id="main" class="cc-main">
+<div class="cc-bar">
 <nav class="cc-tabs" aria-label="$(Esc $name) sections"><a href="$canonical" aria-current="page">News</a><a href="$BaseUrl/#/$code/signals">Signals</a><a href="$BaseUrl/#/$code/atlas">Atlas</a></nav>
 <p class="cc-when"><span>$($stories.Count) $(if($stories.Count -eq 1){'story'}else{'stories'})$(if($srcCount){" from $srcCount $(if($srcCount -eq 1){'source'}else{'sources'})"})$(if($whenShown){" &middot; updated $whenShown"})</span><a href="$BaseUrl/$code/feed.xml" title="Add this address to a news reader app such as Feedly">RSS</a></p>
-$($body.ToString())
+</div>
+<div class="cc-news">
+$($body.ToString())</div>
 $glanceHtml
 $earlierHtml
+</main>
 $footerHtml
 </div>
 </body>
@@ -1486,6 +1524,12 @@ foreach ($sp in $pagesToWrite) {
   $bigPhotoFile = ''
   if ($photo.url -and $photo.shape -ne 'portrait' -and [int]$photo.w -ge 1280) {
     $ldImages = @(([string]$photo.url -replace '/960px-', '/1280px-'), $ogImage)
+    # A link shared on WhatsApp, X or Facebook shows the story's own picture: until 27 Dec 2026
+    # four stories in five showed the same plain card of their country. The 960 px copy stays
+    # under the 600 KB WhatsApp allows, and Wikipedia's own share pictures come from this address.
+    if (-not $hasShare -and $photo.kind -ne 'map' -and [int]$photo.w -ge 1.25 * [int]$photo.h) {
+      $ogImage = [string]$photo.url; $ogW = 960; $ogH = [int][Math]::Round(960.0 * [int]$photo.h / [int]$photo.w); $ogAlt = [string]$photo.subject
+    }
   } elseif ($photo.file -and $photo.kind -ne 'map' -and $photo.shape -ne 'portrait' -and (Test-Path (Join-Path $root $photo.file))) {
     $psz = Get-JpegSize (Join-Path $root $photo.file)
     if ($psz -and $psz[0] -ge 1200) {
@@ -1637,7 +1681,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=198">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1696,9 +1740,10 @@ $threadHtml
   $storyKept["$($sp.code)/$($sp.slug)"] = $true
   $urls.Add($storyCanonical)
   $imgFile = if ($hasShare) { $shareFile } elseif ($bigPhotoFile) { $bigPhotoFile } else { Join-Path $root "og\$($sp.code).jpg" }
-  $imgBytes = if (Test-Path $imgFile) { (Get-Item -LiteralPath $imgFile).Length } else { 0 }
+  # A Commons picture's size in bytes is not known here: 0, as the RSS rules ask.
+  $imgBytes = if ($ogImage -match 'wikimedia\.org') { 0 } elseif (Test-Path $imgFile) { (Get-Item -LiteralPath $imgFile).Length } else { 0 }
   $feedItems.Add([pscustomobject]@{ title = [string]$b.headline; link = $storyCanonical; dek = $dek; published = $published; country = [string]$sp.country; code = [string]$sp.code
-                                    image = $ogImage; imageBytes = $imgBytes; shareImage = $(if ($hasShare) { $ogImage } else { '' }) })
+                                    image = $ogImage; imageBytes = $imgBytes; imageW = $ogW; imageH = $ogH; shareImage = $(if ($hasShare) { $ogImage } else { '' }) })
   $storyBuilt++
 }
 
@@ -1946,7 +1991,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=198">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1986,6 +2031,7 @@ New-Item -ItemType Directory -Force -Path $topicsRoot | Out-Null
 foreach ($old in Get-ChildItem -Path $topicsRoot -Directory) { if (-not $topicPages.ContainsKey($old.Name)) { [IO.Directory]::Delete($old.FullName, $true) } }
 $topicOrder = @($topicPages.Keys | Sort-Object { $topicPages[$_] })
 $topicIndex = New-Object System.Text.StringBuilder
+$tiSeen = New-Object 'System.Collections.Generic.HashSet[string]'
 foreach ($ts in $topicOrder) {
   $tName = $topicPages[$ts]
   $tUrl = "$BaseUrl/topics/$ts/"
@@ -2027,16 +2073,16 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=198">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
 <div class="wrap page">
 <div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="$BaseUrl/topics/">Topics</a>$infoMenu$(LangMenu '' $tUrl)</div>
 <h1>$(Esc $tName)</h1>
-<p class="meta">The latest $($tList.Count) stories on $(Esc $tName) from across Africa.</p>
-<nav class="related" aria-label="$(Esc $tName) stories"><ul>$tItems</ul></nav>
-<nav class="related" aria-label="Other topics"><h2 class="section-label">Other topics</h2><ul>$tOthers</ul></nav>
+<p class="meta">The latest $($tList.Count) $(Esc $tName.ToLowerInvariant()) stories from across Africa.</p>
+<nav class="related tp-list" aria-label="$(Esc $tName) stories"><ul>$tItems</ul></nav>
+<nav class="related tp-others" aria-label="Other topics"><h2 class="section-label">Other topics</h2><ul>$tOthers</ul></nav>
 $footerHtml
 </div>
 </body>
@@ -2049,7 +2095,14 @@ $footerHtml
   # The newest headline under each subject. "60 stories" stood on every line (24 Dec 2026).
   $tTop = [string]$tList[0].headline
   if ((Get-FoldedText $tTop).IndexOf((Get-FoldedText ([string]$tList[0].country)), [StringComparison]::OrdinalIgnoreCase) -lt 0) { $tTop = "$($tList[0].country): $tTop" }
-  [void]$topicIndex.Append("<li><a href=""$tUrl"">$(Esc $tName)<span class=""wa-line"">$(Esc $tTop)</span></a></li>")
+  # The picture of its newest story that has one no other subject on the page shows.
+  $tiPic = ''
+  foreach ($te in @($tList | Select-Object -First 12)) {
+    $tePage = Join-Path (Join-Path (Join-Path $root $te.code) $te.slug) 'index.html'
+    if (Test-Path $tePage) { $tiPic = Get-ListPhotoHtml ([IO.File]::ReadAllText($tePage, [Text.Encoding]::UTF8)) $tiSeen }
+    if ($tiPic) { break }
+  }
+  [void]$topicIndex.Append("<li><a href=""$tUrl"">$tiPic$(Esc $tName)<span class=""wa-line"">$(Esc $tTop)</span></a></li>")
 }
 $tiUrl = "$BaseUrl/topics/"
 $tiHtml = @"
@@ -2066,7 +2119,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=198">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2074,7 +2127,7 @@ $headFont
 <div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu '' $tiUrl)</div>
 <h1>Topics</h1>
 <p class="meta">Our latest stories, by subject.</p>
-<nav class="related" aria-label="Topics"><ul>$($topicIndex.ToString())</ul></nav>
+<nav class="related tp-index" aria-label="Topics"><ul>$($topicIndex.ToString())</ul></nav>
 $footerHtml
 </div>
 </body>
@@ -2178,7 +2231,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=198">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2275,7 +2328,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=198">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2311,6 +2364,7 @@ Write-Host "[static] digest: $($top.Count) lead stories, posts for $(@($digestPi
 # country with its lead story (linked straight to the story page) and is the menu's
 # "Text-only edition".
 $hubList = New-Object System.Text.StringBuilder
+$hubNames = New-Object System.Text.StringBuilder
 foreach ($c in ($pageCodes | Sort-Object { $info[$_].name })) {
   $hubLead = ''
   $cs = @($byCountry.$c | Where-Object { Test-StoryIsRenderable $_ })
@@ -2322,6 +2376,7 @@ foreach ($c in ($pageCodes | Sort-Object { $info[$_].name })) {
     if ($storyKept.ContainsKey("$c/$hubSlug")) { $hubHref = "$BaseUrl/$c/$hubSlug/" }
     $hubStory = "<a class=""hub-story"" href=""$hubHref"">$(Esc $hubLead)</a>"
   }
+  [void]$hubNames.Append("<li><a href=""$BaseUrl/$c/"">$(Esc $info[$c].name)</a></li>")
   [void]$hubList.Append("<li><a class=""hub-country"" href=""$BaseUrl/$c/"">$(Esc $info[$c].name)</a>$hubStory</li>`n")
 }
 $hubHtml = @"
@@ -2344,7 +2399,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=197">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=198">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
@@ -2352,8 +2407,9 @@ $analytics
 <div class="wrap page">
 <div class="masthead"><a class="brand-lockup" href="$BaseUrl/"><em>The</em> African Street <b>Journal</b></a>$infoMenu$(LangMenu '' "$BaseUrl/countries/")</div>
 <main id="main">
-<h1>Text-only edition</h1>
-<p class="hub-intro">The lead story from each of Africa&rsquo;s 55 countries, in plain text with no maps or images. Built for slow connections and small data bundles. Tap a headline to read the story, or a country to see all of its coverage.</p>
+<h1>All 55 countries</h1>
+<p class="hub-intro">Pick a country for all of its news, or read its top story here. This page is plain text with no maps or pictures, so it opens on a slow connection.</p>
+<nav class="hub-names" aria-label="Countries, A to Z"><ul>$($hubNames.ToString())</ul></nav>
 <ul class="country-hub">
 $($hubList.ToString())</ul>
 <p class="hub-note">Prefer a news reader app? Add <code>$BaseUrl/feed.xml</code> for every headline as it is published, or a single country's feed, such as Kenya's <code>$BaseUrl/ke/feed.xml</code>. <a href="$BaseUrl/about/#low-data">How this works</a></p>
@@ -2396,7 +2452,7 @@ function New-RssFeed([string]$Title, [string]$Link, [string]$Self, [string]$Desc
     [void]$sb.Append("<item><title>$(XmlEsc $fi.title)</title><link>$(XmlEsc $fi.link)</link><guid isPermaLink=""true"">$(XmlEsc $fi.link)</guid><category>$(XmlEsc $fi.country)</category><description>$(XmlEsc $fi.dek)</description>")
     if ($pd) { [void]$sb.Append("<pubDate>$($pd.ToString('r', [Globalization.CultureInfo]::InvariantCulture))</pubDate>") }
     if ($fi.image) {
-      [void]$sb.Append("<enclosure url=""$(XmlEsc $fi.image)"" length=""$([long]$fi.imageBytes)"" type=""image/jpeg""/><media:content url=""$(XmlEsc $fi.image)"" medium=""image"" type=""image/jpeg"" width=""1200"" height=""630""/>")
+      [void]$sb.Append("<enclosure url=""$(XmlEsc $fi.image)"" length=""$([long]$fi.imageBytes)"" type=""image/jpeg""/><media:content url=""$(XmlEsc $fi.image)"" medium=""image"" type=""image/jpeg"" width=""$($fi.imageW)"" height=""$($fi.imageH)""/>")
     }
     [void]$sb.AppendLine('</item>')
   }
