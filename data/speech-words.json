@@ -1,0 +1,13 @@
+{
+"note": "How money and units are said aloud in the languages scripts/voice-all.py reads. Each pair is a pattern and the words for it.",
+"fr": {
+"of": "de",
+"money": [["US\\$","dollars américains"],["N\\$","dollars namibiens"],["L\\$","dollars libériens"],["\\$","dollars"],["F ?CFA|XOF|XAF|CFA","francs CFA"],["NLe|SLE","leones"],["KSh|Ksh|KES","shillings kényans"],["USh|UGX","shillings ougandais"],["TSh|TZS","shillings tanzaniens"],["SOS","shillings somaliens"],["NGN|\u20a6","nairas"],["GH\u20b5|GHS","cedis"],["ZAR","rands"],["MWK|ZMW","kwachas"],["BWP","pulas"],["ETB","birrs"],["MZN","meticais"],["AOA","kwanzas"],["Rs|MUR","roupies"],["SDG","livres soudanaises"],["SSP","livres sud-soudanaises"],["EGP","livres égyptiennes"],["MAD","dirhams"],["DZD","dinars algériens"],["TND","dinars tunisiens"],["LYD","dinars libyens"],["GNF","francs guinéens"],["RWF","francs rwandais"],["BIF","francs burundais"],["CDF","francs congolais"],["DJF","francs djiboutiens"],["KMF","francs comoriens"],["MGA","ariarys"],["\u20ac","euros"],["\u00a3","livres sterling"]],
+"units": [["km/h","kilomètres à l’heure"],["km\u00b2|km2","kilomètres carrés"],["km","kilomètres"],["m\u00b2|m2","mètres carrés"],["kg","kilos"],["MW","mégawatts"],["GW","gigawatts"],["ha","hectares"]]
+},
+"pt": {
+"of": "de",
+"money": [["US\\$","dólares americanos"],["N\\$","dólares namibianos"],["L\\$","dólares liberianos"],["\\$","dólares"],["F ?CFA|XOF|XAF|CFA","francos CFA"],["NLe|SLE","leones"],["KSh|Ksh|KES","xelins quenianos"],["USh|UGX","xelins ugandeses"],["TSh|TZS","xelins tanzanianos"],["SOS","xelins somalis"],["NGN|\u20a6","nairas"],["GH\u20b5|GHS","cedis"],["ZAR","rands"],["MWK|ZMW","kwachas"],["BWP","pulas"],["ETB","birrs"],["MZN","meticais"],["AOA","kwanzas"],["Rs|MUR","rupias"],["SDG","libras sudanesas"],["SSP","libras sul-sudanesas"],["EGP","libras egípcias"],["MAD","dirhams"],["DZD","dinares argelinos"],["TND","dinares tunisinos"],["LYD","dinares líbios"],["GNF","francos guineenses"],["RWF","francos ruandeses"],["BIF","francos do Burundi"],["CDF","francos congoleses"],["DJF","francos do Djibuti"],["KMF","francos comorianos"],["MGA","ariarys"],["\u20ac","euros"],["\u00a3","libras esterlinas"]],
+"units": [["km/h","quilómetros por hora"],["km\u00b2|km2","quilómetros quadrados"],["km","quilómetros"],["m\u00b2|m2","metros quadrados"],["kg","quilos"],["MW","megawatts"],["GW","gigawatts"],["ha","hectares"]]
+}
+}

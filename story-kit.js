@@ -602,18 +602,25 @@
     list.then(function (v) { if (!v && audioLists[url] && audioLists[url].list === list) delete audioLists[url]; });
     return list;
   }
-  // The recording of "cc/slug": { url, s }, or null when there is none.
-  function findRecording(key) {
+  // Languages with recordings of their own (27 Dec 2026), each with its own lists:
+  // data/audio/fr/<cc>.json, and files that start with the language.
+  var RECORDED = { fr: 1, pt: 1 };
+  // The recording of "cc/slug" in a language: { url, s }, or null when there is none.
+  function findRecording(key, lang) {
     if (typeof fetch !== 'function') return Promise.resolve(null);
+    var own = RECORDED[lang] ? lang : '', cc = key.slice(0, 2), slug = key.slice(3);
+    function inCountry() {
+      return loadAudioList('/data/audio/' + (own ? own + '/' : '') + cc + '.json').then(function (list) {
+        var row = list && list.items && list.items[slug];
+        if (!Array.isArray(row) || !/^https:\/\//.test(String(list.base)) || !/^\d{4}-\d\d-\d\d$/.test(String(row[1]))) return null;
+        return { url: list.base + row[1] + '/' + (own ? own + '-' : '') + cc + '-' + slug + '.mp3', s: row[0] };
+      });
+    }
+    if (own) return inCountry();
     return loadAudioList('/data/audio.json').then(function (idx) {
       var item = idx && idx.items && idx.items[key];
       if (item) return { url: (typeof idx.base === 'string' && /^(\/|https:\/\/)/.test(idx.base) ? idx.base : '/audio/') + key + '.mp3', s: item.s };
-      var cc = key.slice(0, 2), slug = key.slice(3);
-      return loadAudioList('/data/audio/' + cc + '.json').then(function (list) {
-        var row = list && list.items && list.items[slug];
-        if (!Array.isArray(row) || !/^https:\/\//.test(String(list.base)) || !/^\d{4}-\d\d-\d\d$/.test(String(row[1]))) return null;
-        return { url: list.base + row[1] + '/' + cc + '-' + slug + '.mp3', s: row[0] };
-      });
+      return inCountry();
     });
   }
   function clockLabel(s) {
@@ -632,13 +639,14 @@
     host.className = 'asj-listen';
     var hasSpeech = speechSupported();
     var lang = /^[a-z]{2}$/.test(String(opts.lang || '')) ? String(opts.lang) : 'en';
-    var audioKey = lang === 'en' && /^[a-z]{2}\/[a-z0-9-]+$/.test(String(opts.audioKey || '')) ? String(opts.audioKey) : '';
-    var inTracks = lang === 'en' && typeof opts.tracks === 'function';
+    var recorded = lang === 'en' || !!RECORDED[lang];
+    var audioKey = recorded && /^[a-z]{2}\/[a-z0-9-]+$/.test(String(opts.audioKey || '')) ? String(opts.audioKey) : '';
+    var inTracks = recorded && typeof opts.tracks === 'function';
     if (!hasSpeech && !audioKey && !inTracks) { host.hidden = true; host.innerHTML = ''; return null; }
     ensureCss();
     host.hidden = !hasSpeech && !inTracks;
     // Another language: shown only once the phone offers a voice for it (the list of
-    // voices often arrives a moment after the page).
+    // voices often arrives a moment after the page) or there is a recording to play.
     if (hasSpeech && lang !== 'en' && !pickVoice(lang)) {
       host.hidden = true;
       try {
@@ -648,6 +656,15 @@
           if (host.querySelector('.asj-listen-play')) host.hidden = false;
         });
       } catch (e) {}
+      if (inTracks) {
+        getParts();
+        var seen = {};
+        (opts.tracks() || []).forEach(function (t) {
+          if (!t || !t.key || seen[t.key]) return;
+          seen[t.key] = 1;
+          findRecording(t.key, lang).then(function (r) { if (r && host.querySelector('.asj-listen-play')) host.hidden = false; });
+        });
+      }
     }
     host.innerHTML =
       '<button type="button" class="asj-listen-play" aria-label="Listen to this story">' + LISTEN_ICONS.play + '<span>Listen</span></button>' +
@@ -737,7 +754,7 @@
       var u = new window.SpeechSynthesisUtterance(queue[at]);
       var voice = pickVoice(lang);
       if (voice) { u.voice = voice; u.lang = voice.lang; }
-      else if (lang !== 'en') { stop(); return; }
+      else if (lang !== 'en') { at = track.key ? afterTrack() : at + 1; step(myRun); return; }
       else u.lang = 'en';
       u.rate = 0.98;
       u.onend = function () { if (myRun !== run) return; at++; step(myRun); };
@@ -782,7 +799,7 @@
       warmUp();
       paint(); part(partOf[0]);
       function ready() { if (mine !== session || !waiting) return; waiting = false; step(run); }
-      Promise.all(missing.map(function (key) { return findRecording(key).then(function (r) { if (r) found[key] = r; }); })).then(ready, ready);
+      Promise.all(missing.map(function (key) { return findRecording(key, lang).then(function (r) { if (r) found[key] = r; }); })).then(ready, ready);
       setTimeout(ready, 3000);
     }
     function stop() {
@@ -824,7 +841,7 @@
     var api = { host: host, stop: stop, toggle: function () { play.click(); }, skip: skip };
     paint();
     if (audioKey) {
-      findRecording(audioKey).then(function (r) { if (!r) return; found[audioKey] = r; clipLen = Number(r.s) || 0; host.hidden = false; if (state === 'idle') paint(); });
+      findRecording(audioKey, lang).then(function (r) { if (!r) return; found[audioKey] = r; clipLen = Number(r.s) || 0; host.hidden = false; if (state === 'idle') paint(); });
     }
     return api;
   }
@@ -1012,7 +1029,7 @@
         if (byline) byline.parentNode.insertBefore(row, byline.nextSibling); else head.appendChild(row);
       }
       row.insertBefore(listen, row.firstChild);
-      var pathKey = (location.pathname.match(/^\/([a-z]{2})\/([a-z0-9-]+)\/?$/) || []).slice(1).join('/');
+      var pathKey = (location.pathname.match(/^\/(?:(?:fr|pt)\/(?=[a-z]{2}\/))?([a-z]{2})\/([a-z0-9-]+)\/?$/) || []).slice(1).join('/');
       mountListen(listen, function () { return [headline, dek].concat(paragraphs); }, { audioKey: pathKey, lang: String(document.documentElement.lang || 'en').slice(0, 2).toLowerCase() });
     }
 

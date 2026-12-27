@@ -5089,10 +5089,10 @@ function mountReaderKit(args) {
   // Listen (story-kit.js mountListen): the browser reads the story aloud. Hidden where
   // the browser has no speech.
   const listen = document.getElementById('story-reader-listen');
-  // A translated story has no recording; it is read by the phone's own voice for that
-  // language, and Listen stays hidden on a phone without one.
+  // A French or Portuguese story has a recording of its own (story-kit.js RECORDED); in the
+  // other languages the phone's own voice reads it, and Listen stays hidden without one.
   if (listen && window.ASJ_STORY_KIT.mountListen) {
-    const opts = o.translated && LANG ? { audioKey: '', lang: LANG.code } : { audioKey: o.slug ? o.cc + '/' + o.slug : '', lang: 'en' };
+    const opts = o.translated && LANG ? { audioKey: o.slug ? o.cc + '/' + o.slug : '', lang: LANG.code } : { audioKey: o.slug ? o.cc + '/' + o.slug : '', lang: 'en' };
     try { window.ASJ_STORY_KIT.mountListen(listen, () => [o.headline, o.dek].concat(o.paragraphs || []), opts); } catch {}
   }
 }
