@@ -274,6 +274,18 @@ the rest leaves of the screen (`syncMobileAtlasStage`). The legend is under the 
 only what that country's map shows: no Seaport for Chad (`updateAtlasLegend`). Fullscreen is
 in the bar, not on the country. All 55 were measured on eight phones and languages.
 
+## The Atlas as a map (27 Dec 2026)
+
+The country keeps the green relief; everything round it is quiet: pale land, blue-grey sea,
+names in italics for water and small sans for neighbours. Only two things may stand out on
+the country: the white-ringed pins of today's stories and the ring round a chosen place.
+
+- A tap always answers with one card, at the foot of the map and never over the place itself.
+- Nothing on the page moves when a card, the Find box or a pin comes or goes: all lie over the map.
+- Pins closer than they are wide are eased apart, a few pixels each.
+- A town's name follows the checked list of cities, not the map file's old spelling.
+- With data saver on, the plain map is drawn and `atlas.js` fetches nothing extra.
+
 ## How it moves on a phone (24 Dec 2026)
 
 The owner likes how smooth X feels. On phones:
