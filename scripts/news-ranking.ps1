@@ -1397,6 +1397,17 @@ function Get-NewsPageItems([string]$Html, [string]$BaseUrl) {
   $out = New-Object System.Collections.Generic.List[object]
   if (-not $Html) { return $out }
   $page = [regex]::Replace($Html, '(?is)<!--.*?-->|<(script|style|noscript|svg)\b.*?</\1\s*>', ' ')
+  # "25 Dec" with nothing else in its box (La Gazette des Comores) is that day the last time it
+  # came round. A day and month inside a sentence ("ce jeudi 24 decembre") is not a date line.
+  $page = [regex]::Replace($page, '(?<=>\s*)(\d{1,2})\s+(\p{L}{3,9})(\.?)(?=\s*<)', {
+    param($x)
+    $today = (Get-Date).ToUniversalTime()
+    foreach ($year in $today.Year, ($today.Year - 1)) {
+      $d = @(Get-NewsPageDate "$($x.Groups[1].Value) $($x.Groups[2].Value) $year")
+      if ($d.Count -and $d[0].when -le $today.AddHours(14)) { return "$($x.Groups[1].Value) $($x.Groups[2].Value) $year" }
+    }
+    return $x.Value
+  })
   $base = [Uri]$BaseUrl
   $asked = [regex]::Match($page, '(?is)<base\b[^>]*\bhref\s*=\s*["'']\s*(https?://[^"''\s]+)')
   if ($asked.Success) { $base = [Uri]$asked.Groups[1].Value }

@@ -542,6 +542,16 @@ Assert-Desk 'Kenyans are another country''s people on the Libya desk' ((Get-News
 Assert-Desk 'a story about Sahrawis is Western Sahara''s' (-not (Get-StoryPlaceIssue ([pscustomobject]@{ headline = 'Moroccan forces block families gathering for 15 missing Sahrawis'; dek = ''; paragraphs = @('The gathering was planned for Friday.') }) $ehDesk))
 Assert-Desk 'a word that only ends like a people is no country' ((Get-NewsPlaceHits (ConvertTo-NewsText 'Sudans Post and the chads of the ballot') $lyDesk.Own $lyDesk.Foreign).ForeignNames.Count -eq 0)
 
+# Dates with no year, alone in their box (La Gazette des Comores, 27 Dec 2026).
+$gzNow = (Get-Date).ToUniversalTime()
+$gzGap = '<div class="' + ('actu-mini-img ' * 30) + '"></div>'
+$gzCard = { param($slug, $title, $day) "<div class=""actu-mini"">$gzGap<a href=""societe/$slug.html""><img src=""a.jpg"" alt=""image""/></a><a href=""societe/$slug.html""><h5><strong>$title</strong></h5>Lors d'un point de presse tenu ce lundi 1 janvier, le directeur a parle.</a><ul><li title=""Date""><i class=""fa""></i> $($day.Day) $($day.ToString('MMM', [Globalization.CultureInfo]::InvariantCulture))</li><li>0</li></ul></div>" }
+$gzPage = (& $gzCard 'a' 'Le gouvernement tente de sauver une annee' $gzNow) + (& $gzCard 'b' 'Deux nouvelles unites pour le port de Moroni' $gzNow.AddDays(-2)) + (& $gzCard 'c' 'La banque centrale publie son rapport annuel' $gzNow.AddDays(-200)) + (& $gzCard 'd' 'Un match reporte a la semaine prochaine ici' $gzNow.AddDays(40))
+$gz = @(Get-NewsPageItems $gzPage 'https://gazette.example/')
+Assert-Desk 'a day and month alone in their box are the last such day' ($gz.Count -eq 4 -and $gz[0].pubDate.StartsWith($gzNow.ToString('yyyy-MM-dd')) -and $gz[1].pubDate.StartsWith($gzNow.AddDays(-2).ToString('yyyy-MM-dd')) -and $gz[2].pubDate.StartsWith($gzNow.AddDays(-200).ToString('yyyy-MM-dd')))
+Assert-Desk 'a day still to come this year was last year' ($gz.Count -eq 4 -and [datetime]::Parse($gz[3].pubDate).ToUniversalTime() -lt $gzNow)
+Assert-Desk 'a day and month inside a sentence date nothing' (@(Get-NewsPageItems ($gzPage -replace '</i> \d+ \w+</li>', '</i></li>') 'https://gazette.example/').Count -eq 0)
+
 # A paper's own page of headlines, for papers with no feed (27 Dec 2026, Get-NewsPageItems).
 $pageNow = (Get-Date).ToUniversalTime()
 $pd = { param([int]$Ago, [string]$As) $pageNow.AddDays(-$Ago).ToString($As, [Globalization.CultureInfo]::InvariantCulture) }
