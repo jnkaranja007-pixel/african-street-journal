@@ -1275,3 +1275,56 @@ function Get-NewsItemId([string]$Url, [string]$Title, [string]$Summary) {
     return ([BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-', '').ToLowerInvariant().Substring(0, 20)
   } finally { $sha.Dispose() }
 }
+
+# The text of a feed or a news list, from its bytes. Almost every outlet sends UTF-8. Bytes
+# that are not valid UTF-8 are read as Windows-1252, the set old Portuguese and French sites
+# declare as iso-8859-1: Novo Jornal (Angola) sends its list that way, and read as UTF-8 every
+# accented letter in it was lost (27 Dec 2026).
+function ConvertFrom-FeedBytes($Bytes) {
+  if (-not $Bytes -or $Bytes.Length -eq 0) { return '' }
+  $strict = New-Object Text.UTF8Encoding($false, $true)
+  try { return $strict.GetString($Bytes) } catch { }
+  $head = [Text.Encoding]::ASCII.GetString($Bytes, 0, [Math]::Min(300, $Bytes.Length))
+  if ($head -match '(?i)encoding\s*=\s*["''](?:iso-8859-1|iso-8859-15|windows-1252|latin1)["'']') {
+    try { return [Text.Encoding]::GetEncoding(1252).GetString($Bytes) } catch { return [Text.Encoding]::GetEncoding('iso-8859-1').GetString($Bytes) }
+  }
+  return [Text.Encoding]::UTF8.GetString($Bytes)
+}
+
+# A feed's text as XML. A document that will not parse is tried once more with the two slips
+# papers make put right: names only HTML knows (&ndash;, &eacute;), which made Novo Jornal's
+# whole list unreadable, and a bare "&" in a headline.
+function ConvertTo-FeedXml([string]$Text) {
+  $Text = $Text.TrimStart([char]0xFEFF, ' ', "`t", "`r", "`n")
+  try { return [xml]$Text } catch { $first = $_ }
+  $keep = 'amp','lt','gt','quot','apos'
+  $fixed = [regex]::Replace($Text, '&([A-Za-z][A-Za-z0-9]{1,9});', {
+    param($m)
+    if ($keep -ccontains $m.Groups[1].Value) { return $m.Value }
+    $plain = [Net.WebUtility]::HtmlDecode($m.Value)
+    if ($plain -ceq $m.Value) { return '&amp;' + $m.Groups[1].Value + ';' }
+    return $plain
+  })
+  $fixed = [regex]::Replace($fixed, '&(?!(?:amp|lt|gt|quot|apos|#\d{1,7}|#x[0-9A-Fa-f]{1,6});)', '&amp;')
+  try { return [xml]$fixed } catch { throw $first }
+}
+
+# The stories in a news sitemap, the list a paper keeps for Google News: address, headline and
+# time, nothing else. Some papers with no feed have one (27 Dec 2026: Novo Jornal, Le360, The
+# High Street Journal). Only entries carrying a news headline count, so a plain sitemap, which
+# lists every page of a site, gives none. The desk reads the report itself for the rest.
+function Get-NewsListItems($Xml) {
+  $out = New-Object System.Collections.Generic.List[object]
+  if (-not $Xml -or -not $Xml.urlset) { return $out }
+  foreach ($u in @($Xml.urlset.url)) {
+    if (-not $u -or -not $u.news) { continue }
+    $n = @($u.news)[0]
+    $title = if ($n.title -is [Xml.XmlElement]) { $n.title.InnerText } else { [string]$n.title }
+    $loc   = if ($u.loc -is [Xml.XmlElement]) { $u.loc.InnerText } else { [string]$u.loc }
+    $date  = if ($n.publication_date -is [Xml.XmlElement]) { $n.publication_date.InnerText } else { [string]$n.publication_date }
+    if (-not "$title".Trim() -or -not "$loc".Trim() -or -not "$date".Trim()) { continue }
+    $out.Add([pscustomobject]@{ title = "$title".Trim(); link = "$loc".Trim(); pubDate = "$date".Trim() })
+    if ($out.Count -ge 120) { break }
+  }
+  return $out
+}

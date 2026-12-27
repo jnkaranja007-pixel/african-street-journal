@@ -90,9 +90,9 @@
       {
         "name": "Novo Jornal",
         "home": "https://novojornal.co.ao/",
-        "feed": "https://novojornal.co.ao/feed/",
+        "feed": "https://novojornal.co.ao/google_news.ashx",
         "tier": 2,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Ver Angola",
@@ -2453,9 +2453,9 @@
       {
         "name": "The High Street Journal",
         "home": "https://thehighstreetjournal.com/",
-        "feed": "https://thehighstreetjournal.com/feed/",
+        "feed": "https://thehighstreetjournal.com/news-sitemap.xml",
         "tier": 3,
-        "state": "missing"
+        "state": "ok"
       }
     ]
   },
@@ -3328,9 +3328,9 @@
       {
         "name": "Le360",
         "home": "https://fr.le360.ma/",
-        "feed": "https://fr.le360.ma/rss",
+        "feed": "https://fr.le360.ma/arc/outboundfeeds/sitemap-news/",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Yabiladi",
