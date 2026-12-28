@@ -310,6 +310,17 @@ Check 'a tab, a quote, a backslash and < survive the data block' ($back -eq "a b
 $builder = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'build-static-pages.ps1'))
 Check 'Open today''s edition goes to the front page' ($builder.Contains('href="$BaseUrl/">Open today''s edition') -and -not $builder.Contains('$BaseUrl/?story=')) ''
 
+# Words show before the web font arrives: no hand-written page may wait for the font server
+# (28 Dec 2026: 404.html waited for two of its style files). Links in <noscript> are the spare.
+$siteRoot = Split-Path $PSScriptRoot -Parent
+$waits = @(foreach ($f in '404.html', 'index.html', 'listen/index.html', 'markets/index.html', 'guess/index.html', 'scripts/build-static-pages.ps1', 'scripts/build-lang-pages.ps1') {
+  $file = Join-Path $siteRoot $f
+  if (-not (Test-Path $file)) { continue }
+  $markup = [regex]::Replace([IO.File]::ReadAllText($file), '(?s)<noscript>.*?</noscript>', '')
+  if ($markup -match '<link[^>]*rel="stylesheet"[^>]*fonts\.googleapis') { $f }
+})
+Check 'no page waits for the font server before it shows its words' ($waits.Count -eq 0) ($waits -join ', ')
+
 if ($UnitOnly) {
   Write-Host '  SKIP  built pages (-UnitOnly: checked after the build step)' -ForegroundColor Yellow
 } elseif ($pages.Count -eq 0) {
