@@ -173,6 +173,12 @@ jobs:
     # Map hit-testing for all 55 countries, island tags clear of every coast, no
     # NaN/undefined in any country panel or lens, sane market numbers, and no private
     # owner details anywhere in the shipped files.
+    # Three machines at once since 28 Dec 2026: one after another the three took 11 minutes,
+    # and every change waited for them. A failure in one does not stop the others.
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [site, signals, themes]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -197,19 +203,20 @@ jobs:
           done
           [ "$ok" = 1 ] || { echo 'Playwright could not be installed in 3 tries'; exit 1; }
       - name: Site check
+        if: matrix.part == 'site'
         run: NODE_PATH=/tmp/pw/node_modules node tools/stress/site-check.mjs
       # Signals sections on phones, tapped on iPhones (WebKit) and on Android: each tab
       # shows its own section under the row, and an At a glance figure opens the tab it
       # belongs to.
       - name: Signals sections on phones
-        if: always()
+        if: matrix.part == 'signals'
         run: NODE_PATH=/tmp/pw/node_modules node tools/stress/signals-fold.mjs
       # Both themes, as a reader sees them: AA text contrast on the front page, the Wire,
       # a country's three panels and the story reader; no dark panel left in the light
       # theme; the service worker still registers; story pages keep their search and
       # share tags.
       - name: Themes readable, guards hold
-        if: always()
+        if: matrix.part == 'themes'
         run: NODE_PATH=/tmp/pw/node_modules node tools/stress/theme-check.mjs
 
   desk:
