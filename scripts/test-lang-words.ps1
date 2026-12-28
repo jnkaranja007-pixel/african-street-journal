@@ -107,7 +107,9 @@ foreach ($l in $langs) {
 
 if (-not $FilesOnly) {
   $workflow = [IO.File]::ReadAllText((Join-Path $Root '.github\workflows\translate-edition.yml'))
-  if ($workflow -notmatch 'data/lang-\$l-words\.js') { Fail 'translate-edition.yml does not publish data/lang-<lang>-words.js' }
+  if ($workflow -notmatch 'scripts/publish-languages\.sh') { Fail 'translate-edition.yml does not call publish-languages.sh' }
+  $sends = [IO.File]::ReadAllText((Join-Path $Root 'scripts\publish-languages.sh'))
+  if ($sends -notmatch 'data/lang-\$l-words\.js') { Fail 'publish-languages.sh does not publish data/lang-<lang>-words.js' }
   foreach ($l in $langs) {
     $file = Join-Path $Root "data\lang-$l-words.js"
     if (-not (Test-Path $file)) { Fail "data/lang-$l-words.js is missing: run scripts/build-lang-data.ps1 -Lang $l"; continue }
