@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 226 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 227 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -40,7 +40,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=226"` finds them.
+   `share.js`). `grep -rn "v=227"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -83,6 +83,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (28 Dec 2026, v227) | **The editor writes the why line it fails.** "Why it matters" was the weakest line of the paper, 2.1 to 2.2 of 5 from the standards editor every night. The editor was already asked, for every story, for up to three problems and four fixes, the better consequence among them, and nothing read them (rewrites are off since 18 Nov: they cost a second call and bought nothing). It is now asked for one thing instead: "whyline", the sentence to print, from the packet, where it grades the line 1 or 2. The same call with a shorter answer. Test-EditorWhyLine (write-briefs.ps1) puts it through every check a story passes, and refuses a name the source does not have (Get-UnknownNames), a guess, a repeat of the story and a line with nothing to check; refused, the writer's line stays. The log shows both lines, the grades 1 to 5, and what the editor costs alone: read the 29 Dec run before trusting it. Also: "she could not afford both" is a fact and no longer hidden as a guess, and "no measure identified in the account" is a non-answer. |
 | (28 Dec 2026, v226) | **An older story leads to that country's news of today.** Most readers arrive from search or a shared link on a story of an earlier day, and such a page kept the lists it was built with: the page read most in the last week of 2026 was twelve days old and offered three other countries' news from that day. story-kit.js now reads the country's own feed (1 to 2 KB) and puts "Latest from Eritrea" there: today's stories, then the ones before; pages of today are left as they are. "Open today's edition" under a story led back to the same story, a circle on all 13,000 older pages: it goes to the front page now, and story-kit.js repairs the pages already published. The map card's room is kept from the start, laid out from the story's own figures (keepRoom), so the sources no longer drop 177 to 250px as the reader reaches them (layout shift 0.129 to 0.0007 on a phone). On a laptop, where the lists stand beside the story, those of an older page wait for the answer, 1.5 seconds at most. French and Portuguese country pages say "du Kenya", "de l'Égypte", "da Nigéria", "dos Camarões" and not "de Kenya" (Get-GuidePlaceWords); test-lang-words.ps1 holds all 55. site-check.mjs opens an older story and one of today for four countries. |
 | (28 Dec 2026, voice) | **A corrected story is corrected in the podcast too.** The day's recording was made once and kept for good, so a story put right or taken down afterwards went on being read out as it was. Each entry in `data/podcast.json` now keeps a fingerprint of the stories in it; when one has changed or gone, the day is recorded again under a new address, at most four times (about $0.006 for the English conversation). An older day with a withdrawn story leaves the list and the feeds. |
 | (28 Dec 2026, desk) | **DR Congo's Ebola count corrected.** The story, and the daily recording that opens with it, gave the totals for every country hit (7,025 deaths, 13,977 cases) as DR Congo's own (7,021 and 13,946). Fixed in the four data files with a correction line under the story. The writer is now told to keep two counts of one thing apart. An automatic check for two nearly equal figures was measured and left out: 25 hits in 7,172 stories, almost all of them right. |

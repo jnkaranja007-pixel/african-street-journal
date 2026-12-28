@@ -621,7 +621,8 @@ function Get-WhyWords([string]$Text) {
 # "may" only, since "in May" is a month.
 function Test-WhyGuesses([string]$Why) {
   if (-not $Why) { return $false }
-  return ([regex]::IsMatch($Why, '\b(?:may|might|could)\b') -or
+  # "could not" is a fact ("she could not afford both costs"), not a guess (28 Dec 2026).
+  return ([regex]::IsMatch($Why, '\b(?:may|might|could(?! not\b))\b') -or
           [regex]::IsMatch($Why, '\b(?:potentially|possibly|perhaps|presumably|likely to)\b', 'IgnoreCase'))
 }
 # A why line that only says what the report leaves out ("The packet names no company,
@@ -632,7 +633,7 @@ function Test-WhyGuesses([string]$Why) {
 # story's why line is sent back for a rewrite. app.js whyNonAnswer is the same test.
 function Test-WhyNonAnswer([string]$Why) {
   if (-not $Why) { return $false }
-  return [regex]::IsMatch($Why, '\b(?:establish(?:es)?|names?|mentions?|cites?|gives?|lists?|identifies|specifies|includes?|provides?|offers?|contains?|says?|shows?|states?) no\b|\b(?:does|do|did)(?: not|n''t) (?:name|say|mention|specify|identify|state|give|include|indicate|list|provide|report|detail|establish|show|link|connect|cite|describe|explain)\b|\bno (?:[\w-]+,? ){0,6}(?:is|are|was|were) (?:named|mentioned|given|reported|provided|cited|identified|specified|stated)\b|\bnot (?:specified|mentioned|stated|named|reported|identified|disclosed)\b|\bno (?:direct |clear |stated |reported |obvious )?(?:link|connection|relevance|bearing)\b|\b(?:is|are) not (?:directly )?(?:relevant|linked|connected)\b|\b(?:it is|it''s|remains) unclear\b|\bno (?:further )?(?:information|details?|figures?|data)\b', 'IgnoreCase')
+  return [regex]::IsMatch($Why, '\b(?:establish(?:es)?|names?|mentions?|cites?|gives?|lists?|identifies|specifies|includes?|provides?|offers?|contains?|says?|shows?|states?) no\b|\b(?:does|do|did)(?: not|n''t) (?:name|say|mention|specify|identify|state|give|include|indicate|list|provide|report|detail|establish|show|link|connect|cite|describe|explain)\b|\bno (?:[\w-]+,? ){0,6}(?:is|are|was|were) (?:named|mentioned|given|reported|provided|cited|identified|specified|stated)\b|\bno (?:[\w''\u2019-]+,? ){1,7}(?:named|mentioned|identified|specified|stated|given|listed) in\b|\bnot (?:specified|mentioned|stated|named|reported|identified|disclosed)\b|\bno (?:direct |clear |stated |reported |obvious )?(?:link|connection|relevance|bearing)\b|\b(?:is|are) not (?:directly )?(?:relevant|linked|connected)\b|\b(?:it is|it''s|remains) unclear\b|\bno (?:further )?(?:information|details?|figures?|data)\b', 'IgnoreCase')
 }
 
 # A why line with nothing in it a reader could check: no figure, no date, and a stock

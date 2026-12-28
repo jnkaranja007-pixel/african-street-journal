@@ -22,8 +22,16 @@ $weekly = Get-EditorRubric
 $desk = Get-EditorRubric -WithPacket
 foreach ($c in $script:EDITOR_CRITERIA) { Assert-Editor "rubric grades $c" ($weekly -match "(?m)^- ${c}:" -and $desk -match "(?m)^- ${c}:") }
 Assert-Editor 'the weekly rubric asks for no fixes' ($weekly -notmatch '"fixes"')
-Assert-Editor 'the desk rubric asks for fixes' ($desk -match '"fixes"')
-Assert-Editor 'fixes may only use packet facts' ($desk -match 'never ask the writer to supply it')
+# The desk's editor hands back a why line, not advice nothing reads (28 Dec 2026).
+Assert-Editor 'the desk rubric asks for a why line' ($desk -match '"whyline":"\.\.\."')
+Assert-Editor 'a why line may only use packet facts' ($desk -match 'never add what you know from elsewhere')
+Assert-Editor 'the desk pays for no fixes and no problems it does not use' ($desk -notmatch '"fixes"' -and $desk -notmatch '"problems"')
+Assert-Editor 'the weekly rubric still asks for problems, and for no why line' ($weekly -match '"problems"' -and $weekly -notmatch 'whyline')
+$reviseWas = $script:EDITOR_REVISE_ON
+$script:EDITOR_REVISE_ON = @('context')
+$sendBack = Get-EditorRubric -WithPacket
+$script:EDITOR_REVISE_ON = $reviseWas
+Assert-Editor 'with rewrites on, the desk rubric asks for fixes from the packet' ($sendBack -match '"fixes"' -and $sendBack -match '"problems"' -and $sendBack -match 'never ask the writer to supply it' -and $sendBack -notmatch 'whyline')
 Assert-Editor 'soft news is named in the standards grade' ($desk -match 'courtesy' -and $desk -match 'anniversary')
 Assert-Editor 'the paper''s daily business is named as not soft' ($desk -match 'market moves' -and $desk -match 'international body')
 Assert-Editor 'a why line may reuse a fact; it may not retell the event' ($desk -match 'may\s+use a fact the story already gives' -and $desk -match 'tell the event again')
@@ -54,6 +62,22 @@ Assert-Editor 'a long note is cut to 320 characters' (@($many.Problems | Where-O
 Assert-Editor 'a fix too short to act on is dropped' (@($many.Fixes) -notcontains 'ok')
 $multi = ConvertFrom-EditorVerdict ('{"context":2,"headline":4,"why":4,"clarity":4,"country":4,"standards":4,"fixes":["line one' + '\n' + 'line two"]}')
 Assert-Editor 'a fix is one line' (@($multi.Fixes)[0] -eq 'line one line two')
+
+# The editor's own why line.
+$sixTwos = '{"context":4,"headline":4,"why":2,"clarity":4,"country":4,"standards":4,"whyline":"'
+$fine = 'Traders at Busia pay the 5 percent levy in cash before their trucks are cleared, from Monday.'
+Assert-Editor 'a why line for a failed one is read' ((ConvertFrom-EditorVerdict ($sixTwos + $fine + '"}')).WhyLine -eq $fine)
+Assert-Editor 'a why line for one that passed is not used' ((ConvertFrom-EditorVerdict (($sixTwos + $fine + '"}') -replace '"why":2', '"why":3')).WhyLine -eq '')
+Assert-Editor 'an empty why line stays empty' ((ConvertFrom-EditorVerdict ($sixTwos + '"}')).WhyLine -eq '')
+Assert-Editor 'a verdict with no why line is still valid' ((ConvertFrom-EditorVerdict '{"context":4,"headline":4,"why":2,"clarity":4,"country":4,"standards":4}').Valid)
+Assert-Editor 'a fragment is not a why line' ((ConvertFrom-EditorVerdict ($sixTwos + 'traders at Busia pay the levy in cash from Monday"}')).WhyLine -eq '')
+Assert-Editor 'three words are not a why line' ((ConvertFrom-EditorVerdict ($sixTwos + 'Traders pay more."}')).WhyLine -eq '')
+
+# Names the source does not have.
+$known = "Le gouvernement alg$([char]0xE9)rien et la Banque d'Alg$([char]0xE9)rie ont sign$([char]0xE9) mardi avec Sonatrach."
+Assert-Editor 'a name in another spelling or another form is known' (@(Get-UnknownNames 'Buyers of Algerian gas deal with Sonatrach from Tuesday in March.' $known).Count -eq 0)
+Assert-Editor 'a name the source does not have is found' ((@(Get-UnknownNames 'Buyers of gas must now wait for Minister Mohamed Arkab.' $known) -join ',') -eq 'Minister,Mohamed,Arkab')
+Assert-Editor 'the first word is not judged' (@(Get-UnknownNames 'Farmers wait for the money.' $known).Count -eq 0)
 
 # --- the decision ------------------------------------------------------------------------
 Assert-Editor 'all 4s pass' ((Get-EditorDecision (New-Grades) $true) -eq 'pass')
