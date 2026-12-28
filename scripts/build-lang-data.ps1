@@ -58,6 +58,7 @@ try {
 } catch {}
 
 $held = 0
+$gone = 0
 $light = [ordered]@{}
 $full = [ordered]@{}
 if (Test-Path $storePath) {
@@ -65,6 +66,9 @@ if (Test-Path $storePath) {
   foreach ($p in $store.stories.PSObject.Properties) {
     $s = $p.Value
     if (-not $s.headline) { continue }
+    # Not in the English edition any more: a story taken down, or yesterday's. Until 28 Dec
+    # 2026 the text of a story taken down stayed in these files until the next translation.
+    if ($english.Count -and -not $english.ContainsKey($p.Name)) { $gone++; continue }
     # Letters from another alphabet inside a word: the page shows this story in English
     # until translate-briefs.ps1 has a clean translation.
     if (Get-StoryStrayWord $s $Lang $english[$p.Name]) { $held++; continue }
