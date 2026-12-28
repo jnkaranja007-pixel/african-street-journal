@@ -33,6 +33,7 @@ function Stop-Call([int]$Code, [string]$Say) {
 $global:asked = New-Object System.Collections.Generic.List[string]
 $global:order = New-Object System.Collections.Generic.List[string]
 $global:play = @{}
+$global:notes = New-Object System.Collections.Generic.List[string]
 $global:slept = 0
 function global:Start-Sleep { param([double]$Seconds, [int]$Milliseconds) $global:slept += $Seconds }
 function global:Invoke-WebRequest {
@@ -51,7 +52,10 @@ function global:Invoke-WebRequest {
   $out = @($in | ForEach-Object {
       $global:order.Add([string]$_.id)
       $h = & $fr $_.headline
+      if ($_.note) { $global:notes.Add([string]$_.note) }
       if ($act -eq 'drops') { $h = 'mot mot' }   # loses the headline's figure
+      if ($act -eq 'bare') { $h = 'mot $ mot' }   # and leaves its sign behind
+      if ($act -eq 'listens' -and $_.note -notmatch 'headline left out the figure \d50') { $h = 'mot mot' }
       if ($act -eq 'junk') { $h = $h + [char]0x92 }   # an apostrophe that arrived as a control character
       $w = & $fr $_.why
       if ($act -eq 'english' -and $_.id -like '*1') { $w = [string]$_.why }   # sends the line back as it came
@@ -60,6 +64,7 @@ function global:Invoke-WebRequest {
   return [pscustomobject]@{ RawContentStream = $null; Content = (@{ choices = @(@{ message = @{ content = (@{ stories = $out } | ConvertTo-Json -Depth 6) } }) } | ConvertTo-Json -Depth 8) }
 }
 function Start-Case([hashtable]$Play, [string]$Lang = 'fr', [string]$OpenRouter = '') {
+  $global:notes.Clear()
   $global:play = $Play; $global:asked.Clear(); $global:order.Clear(); $global:slept = 0
   $env:GEMINI_API_KEY = 'test'; $env:OPENROUTER_API_KEY = $OpenRouter; $env:ASJ_TRANSLATE_MODEL = ''
   Get-ChildItem $dir -Filter 'asj-translate-*' | Remove-Item -Force -Confirm:$false
@@ -73,6 +78,13 @@ function Start-Case([hashtable]$Play, [string]$Lang = 'fr', [string]$OpenRouter 
 foreach ($f in Get-ChildItem (Join-Path (Split-Path $PSScriptRoot -Parent) 'data/i18n') -Filter '*.json') {
   $words = $null; try { $words = [IO.File]::ReadAllText($f.FullName, $utf8) | ConvertFrom-Json } catch {}
   Test-That "$($f.Name) can be read" ($null -ne $words -and [bool]$words.app)
+}
+# Figures as the checks read them. (A function of the script itself, read out of its file.)
+$code = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'translate-briefs.ps1'))
+. ([scriptblock]::Create([regex]::Match($code, '(?s)\nfunction Get-Numbers\(.*?\n\}').Value))
+$nb = [string][char]0xA0
+foreach ($t in @('5.5% by Q4 2027', '55 4 2027'), @("1${nb}234,5 and 1 234 567", '12345 1234567'), @('1,234.5', '12345'), @('in 2026 150 farms', '2026 150'), @('call 0800 220 000', '0800 220000'), @('2-1', '2 1')) {
+  Test-That "the figures in '$($t[0])'" (((Get-Numbers $t[0]) | Sort-Object) -join ' ' -ceq (($t[1] -split ' ' | Sort-Object) -join ' '))
 }
 try {
   $r = Start-Case @{}
@@ -92,6 +104,15 @@ try {
 
   $r = Start-Case @{ 'gemini-3.5-flash-lite' = 'drops' }
   Test-That 'a story that loses its figure is asked of another model' ($r.Count -eq 9 -and @($r | Where-Object { $_.model -eq 'gemini-3.5-flash-lite' }).Count -eq 0)
+
+  Test-That 'and that model is told what was wrong' ($global:notes.Count -eq 9 -and @($global:notes | Where-Object { $_ -notmatch 'headline left out the figure \d50\.' }).Count -eq 0)
+  $every = { param($act) $h = @{}; foreach ($m in 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash') { $h[$m] = $act }; $h }
+  $r = Start-Case (& $every 'listens')
+  Test-That 'a model that reads the note gives the figure back' ($r.Count -eq 9 -and @($r | Where-Object { [string]$_.headline -notmatch '\d50' }).Count -eq 0)
+  $r = Start-Case (& $every 'drops')
+  Test-That 'no model keeps the figure in the headline, the story has it: it runs' ($r.Count -eq 9)
+  $r = Start-Case (& $every 'bare')
+  Test-That 'but not with a bare dollar sign in the headline' ($r.Count -eq 0)
 
   $r = Start-Case @{ 'gemini-3.5-flash-lite' = 'junk' }
   Test-That 'a story with lost letters is asked of another model' ($r.Count -eq 9 -and @($r | Where-Object { $_.model -eq 'gemini-3.5-flash-lite' }).Count -eq 0)

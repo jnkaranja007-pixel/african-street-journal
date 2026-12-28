@@ -83,10 +83,12 @@ function Get-Fingerprint($b) {
 }
 
 # Digit runs with their separators removed: "1,234.5" and "1 234,5" are both 12345.
-# Eastern Arabic digits count as their Western twins.
+# Eastern Arabic digits count as their Western twins. A space joins digits only where it can
+# be a thousands mark: "Q4 2027" was one number, 42027, and no translation could keep it
+# (28 Dec 2026, refused in four languages).
 function Get-Numbers([string]$s) {
   $set = New-Object System.Collections.Generic.HashSet[string]
-  foreach ($m in [regex]::Matches($s, '\d+(?:[.,\u00a0\u202f \u066b\u066c]\d+)*')) {
+  foreach ($m in [regex]::Matches($s, '(?<!\d)\d{1,3}(?:[\u00a0\u202f ]\d{3}(?!\d))+(?:[.,\u066b]\d+)?|\d+(?:[.,\u066b\u066c]\d+)*')) {
     $sb = New-Object System.Text.StringBuilder
     foreach ($ch in $m.Value.ToCharArray()) {
       $n = [int]$ch
@@ -136,7 +138,25 @@ function Get-LeftInEnglish($fr, $en) {
   return ''
 }
 
-function Test-Translation($en, $fr, [string]$Own = "") {
+# What to tell the second model about the first one's answer. Until 28 Dec 2026 it was sent
+# the same words again and often made the same slip: a headline without its figure cost
+# Somalis their biggest story of the day ("$215 million at risk").
+function Get-RetryNote([string]$Why) {
+  $say = switch -regex ($Why) {
+    '^headline lost: (.+)$'               { "its headline left out the figure $($Matches[1]). Keep that figure, in digits, in the headline."; break }
+    '^numbers missing: (.+)$'             { "it left out the figure $($Matches[1]). Keep every figure of the English, in digits."; break }
+    '^numbers not in the English: (.+)$'  { "it wrote the figure $($Matches[1]), which the English does not have. Write no figure of your own."; break }
+    '^paragraphs (\d+) '                  { "it did not have $($Matches[1]) paragraphs. Keep the same number, in the same order."; break }
+    '^left in English|^still reads'       { "part of it was still in English ($Why). Translate every part."; break }
+    '^wrong country'                      { "it named a country the English does not name ($Why)."; break }
+    default                               { "$Why." }
+  }
+  return "An earlier translation of this story was refused: $say"
+}
+
+# -HeadlineMayDrop: the second answer may leave a figure out of the headline, as long as the
+# story below still has it and no bare "$" or "%" is left where it stood.
+function Test-Translation($en, $fr, [string]$Own = "", [switch]$HeadlineMayDrop) {
   foreach ($f in 'headline', 'dek', 'why') {
     if ([string]$en.$f -and -not ([string]$fr.$f).Trim()) { return "empty $f" }
   }
@@ -155,7 +175,7 @@ function Test-Translation($en, $fr, [string]$Own = "") {
     -not (Test-NumberCrossed $_ $hlNums) -and -not ($_.TrimEnd('0').Length -ge 3 -and $hlCores -contains $_.TrimEnd('0')) -and
     -not ([regex]::IsMatch([string]$en.headline, '(?<![\d.,])' + [regex]::Escape($_) + '(?:st|nd|rd|th|s)\b'))
   })
-  if ($hlLost.Count) { return "headline lost: $($hlLost -join ', ')" }
+  if ($hlLost.Count -and -not ($HeadlineMayDrop -and [string]$fr.headline -notmatch '[$\u20ac\u00a3](?!\s?\p{Nd})|(?<!\p{Nd}\s?)[%\u066a]')) { return "headline lost: $($hlLost -join ', ')" }
   $enParas = @($en.paragraphs | Where-Object { [string]$_ })
   $frParas = @($fr.paragraphs | Where-Object { [string]$_ })
   if ($enParas.Count -ne $frParas.Count) { return "paragraphs $($enParas.Count) -> $($frParas.Count)" }
@@ -218,9 +238,14 @@ function Get-SpentPath { return Join-Path ([IO.Path]::GetTempPath()) ('asj-trans
 
 $script:answeredBy = ''
 # The stories a model sent back, or nothing once every model is spent or the wait is too long.
-function Invoke-Translate($items, $Routes, [string]$Avoid) {
-  $payload = @($items | ForEach-Object { [ordered]@{ id = $_.id; headline = $_.b.headline; dek = $_.b.dek; why = $_.b.why; paragraphs = @($_.b.paragraphs) } })
-  $user = "Translate these " + $payload.Count + " briefs into $LANGNAME.`n" + (ConvertTo-Json -InputObject @{ stories = $payload } -Depth 6 -Compress)
+function Invoke-Translate($items, $Routes, [string]$Avoid, [hashtable]$Notes) {
+  $payload = @($items | ForEach-Object {
+      $p = [ordered]@{ id = $_.id; headline = $_.b.headline; dek = $_.b.dek; why = $_.b.why; paragraphs = @($_.b.paragraphs) }
+      if ($Notes -and $Notes.ContainsKey($_.id)) { $p['note'] = $Notes[$_.id] }   # for the translator, not to be translated
+      $p
+    })
+  $told = if (@($payload | Where-Object { $_.Contains('note') }).Count) { ' Where a story has a "note", do what it says; it is for you, not for the reader.' } else { '' }
+  $user = "Translate these " + $payload.Count + " briefs into $LANGNAME.$told`n" + (ConvertTo-Json -InputObject @{ stories = $payload } -Depth 6 -Compress)
   # A JSON schema, as the desk sends Gemini (json_object alone is refused with HTTP 400).
   $item = [ordered]@{
     type = 'object'; additionalProperties = $false
@@ -327,13 +352,13 @@ try {
   # A story that fails a check goes to the end of the queue once, for another model.
   $queue = New-Object System.Collections.Generic.List[object]
   foreach ($t in $todo) { $queue.Add($t) }
-  $again = @{}
+  $again = @{}; $notes = @{}
   for ($i = 0; $i -lt $queue.Count; $i += $Batch) {
     if ($clock.Elapsed.TotalMinutes -ge $Minutes) { Write-Host "$tag time budget reached; the rest waits for the next run"; break }
     $chunk = @($queue.GetRange($i, [Math]::Min($Batch, $queue.Count - $i)))
     $calls++
     $avoid = [string]($chunk | Where-Object { $again.ContainsKey($_.id) } | ForEach-Object { $again[$_.id] } | Select-Object -First 1)
-    $got = Invoke-Translate $chunk $routes $avoid
+    $got = Invoke-Translate $chunk $routes $avoid $notes
     if (-not $got) {
       if (-not @($routes | Where-Object { -not $_.spent }).Count) { Write-Host "$tag every free model is used up for today; the rest waits for the next run"; break }
       # Each failed request has already been round all the models. Two in a row means they are
@@ -348,7 +373,15 @@ try {
       $why = if ($fr) { Test-Translation $c.b $fr $c.code } else { 'missing from the answer' }
       if ($why -and -not $again.ContainsKey($c.id)) {
         $again[$c.id] = $script:answeredBy; $queue.Add($c)
+        if ($fr) { $notes[$c.id] = Get-RetryNote $why }
         Write-Host "$tag $($c.code)/$($c.id): $why; asking once more"; continue
+      }
+      # A headline without its figure twice, and the figure in the story below: still true, and
+      # better than a story the reader cannot read.
+      if ($why -like 'headline lost:*') {
+        $rest = Test-Translation $c.b $fr $c.code -HeadlineMayDrop
+        if (-not $rest) { Write-Host "$tag $($c.code)/$($c.id): $why; the story below has it" }
+        $why = $rest
       }
       # Twice the same line in English, and the rest right: the story goes without that line.
       if ($why -eq 'left in English: why') { $fr.why = ''; Write-Host "$tag $($c.code)/$($c.id): $why; the line is left out"; $why = $null }
