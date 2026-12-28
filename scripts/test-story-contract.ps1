@@ -705,6 +705,22 @@ foreach ($fine in @('The city closed Kenyatta Avenue.', 'They paved 12 kilometre
   if (Test-StreetAddress $fine) { throw "read as a street address: $fine" }
 }
 if ((ConvertTo-HouseFigures 'A consulate in Dajla' 'eh') -cne 'A consulate in Dakhla') { throw 'Dajla was not written Dakhla' }
+# One name for one country; a name inside another name, or inside a quotation, stays.
+$tome = 'S' + [char]0xE3 + 'o Tom' + [char]0xE9
+foreach ($n in @(
+    @('Cabo Verde plans to restore arms commission', 'Cape Verde plans to restore arms commission'),
+    @('Ties between Cabo Verde, Spain and Catalonia. In Cabo Verde, 12% agreed.', 'Ties between Cape Verde, Spain and Catalonia. In Cape Verde, 12% agreed.'),
+    @("Cabo Verde's president met them", "Cape Verde's president met them"),
+    @('BAI Cabo Verde opens five-counter branch', 'BAI Cabo Verde opens five-counter branch'),
+    @('Banco de Cabo Verde and Cabo Verde Airlines agree', 'Banco de Cabo Verde and Cabo Verde Airlines agree'),
+    @('The University of Cabo Verde opens', 'The University of Cabo Verde opens'),
+    @('He said: "Cabo Verde is ready." Cabo Verde votes', 'He said: "Cabo Verde is ready." Cape Verde votes'),
+    @('Sao Tome central bank orders a halt', ($tome + ' central bank orders a halt')),
+    @('Sao Tome and Principe signs', ($tome + ' and Pr' + [char]0xED + 'ncipe signs')))) {
+  $said = ConvertTo-HouseFigures $n[0] 'cv'
+  if ($said -cne $n[1]) { throw "house name: '$($n[0])' became '$said'" }
+}
+Write-Host 'PASS each country has one name, and names inside other names are left alone'
 Write-Host 'PASS a house number and street send the draft back; Dajla is Dakhla'
 
 Write-Host '[story-contract] OK - 47 checks'
