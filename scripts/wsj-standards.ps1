@@ -172,6 +172,32 @@ function Test-WsjOnlineRumour($Brief, [int]$Outlets) {
   return ((Get-WsjHarmClass $parts.Headline $parts.Dek) -ne 'conflict')
 }
 
+# The front page's order with at most $Max stories of war, attack, epidemic or disaster
+# among its first $Top: the rest of them move down, in their own order, to just below. The
+# owner, 28 Dec 2026: "I want to be like the Wall Street Journal, they only report major
+# news; I do not want to have too many negative things." Nothing leaves the paper: each
+# stays in its country's column and on the Wire. In the 30 days before, the first six held
+# 0.4 such stories a day and never more than two (27 and 28 Dec), so this moves something
+# about one day in ten. $Order: story numbers, most important first. $Harm: the numbers of
+# the stories that count. Take it as @(...).
+function Limit-FrontHarm($Order, $Harm, [int]$Top = 6, [int]$Max = 1) {
+  $first = New-Object System.Collections.Generic.List[int]
+  $below = New-Object System.Collections.Generic.List[int]
+  $held = New-Object System.Collections.Generic.List[int]
+  $seen = 0
+  foreach ($n in $Order) {
+    if ($first.Count -ge $Top) { $below.Add([int]$n); continue }
+    if (@($Harm) -contains $n) {
+      $seen++
+      if ($seen -gt $Max) { $held.Add([int]$n); continue }
+    }
+    $first.Add([int]$n)
+  }
+  foreach ($n in $held) { $first.Add($n) }
+  foreach ($n in $below) { $first.Add($n) }
+  return $first.ToArray()
+}
+
 # Would the Wall Street Journal ever have published this story? The audit of the
 # archive (scripts/audit-wsj-archive.ps1) removes what fails. Beyond the bar: a tabloid
 # or gossip subject, or graphic detail in the headline or dek. Loaded words in the body

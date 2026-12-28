@@ -63,6 +63,15 @@ $cases += @(
   @{ n = 'a stabbing in Roche-Bois is still crime'; s = (New-Story 'Man stabbed in Roche-Bois' 'Police are looking for two suspects.' 0); pass = $false }
 )
 foreach ($c in $cases) { Assert-Wsj $c.n ((Test-WsjBar $c.s).Pass -eq $c.pass) }
+# The first six of the front page (28 Dec 2026).
+Assert-Wsj 'two attacks in the first six: the second moves to seventh' ((@(Limit-FrontHarm @(9,4,2,7,1,3,5,8) @(9,7)) -join ',') -eq '9,4,2,1,3,5,7,8')
+Assert-Wsj 'one stays where the editor put it' ((@(Limit-FrontHarm @(9,4,2,7,1,3,5,8) @(2)) -join ',') -eq '9,4,2,7,1,3,5,8')
+Assert-Wsj 'none is lost when there is little else' ((@(Limit-FrontHarm @(9,4,2) @(9,4,2)) -join ',') -eq '9,4,2')
+Assert-Wsj 'those below the first six are not touched' ((@(Limit-FrontHarm @(1,2,3,4,5,6,7,8) @(7,8)) -join ',') -eq '1,2,3,4,5,6,7,8')
+Assert-Wsj 'the 28 Dec front page: Ebola and Boko Haram both count, a petrol levy does not' (
+  (Get-WsjHarmClass 'Ebola deaths in DR Congo pass 7,000 as active transmission continues' '') -eq 'conflict' -and
+  (Get-WsjHarmClass 'Boko Haram attack kills 56 Chadian soldiers and wounds 145, army says' '') -eq 'conflict' -and
+  (Get-WsjHarmClass 'South Africa''s petrol levy relief ends, pushing January pump prices up' '') -eq 'none')
 # Online talk nobody has confirmed (28 Dec 2026: "Uganda MP's mansion claims remain unverified").
 $mansion = New-Story 'Uganda MP''s mansion claims remain unverified' 'Photographs and videos of a residence in Bushenyi prompted online debate, while reports linked it to a friend hosting a celebration.' 2 `
   @('Photographs of a mansion have prompted online debate over whether it belongs to the district''s woman member of Parliament. The claims have not been independently verified.', 'Reports circulating with the images say the property belongs to a friend.') 'Politics'
