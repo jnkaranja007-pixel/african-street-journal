@@ -95,4 +95,6 @@ The night shift does those requests first. Plain words are fine, for example
 - Send /start to @ASJDeskBot so desk alarms reach the phone.
 - Website link in the X, Instagram, YouTube, WhatsApp and Telegram bios; Google Publisher Center.
 - Say what "combine the English" meant.
+- Yes/no: translations of stories the desk withdraws by the place rule should also come down
+  (proposal in reports/2026-12-28.md; today 1 Zulu page).
 - After 17 Dec: switch off the old workers.dev address of asj-ask (Cloudflare sign-in).
