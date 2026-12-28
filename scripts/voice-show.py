@@ -63,7 +63,11 @@ For each numbered line, ask: does the story it belongs to say this? List a line 
 - it gets who did what, where or when wrong
 - a question assumes something the story does not say
 
-Do not list a line for being short, for leaving things out, for wording, or for a question the story answers. If every line holds, return an empty list."""
+Listeners hear the lines in order. When a line says whose account this is ("the army says", "in his statement"), the lines that carry on with the same account are covered by it.
+
+Do not list a line for being short, for leaving things out, for wording, for what it could also have said, or for a question the story answers. If every line holds, return an empty list, which is the usual answer.
+
+For each line you list, first write why, quoting the story's words. Then give the verdict: "fault" when a listener would come away believing something the story does not say, or "holds" when, having written it out, you see the line is right after all."""
 
 BANNED = ('great question', 'exactly', 'absolutely', 'wow', 'indeed', 'dive in', 'stay tuned', "that's right", 'shocking', 'exciting', 'welcome back')
 SMALL = {w: str(i) for i, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
@@ -196,7 +200,7 @@ def obj(props):
 LINES = {'type': 'array', 'items': obj({'who': {'type': 'string', 'enum': ['A', 'B']}, 'say': {'type': 'string'}})}
 SCRIPT = obj({'teaser': {'type': 'string'}, 'parts': {'type': 'array', 'items': obj({'story': {'type': 'integer'}, 'lines': LINES})}})
 PART = obj({'lines': LINES})
-VERDICT = obj({'faults': {'type': 'array', 'items': obj({'story': {'type': 'integer'}, 'line': {'type': 'integer'}, 'why': {'type': 'string'}})}})
+VERDICT = obj({'faults': {'type': 'array', 'items': obj({'story': {'type': 'integer'}, 'line': {'type': 'integer'}, 'why': {'type': 'string'}, 'verdict': {'type': 'string', 'enum': ['fault', 'holds']}})}})
 
 
 def story_text(s):
@@ -217,7 +221,7 @@ def read_over(stories, parts, only, key):
     out = {}
     for f in got.get('faults') or []:
         i = int(f.get('story') or 0) - 1
-        if i in only:
+        if i in only and f.get('verdict') == 'fault':
             out.setdefault(i, []).append('line %s: %s' % (f.get('line'), str(f.get('why') or '')[:300]))
     return out, cost
 
@@ -233,6 +237,8 @@ def write_script(stories, key, log=print):
         i = int(p.get('story') or 0) - 1
         if 0 <= i < len(stories) and not parts[i]:
             parts[i] = tidy(p.get('lines'))
+    for i, p in enumerate(parts):
+        log('[draft] %d %s' % (i + 1, ' / '.join(x['who'] + ': ' + x['say'] for x in p)))
     texts = [story_text(s) for s in stories]
     wrong = {i: faults(parts[i], texts[i], stories[i]['country']) for i in range(len(stories))}
     seen, cost = read_over(stories, parts, [i for i in range(len(stories)) if parts[i]], key)
@@ -255,6 +261,7 @@ def write_script(stories, key, log=print):
             log('[show] story %d is read as printed: %s' % (i + 1, '; '.join(still)[:300]))
             parts[i] = []
         else:
+            log('[draft] %d again %s' % (i + 1, ' / '.join(x['who'] + ': ' + x['say'] for x in new)))
             parts[i] = new
             redone.append(i)
     if redone:
@@ -265,7 +272,7 @@ def write_script(stories, key, log=print):
             parts[i] = []
     printed = [i for i, p in enumerate(parts) if not p]
     if len(printed) > MOST_PLAIN:
-        raise RuntimeError('%d of %d parts did not pass' % (len(printed), len(stories)))
+        raise RuntimeError('%d of %d parts did not pass ($%.4f)' % (len(printed), len(stories), spent))
     for i in printed:
         parts[i] = plain(stories[i], stories[i]['country'], 'A' if i % 2 == 0 else 'B')
     teaser = re.sub(r'\s+', ' ', str(got.get('teaser') or '')).strip()
@@ -301,7 +308,7 @@ def check():
         asked.append((system is CHECKER, user))
         if system is CHECKER:
             first = sum(1 for c, _ in asked if c) == 1
-            return {'faults': [{'story': 2, 'line': 1, 'why': 'not in the story'}] if first or stand_in.stubborn else []}, 0.001
+            return {'faults': [{'story': 1, 'line': 1, 'why': 'right after all', 'verdict': 'holds'}] + ([{'story': 2, 'line': 1, 'why': 'not in the story', 'verdict': 'fault'}] if first or stand_in.stubborn else [])}, 0.001
         if shape is PART:
             return {'lines': good}, 0.001
         return {'teaser': 'Today: Ivory Coast, Haiti and Abidjan.', 'parts': [{'story': n + 1, 'lines': good if n != 2 or stand_in.count == 3 else swap('750', '9')} for n in range(stand_in.count)]}, 0.002
