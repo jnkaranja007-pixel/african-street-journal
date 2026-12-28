@@ -97,6 +97,7 @@ jobs:
         run: |
           python3 scripts/voice-all.py check
           python3 scripts/voice-daily.py check
+          python3 scripts/voice-show.py
 
       - name: Pipeline scripts parse
         shell: pwsh

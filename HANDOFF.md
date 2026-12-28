@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 220 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 221 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -40,7 +40,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=220"` finds them.
+   `share.js`). `grep -rn "v=221"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -83,6 +83,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (28 Dec 2026, desk) | **v221: the daily recording is a conversation.** `/listen/` and the English podcast feed now carry two hosts talking through the day's eight top stories, instead of one voice reading them out. `scripts/voice-show.py` has a model write it from the paper's own stories, then checks each part twice: by rule (every number and name must be in that story, no quotation marks, a sane length) and by a second reading that lists any line the story does not say. A faulty part is written once more; if it fails again it is read from the story itself; a day with more than three such parts, or without a key, goes out joined as before. About one cent a day (owner's yes, 28 Dec). French and Portuguese stay as they were. The page says a computer made the script and the voices, in nine languages. To hear a new version without publishing: run "Voice every story" with `daily_only` and `trial`; the recording and its script are kept with the run |
 | (28 Dec 2026) | **The visitor-count loader is in one file, not in every page: 17 MB off the site.** 840 bytes of script sat in each of 20,452 pages. It now lives in `data/analytics-config.js`, which those pages already load, with the same rules (`?notrack=1`, Do Not Track). `index.html` keeps its own copy. `scripts/shorten-links.ps1` takes it out of pages already on disk, and no longer passes over Cabo Verde (`cv/` was on its skip list). |
 | (28 Dec 2026) | **Pages saved with short links: 49 MB off the site.** Each link on a page carried `https://africanstreetjournal.com`; on-page links are now written short (`Write-PageHtml` in `scripts/page-files.ps1`) and read back whole (`Read-PageHtml`), so scripts that read pages see what they always did. Canonical, hreflang, RSS, share and meta tags, structured data and redirects keep the whole address. `scripts/shorten-links.ps1` does the pages already on disk (run by Rebuild pages; `-Check` counts what is left). Proof: the whole site built both ways, 41,373 pages, 439.8 to 391.0 MB, no page different in anything but links. |
 | (28 Dec 2026, desk) | **The editor and the rewrites cost less, word for word the same.** Claude bills words it has just read at a tenth of the price, but only when they are marked, and the desk never marked them: the editor's rubric and the rewrite rules went out 273 times in the 27 December edition at full price. `New-SystemMessage` (`write-briefs.ps1`) marks them, for Claude only; the writer's own model does it unasked. If a route ever refuses the mark, that call is sent again without it and it stays off for the run. Expected saving, worked out from that edition's calls: 4 to 5 cents a night of about 30. The run's summary now says how many input tokens were billed at the cached price |

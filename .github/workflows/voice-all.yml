@@ -7,7 +7,9 @@ name: Voice every story
 # repository; the site gets one small list per country in data/audio/. Free: public
 # repositories do not pay for machines or for release files.
 # Last, the day's top stories are joined into one recording for /listen/ and the podcast
-# feeds (scripts/voice-daily.py), once a day in each of the three languages.
+# feeds (scripts/voice-daily.py), once a day in each of the three languages. In English
+# that recording is a conversation between two hosts, written and checked by
+# scripts/voice-show.py for about one cent a day.
 on:
   workflow_run:
     workflows: ["Voice front-page stories", "Language editions"]
@@ -20,6 +22,10 @@ on:
         default: '0'
       daily_only:
         description: 'Only join the day''s top stories (for /listen/), record no story'
+        type: boolean
+        default: false
+      trial:
+        description: 'With daily_only: make the English show once more as a trial. Publishes nothing; the recording and its script are kept with the run for three days'
         type: boolean
         default: false
 
@@ -162,7 +168,11 @@ jobs:
             listen
       - name: Is there a new day to join?
         id: need
-        run: python3 scripts/voice-daily.py need
+        env:
+          TRIAL: ${{ inputs.trial && 'yes' || '' }}
+        run: |
+          if [ -n "$TRIAL" ]; then echo 'langs=en' >> "$GITHUB_OUTPUT"; exit 0; fi
+          python3 scripts/voice-daily.py need
       - uses: actions/setup-python@v5
         if: steps.need.outputs.langs != ''
         with:
@@ -185,7 +195,10 @@ jobs:
         if: steps.need.outputs.langs != ''
         env:
           LANGS: ${{ steps.need.outputs.langs }}
-        run: python scripts/voice-daily.py make --langs "$LANGS"
+          TRIAL: ${{ inputs.trial && '--trial' || '' }}
+          # Writes and checks the English conversation. Without it the stories are joined.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python scripts/voice-daily.py make --langs "$LANGS" $TRIAL
       - uses: actions/upload-artifact@v6
         if: steps.need.outputs.langs != ''
         with:
@@ -194,7 +207,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
       - name: Publish the list and the feeds
-        if: steps.need.outputs.langs != ''
+        if: steps.need.outputs.langs != '' && !inputs.trial
         run: |
           git config user.name 'asj-news-bot'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
