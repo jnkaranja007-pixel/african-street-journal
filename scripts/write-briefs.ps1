@@ -67,8 +67,8 @@ param(
   [string]$RewriteModel = '',
   # The standards editor (scripts/editor-desk.ps1) reads every story beside its packet
   # before it is published: it drops what the Journal would not print, when the country
-  # has other copy, and sends weak context, headlines and why lines back once with
-  # fixes taken from the packet. ASJ_EDITOR_MODEL overrides the model; 'none' turns the
+  # has other copy, holds soft news back, and writes a better why line where it fails the
+  # one it reads (28 Dec 2026). ASJ_EDITOR_MODEL overrides the model; 'none' turns the
   # editor off. It fails open: an editor that errors, runs past its time budget or its
   # call cap leaves the story as the checks passed it.
   [string]$EditorModel = '',
@@ -272,7 +272,7 @@ function Get-LensRelevanceBand([string]$Lens, [string]$Topic, [string]$StoryText
 # is a month, not a hedge.
 function Test-SpeculativeText([string]$Text) {
   if (-not $Text) { return $false }
-  return ([regex]::IsMatch($Text, '\b(?:may|might|could)\b') -or
+  return ([regex]::IsMatch($Text, '\b(?:may|might|could(?! not\b))\b') -or
           [regex]::IsMatch($Text, '\b(?:potentially|possibly|perhaps|presumably|likely to)\b', 'IgnoreCase'))
 }
 
@@ -1697,6 +1697,12 @@ $script:editorErrorStreak = 0
 $script:editorClock = New-Object Diagnostics.Stopwatch
 $script:editorGradeSums = @{ first = @{}; final = @{} }
 $script:editorGradeCounts = @{ first = 0; final = 0 }
+# What the editor costs on its own, how many why lines it gave each grade, and what became
+# of the lines it wrote itself (28 Dec 2026).
+$script:editorCost = 0.0
+$script:editorWhyGrades = @(0, 0, 0, 0, 0, 0)
+$script:editorWhyOffered = 0
+$script:editorWhyUsed = 0
 $script:rewriteCalls = 0
 $script:rewriteRouteErrors = 0
 $script:rewriteEmptyAnswers = 0
@@ -2011,7 +2017,7 @@ $script:frontCalls = 0
 $script:frontFailures = 0
 # --- the standards editor -----------------------------------------------------------
 # One call per story: the editor reads the story beside its packet and returns grades
-# and fixes (scripts/editor-desk.ps1). Returns $null when it cannot be used, and after
+# and a why line (scripts/editor-desk.ps1). Returns $null when it cannot be used, and after
 # three failures in a row the editor is off for the run: the desk never waits on it.
 function Invoke-EditorReview($Story, $Item, [string]$CountryName) {
   $route = $script:editorRoute
@@ -2038,7 +2044,7 @@ function Invoke-EditorReview($Story, $Item, [string]$CountryName) {
       $script:usagePrompt += [int]$obj.usage.prompt_tokens
       $script:usageCompletion += [int]$obj.usage.completion_tokens
       $script:usageTotal += [int]$obj.usage.total_tokens
-      if ($obj.usage.cost) { $script:usageCost += [double]$obj.usage.cost }
+      if ($obj.usage.cost) { $script:usageCost += [double]$obj.usage.cost; $script:editorCost += [double]$obj.usage.cost }
     }
     $edReply = ConvertFrom-EditorVerdict ([string]@($obj.choices)[0].message.content)
     if (-not $edReply.Valid) { throw $edReply.Error }
@@ -2111,6 +2117,28 @@ function Get-EditedDraftIssue($Candidate, $Item, [int]$Index, $PlaceTerms) {
   $bar = Test-WsjBar $Candidate
   if (-not $bar.Pass) { return $bar.Reason }
   return ''
+}
+
+# The why line the editor wrote for a story whose own it graded 1 or 2 (editor-desk.ps1,
+# "whyline"), put through every check a story passes, and through the rules that would keep
+# it off the page. Returns Issue ('' when it can be printed) and Why, the line in the
+# house's capitals. The story itself is not touched.
+function Test-EditorWhyLine($Brief, [string]$Line, $Item, [int]$Index, $PlaceTerms) {
+  $try = $Brief | ConvertTo-Json -Depth 10 | ConvertFrom-Json
+  $evidence = Get-ItemEvidenceText $Item
+  $before = @((Get-DraftStyleIssues $try $evidence).Issues).Count
+  $try.why = $Line
+  $issue = Get-EditedDraftIssue $try $Item $Index $PlaceTerms
+  if (-not $issue) {
+    $names = @(Get-UnknownNames $Line ($evidence + "`n" + (Get-DraftFactText $Brief)))
+    if ($names.Count) { $issue = 'a name the source does not have: ' + (($names | Select-Object -First 3) -join ', ') }
+    elseif (Test-WhyRestatesDek $try) { $issue = 'says the story again' }
+    elseif (Test-SpeculativeText $Line) { $issue = 'guesses' }
+    elseif (Test-WhyGeneric $Line) { $issue = 'nothing in it a reader could check' }
+    elseif (Test-WhyRepeatsFigureMove $try) { $issue = 'repeats a figure move' }
+    elseif (@((Get-DraftStyleIssues $try $evidence).Issues).Count -gt $before) { $issue = 'more style problems than the line it replaces' }
+  }
+  return [pscustomobject]@{ Issue = $issue; Why = ([string]$try.why).Trim() }
 }
 
 function Invoke-FrontRanking($ByCountry, $CountryNames, [int]$Pick) {
@@ -2878,6 +2906,24 @@ weekday, write that instead of a month. Do not add facts while repairing.
             }
             if ($edWhyNot) { Write-Host ("      {0}#{1}: editor's rewrite not used ({2})" -f $code, $i, $edWhyNot) -ForegroundColor DarkGray }
           }
+          # "Why it matters" was the weakest line of the paper, 2.1 to 2.2 of 5 every night.
+          # Where the editor fails it, its own line is printed if it passes the checks; both
+          # are in the log, to be read the next day.
+          $edWhyGrade = [int]$edFinal.Grades['why']
+          $script:editorWhyGrades[$edWhyGrade]++
+          if ($edFinal.WhyLine) {
+            $script:editorWhyOffered++
+            $edLine = Test-EditorWhyLine $oneBrief $edFinal.WhyLine $it $i $placeTerms
+            if ($edLine.Issue) {
+              Write-Host ("      {0}#{1}: why line graded {2}, the editor's not used ({3}): {4} [kept: {5}]" -f $code, $i, $edWhyGrade, $edLine.Issue, $edFinal.WhyLine, ([string]$oneBrief.why)) -ForegroundColor DarkGray
+            } else {
+              Write-Host ("      {0}#{1}: why line graded {2}, the editor's used: {3} [was: {4}]" -f $code, $i, $edWhyGrade, $edLine.Why, ([string]$oneBrief.why)) -ForegroundColor DarkGray
+              $oneBrief.why = $edLine.Why
+              $script:editorWhyUsed++
+            }
+          } elseif ($edWhyGrade -eq 1) {
+            Write-Host ("      {0}#{1}: why line graded 1, no better one offered: {2}" -f $code, $i, ([string]$oneBrief.why)) -ForegroundColor DarkGray
+          }
           if (Test-EditorHold $edFinal.Grades) {
             $edHeld.Add([pscustomobject]@{ Brief = $oneBrief; Grades = $edFinal.Grades; Index = $i; Reach = (Get-WsjReach $oneBrief) })
             $editorHeld++
@@ -3282,6 +3328,10 @@ $metrics = [ordered]@{
   editorSkippedForBudget = $editorSkipped
   editorHeldSoft = $editorHeld
   editorHeldSoftUsed = $editorHeldUsed
+  editorCostUsd = [Math]::Round($script:editorCost, 6)
+  editorWhyGrades = @($script:editorWhyGrades[1..5])
+  editorWhyOffered = $script:editorWhyOffered
+  editorWhyUsed = $script:editorWhyUsed
   editorGradesFirst = (Get-EditorGradeAverages 'first')
   editorGradesFinal = (Get-EditorGradeAverages 'final')
   lensScoresCappedAsSpeculative = $lensCapped
@@ -3314,6 +3364,8 @@ if ($EditorModel) {
   Write-Host ("[write] standards editor {0}: {1} calls, {2} errors; {3} dropped, {4} sent back, {5} rewrites kept, {6} not read (budget); {11} held as soft news, {12} of them run; grade {7} -> {8} (why {9} -> {10})" -f `
     $EditorModel, $script:editorCalls, $script:editorErrors, $editorDropped, $editorRevised, $editorImproved, $editorSkipped,
     $edFirstOut['mean'], $edFinalOut['mean'], $edFirstOut['why'], $edFinalOut['why'], $editorHeld, $editorHeldUsed) -ForegroundColor DarkGray
+  Write-Host ("[write] why lines graded 1 to 5: {0}; the editor wrote {1} of its own, {2} used; the editor cost `${3:0.0000}" -f `
+    ($metrics.editorWhyGrades -join ' / '), $script:editorWhyOffered, $script:editorWhyUsed, $script:editorCost) -ForegroundColor DarkGray
 }
 $mixOut = $metrics.editionMix
 Write-Host ("[write] Wall Street Journal bar: {0} dropped; edition {1} stories, economy {2:P0}, security {3:P0}, routine harm {4:P0}, standards problems {5:P0}" -f `

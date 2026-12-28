@@ -265,6 +265,8 @@ try {
   if (-not (Test-WhyGuesses 'Farmers could pay more for seed next season.')) { throw 'a guessing why line was not caught' }
   if (Test-WhyGuesses 'The new tariff takes effect in May for every household.') { throw 'the month May was read as a guess' }
   if (Test-WhyGuesses 'The ministry says traders will pay 5% less at the border.') { throw 'a stated effect was read as a guess' }
+  if (Test-WhyGuesses 'Young traders need a licence and a stall, and one said she could not afford both.') { throw 'what a person could not do was read as a guess' }
+  if (-not (Test-WhyGuesses 'Traders could not only lose the season but might close.')) { throw 'a guess beside "could not" was missed' }
   Write-Host 'PASS a why line that guesses is caught, and the month of May is not'
   # 28 Oct 2026: a quarter of the "why" lines said the dek again in other words.
   $echo = [pscustomobject]@{ item = 0; headline = 'Benin launches sixth phase of commune development fund'; dek = 'The FADeC VI program will support investments in all 77 communes, with a resilience component for 27 northern communes.'; paragraphs = @('Benin launched the sixth phase of its commune fund on Monday.', 'All 77 communes will receive investment money.', 'Twenty-seven northern communes get an extra resilience component.'); why = 'Benin''s FADeC VI program will support investments in all 77 communes, with a specific resilience component for 27 northern communes.' }
@@ -591,6 +593,7 @@ foreach ($empty in @(
   'This report establishes no direct effect on firms, markets, regulation, infrastructure or capital.',
   'The report does not say how farmers in the region are affected by the 12 percent rise.',
   'No company, market or regulator is named in the report.',
+  'Eritreans concerned about a vacuum in the state have no succession or continuity measure identified in the account.',
   'It is unclear when the 3 new berths will open to shipping lines.')) {
   if (-not (Test-WhyNonAnswer $empty)) { throw "a non-answer why line passed: '$empty'" }
   if (-not (Test-WhyGeneric $empty)) { throw "a non-answer why line was not sent back: '$empty'" }

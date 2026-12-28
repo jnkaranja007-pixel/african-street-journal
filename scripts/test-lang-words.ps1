@@ -105,6 +105,19 @@ foreach ($l in $langs) {
   if ($n -ne $english) { Fail "reader-tools.js: [$l] has $n words, English has $english" }
 }
 
+# "Les dernieres nouvelles de Kenya" stood under the heading of nearly every French country
+# until 28 Dec 2026. Where a line says {of}, every country needs its own form of it.
+$guides = [IO.File]::ReadAllText((Join-Path $Root 'data\guides.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
+foreach ($l in $langs) {
+  $lines = [string]($data[$l] | ConvertTo-Json -Depth 8)
+  if ($l -in 'fr', 'pt' -and $lines -notmatch '"countryDek":\s*"[^"]*\{of\}') { Fail "[$l] countryDek joins the country's name without its article: say {of}" }
+  if ($lines -notmatch '\{of\}') { continue }
+  $have = @($guides.$l.places | ForEach-Object { if ($_.of) { $_.cc -split ' ' } })
+  $without = @((Get-Keys $data[$l].countries) | Where-Object { $have -notcontains $_ -and $have -notcontains '*' })
+  $checked += $have.Count
+  if ($without.Count -or @(Get-Keys $data[$l].countries).Count -lt 55) { Fail "[$l] data/guides.json has no 'of' for: $($without -join ', ')" }
+}
+
 if (-not $FilesOnly) {
   $workflow = [IO.File]::ReadAllText((Join-Path $Root '.github\workflows\translate-edition.yml'))
   if ($workflow -notmatch 'scripts/publish-languages\.sh') { Fail 'translate-edition.yml does not call publish-languages.sh' }

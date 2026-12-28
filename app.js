@@ -6031,7 +6031,7 @@ function whyShown(why, story) {
 // market, regulator or contract affected"; "This report establishes no direct effect on
 // farming"). A lens line like that falls back to the story's own why line. Same test
 // as story-shape.ps1 Test-WhyNonAnswer (13 Nov 2026).
-const WHY_NON_ANSWER_RE = /\bpacket\b|\b(?:establish(?:es)?|names?|mentions?|cites?|gives?|lists?|identifies|specifies|includes?|provides?|offers?|contains?|says?|shows?|states?) no\b|\b(?:does|do|did)(?: not|n't) (?:name|say|mention|specify|identify|state|give|include|indicate|list|provide|report|detail|establish|show|link|connect|cite|describe|explain)\b|\bno (?:[\w-]+,? ){0,6}(?:is|are|was|were) (?:named|mentioned|given|reported|provided|cited|identified|specified|stated)\b|\bnot (?:specified|mentioned|stated|named|reported|identified|disclosed)\b|\bno (?:direct |clear |stated |reported |obvious )?(?:link|connection|relevance|bearing)\b|\b(?:is|are) not (?:directly )?(?:relevant|linked|connected)\b|\b(?:it is|it's|remains) unclear\b|\bno (?:further )?(?:information|details?|figures?|data)\b/i;
+const WHY_NON_ANSWER_RE = /\bpacket\b|\b(?:establish(?:es)?|names?|mentions?|cites?|gives?|lists?|identifies|specifies|includes?|provides?|offers?|contains?|says?|shows?|states?) no\b|\b(?:does|do|did)(?: not|n't) (?:name|say|mention|specify|identify|state|give|include|indicate|list|provide|report|detail|establish|show|link|connect|cite|describe|explain)\b|\bno (?:[\w-]+,? ){0,6}(?:is|are|was|were) (?:named|mentioned|given|reported|provided|cited|identified|specified|stated)\b|\bno (?:[\w'\u2019-]+,? ){1,7}(?:named|mentioned|identified|specified|stated|given|listed) in\b|\bnot (?:specified|mentioned|stated|named|reported|identified|disclosed)\b|\bno (?:direct |clear |stated |reported |obvious )?(?:link|connection|relevance|bearing)\b|\b(?:is|are) not (?:directly )?(?:relevant|linked|connected)\b|\b(?:it is|it's|remains) unclear\b|\bno (?:further )?(?:information|details?|figures?|data)\b/i;
 function whyNonAnswer(why) {
   return WHY_NON_ANSWER_RE.test(String(why || ''));
 }
@@ -6049,7 +6049,7 @@ function whyGeneric(why) {
 // Nor one that has to guess: the desk asks for the effect the report states (the same
 // words as story-shape.ps1 Test-WhyGuesses). Lower-case "may" only: "in May" is a month.
 function whyGuesses(why) {
-  return /\b(?:may|might|could)\b/.test(why) || /\b(?:potentially|possibly|perhaps|presumably|likely to)\b/i.test(why);
+  return /\b(?:may|might|could(?! not\b))\b/.test(why) || /\b(?:potentially|possibly|perhaps|presumably|likely to)\b/i.test(why);
 }
 
 function whyWords(text) {

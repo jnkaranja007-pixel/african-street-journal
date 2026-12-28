@@ -41,6 +41,11 @@ $script:EDITOR_HOLD_AT = 2
 # could see. ASJ_EDITOR_REVISE (a comma list, e.g. "context,headline") turns them back on.
 $script:EDITOR_REVISE_ON = @(([string]$env:ASJ_EDITOR_REVISE) -split ',' | ForEach-Object { $_.Trim() } |
   Where-Object { $script:EDITOR_CRITERIA -contains $_ })
+# Until 28 Dec 2026 the desk's editor was still asked for problems and fixes that nothing
+# read, among them the better consequence for the why line, the weakest part of the paper
+# (2.1 to 2.2 of 5 every night). With no rewrites on, it is asked for that one line instead:
+# the same call, a shorter answer. write-briefs.ps1 puts it through every check a story
+# passes and prints it in place of the line it failed.
 # The editor reads this much of the packet: enough to check names and the main facts,
 # half the input of the first version.
 $script:EDITOR_PACKET_CHARS = 3000
@@ -113,10 +118,36 @@ its best. Be strict: most overnight copy is a 3, not a 5.
   a death toll, or Africa written as a place where things happen to people rather than
   where people decide and act.
 
+'@)
+  # The desk uses the problems only to send a story back (EDITOR_REVISE_ON).
+  if (-not $WithPacket -or $script:EDITOR_REVISE_ON.Count) {
+    $lines.Add(@'
+
 "problems": up to three short sentences naming what a reader would trip on, most
 serious first. Empty when there is nothing.
 '@)
-  if ($WithPacket) {
+  }
+  if ($WithPacket -and -not $script:EDITOR_REVISE_ON.Count) {
+    $lines.Add(@'
+
+You also have the SOURCE PACKET the story was written from. Use it for one thing only:
+"whyline". When your grade for why is 1 or 2, write the line the paper should print
+instead: one sentence of 12 to 32 words that gives the most concrete consequence the
+packet reports, in this order: what it costs or pays, and to whom; the deadline or next
+dated step; how many people it reaches; what a named person or body must now do.
+- It tells the reader something the headline, the dek and the first paragraph do not.
+- In English, whatever the packet's language. Every name, figure and date in it is in the
+  packet. Never work out a figure yourself, and never add what you know from elsewhere.
+- It states what the packet reports. No "may", "might" or "could", no "raises
+  questions", "highlights", "aims to", "is important", and nothing about what the
+  report leaves out. Never the word "packet".
+When the packet reports no such consequence, or your grade for why is 3 or more,
+"whyline" is "".
+
+Return ONLY a JSON object:
+{"context":<1-5>,"headline":<1-5>,"why":<1-5>,"clarity":<1-5>,"country":<1-5>,"standards":<1-5>,"whyline":"..."}
+'@)
+  } elseif ($WithPacket) {
     $lines.Add(@'
 
 You also have the SOURCE PACKET the story was written from. Use it for one thing only:
@@ -174,7 +205,7 @@ function Get-EditorPrompt($Story, [string]$CountryName, [string]$PacketText, [in
 # criterion, or the verdict is not used. Problems and fixes are trimmed to one line each.
 function ConvertFrom-EditorVerdict([string]$Text) {
   $grades = [ordered]@{}
-  $out = [pscustomobject]@{ Valid = $false; Grades = $grades; Problems = @(); Fixes = @(); Error = '' }
+  $out = [pscustomobject]@{ Valid = $false; Grades = $grades; Problems = @(); Fixes = @(); WhyLine = ''; Error = '' }
   $m = [regex]::Match([string]$Text, '\{[\s\S]*\}')
   if (-not $m.Success) { $out.Error = 'no JSON in the answer'; return $out }
   try { $obj = $m.Value | ConvertFrom-Json } catch { $out.Error = 'unreadable JSON'; return $out }
@@ -191,8 +222,41 @@ function ConvertFrom-EditorVerdict([string]$Text) {
   }
   $out.Problems = @(& $clean $obj.problems | Select-Object -First 3)
   $out.Fixes = @(& $clean $obj.fixes)
+  # Its own line for a "why" it graded 1 or 2. Offered for a better grade, or not a
+  # sentence of a printable length, it is not used.
+  $line = (([string]$obj.whyline) -replace '\s+', ' ').Trim().Trim('"').Trim()
+  $words = @($line -split ' ' | Where-Object { $_ }).Count
+  if ($grades['why'] -le $script:EDITOR_FAIL_AT -and $words -ge 8 -and $words -le 40 -and $line -cmatch '^[\p{Lu}\p{N}]' -and $line -match '[.!?]$') { $out.WhyLine = $line }
   $out.Valid = $true
   return $out
+}
+
+# The names in $Line that $Known (the source and the checked story) does not have. Letters
+# are compared without accents, and by their first four, so "Algerian" is known where the
+# source says "Algeria" and "Algerie". The first word is not judged (any word opens with a
+# capital), nor are the days and months, which the date check reads. Take it as @(...).
+function Get-UnknownNames([string]$Line, [string]$Known) {
+  $fold = {
+    param([string]$t)
+    [regex]::Replace($t.Normalize([Text.NormalizationForm]::FormD), '\p{Mn}', '').ToLowerInvariant()
+  }
+  $have = @{}
+  foreach ($m in [regex]::Matches((& $fold $Known), '[\p{L}\p{N}]+')) {
+    $w = $m.Value
+    $have[$w] = $true
+    if ($w.Length -gt 4) { $have[$w.Substring(0, 4) + '*'] = $true }
+  }
+  $calendar = '^(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)$'
+  $first = $true
+  foreach ($m in [regex]::Matches($Line, '\p{L}[\p{L}\p{N}]*')) {
+    $isFirst = $first
+    $first = $false
+    if ($isFirst -or $m.Value -cnotmatch '^\p{Lu}') { continue }
+    $w = & $fold $m.Value
+    if ($w.Length -lt 2 -or $w -match $calendar -or $have.ContainsKey($w)) { continue }
+    if ($w.Length -ge 4 -and ($have.ContainsKey($w.Substring(0, 4) + '*') -or $have.ContainsKey($w.Substring(0, 4)))) { continue }
+    $m.Value
+  }
 }
 
 function Get-EditorMean($Grades) {

@@ -448,6 +448,7 @@
     '.asj-kit *{box-sizing:border-box}',
     '.asj-kit[hidden]{display:none!important}',
     '.asj-kit-visual{display:flex;gap:18px;align-items:center;margin:22px 0 8px;padding:14px;border:1px solid var(--k-rule);background:var(--k-surface);text-align:left}',
+    '.asj-kit-visual.is-coming{visibility:hidden}',
     '.asj-kit-map{flex:0 0 150px;margin:0;padding:0}',
     '.asj-kit-map svg{display:block;width:150px;height:150px;background:var(--k-sea)}',
     '.asj-kit-map figcaption{margin-top:7px;font:500 11px/1.3 var(--k-mono);letter-spacing:.03em;text-transform:uppercase;color:var(--k-dim)}',
@@ -511,20 +512,39 @@
   /* ── The visual block: map, number, figure ── */
   var seq = 0;
   // o: { cc, country, headline, dek, paragraphs, topic, link(tab) -> href }
+  // What the card will hold, read from the story alone: its big figure, and which of the
+  // country's figures goes with it.
+  function visualParts(o) {
+    var big = null, want = null;
+    try { big = bigNumber(o.headline, o.dek); } catch (e) {}
+    try { want = pickSignal([o.headline, o.dek].filter(Boolean).join('. '), o.topic); } catch (e) {}
+    if (want && want.kind === 'wb' && hasOwnFigure(want.key, [o.headline, o.dek].concat(o.paragraphs || []))) want = null;
+    return { big: big, want: want };
+  }
+  function bigHtml(big) {
+    return '<div class="asj-kit-big"><b>' + esc(big.value) + '</b>' + (big.caption ? '<span>' + esc(big.caption) + '</span>' : '') + '</div>';
+  }
+  // The card's place on a story's page, kept from the start. The card came in after the
+  // reader had, and pushed the sources up to 250 pixels down in front of them (28 Dec 2026).
+  // It is laid out with what the card will hold and not shown, so it is as tall as the card.
+  function keepRoom(host, o) {
+    var has = visualParts(o);
+    host.className = 'asj-kit asj-kit-visual is-coming';
+    host.innerHTML = '<figure class="asj-kit-map"><svg viewBox="0 0 1 1"></svg><figcaption>' + esc(o.country || '') + '</figcaption></figure><div class="asj-kit-stats">' +
+      (has.big ? bigHtml(has.big) : '') +
+      (has.want ? '<a class="asj-kit-signal"><small>From Signals \u00b7 Inflation</small><b>0%</b><span>consumer prices, 2025 \u00b7 World Bank <em>More figures \u2192</em></span></a>' : '') +
+      (has.big || has.want ? '' : '<div class="asj-kit-where"><small>Where</small><b>' + esc(o.country || '') + '</b><span>Capital</span></div>') + '</div>';
+    host.hidden = false;
+  }
   function mountVisual(host, o) {
     if (!host || !o || !o.cc) return Promise.resolve(false);
     ensureCss();
     var token = String(++seq);
     host.setAttribute('data-kit-token', token);
-    host.hidden = true;
-    host.innerHTML = '';
     host.className = 'asj-kit asj-kit-visual';
-    var text = [o.headline, o.dek].filter(Boolean).join('. ');
-    var big = null;
-    try { big = bigNumber(o.headline, o.dek); } catch (e) {}
-    var want = null;
-    try { want = pickSignal(text, o.topic); } catch (e) {}
-    if (want && want.kind === 'wb' && hasOwnFigure(want.key, [o.headline, o.dek].concat(o.paragraphs || []))) want = null;
+    var has = visualParts(o), big = has.big, want = has.want;
+    // o.room: a story's page keeps the card's place free from the start (keepRoom).
+    if (o.room) keepRoom(host, o); else { host.hidden = true; host.innerHTML = ''; }
     return Promise.all([ensureFacts(o.cc), locator(), resolveSignal(want, o.cc)]).then(function (got) {
       if (host.getAttribute('data-kit-token') !== token) return false;
       var f = got[0], loc = got[1], signal = got[2];
@@ -536,7 +556,7 @@
         html += '<figure class="asj-kit-map">' + svg + '<figcaption>' + esc((place ? place.name + ', ' : '') + (o.country || '')) + '</figcaption></figure>';
       }
       var stats = '';
-      if (big) stats += '<div class="asj-kit-big"><b>' + esc(big.value) + '</b>' + (big.caption ? '<span>' + esc(big.caption) + '</span>' : '') + '</div>';
+      if (big) stats += bigHtml(big);
       if (signal) {
         var href = o.link ? o.link(signal.tab) : '';
         var inner = '<small>From Signals · ' + esc(signal.label) + '</small><b>' + esc(signal.value) + '</b>' +
@@ -548,11 +568,12 @@
         stats = '<div class="asj-kit-where"><small>Where</small><b>' + esc(place ? place.name : (o.country || '')) + '</b><span>' +
           esc(place ? [o.country, people(place.pop)].filter(Boolean).join(' · ') : (cap ? 'Capital: ' + cap.name : 'Africa')) + '</span></div>';
       }
-      if (!html && !stats) return false;
+      host.classList.remove('is-coming');
+      if (!html && !stats) { host.hidden = true; return false; }
       host.innerHTML = html + (stats ? '<div class="asj-kit-stats">' + stats + '</div>' : '');
       host.hidden = false;
       return true;
-    }).catch(function () { return false; });
+    }).catch(function () { if (o.room) host.hidden = true; return false; });
   }
 
   /* -- Listen: the browser reads the story aloud --------------------------------------
@@ -887,6 +908,29 @@
       .sort(function (a, b) { return b.score - a.score || a.i - b.i; })
       .slice(0, 3).map(function (x) { return x.e; });
   }
+  // A country's stories of today, from its own feed: the list its page shows, 1 to 2 KB.
+  function countryFeed(url) {
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then(function (text) {
+      var doc = new DOMParser().parseFromString(text, 'text/xml');
+      return Array.prototype.map.call(doc.querySelectorAll('item'), function (item) {
+        var say = function (tag) { return ((item.querySelector(tag) || {}).textContent || '').trim(); };
+        var day = new Date(say('pubDate'));
+        return { h: say('title'), u: say('link').replace(/^https?:\/\/[^/]+/, ''), d: isNaN(day) ? '' : day.toISOString().slice(0, 10) };
+      }).filter(function (e) { return e.h && /^\/[a-z]{2}\/[a-z0-9-]+\/$/.test(e.u); });
+    });
+  }
+  // The newest stories for a page of an earlier day: today's first, then the ones before it.
+  // None for a page that is itself one of today's.
+  function latestFor(today, before, selfPath, not) {
+    if (!today.length || today.some(function (e) { return e.u === selfPath; })) return [];
+    var seen = {};
+    (not || []).concat(selfPath).forEach(function (u) { seen[u] = 1; });
+    return today.concat(before || []).filter(function (e) {
+      if (!e || !e.h || !e.u || seen[e.u]) return false;
+      seen[e.u] = 1;
+      return true;
+    }).slice(0, 4);
+  }
   // The one Follow box under a story. The WhatsApp channel's address is the one in the
   // page's own footer (data/social-config.js at build time); the app, which has no footer,
   // uses the address info-panel.js has.
@@ -1004,11 +1048,10 @@
     if (head) {
       var visual = document.createElement('aside');
       visual.setAttribute('aria-label', 'This story at a glance');
-      visual.hidden = true;
+      var about = { cc: cc, country: country, headline: headline, dek: dek, paragraphs: paragraphs, topic: topic, link: link, room: true };
+      keepRoom(visual, about);
       place(visual);
-      whenNear(paraEls[paraEls.length - 1] || after, function () {
-        mountVisual(visual, { cc: cc, country: country, headline: headline, dek: dek, paragraphs: paragraphs, topic: topic, link: link });
-      });
+      whenNear(paraEls[paraEls.length - 1] || after, function () { mountVisual(visual, about); });
       // A byline that named one outlet when the story cites several (pages built before
       // 12 Nov 2026): name them all, from the sources list under the story.
       var byline = head.querySelector('.byline');
@@ -1044,19 +1087,54 @@
     (related || article).parentNode.insertBefore(land, (related || article).nextSibling);
     mountFollow(land, { cc: cc, country: country, home: home, headline: headline, english: /^en/i.test(document.documentElement.lang || 'en') });
 
-    // Earlier on this story, for a page with no "Related coverage" of its own.
-    if (related && !related.querySelector('.thread')) whenNear(related, function () { getJson(BASE + 'data/earlier/' + cc + '.json').then(function (list) {
-      var shown = Array.prototype.map.call(related.querySelectorAll('li a'), function (a) { return a.pathname; });
-      var hits = earlierOnThis(list, headline, dek, country, location.pathname).filter(function (e) { return shown.indexOf(e.u) < 0; });
-      if (!hits.length) return;
-      var box = document.createElement('div');
-      box.className = 'asj-kit asj-kit-earlier';
-      box.innerHTML = '<h2 class="section-label">Earlier on this story</h2><ul>' + hits.map(function (e) {
-        var day = dayLabel(e.d);
-        return '<li><a href="' + esc(e.u) + '">' + (day ? '<time datetime="' + esc(e.d) + '">' + esc(day) + '</time>' : '') + esc(e.h) + '</a></li>';
-      }).join('') + '</ul>';
-      related.insertBefore(box, related.querySelector(':scope > p'));
-    }).catch(function () {}); });
+    // "Open today's edition" went to /?story=<this story>, which on a page of an earlier day
+    // came straight back to that page (13,000 pages, found 28 Dec 2026). Pages built since
+    // have the front page's address.
+    if (related) Array.prototype.forEach.call(related.querySelectorAll('a.open[href*="?story="]'), function (a) { a.href = home; });
+
+    // The lists under the story, fetched at once (3 KB, compressed) so that nothing moves in
+    // front of the reader.
+    // A page of an earlier day kept the lists of that day, and it is the older pages people
+    // reach from search and shared links: the page read most in the last week of 2026 offered
+    // Eritrea's readers three countries' news from twelve days before. Such a page now gives
+    // the country's newest stories instead. Today's pages are in the country's feed and keep
+    // their own lists.
+    // Then "Earlier on this story", for a page with no "Related coverage" of its own.
+    // On a laptop the lists stand beside the story from the first moment: those of an older
+    // page are not shown until the answer is in.
+    var beside = !!related && related.getBoundingClientRect().top < window.innerHeight * 1.5;
+    var told = Date.parse(((head && head.querySelector('time')) || {}).dateTime || '');
+    var reveal = function () { if (related) related.style.visibility = ''; };
+    if (beside && Date.now() - told > 36 * 3600 * 1000) { related.style.visibility = 'hidden'; setTimeout(reveal, 1500); }
+    if (related) {
+      Promise.all([countryFeed(BASE + cc + '/feed.xml').catch(function () { return []; }), getJson(BASE + 'data/earlier/' + cc + '.json').catch(function () { return []; })]).then(function (got) {
+        var hrefs = function () { return Array.prototype.map.call(related.querySelectorAll('li a'), function (a) { return a.pathname; }); };
+        var box = function (title, rows) {
+          var el = document.createElement('div');
+          el.className = 'asj-kit asj-kit-earlier';
+          el.innerHTML = '<h2 class="section-label"></h2><ul>' + rows.map(function (e) {
+            var day = dayLabel(e.d);
+            return '<li><a href="' + esc(e.u) + '">' + (day ? '<time datetime="' + esc(e.d) + '">' + esc(day) + '</time>' : '') + esc(e.h) + '</a></li>';
+          }).join('') + '</ul>';
+          el.firstChild.textContent = title;
+          return el;
+        };
+        var news = latestFor(got[0], got[1], location.pathname, Array.prototype.map.call(related.querySelectorAll('.thread a'), function (a) { return a.pathname; }));
+        if (news.length && country) {
+          var old = Array.prototype.slice.call(related.querySelectorAll(':scope > ul'));
+          var fresh = box('Latest from ' + country, news);
+          fresh.classList.add('asj-kit-latest');
+          if (old[0]) related.insertBefore(fresh, old[0].previousElementSibling && old[0].previousElementSibling.matches('h2') ? old[0].previousElementSibling : old[0]);
+          else related.insertBefore(fresh, related.querySelector(':scope > p'));
+          old.forEach(function (ul) { var h = ul.previousElementSibling; if (h && h.matches('h2')) h.remove(); ul.remove(); });
+        }
+        reveal();
+        if (related.querySelector('.thread')) return;
+        var shown = hrefs();
+        var hits = earlierOnThis(got[1], headline, dek, country, location.pathname).filter(function (e) { return shown.indexOf(e.u) < 0; });
+        if (hits.length) related.insertBefore(box('Earlier on this story', hits), related.querySelector(':scope > p'));
+      }).catch(reveal);
+    }
   }
 
   window.ASJ_STORY_KIT = {
