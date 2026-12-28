@@ -11,6 +11,10 @@ on:
         description: 'OpenRouter model slug to probe.'
         required: false
         default: 'anthropic/claude-haiku-5.5'
+      tiers:
+        description: 'Time these price tiers against each other instead, e.g. standard,flex.'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -28,7 +32,8 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           PROBE_MODEL: ${{ github.event.inputs.model }}
+          PROBE_TIERS: ${{ github.event.inputs.tiers }}
         run: |
           $m = $env:PROBE_MODEL
           if (-not $m) { $m = 'anthropic/claude-haiku-5.5' }
-          ./scripts/probe-model.ps1 -Model $m
+          ./scripts/probe-model.ps1 -Model $m -Tiers "$env:PROBE_TIERS"

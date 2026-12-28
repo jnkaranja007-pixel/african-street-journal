@@ -7,8 +7,17 @@
 # swap should be tried here first, for a fraction of a cent, not on the edition.
 #
 #   ./scripts/probe-model.ps1 -Model anthropic/claude-haiku-5.5
+#
+# With -Tiers it times the same request on each price tier instead ("standard,flex"),
+# -Calls times each, taking turns so both meet the same minutes of the day. The desk
+# writes some 400 stories one after another inside a time limit, so a cheaper tier is
+# worth having only if it answers nearly as fast.
+#
+#   ./scripts/probe-model.ps1 -Model openai/gpt-6-luna -Tiers standard,flex -Calls 8
 param(
   [string]$Model = 'anthropic/claude-haiku-5.5',
+  [string]$Tiers = '',
+  [int]$Calls = 8,
   [string]$ApiUrl = 'https://openrouter.ai/api/v1/chat/completions'
 )
 $ErrorActionPreference = 'Stop'
@@ -90,6 +99,47 @@ function Show-Text([string]$Label, $Value) {
   $head = ($s -replace '\s+', ' ')
   if ($head.Length -gt 220) { $head = $head.Substring(0, 220) + ' ...' }
   Write-Host ("    {0}: {1}, {2} chars: {3}" -f $Label, $kind, $s.Length, $head)
+}
+
+if ($Tiers) {
+  # Instructions as long as the desk's own, so the cached price shows up as it would there.
+  . (Join-Path $PSScriptRoot 'editor-desk.ps1')
+  $system = (@(1..3 | ForEach-Object { Get-EditorRubric -WithPacket }) -join "`n`n") + "`n`n" + $system
+  $rows = New-Object System.Collections.Generic.List[object]
+  $names = @($Tiers -split '\s*,\s*' | Where-Object { $_ })
+  foreach ($n in 1..$Calls) {
+    foreach ($tier in $names) {
+      $b = New-Body 2400 $true $true @{ enabled = $false }
+      if ($tier -ne 'standard') { $b['service_tier'] = $tier }
+      $bytes = [Text.Encoding]::UTF8.GetBytes(($b | ConvertTo-Json -Depth 20 -Compress))
+      $headers = @{ 'Authorization' = "Bearer $apiKey"; 'Content-Type' = 'application/json'; 'HTTP-Referer' = 'https://africanstreetjournal.com'; 'X-Title' = 'The African Street Journal' }
+      $clock = [Diagnostics.Stopwatch]::StartNew()
+      $row = [ordered]@{ tier = $tier; seconds = 0.0; ok = $false; served = ''; cost = 0.0; cached = 0; note = '' }
+      try {
+        $resp = Invoke-WebRequest -Uri $ApiUrl -Method Post -Headers $headers -Body $bytes -TimeoutSec 120 -UseBasicParsing -ErrorAction Stop
+        $o = [Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray()) | ConvertFrom-Json
+        $row.served = [string]$o.service_tier
+        if ($o.usage.cost) { $row.cost = [double]$o.usage.cost }
+        if ($o.usage.prompt_tokens_details.cached_tokens) { $row.cached = [int]$o.usage.prompt_tokens_details.cached_tokens }
+        $said = [string]@($o.choices)[0].message.content
+        try { $row.ok = [bool]@(($said | ConvertFrom-Json).stories).Count } catch { $row.note = 'answer is not the JSON asked for' }
+        if ($o.error) { $row.note = [string]$o.error.message }
+      } catch {
+        $row.note = if ($_.ErrorDetails -and $_.ErrorDetails.Message) { [string]$_.ErrorDetails.Message } else { $_.Exception.Message }
+      }
+      $row.seconds = [Math]::Round($clock.Elapsed.TotalSeconds, 1)
+      $note = ($row.note -replace '\s+', ' ')
+      if ($note.Length -gt 300) { $note = $note.Substring(0, 300) }
+      Write-Host ("  {0,-9} {1,6:N1} s  good={2}  served={3}  cached={4}  `${5:N6}  {6}" -f $row.tier, $row.seconds, $row.ok, $row.served, $row.cached, $row.cost, $note)
+      $rows.Add([pscustomobject]$row)
+    }
+  }
+  foreach ($tier in $names) {
+    $mine = @($rows.ToArray() | Where-Object { $_.tier -eq $tier })
+    $times = @($mine | ForEach-Object { $_.seconds } | Sort-Object)
+    Write-Host ("{0}: {1} of {2} good, median {3} s, slowest {4} s, `${5:N6} in all" -f $tier, @($mine | Where-Object { $_.ok }).Count, $mine.Count, $times[[int][Math]::Floor($times.Count / 2)], $times[-1], ($mine | Measure-Object -Property cost -Sum).Sum)
+  }
+  exit 0
 }
 
 $variants = @(
