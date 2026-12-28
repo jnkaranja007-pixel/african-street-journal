@@ -85,7 +85,7 @@ function Get-Candidates([string]$Cc, [int]$Reach, $Known) {
       $shape = $x.w / $x.h
       if ($x.w -lt 1600 -or $shape -lt 1.25 -or $shape -gt 2.2 -or $Known.Contains($x.mark) -or $got.Contains($x.mark)) { continue }
       $title = $x.title -replace '_', ' '
-      if ($skipTitle.IsMatch($title) -or $young.IsMatch($title + ' | ' + $c.name) -or $somebody.IsMatch($title)) { continue }
+      if ($skipTitle.IsMatch($title) -or $young.IsMatch($title + ' | ' + $c.name) -or $somebody.IsMatch($title) -or $unrest.IsMatch($title + ' | ' + $c.name)) { continue }
       # No more than two of one scene, or ten of one collection.
       $look = ($title -replace '[\d\W_]+', ' ').Trim().ToLowerInvariant(); $look = $look.Substring(0, [Math]::Min(40, $look.Length)) + '|' + $x.credit
       $looks[$look] = 1 + [int]$looks[$look]
