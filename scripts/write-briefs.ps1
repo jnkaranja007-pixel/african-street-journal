@@ -2944,6 +2944,7 @@ weekday, write that instead of a month. Do not add facts while repairing.
     }
     # The standards editor (scripts/editor-desk.ps1): the last gate, on a story that has
     # passed every fact, place, style and WSJ check. Drop, revise once, or pass.
+    $edGrades = $null
     if ($script:editorRoute -and -not $script:editorRoute.dead) {
       if ($script:editorClock.Elapsed.TotalMinutes -ge $EditorBudgetMinutes -or $script:editorCalls -ge $EditorMaxCalls) {
         $editorSkipped++
@@ -3029,16 +3030,21 @@ weekday, write that instead of a month. Do not add facts while repairing.
               $script:editorHeadUsed++
             }
           }
-          if (Test-EditorHold $edFinal.Grades) {
-            $edHeld.Add([pscustomobject]@{ Brief = $oneBrief; Grades = $edFinal.Grades; Index = $i; Reach = (Get-WsjReach $oneBrief) })
-            $editorHeld++
-            Write-Host ("      {0}#{1}: held as soft news (standards {2}); a reserve tries for the slot: {3}" -f $code, $i, $edFinal.Grades['standards'], ([string]$oneBrief.headline)) -ForegroundColor DarkGray
-            continue
-          }
-          Add-EditorGrades 'final' $edFinal.Grades
+          $edGrades = $edFinal.Grades
         }
       }
     }
+    # Soft news waits for a reserve to take its slot: what the editor graded so, and what the
+    # headline alone shows (Get-WsjSoftKind), whether or not the editor was there to read it.
+    $softWhy = Get-WsjSoftKind $oneBrief
+    if (-not $softWhy -and $edGrades -and (Test-EditorHold $edGrades)) { $softWhy = 'standards ' + $edGrades['standards'] }
+    if ($softWhy) {
+      $edHeld.Add([pscustomobject]@{ Brief = $oneBrief; Grades = $edGrades; Index = $i; Reach = (Get-WsjReach $oneBrief) })
+      $editorHeld++
+      Write-Host ("      {0}#{1}: held as soft news ({2}); a reserve tries for the slot: {3}" -f $code, $i, $softWhy, ([string]$oneBrief.headline)) -ForegroundColor DarkGray
+      continue
+    }
+    if ($edGrades) { Add-EditorGrades 'final' $edGrades }
     $briefList.Add($oneBrief)
     if ($i -ge $maxHere) { $reserveCandidatesUsed++ }
     Start-Sleep -Milliseconds $DelayMs
@@ -3054,7 +3060,7 @@ weekday, write that instead of a month. Do not add facts while repairing.
   foreach ($ix in $edBack) {
     $h = @($edHeld | Where-Object { $_.Index -eq $ix })[0]
     $briefList.Add($h.Brief)
-    Add-EditorGrades 'final' $h.Grades
+    if ($h.Grades) { Add-EditorGrades 'final' $h.Grades }
     $editorHeldUsed++
   }
 

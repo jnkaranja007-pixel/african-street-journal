@@ -86,6 +86,33 @@ $keep = @(
   @{ n = 'a budget dispute with an unverified figure is news'; s = (New-Story 'Liberia officials question Bea Mountain deal''s effect on 2027 budget' 'They called the revenue estimate unverified.' 2 @('The finance committee asked for the contract.')) }
 )
 foreach ($c in $keep) { Assert-Wsj $c.n (-not (Test-WsjOnlineRumour $c.s 1)) }
+# News the paper can do without (28 Dec 2026). Every headline here was printed that month.
+foreach ($c in @(
+  @{ k = 'gift'; h = 'Customs commander M' + [char]0xE9 + 'fa Dosso gives Bi' + [char]0xE9 + 'lou over 1,000 Christmas gifts'; r = 2 }
+  @{ k = 'gift'; h = 'Church donates Christmas gifts to Matero After Care Centre in Lusaka'; r = 2 }
+  @{ k = 'gift'; h = 'Trust Bank gives Bwiam hospital D200,000 in supplies for maternity ward'; r = 2 }
+  @{ k = 'gift'; h = 'Grand Hotel Djibloho begins Christmas gift visits to schools'; r = 1 }
+  @{ k = 'award'; h = 'African Leadership Magazine names Chapo political leader of 2026'; r = 2 }
+  @{ k = 'award'; h = 'Access Bank Cameroon named Bank of the Year 2026'; r = 2 }
+  @{ k = 'award'; h = 'Coscharis Motors wins multiple-brand auto dealer award in Lagos'; r = 2 }
+  @{ k = 'opinion'; h = 'Guinea-Bissau essay accuses leaders of distracting from public-service failures'; r = 2 }
+  @{ k = 'opinion'; h = 'Writer urges Tinubu to learn from Nigeria''s refinery history'; r = 2 }
+  @{ k = 'betting'; h = '1xBet honours two Guinean players after winnings top 18 billion francs'; r = 2 }
+  @{ k = 'betting'; h = 'Betika Uganda donates USh15 million in supplies to Nakawa Market'; r = 2 }
+  @{ k = ''; h = 'Savannah Energy wins $231.6 million award over lost pipeline stake'; r = 3 }
+  @{ k = ''; h = 'Malawi awards K3.8 billion Valabawo Bridge rebuild to Meshozi Construction'; r = 3 }
+  @{ k = ''; h = 'Zambia awards loans to 2,297 first-year university students'; r = 3 }
+  @{ k = ''; h = 'Temwa Chawinga wins BBC World Service women''s football award'; r = 3 }
+  @{ k = ''; h = 'Algerian researcher Karim Zaghib wins John B. Goodenough award'; r = 3 }
+  @{ k = ''; h = 'Traor' + [char]0xE9 + ' honours 431 people at Burkina Faso''s national decorations ceremony'; r = 1 }
+  @{ k = ''; h = 'Norway gives WFP US$8.2 million for South Sudan food aid'; r = 4 }
+  @{ k = ''; h = 'Zimbabwe donates 200,000 litres of fuel to Malawi'; r = 3 }
+  @{ k = ''; h = 'China gives Malawi 5,000 tonnes of rice for lean season'; r = 3 }
+  @{ k = ''; h = 'Finance and tourism ministries review national lottery plan'; r = 2 }
+  @{ k = ''; h = 'Kenya raises betting tax as Betika and SportPesa licences come up for renewal'; r = 3 }
+  @{ k = ''; h = 'Court jails columnist for two years over editorial on president'; r = 3 }
+  @{ k = ''; h = 'Mauritania cuts direct-award contracts to 4.6% of tenders'; r = 3 }
+)) { $got = Get-WsjSoftKind (New-Story $c.h 'A dek.' $c.r); Assert-Wsj ("soft news: '" + $c.k + "' for " + $c.h) ($got -ceq $c.k) }
 Assert-Wsj 'an age is not a death toll' ((Get-NewsMassToll 'The 86-year-old woman died of stab wounds') -eq 0)
 $museum = [pscustomobject]@{ headline = 'Equatorial Guinea plans museums for archaeological finds'; dek = 'Sites will house artifacts dating from 50 BC.'; paragraphs = @('x'); reach = 0 }
 Assert-Wsj '"artifacts dating from" is not a dating story' ((Test-WsjArchiveKeep $museum).Keep)
