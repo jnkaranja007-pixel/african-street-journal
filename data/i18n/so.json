@@ -781,6 +781,13 @@
     "ZMW": "Kwacha Saambiya",
     "ZWG": "ZiG Simbaabwe"
   },
+  "places": {
+    "Barawa": "Baraawe",
+    "Bosaso": "Boosaaso",
+    "Kismayo": "Kismaayo",
+    "Merca": "Marka",
+    "Mogadishu": "Muqdisho"
+  },
   "ui": {
     "skip": "U gudub warka",
     "sources": "Ilaha:",

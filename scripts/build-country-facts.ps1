@@ -48,6 +48,10 @@ $MAIN_PORTS = @{
   tz='Dar Es Salaam'; tg='Lome'; tn='Rades'; eh='Laayoune'
 }
 
+# Big ports the index gives a small harbour. Eight a country are kept, and ties went by the
+# alphabet: Koko beat Port Harcourt, and Ibo beat Nacala, Mozambique's third port (28 Dec 2026).
+$BIG_PORTS = @{ mz='Nacala', 'Quelimane', 'Pemba'; ng='Port Harcourt', 'Onne', 'Warri'; mg='Mahajanga', 'Toliara' }
+
 $GATEWAYS = @{
   dz='ALG'; ao='NBJ,LAD'; bj='COO'; bw='GBE'; bf='OUA'; bi='BJM'; cm='DLA,NSI'; cv='RAI,SID'; cf='BGF';
   td='NDJ'; km='HAH'; cg='BZV,PNR'; cd='FIH,FBM'; ci='ABJ'; dj='JIB'; eg='CAI,HRG,SSH'; gq='SSG'; er='ASM';
@@ -195,7 +199,7 @@ if ($portsOk) {
     $list = @()
     if ($byCountry.ContainsKey($cc)) {
       $list = @($byCountry[$cc] | Sort-Object `
-        @{ e = { if ($main -and $_.name.StartsWith($main, [StringComparison]::OrdinalIgnoreCase)) { 0 } else { 1 } } }, `
+        @{ e = { if ($main -and $_.name.StartsWith($main, [StringComparison]::OrdinalIgnoreCase)) { 0 } elseif ($BIG_PORTS[$cc] -contains $_.name) { 1 } else { 2 } } }, `
         @{ e = { $_.rank }; Descending = $true }, @{ e = { Get-SortKey $_.name } } | Select-Object -First $MaxPorts)
       if ($main -and -not ($list | Where-Object { $_.name.StartsWith($main, [StringComparison]::OrdinalIgnoreCase) })) {
         Write-Host "  $cc main port '$main' not in the World Port Index list" -ForegroundColor Yellow
@@ -206,6 +210,15 @@ if ($portsOk) {
 } elseif ($previous) {
   Write-Host '[facts] World Port Index unavailable; keeping previous ports' -ForegroundColor Yellow
   foreach ($cc in $COUNTRIES.Keys) { if ($previous.countries.$cc) { $facts[$cc].ports = @($previous.countries.$cc.ports) } }
+}
+# The name a reader knows: Massawa, not "Mitsiwa Harbor" (data/port-names.json).
+$portNames = ([IO.File]::ReadAllText((Join-Path $root 'data\port-names.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json).names
+foreach ($cc in $COUNTRIES.Keys) {
+  $facts[$cc].ports = @(foreach ($p in $facts[$cc].ports) {
+      if (-not $p) { continue }
+      $known = [string]$portNames.([string]$p.name)
+      [ordered]@{ name = $(if ($known) { $known } else { [string]$p.name }); size = $p.size; lat = $p.lat; lon = $p.lon }
+    })
 }
 
 # --- Airports: OurAirports -------------------------------------------------------
