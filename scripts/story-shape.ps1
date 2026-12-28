@@ -789,23 +789,15 @@ function Get-HeadlineInitials($Story) {
 #   CFA550 million               KSh, USh, TSh: the shilling named by country, since a
 #   Afcon 2027 (not CAN 2027)    bare "Sh" is Kenyan, Ugandan, Tanzanian or Somali
 # One name for one country, the name on its own page. In December 2026 82 headlines said Cape
-# Verde and 23 Cabo Verde, and seven wrote Sao Tome without its accents. A name that is part of
-# another name stays ("BAI Cabo Verde", "Banco de Cabo Verde", "Cabo Verde Airlines"), and so
-# does everything inside quotation marks. ASCII file: the letters come from code points.
+# Verde and 23 Cabo Verde, which is what the country asks to be called and what its page here
+# says; seven wrote Sao Tome without its accents. What stands inside quotation marks stays, and
+# "Cape Verdean" is the English adjective. ASCII file: the letters come from code points.
 $script:SAO_TOME = 'S' + [string][char]0x00E3 + 'o Tom' + [string][char]0x00E9
-$script:CABO_VERDE_RX = '"[^"]*"|\u201c[^\u201d]*\u201d|(?<before>\p{Lu}[\p{L}\p{N}]*(?:\s(?:de|da|do|of))?\s)?Cabo Verde(?<after>\s\p{Lu})?'
 function ConvertTo-HouseNames([string]$Text) {
   if (-not $Text) { return $Text }
   $out = $Text -creplace '\bSao Tome and Principe\b', ($script:SAO_TOME + ' and Pr' + [string][char]0x00ED + 'ncipe') -creplace '\bSao Tome\b', $script:SAO_TOME
-  if ($out -cnotmatch 'Cabo Verde') { return $out }
-  return [regex]::Replace($out, $script:CABO_VERDE_RX, {
-    param($m)
-    $before = $m.Groups['before'].Value
-    if ($m.Value -cnotmatch 'Cabo Verde' -or $m.Value -match '^["\u201c]' -or $m.Groups['after'].Success) { return $m.Value }
-    # A word that only opens a sentence is not the start of a name.
-    if ($before -and $before -cnotmatch '^(?:In|The|For|But|And|From|To|With|As|At|Since|While|When|Both|Across|Before|After|Under|Outside|Like|On|By|If|That|Although|Neither|Unlike|Between|Because|Once|Until|Within|Is|Can|Will|How|Why|Where|What)\s$') { return $m.Value }
-    return $before + 'Cape Verde'
-  })
+  if ($out -cnotmatch '\bCape Verde\b') { return $out }
+  return [regex]::Replace($out, '"[^"]*"|\u201c[^\u201d]*\u201d|\bCape Verde\b', { param($m) if ($m.Value -ceq 'Cape Verde') { 'Cabo Verde' } else { $m.Value } })
 }
 
 $script:MIL_THOUSAND_CODES = @('ao', 'mz', 'gw', 'cv', 'st', 'gq')
