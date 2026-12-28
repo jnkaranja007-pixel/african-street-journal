@@ -3,12 +3,17 @@
 "daily": {
 "en": {
 "title": "The African Street Journal: today's top stories",
-"about": "The day's top stories from across Africa, from all 55 countries, read aloud in about ten minutes. Every story names its sources at africanstreetjournal.com. Read by a computer voice.",
+"about": "Two hosts talk you through the day's top stories from across Africa, from all 55 countries, in about ten minutes. Every story names its sources at africanstreetjournal.com. The script and the voices are made by a computer, from the paper's own stories.",
 "date": "{w} the {nth} of {m}, {y}", "short": "{d} {m} {y}",
 "days": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
 "months": ["January","February","March","April","May","June","July","August","September","October","November","December"],
 "intro": "This is The African Street Journal, for {date}. Here are the top stories.",
-"outro": "That was The African Street Journal. You can read every story, with its sources, at African Street Journal dot com."
+"outro": "That was The African Street Journal. You can read every story, with its sources, at African Street Journal dot com.",
+"show": {"date": "{w} the {nth} of {m}",
+"hello": "Hello. It's {date}, and this is the African Street Journal podcast.",
+"count": "{n} stories in about {min} minutes.",
+"numbers": ["One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"],
+"bye": ["That's the show. Every story, with its sources, is at African Street Journal dot com, in nine languages.","And so you know: this script and our voices are made by a computer, from the paper's own stories.","See you tomorrow."]}
 },
 "fr": {
 "title": "The African Street Journal : l’essentiel du jour",

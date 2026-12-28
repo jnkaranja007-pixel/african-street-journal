@@ -1,6 +1,7 @@
 /* /listen/ (27 Dec 2026): the day's top stories in one recording, in English, French or
    Portuguese. The list is data/podcast.json (scripts/voice-daily.py): for each day the file,
-   its length, and where every story starts. A story in the list plays from its own place,
+   its length, and where every story starts. In English it is two hosts talking since 28 Dec 2026
+   ("show": true; scripts/voice-show.py). A story in the list plays from its own place,
    and the page remembers where a reader stopped. Words: listen/words.js. */
 (function () {
   'use strict';
@@ -76,7 +77,7 @@
       });
     } catch (e) {}
   }
-  function note(t) { el('note').textContent = t || W.voice; }
+  function note(t) { el('note').textContent = t || (now && now.show ? W.show : W.voice); }
 
   /* The player: one for the page, given its file on the first press */
   function player() {
