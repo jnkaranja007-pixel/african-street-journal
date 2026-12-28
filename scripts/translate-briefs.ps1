@@ -122,6 +122,20 @@ function Test-HasMarkup($t) {
   return $false
 }
 
+# The part of a story that came back as it was sent, in English ('why', 'dek', 'paragraph 2').
+# "Still reads as English" looks at the whole story, so one sentence got through: on 28 Dec
+# 2026 a French page and two Swahili ones had their "Why it matters" in English. A short line
+# can be the same in both ("Hardrock FC 2-1 Dynamos"), so it must be a sentence with English
+# joining words in it.
+function Get-LeftInEnglish($fr, $en) {
+  $joins = [regex]'(?i)\b(?:the|of|and|with|from|for|which|after|has|have|was|were|that|will|by|this|to|in)\b'
+  $same = { param($a, $b) $a = ([string]$a).Trim(); $a -and $a -ceq ([string]$b).Trim() -and ($a -split '\s+').Count -ge 6 -and $joins.Matches($a).Count -ge 2 }
+  foreach ($f in 'headline', 'dek', 'why') { if (& $same $fr.$f $en.$f) { return $f } }
+  $a = @($fr.paragraphs | Where-Object { [string]$_ }); $b = @($en.paragraphs | Where-Object { [string]$_ })
+  for ($i = 0; $i -lt [Math]::Min($a.Count, $b.Count); $i++) { if (& $same $a[$i] $b[$i]) { return "paragraph $($i + 1)" } }
+  return ''
+}
+
 function Test-Translation($en, $fr, [string]$Own = "") {
   foreach ($f in 'headline', 'dek', 'why') {
     if ([string]$en.$f -and -not ([string]$fr.$f).Trim()) { return "empty $f" }
@@ -182,6 +196,8 @@ function Test-Translation($en, $fr, [string]$Own = "") {
     $latin = [regex]::Matches($frText, '[A-Za-z]').Count
     if ($own -lt 2 * $latin) { return "not mostly in its own script ($own vs $latin Latin)" }
   }
+  $left = Get-LeftInEnglish $fr $en   # last: everything else is right when only this is said
+  if ($left) { return "left in English: $left" }
   return $null
 }
 
@@ -293,8 +309,8 @@ try {
       $fp = Get-Fingerprint $b
       $live[$id] = $true
       if ($store.Contains($id) -and [string]$store[$id].fp -eq $fp) {
-        if (-not (Test-HasMarkup $store[$id]) -and -not (Get-StoryStrayWord $store[$id] $Lang $b) -and -not (Get-SwappedCountry $store[$id] $b $i18n.countries $prop.Name) -and -not (Get-SpellingFault $store[$id] $Lang)) { continue }
-        $store.Remove($id)   # a stored translation with markup, stray letters, the wrong country or no accents is done again
+        if (-not (Test-HasMarkup $store[$id]) -and -not (Get-StoryStrayWord $store[$id] $Lang $b) -and -not (Get-SwappedCountry $store[$id] $b $i18n.countries $prop.Name) -and -not (Get-SpellingFault $store[$id] $Lang) -and -not (Get-LeftInEnglish $store[$id] $b)) { continue }
+        $store.Remove($id)   # a stored translation with markup, stray letters, the wrong country, no accents or a line left in English is done again
       }
       $score = 0.0; [void][double]::TryParse([string]$b.selectionScore, [Globalization.NumberStyles]::Float, $inv, [ref]$score)
       $todo.Add([pscustomobject]@{ id = $id; code = $prop.Name; fp = $fp; b = $b; score = $score; rank = $(if ([int]$b.countryRank -gt 0) { [int]$b.countryRank } else { 9 }); pub = $(if ($b.published -is [datetime]) { $b.published.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') } else { [string]$b.published }) })
@@ -334,6 +350,8 @@ try {
         $again[$c.id] = $script:answeredBy; $queue.Add($c)
         Write-Host "$tag $($c.code)/$($c.id): $why; asking once more"; continue
       }
+      # Twice the same line in English, and the rest right: the story goes without that line.
+      if ($why -eq 'left in English: why') { $fr.why = ''; Write-Host "$tag $($c.code)/$($c.id): $why; the line is left out"; $why = $null }
       if ($why) { $rejected++; Write-Host "$tag $($c.code)/$($c.id): rejected ($why)"; continue }
       $store[$c.id] = [ordered]@{ fp = $c.fp; code = $c.code; headline = ([string]$fr.headline).Trim(); dek = ([string]$fr.dek).Trim(); why = ([string]$fr.why).Trim()
                                    paragraphs = @($fr.paragraphs | Where-Object { [string]$_ } | ForEach-Object { ([string]$_).Trim() }); model = $script:answeredBy

@@ -53,7 +53,8 @@ function applyLang() {
       if (t.d) story.dek = t.d;
       const f = full[id];
       if (!f) continue;
-      if (f.w) story.why = f.w;
+      // None in the translation: none on the page, rather than the English one.
+      story.why = f.w || '';
       if (Array.isArray(f.p) && f.p.length) { story.paragraphs = f.p; story.body = f.p.join('\n\n'); }
       // The lens lines are English; the translated why-line stands in for them.
       if (story.lenses) for (const lens of Object.values(story.lenses)) if (lens && lens.why) delete lens.why;

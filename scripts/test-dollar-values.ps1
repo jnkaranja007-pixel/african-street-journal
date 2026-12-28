@@ -75,6 +75,8 @@ try {
 
   # The figure style that comes before it.
   Assert-Dollars '"P80m" is written out' ((ConvertTo-HouseFigures 'A P80m shelter, 80m from the road, for $5m.' 'bw') -ceq 'A P80 million shelter, 80m from the road, for $5 million.') (ConvertTo-HouseFigures 'A P80m shelter, 80m from the road, for $5m.' 'bw')
+  Assert-Dollars 'a space inside an amount is closed up' ((ConvertTo-HouseFigures 'Between K50, 000 and K1, 250, 000 a month, or $491, 100 per patient.' 'zm') -ceq 'Between K50,000 and K1,250,000 a month, or $491,100 per patient.')
+  Assert-Dollars 'two numbers stay two numbers' ((ConvertTo-HouseFigures 'In F1, 200 drivers raced; on the A1, 300 km away, rooms cost K50, 100 of them full, in 2025, 400 more.' 'zm') -cmatch 'F1, 200 drivers.*A1, 300 km.*K50, 100 of them.*2025, 400 more')
 
   # Every African currency the site has a rate for is either valued or left out on purpose.
   $all = Get-Content (Join-Path $root 'data/currencies.json') -Raw -Encoding UTF8 | ConvertFrom-Json

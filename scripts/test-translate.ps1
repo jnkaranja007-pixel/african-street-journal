@@ -19,7 +19,7 @@ $env:TEMP = $dir; $env:TMP = $dir; $env:TMPDIR = $dir   # the list of spent mode
 # Three countries, three stories each.
 $by = [ordered]@{}
 foreach ($c in 'ke', 'sn', 'zw') {
-  $by[$c] = @(1..3 | ForEach-Object { [ordered]@{ articleId = "$c$_"; headline = "Court orders $($_)50 farms to close"; dek = "The order starts in 2027."; why = 'The farms employ people.'; paragraphs = @("The court ordered $($_)50 farms to close.", 'They have 30 days.'); selectionScore = 50 - $_; countryRank = $_; published = '2026-12-24T05:00:00Z' } })
+  $by[$c] = @(1..3 | ForEach-Object { [ordered]@{ articleId = "$c$_"; headline = "Court orders $($_)50 farms to close"; dek = "The order starts in 2027."; why = 'The farms employ people in the three villages.'; paragraphs = @("The court ordered $($_)50 farms to close.", 'They have 30 days.'); selectionScore = 50 - $_; countryRank = $_; published = '2026-12-24T05:00:00Z' } })
 }
 $state = Join-Path $dir 'state.json'
 [IO.File]::WriteAllText($state, (@{ byCountry = $by } | ConvertTo-Json -Depth 8), $utf8)
@@ -53,7 +53,9 @@ function global:Invoke-WebRequest {
       $h = & $fr $_.headline
       if ($act -eq 'drops') { $h = 'mot mot' }   # loses the headline's figure
       if ($act -eq 'junk') { $h = $h + [char]0x92 }   # an apostrophe that arrived as a control character
-      [ordered]@{ id = $_.id; headline = $h; dek = (& $fr $_.dek); why = (& $fr $_.why); paragraphs = @($_.paragraphs | ForEach-Object { & $fr $_ }) }
+      $w = & $fr $_.why
+      if ($act -eq 'english' -and $_.id -like '*1') { $w = [string]$_.why }   # sends the line back as it came
+      [ordered]@{ id = $_.id; headline = $h; dek = (& $fr $_.dek); why = $w; paragraphs = @($_.paragraphs | ForEach-Object { & $fr $_ }) }
     })
   return [pscustomobject]@{ RawContentStream = $null; Content = (@{ choices = @(@{ message = @{ content = (@{ stories = $out } | ConvertTo-Json -Depth 6) } }) } | ConvertTo-Json -Depth 8) }
 }
@@ -93,6 +95,12 @@ try {
 
   $r = Start-Case @{ 'gemini-3.5-flash-lite' = 'junk' }
   Test-That 'a story with lost letters is asked of another model' ($r.Count -eq 9 -and @($r | Where-Object { $_.model -eq 'gemini-3.5-flash-lite' }).Count -eq 0)
+
+  $r = Start-Case @{ 'gemini-3.5-flash-lite' = 'english' }
+  Test-That 'a line left in English is asked of another model' ($r.Count -eq 9 -and @($r | Where-Object { [string]$_.why -match 'employ' }).Count -eq 0 -and @($r | Where-Object { -not [string]$_.why }).Count -eq 0)
+  $eng = @{}; foreach ($m in 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash') { $eng[$m] = 'english' }
+  $r = Start-Case $eng
+  Test-That 'left in English by every model: the story runs without that line' ($r.Count -eq 9 -and @($r | Where-Object { -not [string]$_.why }).Count -eq 3 -and @($r | Where-Object { [string]$_.why -match 'employ' }).Count -eq 0)
 
   $all = @{}; foreach ($m in 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash') { $all[$m] = 'spent' }
   $r = Start-Case $all
