@@ -89,7 +89,7 @@ $subjects = @(
   @{ rx = '\b(sports?)\b'; cats = 'Sports venues {0}|Stadiums {0}|Football venues {0}'; help = 'stadium arena ground sport'; tags = 'sport' }
   @{ rx = '\b(concerts?|music\w*|film\w*|festival|artists?|cultur\w*|heritage|museums?|theatre|books?|writers?|author|fashion|dance\w*|cinema|UNESCO)\b'; cats = 'Culture {1}|Museums {0}|Festivals {0}|Music {1}|Art {1}|Cultural heritage {1}|Libraries {0}'; help = 'museum festival music art culture'; tags = 'culture' }
   @{ rx = '\b(church\w*|mosques?|bishops?|pope|imams?|pilgrim\w*|religio\w*|hajj|mecca|christians?|muslims?|midnight mass|pray(s|ers?|ing))\b'; cats = 'Churches {0}|Mosques {0}|Religion {0}|Cathedrals {0}'; help = 'church mosque cathedral'; tags = 'religion' }
-  @{ rx = '\b(protest\w*|demonstrat\w*|rall(y|ies)|unrest)\b'; cats = 'Demonstrations and protests {0}|Protests {0}|Politics {1}'; help = 'protest demonstration demonstrator march manifestation crowd'; tags = 'protest city' }
+  @{ rx = '\b(protest\w*|demonstrat\w*|rall(y|ies)|unrest)\b'; cats = 'Parliament {1}|Squares {0}|Politics {1}'; help = 'parliament assembl square place'; tags = 'city government' }
   @{ rx = '\b(strik(e|es|ing|ers)|union|workers?|jobs?|wages?|labou?r|hiring|unemploy\w*)\b'; cats = 'Workers {0}|People at work {0}|Labor {0}|Trade unions {0}|Industry {0}'; help = 'worker work labour factory trader'; tags = 'work factory' }
   @{ rx = '\b(women|girls|gender|mothers?|child(ren)?|youth|young people)\b'; cats = 'Women {0}|Women {1}|Youth {0}'; help = 'women girl youth'; tags = 'work market' }
   @{ rx = '\b(diplomat\w*|embass(y|ies)|summit|foreign minister|African Union|ECOWAS|SADC|bilateral|visas?|UN|United Nations|Security Council)\b'; cats = 'Foreign relations {1}|Government buildings {0}|Politics {1}|Embassies {0}'; help = 'summit minister flag government'; tags = 'government' }
@@ -166,7 +166,6 @@ if (Test-Path $usedPath) {
   $old = [IO.File]::ReadAllText($usedPath, $utf8) | ConvertFrom-Json
   foreach ($d in $old.PSObject.Properties) { if ($d.Name -ge $limit) { $ledger[$d.Name] = @($d.Value); foreach ($m in $d.Value) { $usedAt[$m] = $true; $usedOn[$m] = $d.Name } } }
 }
-$wasUsed = @{}; foreach ($m in @($usedAt.Keys)) { $wasUsed[$m] = $true }
 # Photos turned down by eye: one file name to a line, never used again.
 $neverUse = Get-NeverMarks $Root
 foreach ($m in $neverUse.Keys) { $usedAt[$m] = $true }
@@ -175,7 +174,7 @@ $kept = [ordered]@{}
 if (Test-Path $outPath) {
   $here = @{}; foreach ($s in $stories) { $here[$s.id] = $true }
   $old = [IO.File]::ReadAllText($outPath, $utf8) | ConvertFrom-Json
-  foreach ($e in $old.PSObject.Properties) { if ($here[$e.Name] -or $wanted.Count) { if ($usedAt.ContainsKey((Get-Mark ([string]$e.Value.source))) -and -not $wasUsed.ContainsKey((Get-Mark ([string]$e.Value.source)))) { continue }; $kept[$e.Name] = $e.Value; $usedAt[(Get-Mark ([string]$e.Value.source))] = $true } }
+  foreach ($e in $old.PSObject.Properties) { if ($here[$e.Name] -or $wanted.Count) { if (-not (Test-KeepsPhoto $e.Value $neverUse)) { continue }; $kept[$e.Name] = $e.Value; $usedAt[(Get-Mark ([string]$e.Value.source))] = $true } }
 }
 $todo = @($stories | Where-Object { -not $kept.Contains($_.id) } | Sort-Object -Property @{ Expression = 'score'; Descending = $true }, id)
 
@@ -292,7 +291,7 @@ function Measure-Photo($Photo, $StoryWords, $HelpWords, [bool]$Sad, [bool]$Perso
   if ($usedAt.ContainsKey($Photo.mark)) { return -1 }
   if (-not $Person) {
     $who = ($Photo.title -replace '_', ' ') + ' | ' + $Photo.from + ' | ' + $Photo.cats
-    if ($somebody.IsMatch($who) -or ($Sad -and $anybody.IsMatch($who))) { return -1 }
+    if ($somebody.IsMatch($who) -or ($Sad -and $anybody.IsMatch($who)) -or $unrest.IsMatch($who)) { return -1 }
     if ($young.IsMatch(($Photo.title -replace '_', ' ') + ' | ' + $Photo.from)) { return -1 }
     if (-not $Named -and $HelpWords -notcontains 'stadium' -and $pitch.IsMatch(($Photo.title -replace '_', ' ') + ' | ' + $Photo.from)) { return -1 }
   } elseif ($company.IsMatch(($Photo.title -replace '_', ' '))) { return -1 }
@@ -608,6 +607,8 @@ function Get-LibraryBar($Photo, [string]$Text, [bool]$Sad, [bool]$Grave) {
   # One company's or one school's picture only beside a story that names it.
   $name = (Get-Folded ([string]$Photo.name)).ToLowerInvariant().Trim()
   if ($name -and -not $t.Contains($name)) { return 'names somebody else' }
+  $says = [string]$Photo.shows + ' | ' + $Photo.from + ' | ' + [Uri]::UnescapeDataString([string]$Photo.source)
+  if ($unrest.IsMatch(($says -replace '[_-]', ' '))) { return 'a protest of another day' }
   if ($Sad) {
     if ($Photo.people) { return 'people beside harm' }
     if ($Photo.mood -eq 'cheerful') { return 'cheerful beside harm' }

@@ -16,7 +16,7 @@ function Test-That([string]$What, [bool]$Ok) { $script:checks++; if (-not $Ok) {
 
 # The rules and the functions, without running the search.
 $parsed = foreach ($f in 'photo-tools.ps1', 'find-story-photos.ps1', 'build-photo-library.ps1') { ([Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $f), [ref]$null, [ref]$null)).EndBlock.Statements }
-$want = 'harm', 'calm', 'grave', 'somebody', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'fromSpace', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays', 'photoTags', 'plainTags', 'skipCollection', 'skipTitle', 'looksFor', 'faceEyes', 'faceSays'
+$want = 'harm', 'calm', 'grave', 'somebody', 'unrest', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'fromSpace', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays', 'photoTags', 'plainTags', 'skipCollection', 'skipTitle', 'looksFor', 'faceEyes', 'faceSays'
 foreach ($st in $parsed) {
   if ($st -is [Management.Automation.Language.FunctionDefinitionAst]) { . ([scriptblock]::Create($st.Extent.Text)); continue }
   if ($st -is [Management.Automation.Language.AssignmentStatementAst] -and $want -contains ([string]$st.Left.Extent.Text).TrimStart('$')) { . ([scriptblock]::Create($st.Extent.Text)) }
@@ -169,6 +169,16 @@ Test-That 'no stadium beside harm' ((Get-LibraryBar (New-Kept @{ tags = @('sport
 Test-That 'nothing grim beside ordinary news' ((Get-LibraryBar (New-Kept @{ mood = 'grim' }) 'Food prices rise' $false $false) -ne '')
 Test-That 'one bank only beside its own story' ((Get-LibraryBar (New-Kept @{ name = 'Equity Bank' }) 'Central bank holds rates' $false $false) -ne '' -and (Get-LibraryBar (New-Kept @{ name = 'Equity Bank' }) 'Equity Bank opens in Goma' $false $false) -eq '')
 Test-That 'beside abuse a court or a town, not a school' ((Get-LibraryBar (New-Kept @{ tags = @('school') }) 'Men jailed for abuse' $true $true) -ne '' -and (Get-LibraryBar (New-Kept @{ tags = @('court') }) 'Men jailed for abuse' $true $true) -eq '')
+foreach ($bad in 'Protests in Njamena, Chad, 22 January 2018', 'Manifestation contre la vie chere', 'Riots in Lagos', 'Arrested smugglers', 'Barricade on the road') {
+  Test-That "never beside a story: $bad" ((Get-LibraryBar (New-Kept @{ shows = $bad; mood = 'grim' }) 'Boko Haram attack kills 56 soldiers' $true $false) -eq 'a protest of another day')
+}
+Test-That 'a protest is known by its file name too' ((Get-LibraryBar (New-Kept @{ source = 'https://commons.wikimedia.org/wiki/File:Protests_in_Lom%C3%A9.jpg' }) 'Food prices rise' $false $false) -ne '')
+foreach ($good in 'A Protestant church in Bangui', 'Lightning arresters at a substation', 'A demonstration farm in Moundou') { Test-That "not a protest: $good" ((Get-LibraryBar (New-Kept @{ shows = $good }) 'Food prices rise' $false $false) -eq '') }
+Test-That 'a protest is shown by a place, not by an earlier protest' (@($subjects | Where-Object { $_.cats -match '(?i)protest|demonstration' }).Count -eq 0)
+# A picture turned down by eye leaves its story, though it has been published already.
+$downMark = @{}; $downMark[(Get-Mark (Get-FilePage 'Road in Chad.jpg'))] = $true
+Test-That 'a picture turned down leaves its story' (-not (Test-KeepsPhoto ([pscustomobject]@{ source = (Get-FilePage 'Road in Chad.jpg') }) $downMark))
+Test-That 'any other picture stays' (Test-KeepsPhoto ([pscustomobject]@{ source = (Get-FilePage 'Market in Chad.jpg') }) $downMark)
 $noWords = Get-Words ''
 Test-That 'the right subject beats the wrong one' ((Measure-Library (New-Kept) @('market', 'shops') $noWords) -gt (Measure-Library (New-Kept @{ tags = @('sport') }) @('market', 'shops') $noWords))
 Test-That 'one picked by eye goes first' ((Measure-Library (New-Kept @{ eye = $true }) @('market') $noWords) -gt (Measure-Library (New-Kept) @('market') $noWords))
