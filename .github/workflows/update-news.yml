@@ -449,6 +449,7 @@ jobs:
             @('Editor grade, first draft (mean, why, context, standards)', $(if ($m.editorGradesFirst.stories) { '{0} / {1} / {2} / {3}' -f $m.editorGradesFirst.mean, $m.editorGradesFirst.why, $m.editorGradesFirst.context, $m.editorGradesFirst.standards } else { '' })),
             @('Editor grade, published (mean, why, context, standards)', $(if ($m.editorGradesFinal.stories) { '{0} / {1} / {2} / {3}' -f $m.editorGradesFinal.mean, $m.editorGradesFinal.why, $m.editorGradesFinal.context, $m.editorGradesFinal.standards } else { '' })),
             @('Reported cost (USD)', $m.reportedCostUsd),
+            @('Input tokens, and how many at the cached price', ('{0} / {1}' -f $m.promptTokens, $m.cachedPromptTokens)),
             @('Written at', ('{0:HH:mm} UTC, {1:HH:mm} in Nairobi, {2:HH:mm} in Lagos' -f $now, $now.AddHours(3), $now.AddHours(1)))
           )
           $md = @('## Story quality', '', '| | |', '|---|---|') + @($rows | ForEach-Object { '| ' + $_[0] + ' | ' + $_[1] + ' |' })

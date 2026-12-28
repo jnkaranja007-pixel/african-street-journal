@@ -1446,6 +1446,25 @@ function Remove-SchemaLimits($Node) {
   }
 }
 
+# Claude bills words it has just read at a tenth of the price, but only when they are marked;
+# OpenAI's models do it unasked. On 27 Dec 2026 the editor's rubric and the rewrite rules went
+# out 273 times in one edition at full price. The mark changes the bill and nothing else: the
+# same words go to the same model. Should it ever be refused, the call is sent again without
+# it and it stays off for the rest of the run.
+$script:cacheMarkRefused = $false
+$script:usageCached = 0
+function New-SystemMessage([string]$Text, [string]$ForModel) {
+  if ($ForModel -like 'anthropic/*' -and -not $script:cacheMarkRefused) {
+    return @{ role = 'system'; content = @(@{ type = 'text'; text = $Text; cache_control = @{ type = 'ephemeral' } }) }
+  }
+  return @{ role = 'system'; content = $Text }
+}
+function Add-CachedTokens($Usage) {
+  if ($Usage -and $Usage.prompt_tokens_details -and $Usage.prompt_tokens_details.cached_tokens) {
+    $script:usageCached += [int]$Usage.prompt_tokens_details.cached_tokens
+  }
+}
+
 function Invoke-ModelOnce([string]$prompt, [int]$ExpectedStories, [int]$ExpectedItem, [string]$Provider, [string]$Model, [string]$ApiUrl, [string]$apiKey, [switch]$RewriteRoute) {
   if (-not $apiKey) {
     throw "API key for provider '$Provider' is not set (OPENROUTER_API_KEY or GEMINI_API_KEY)"
@@ -1453,7 +1472,7 @@ function Invoke-ModelOnce([string]$prompt, [int]$ExpectedStories, [int]$Expected
   $body = [ordered]@{
     model       = $Model
     messages    = @(
-      @{ role = 'system'; content = $STYLE },
+      (New-SystemMessage $STYLE $Model),
       @{ role = 'user'; content = $prompt }
     )
     max_tokens  = $MaxOutputTokens
@@ -1588,10 +1607,16 @@ function Invoke-ModelOnce([string]$prompt, [int]$ExpectedStories, [int]$Expected
     $detail = ($detail -replace '\s+', ' ')
     if ($detail.Length -gt 600) { $detail = $detail.Substring(0, 600) }
     Write-Host ("      [api] HTTP {0} model={1}: {2}" -f $status, $Model, $detail) -ForegroundColor Red
+    if (@(400, 404, 422) -contains $status -and $Model -like 'anthropic/*' -and -not $script:cacheMarkRefused) {
+      $script:cacheMarkRefused = $true
+      Write-Host '      [api] sent again without the cache mark' -ForegroundColor DarkYellow
+      return Invoke-ModelOnce @PSBoundParameters
+    }
     throw "HTTP $status $detail"
   }
   $text = [Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray())
   $obj  = $text | ConvertFrom-Json
+  Add-CachedTokens $obj.usage
   if ($obj.error) {
     Write-Host ("      [api] error body: {0}" -f (($text -replace '\s+',' ') | ForEach-Object { if ($_.Length -gt 600) { $_.Substring(0,600) } else { $_ } })) -ForegroundColor Red
     throw "API error: $($obj.error.message)"
@@ -1988,7 +2013,7 @@ function Invoke-EditorReview($Story, $Item, [string]$CountryName) {
   $body = [ordered]@{
     model = $route.model
     messages = @(
-      @{ role = 'system'; content = $script:EDITOR_RUBRIC_DESK },
+      (New-SystemMessage $script:EDITOR_RUBRIC_DESK $route.model),
       @{ role = 'user'; content = (Get-EditorPrompt $Story $CountryName (Get-ItemEvidenceText $Item)) }
     )
     max_tokens = 900
@@ -2002,6 +2027,7 @@ function Invoke-EditorReview($Story, $Item, [string]$CountryName) {
     $script:editorCalls++
     $resp = Invoke-WebRequest -Uri $route.url -Method Post -Headers $headers -Body ([Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json -Depth 8 -Compress))) -TimeoutSec 60 -UseBasicParsing -ErrorAction Stop
     $obj = [Text.Encoding]::UTF8.GetString($resp.RawContentStream.ToArray()) | ConvertFrom-Json
+    Add-CachedTokens $obj.usage
     if ($obj.usage) {
       $script:usagePrompt += [int]$obj.usage.prompt_tokens
       $script:usageCompletion += [int]$obj.usage.completion_tokens
@@ -2013,6 +2039,13 @@ function Invoke-EditorReview($Story, $Item, [string]$CountryName) {
     $script:editorErrorStreak = 0
     return $edReply
   } catch {
+    $edStatus = 0
+    if ($_.Exception.Response) { try { $edStatus = [int]$_.Exception.Response.StatusCode } catch { $edStatus = 0 } }
+    if (@(400, 404, 422) -contains $edStatus -and $route.model -like 'anthropic/*' -and -not $script:cacheMarkRefused) {
+      $script:cacheMarkRefused = $true
+      Write-Host '      [editor] sent again without the cache mark' -ForegroundColor DarkYellow
+      return Invoke-EditorReview $Story $Item $CountryName
+    }
     $script:editorErrors++
     $script:editorErrorStreak++
     Write-Host ("      [editor] could not grade {0}: {1}" -f $CountryName, $_.Exception.Message.Split("`n")[0]) -ForegroundColor DarkYellow
@@ -3257,6 +3290,7 @@ $metrics = [ordered]@{
   countriesReorderedByRanking = $script:rankReordered
   cacheHits = $cacheHits
   promptTokens = $usagePrompt
+  cachedPromptTokens = $script:usageCached
   completionTokens = $usageCompletion
   totalTokens = $usageTotal
   reportedCostUsd = [Math]::Round($usageCost, 6)
@@ -3317,8 +3351,8 @@ Write-Host "[write] $stories on-site stories across $($result.Count) countries -
 Write-Host "[write] model: $Model" -ForegroundColor DarkGray
 if ($RewriteModel) { Write-Host "[write] style rewrites: $RewriteModel ($($script:rewriteCalls) call(s), $($script:rewriteRouteErrors) error(s), $($script:rewriteEmptyAnswers) empty)" -ForegroundColor DarkGray }
 foreach ($k in $script:routeCalls.Keys) { Write-Host "[write] calls served via ${k}: $($script:routeCalls[$k])" -ForegroundColor DarkGray }
-Write-Host ("[write] usage: {0} input + {1} output = {2} tokens; {3} API calls; {4} cache hits; reported cost `${5}" -f `
-           $usagePrompt, $usageCompletion, $usageTotal, $apiCalls, $cacheHits, ([Math]::Round($usageCost, 4))) -ForegroundColor DarkGray
+Write-Host ("[write] usage: {0} input + {1} output = {2} tokens; {3} API calls; {4} cache hits; {6} input tokens at the cached price; reported cost `${5}" -f `
+           $usagePrompt, $usageCompletion, $usageTotal, $apiCalls, $cacheHits, ([Math]::Round($usageCost, 4)), $script:usageCached) -ForegroundColor DarkGray
 Write-Host ("[write] style: {0} rewrite(s), {1} fixed, {2} kept with notes; {3} off-country story(ies) dropped; {4} speculative lens score(s) capped; {5} headline(s) recased" -f `
            $styleRepairs, $styleFixed, $styleAccepted, $offCountryDropped, $lensCapped, $caseRepaired) -ForegroundColor DarkGray
 Write-Host "[write] depth: $deepAssigned long-packet assignment(s) offered 4-5 paragraphs; $deepWritten published over $baseMaxStoryWords words" -ForegroundColor DarkGray
