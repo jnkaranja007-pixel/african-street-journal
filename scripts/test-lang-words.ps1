@@ -39,6 +39,31 @@ $money = @(foreach ($l in 'ha', 'so', 'zu') { ,((Get-Keys $data[$l].money | Sort
 if ($money[0].Split(',').Count -lt 42 -or $money[1] -cne $money[0] -or $money[2] -cne $money[0]) { Fail 'the currency names in ha, so and zu are not the same 42' }
 foreach ($l in $langs) { if (@($data[$l].months).Count -ne 12) { Fail "[$l] months: $(@($data[$l].months).Count), expected 12" } }
 
+# The boxes a reader meets on a second visit ("Back for Kenya?", "Add the paper to your home
+# screen") and the messages under a button stay out of sight on a first look, so they had
+# stayed English until 28 Dec 2026. Every line they can show is asked for here by the words
+# app.js has now: a line reworded in English has to be reworded in the eight languages.
+$app = [IO.File]::ReadAllText((Join-Path $Root 'app.js'), [Text.Encoding]::UTF8) -replace "`r", ''
+$shown = @{}
+foreach ($name in 'countryFeedLink', 'renderFollowNudge', 'maybeShowInstallPrompt') {
+  $source = [regex]::Match($app, "(?s)\nfunction $name\(.*?\n\}\n").Value
+  if (-not $source) { Fail "app.js has no function $name any more: change this check with it"; continue }
+  $source = (($source -split "`n") | Where-Object { $_ -notmatch '^\s*//' -and $_ -notmatch '\(!LANG && ' }) -join "`n"
+  $source = $source -replace "' \+ escapeHtml\(name\) \+ '", '{s}' -replace "' \+\s*\n\s*'", ''
+  $piece = "(?:\{s\}|[^<>'`"=;{}])"
+  foreach ($m in [regex]::Matches($source, "[>']\s*(?<t>(?:\{s\} [a-z]|[A-Z])$piece*? $piece*?)\s*(?=[<'])")) { $shown[$m.Groups['t'].Value.Trim()] = $name }
+}
+$shown['Copied'] = 'a button'
+foreach ($m in [regex]::Matches($app, "\? 'Copied' : '([^']+)'")) { $shown[$m.Groups[1].Value] = 'a button' }
+foreach ($m in [regex]::Matches($app, "say\(ok \? '([^']+)'")) { $shown[$m.Groups[1].Value] = 'the Compare page' }
+foreach ($lens in 'farmers', 'investors', 'the diaspora') { foreach ($say in 'Why it matters for', 'Top for', 'Top stories for') { $shown["$say $lens"] = 'Reading for' } }
+if ($shown.Count -lt 25) { Fail "only $($shown.Count) lines were read from app.js, expected 25 or more" }
+foreach ($line in ($shown.Keys | Sort-Object)) {
+  foreach ($l in $langs) {
+    $checked++
+    if (-not (@(Get-Keys $data[$l].signals) -contains $line) -and -not (@(Get-Keys $data[$l].app) -contains $line)) { Fail "[$l] '$line' ($($shown[$line])) has no translation in data/i18n/$l.json"; break }
+  }
+}
 
 # About: the same lines in English and the eight languages, none empty.
 $about = [IO.File]::ReadAllText((Join-Path $Root 'data\about.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json

@@ -848,6 +848,11 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
   $out = [regex]::Replace($out, '(\d)\s?(?:per cent|percent)\b', '$1%')
   $out = [regex]::Replace($out, '(\d)\s?(?:bn|bln)\b', '$1 billion')
   $out = [regex]::Replace($out, '(\d)\s?(?:mn|mln)\b', '$1 million')
+  # "K50, 000", "E491, 100": a space inside an amount, copied from the paper that printed it.
+  # Behind a sign of money only, and where the amount ends in 000 or is "per" something: "in F1,
+  # 200 drivers" and "rooms at $50, 200 of them full" are two numbers.
+  $sign = '(?:CFA|KSh|USh|TSh|EGP|LE|MAD|Rs|GH[\u00a2\u20b5]|US\$|N\$|[$\u20a6\u20ac\u00a3]' + $(switch ($c) { 'zm' { '|K' } 'mw' { '|K' } 'bw' { '|P' } 'sz' { '|E' } 'za' { '|R' } 'ng' { '|N' } 'ls' { '|M' } 'gm' { '|D' } 'sl' { '|Le' } default { '' } }) + ')'
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])' + $sign + '\s?\d{1,3}(?:, ?\d{3})*, (?:000(?![\d]|,\d)|\d{3}(?= per\b))', { param($m) $m.Value -replace ', ', ',' })
   # "P80m", "K30m", "$5m": the m is a million only behind a sign of money, never "80m" tall.
   $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])((?:CFA|KSh|USh|TSh|EGP|LE|MAD|Rs|GH[\u00a2\u20b5]|US\$|N\$|[RNKPEMD$\u20a6\u20ac\u00a3])\s?\d[\d,]*(?:\.\d+)?)m(?![\p{L}\p{N}])', '$1 million')
   # French writes thousands with spaces and decimals with a comma: "18 466,1 milliards FCFA",
