@@ -772,6 +772,10 @@ THE STORY
   matters, what it "signals", "marks" or "underscores", or what it is "part of", is
   commentary. Cut it.
 - Never state the same fact twice, in the same words or different ones.
+- Two counts of one thing (this country's and the total for every country hit; a
+  ministry's and a union's) stay apart: say what each one covers or whose it is, and
+  never join a number from one to a number from the other. The headline and paragraph 1
+  use this country's own.
 - A meeting, forum, visit or ceremony is news only for what was decided, signed, paid
   or announced at it: lead with that. If nothing was, write the story tight around the
   little it has.

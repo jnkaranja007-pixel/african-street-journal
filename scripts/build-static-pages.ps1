@@ -523,7 +523,7 @@ article.story>figure.photo figcaption{display:-webkit-box;-webkit-box-orient:ver
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=224" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=225" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -922,6 +922,28 @@ try {
   $guide.elections = Read-Elections $root
 } catch { $guide = $null; Write-Host "[static] country files unreadable, left out: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 
+# On a country's pages the footer's rate, planting and holiday links go to that country's own
+# page, which links to all the others. Readers of a Nigerian story want Nigeria's holidays,
+# and until 28 Dec 2026 no story linked to those pages, so search engines met them last.
+$countryFooters = @{}
+function Get-CountryFooter([string]$Code) {
+  if ($countryFooters.ContainsKey($Code)) { return $countryFooters[$Code] }
+  $html = $footerHtml
+  if ($guide -and $info[$Code]) {
+    $place = Get-GuidePlace $info[$Code].name
+    $ccy = [string]$guide.ccy[$Code]
+    if ($ccy -and (Get-GuideRate $guide.fx $ccy)) {
+      $html = $html.Replace("$BaseUrl/rates/"">Exchange rates<", "$BaseUrl/rates/$($ccy.ToLowerInvariant())/"">$(Esc (Format-GuideCap ([string]$guide.money.$ccy.short))) rate<")
+    }
+    $gf = $guide.facts[$Code]
+    $says = if (@(Get-GuideCrops $gf $guide.words).Count) { 'Planting in' } elseif ($gf.food -and @($gf.food.items).Count) { 'Food prices in' } else { '' }
+    if ($says) { $html = $html.Replace("$BaseUrl/farming/"">What to plant<", "$BaseUrl/farming/$Code/"">$says $(Esc $place)<") }
+    if ($guide.holidays -and $guide.holidays.days[$Code]) { $html = $html.Replace("$BaseUrl/holidays/"">Public holidays<", "$BaseUrl/holidays/$Code/"">Holidays in $(Esc $place)<") }
+  }
+  $countryFooters[$Code] = $html
+  return $html
+}
+
 foreach ($prop in $byCountry.PSObject.Properties) {
   $code = $prop.Name
   $stories = @($prop.Value | Where-Object { Test-StoryIsRenderable $_ })
@@ -1067,7 +1089,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=224">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=225">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1085,7 +1107,7 @@ $($body.ToString())</div>
 $glanceHtml
 $earlierHtml
 </main>
-$footerHtml
+$(Get-CountryFooter $code)
 </div>
 </body>
 </html>
@@ -1772,7 +1794,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=224">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=225">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1808,7 +1830,7 @@ $threadHtml
     <p><a class="open" href="$BaseUrl/$($sp.code)/">All $(Esc $sp.country) stories &rarr;</a> &nbsp; <a class="open" href="$appUrl">Open today's edition &rarr;</a></p>
   </nav>
   </main>
-  $footerHtml
+  $(Get-CountryFooter $sp.code)
 </div>
 <script src="$BaseUrl/share.js" defer></script>
 </body>
@@ -2119,7 +2141,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=224">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=225">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2201,7 +2223,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=224">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=225">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2247,7 +2269,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=224">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=225">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2377,7 +2399,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=224">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=225">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2479,7 +2501,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=224">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=225">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2550,7 +2572,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=224">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=225">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>
@@ -2650,10 +2672,20 @@ $sm = New-Object System.Text.StringBuilder
 # find it. The country cards are shared by every story and are left out.
 $pageImage = @{}
 foreach ($fi in $feedItems) { if ($fi.shareImage) { $pageImage[$fi.link] = $fi.shareImage } }
+# A page that reads as it did keeps the date it had. Privacy and Terms used to say "changed
+# today" every day, and a search engine stops believing dates that are not true.
+$smPath = Join-Path $root 'sitemap.xml'
+$datedBefore = @{}
+if (Test-Path $smPath) { foreach ($m in [regex]::Matches([IO.File]::ReadAllText($smPath, [Text.Encoding]::UTF8), '<loc>([^<]+)</loc><lastmod>(\d{4}-\d\d-\d\d)</lastmod>')) { $datedBefore[$m.Groups[1].Value] = $m.Groups[2].Value } }
+$rootKey = ([string](Resolve-Path $root)).Replace('\', '/').TrimEnd('/')
+$sameDate = 0
 foreach ($u in $urls) {
   $im = if ($pageImage.ContainsKey($u)) { "<image:image><image:loc>$($pageImage[$u])</image:loc></image:image>" } else { '' }
-  [void]$sm.AppendLine("  <url><loc>$u</loc><lastmod>$today</lastmod><changefreq>daily</changefreq>$im</url>")
+  $day = $today
+  if ($datedBefore[$u] -and $script:PAGE_SAME["$rootKey$($u.Substring($BaseUrl.Length))index.html".ToLowerInvariant()]) { $day = $datedBefore[$u]; $sameDate++ }
+  [void]$sm.AppendLine("  <url><loc>$u</loc><lastmod>$day</lastmod>$im</url>")
 }
+Write-Host "[static] sitemap: $sameDate of $($urls.Count) of today's pages read as before and keep their date" -ForegroundColor DarkGray
 # Earlier story pages (kept for -StoryDays): they do not change once published.
 foreach ($e in $earlierUrls) {
   $lm = if ($e.lastmod) { "<lastmod>$($e.lastmod)</lastmod>" } else { '' }

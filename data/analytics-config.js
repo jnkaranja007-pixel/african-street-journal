@@ -13,6 +13,11 @@ window.ASJ_ANALYTICS = {
   cloudflare: '3abb46c7260d4cb5914d98ebbebeb69c'
 };
 
+// Not on a test machine. The paper's own checks open hundreds of pages at 127.0.0.1, and in
+// the last week of 2026 they were 2,940 of the 3,050 "new readers" counted below.
+window.ASJ_TEST_HOST = /^(localhost|\[::1\]|127\.[\d.]+)?$|\.(localhost|test)$/.test(location.hostname);
+if (window.ASJ_TEST_HOST) window.ASJ_ANALYTICS = null;
+
 // The loader every page calls once this file is here. It lived in each page until 28 Dec
 // 2026 (17 MB of the site); index.html and pages built before then still bring their own.
 window.asjAnalytics = window.asjAnalytics || function () {
@@ -72,7 +77,7 @@ window.asjAnalytics = window.asjAnalytics || function () {
       setTimeout(function () { f.remove(); }, 20000);
     } catch (e) { /* storage switched off: not counted */ }
   }
-  if (window.top !== window.self) return;
+  if (window.top !== window.self || window.ASJ_TEST_HOST) return;
   // Well after the page is up, so it never competes with the news.
   var later = function () { setTimeout(count, 3000); };
   if (document.readyState === 'complete') later(); else addEventListener('load', later);
