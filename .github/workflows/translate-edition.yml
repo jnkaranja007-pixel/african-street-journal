@@ -128,3 +128,13 @@ jobs:
             git rebase --abort 2>/dev/null; echo "Push failed (attempt $i); retrying"; sleep 15
           done
           echo "::warning::Could not push the hreflang links; the next desk build writes them"; exit 0
+
+      # About 1,000 translated pages a night were never announced until 28 Dec 2026: the
+      # desk's own ping knows the English ones only.
+      - name: Tell the search engines about the translated stories
+        if: inputs.minutes != '2'   # that is a rebuild of the pages, with no new story
+        continue-on-error: true
+        shell: pwsh
+        env:
+          LANGS: ${{ inputs.languages || 'fr pt sw ar am ha so zu' }}
+        run: ./scripts/submit-indexnow.ps1 -Languages $env:LANGS -Hours 30

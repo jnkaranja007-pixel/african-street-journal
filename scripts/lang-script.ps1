@@ -145,3 +145,23 @@ function Get-SpellingFault($Story, [string]$Lang) {
   if ($marked / $letters -lt 0.007) { return 'the accents are missing' }
   return ''
 }
+
+# Figures and marks that must not be cut at the end of a line (28 Dec 2026). A French headline
+# on a phone read "La RD Congo enregistre 7", and "025 morts d'Ebola" under it. French writes
+# 7 025, and a space before : ; ? ! % and inside its quotation marks; the translator types
+# plain spaces there. The page gets spaces that hold (U+00A0). The stored translation keeps
+# the plain ones, for the checks and the voice.
+function ConvertTo-Unbroken([string]$Text, [string]$Lang) {
+  if (-not $Text) { return $Text }
+  $hold = [string][char]0x00A0
+  $Text = [regex]::Replace($Text, '(?<![\d.,])\d{1,3}(?: \d{3})+(?!\d)', { param($m) $m.Value.Replace(' ', [string][char]0x00A0) })
+  if ($Lang -eq 'fr') {
+    $Text = [regex]::Replace($Text, ' (?=[:;?!%\u00BB])', $hold)
+    $Text = $Text.Replace([string][char]0x00AB + ' ', [string][char]0x00AB + $hold)
+  }
+  return $Text
+}
+function Set-StoryUnbroken($Story, [string]$Lang) {
+  foreach ($f in 'headline', 'dek', 'why') { if ($Story.$f) { $Story.$f = ConvertTo-Unbroken ([string]$Story.$f) $Lang } }
+  if ($Story.paragraphs) { $Story.paragraphs = @($Story.paragraphs | ForEach-Object { ConvertTo-Unbroken ([string]$_) $Lang }) }
+}

@@ -233,7 +233,7 @@ $pages = [ordered]@{}   # "cc/slug" -> record
 # PowerShell 7 reads "published" back from JSON as a [datetime]; normalise it to the ISO
 # string the rest of this script sorts, slices and compares (from 21 Nov 2026 every run on
 # the runner threw on .Substring/.StartsWith here, so no language page was rebuilt).
-if (Test-Path $indexPath) { try { foreach ($r in @((Read-Json $indexPath).pages)) { $r.published = [string](Get-IsoInstant $r.published); $pages["$($r.code)/$($r.slug)"] = $r } } catch {} }
+if (Test-Path $indexPath) { try { foreach ($r in @((Read-Json $indexPath).pages)) { $r.published = [string](Get-IsoInstant $r.published); Set-StoryUnbroken $r $Lang; $pages["$($r.code)/$($r.slug)"] = $r } } catch {} }
 
 # Pages on disk that the list lost. From 18 to 29 Nov 2026 the runs wrote story pages and
 # then threw (the 21 Nov date bug) before saving data/pages-<lang>.json, so about 1,700
@@ -449,6 +449,7 @@ foreach ($p in $store.stories.PSObject.Properties) {
   if (@(@($fr.headline, $fr.dek, $fr.why) + @($fr.paragraphs)) | Where-Object { [string]$_ -match $markup }) { continue }
   if (Get-StoryStrayWord $fr $Lang $b) { continue }
   if (-not (Test-StoryIsRenderable $b)) { continue }
+  Set-StoryUnbroken $fr $Lang
   $slug = Get-StorySlug ([string]$b.headline) ([string]$b.articleId)
   # Only stories whose English page exists: the French page names it as its original.
   if (-not (Test-Path (Join-Path (Join-Path (Join-Path $root $code) $slug) 'index.html'))) { continue }
