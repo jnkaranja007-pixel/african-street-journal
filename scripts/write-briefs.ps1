@@ -118,6 +118,8 @@ param(
   # A low-scored report from a single outlet is written only while the country has
   # fewer stories than this.
   [int]$WeakStoryFloor = 3,
+  # Soft news the editor held fills a page up to here, and no further (Select-EditorHeld).
+  [int]$SoftStoryFloor = 4,
   [string]$PromptVersion = 'story-v17-wsj-african-lens',
   [string]$CacheFile = 'data/story-cache.json',
   [string]$MetricsFile = 'data/desk-run-metrics.json',
@@ -2476,8 +2478,8 @@ function Add-KeptStyleCounts($Brief, $Item, $AskedKinds) {
   $briefList = New-Object System.Collections.Generic.List[object]
   $edDropsHere = 0
   # Soft news the editor graded 2 on standards (a forum, a visit, a ceremony): held
-  # back while a reserve candidate tries for the slot, and put back only if the
-  # country ends the run short.
+  # back while every other candidate tries for the slot, and put back only if the
+  # country ends the run short (Select-EditorHeld in editor-desk.ps1).
   $edHeld = New-Object System.Collections.Generic.List[object]
   $storyCacheKeys = @{}
   $itemMaxWords = @{}   # item index -> its word limit (a deep assignment has a higher one)
@@ -2872,8 +2874,8 @@ weekday, write that instead of a month. Do not add facts while repairing.
             }
             if ($edWhyNot) { Write-Host ("      {0}#{1}: editor's rewrite not used ({2})" -f $code, $i, $edWhyNot) -ForegroundColor DarkGray }
           }
-          if ((($i + 1) -lt $n) -and (Test-EditorHold $edFinal.Grades)) {
-            $edHeld.Add([pscustomobject]@{ Brief = $oneBrief; Grades = $edFinal.Grades; Index = $i })
+          if (Test-EditorHold $edFinal.Grades) {
+            $edHeld.Add([pscustomobject]@{ Brief = $oneBrief; Grades = $edFinal.Grades; Index = $i; Reach = (Get-WsjReach $oneBrief) })
             $editorHeld++
             Write-Host ("      {0}#{1}: held as soft news (standards {2}); a reserve tries for the slot: {3}" -f $code, $i, $edFinal.Grades['standards'], ([string]$oneBrief.headline)) -ForegroundColor DarkGray
             continue
@@ -2886,10 +2888,16 @@ weekday, write that instead of a month. Do not add facts while repairing.
     if ($i -ge $maxHere) { $reserveCandidatesUsed++ }
     Start-Sleep -Milliseconds $DelayMs
   }
-  # The reserves did not fill the column: the held stories run after all, in the order
-  # the meter ranked them.
+  # The reserves did not fill the column: held stories run after all, but only as many as
+  # keep the page from looking thin.
+  $edBack = @(Select-EditorHeld $edHeld.ToArray() ($briefList.Count + $haveHere) ($maxHere + $haveHere) $SoftStoryFloor)
   foreach ($h in $edHeld) {
-    if ($briefList.Count -ge $maxHere) { break }
+    if ($edBack -notcontains $h.Index) {
+      Write-Host ("      {0}#{1}: left out as soft news, the page has {2}: {3}" -f $code, $h.Index, ($briefList.Count + $haveHere), ([string]$h.Brief.headline)) -ForegroundColor DarkGray
+    }
+  }
+  foreach ($ix in $edBack) {
+    $h = @($edHeld | Where-Object { $_.Index -eq $ix })[0]
     $briefList.Add($h.Brief)
     Add-EditorGrades 'final' $h.Grades
     $editorHeldUsed++

@@ -135,6 +135,7 @@ jobs:
           ./scripts/test-translate.ps1;        if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-morning-mail.ps1;     if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-publication-gate.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-publish-edition.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # Built pages belong to the desk and are checked as it builds them.
           ./scripts/test-static-pages.ps1 -UnitOnly
 

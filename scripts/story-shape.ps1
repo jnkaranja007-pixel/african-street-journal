@@ -788,13 +788,25 @@ function Get-HeadlineInitials($Story) {
 #   12% (not 12 per cent)        4.6 billion, 2 million (not 4.6bn, 2mn)
 #   CFA550 million               KSh, USh, TSh: the shilling named by country, since a
 #   Afcon 2027 (not CAN 2027)    bare "Sh" is Kenyan, Ugandan, Tanzanian or Somali
+# One name for one country, the name on its own page. In December 2026 82 headlines said Cape
+# Verde and 23 Cabo Verde, which is what the country asks to be called and what its page here
+# says; seven wrote Sao Tome without its accents. What stands inside quotation marks stays, and
+# "Cape Verdean" is the English adjective. ASCII file: the letters come from code points.
+$script:SAO_TOME = 'S' + [string][char]0x00E3 + 'o Tom' + [string][char]0x00E9
+function ConvertTo-HouseNames([string]$Text) {
+  if (-not $Text) { return $Text }
+  $out = $Text -creplace '\bSao Tome and Principe\b', ($script:SAO_TOME + ' and Pr' + [string][char]0x00ED + 'ncipe') -creplace '\bSao Tome\b', $script:SAO_TOME
+  if ($out -cnotmatch '\bCape Verde\b') { return $out }
+  return [regex]::Replace($out, '"[^"]*"|\u201c[^\u201d]*\u201d|\bCape Verde\b', { param($m) if ($m.Value -ceq 'Cape Verde') { 'Cabo Verde' } else { $m.Value } })
+}
+
 $script:MIL_THOUSAND_CODES = @('ao', 'mz', 'gw', 'cv', 'st', 'gq')
 $script:SHILLING_PREFIX = @{ ke = 'KSh'; ug = 'USh'; tz = 'TSh' }
 function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
   if (-not $Text) { return $Text }
   $inv = [Globalization.CultureInfo]::InvariantCulture
   $c = ([string]$Code).ToLowerInvariant()
-  $out = $Text
+  $out = ConvertTo-HouseNames $Text
   # Western Sahara's towns the way the paper writes them, not the Spanish way.
   $out = $out -creplace '\bDajla\b', 'Dakhla' -creplace ('\bEl Aai[u' + [string][char]0x00FA + ']n\b'), 'Laayoune'
   if ($script:MIL_THOUSAND_CODES -contains $c) {

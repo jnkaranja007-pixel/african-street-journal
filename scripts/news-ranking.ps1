@@ -844,7 +844,10 @@ function Get-EditorialScore($Item, [int]$OutletCount, [datetime]$Now) {
 # "deaths" and the like, in either order ("31 dead", "kills at least 40"). Years are not
 # tolls. Used by the Wall Street Journal bar below and in scripts/wsj-standards.ps1.
 function Get-NewsMassToll([string]$Text) {
-  $plain = ConvertTo-NewsText $Text
+  # An age set off by commas or brackets goes first, while they are still there: "Ncube, 83,
+  # was killed" was read as 83 dead (28 Dec 2026).
+  $said = $Text -replace '(?<=\p{L})(?:, ?(?:\d{1,2}|1[01]\d)(?=,)| \((?:\d{1,2}|1[01]\d)\))', '' -replace '(?i)\baged (?:between )?\d{1,3}(?:(?:,| and| to| or) \d{1,3}\b)*', ''
+  $plain = ConvertTo-NewsText $said
   if (-not $plain) { return 0 }
   # Not an age or a span: "an 86-year-old who died", "five years after his death".
   $num = '(?<n>\d{1,3}(?: \d{3})+|\d+)(?! (?:year|years|yr|day|days|week|weeks|month|months|hour|hours|minute|minutes|km|percent|per cent)\b)'
