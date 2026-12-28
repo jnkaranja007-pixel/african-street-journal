@@ -91,6 +91,7 @@ foreach ($lf in Get-ChildItem (Join-Path $root 'data\i18n') -Filter '*.json') {
 }
 
 Write-Host '[static-pages] exchange rates, planting months and the country file (country-guides.ps1)'
+. (Join-Path $PSScriptRoot 'page-files.ps1')
 . (Join-Path $PSScriptRoot 'country-guides.ps1')
 . (Join-Path $PSScriptRoot 'holiday-pages.ps1')
 $gw = (Read-GuideJson (Join-Path $root 'data/guides.json')).en
@@ -223,6 +224,20 @@ foreach ($l in 'fr', 'pt', 'sw', 'ar') {
   if ($new.Count) { Write-Host "  ::warning::$l has no word for: $($new -join ', ')" }
 }
 
+Write-Host '[static-pages] pages are saved with short links (page-files.ps1)'
+$plSite = 'https://africanstreetjournal.com'
+$plWhole = "<link rel=""canonical"" href=""$plSite/ke/a/""><link rel=""alternate"" hreflang=""fr"" href=""$plSite/fr/ke/a/""><link rel=""alternate"" type=""application/rss+xml"" href=""$plSite/feed.xml""><meta property=""og:image"" content=""$plSite/og/ke.jpg""><link rel=""stylesheet"" href=""$plSite/static-pages.css?v=1""><link rel=""icon"" href=""$plSite/icon.svg"" type=""image/svg+xml""><script type=""application/ld+json"">{""url"":""$plSite/ke/a/""}</script><script src=""$plSite/share.js"" defer></script><a class=""x"" href=""$plSite/"">Home</a><a href=""$plSite/ke/a/"">$plSite/ke/a/</a><img alt=""A"" src=""$plSite/photos/a.jpg""><a href=""https://example.org/ke/"">Out</a><a href=""https://wa.me/?text=https%3A%2F%2Fafricanstreetjournal.com%2Fke%2Fa%2F"">Send</a><div data-url=""$plSite/ke/a/""></div>"
+$plShort = Get-ShortLinks $plWhole
+Check 'links, pictures, scripts, styles and icons are shortened' ($plShort.Contains('href="/static-pages.css?v=1"') -and $plShort.Contains('href="/icon.svg"') -and $plShort.Contains('src="/share.js"') -and $plShort.Contains('class="x" href="/">') -and $plShort.Contains('<a href="/ke/a/">' + $plSite + '/ke/a/</a>') -and $plShort.Contains('src="/photos/a.jpg"')) $plShort
+Check 'what other sites and apps read stays whole' ($plShort.Contains("rel=""canonical"" href=""$plSite/ke/a/""") -and $plShort.Contains("hreflang=""fr"" href=""$plSite/") -and $plShort.Contains("rss+xml"" href=""$plSite/feed.xml") -and $plShort.Contains("content=""$plSite/og/ke.jpg") -and $plShort.Contains("{""url"":""$plSite/ke/a/") -and $plShort.Contains("data-url=""$plSite/ke/a/") -and $plShort.Contains('href="https://example.org/ke/"') -and $plShort.Contains('text=https%3A%2F%2Fafricanstreetjournal.com')) $plShort
+Check 'read back, a page is what it was' ((Get-WholeLinks $plShort) -ceq $plWhole -and (Get-ShortLinks $plShort) -ceq $plShort -and (Get-WholeLinks '<script src="//cdn.example/x.js"></script>') -ceq '<script src="//cdn.example/x.js"></script>') (Get-WholeLinks $plShort)
+
+Write-Host '[static-pages] the visitor count is loaded from one file'
+$anFile = [IO.File]::ReadAllText((Join-Path $root 'data/analytics-config.js'), [Text.Encoding]::UTF8)
+Check 'analytics-config.js brings the loader the pages call' ($anFile.Contains('window.asjAnalytics = window.asjAnalytics || function') -and $anFile.Contains("'asj-notrack'") -and $anFile.Contains('doNotTrack')) ''
+$anOwn = @('build-static-pages.ps1', 'build-lang-pages.ps1' | Where-Object { $b = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $_), [Text.Encoding]::UTF8); $b.Contains('function asjAnalytics') -or -not $b.Contains('onload="window.asjAnalytics&&asjAnalytics()"') })
+Check 'no builder writes its own copy into every page' ($anOwn.Count -eq 0) ($anOwn -join ', ')
+
 Write-Host '[static-pages] pictures in a list'
 $seen = New-Object 'System.Collections.Generic.HashSet[string]'
 $fig = { param($src) "<figure class=""photo""><img src=""$src"" width=""960"" height=""540"" alt=""x"">" }
@@ -275,6 +290,10 @@ if ($UnitOnly) {
     }
   }
   Check "all $($pages.Count) country pages carry an ISO dateModified" ($bad.Count -eq 0) ($bad -join ', ')
+
+  # A builder that saves a page some other way brings the long links back (27 Dec 2026).
+  $longLinks = @($pages | Where-Object { $h = [IO.File]::ReadAllText($_, [Text.Encoding]::UTF8); (Get-ShortLinks $h).Length -ne $h.Length } | ForEach-Object { Split-Path (Split-Path $_ -Parent) -Leaf })
+  Check "all $($pages.Count) country pages are saved with short links" ($longLinks.Count -eq 0) ($longLinks -join ', ')
 
   # Every story block opens the article it closes. The opening tag went missing once and
   # nothing noticed: browsers tolerate a stray </article>, so the pages rendered - just
@@ -354,7 +373,7 @@ if ($UnitOnly) {
   Check 'every moved story address lands on a page' ($badMoves.Count -eq 0) (($badMoves | Select-Object -First 5) -join ', ')
   $deadEarlier = New-Object System.Collections.Generic.List[string]
   foreach ($p in $pages) {
-    $html = [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8)
+    $html = Read-PageHtml $p
     $block = [regex]::Match($html, '(?s)aria-label="Earlier stories">(.*?)</nav>').Groups[1].Value
     foreach ($m in [regex]::Matches($block, 'href="https?://[^/"]+/([a-z]{2})/([^/"]+)/"')) {
       if (-not (Test-Path (Join-Path (Join-Path $root $m.Groups[1].Value) (Join-Path $m.Groups[2].Value 'index.html')))) { $deadEarlier.Add($m.Groups[1].Value + '/' + $m.Groups[2].Value) }
@@ -368,7 +387,7 @@ if ($UnitOnly) {
   $deadRelated = New-Object System.Collections.Generic.List[string]
   $oldFooter = New-Object System.Collections.Generic.List[string]
   foreach ($sd in $storyDirs) {
-    $html = [IO.File]::ReadAllText((Join-Path (Join-Path $root $sd) 'index.html'), [Text.Encoding]::UTF8)
+    $html = Read-PageHtml (Join-Path (Join-Path $root $sd) 'index.html')
     if ($html -match 'Open the full desk|Read in the ASJ desk') { $oldFooter.Add($sd) }
     $block = [regex]::Match($html, '(?s)<nav class="related" aria-label="More stories">(.*?)</nav>').Groups[1].Value
     foreach ($m in [regex]::Matches($block, 'href="https?://[^/"]+/([a-z]{2})/([^/"]+)/"')) {
@@ -434,7 +453,7 @@ if ($UnitOnly) {
   $topicFiles = @(Get-ChildItem -Path (Join-Path $root 'topics') -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'index.html' } | Where-Object { Test-Path $_ })
   $deadTopic = New-Object System.Collections.Generic.List[string]
   foreach ($tf in $topicFiles) {
-    foreach ($m in [regex]::Matches([IO.File]::ReadAllText($tf, [Text.Encoding]::UTF8), 'href="https?://[^/"]+/([a-z]{2})/([^/"]+)/"')) {
+    foreach ($m in [regex]::Matches((Read-PageHtml $tf), 'href="https?://[^/"]+/([a-z]{2})/([^/"]+)/"')) {
       if (-not (Test-Path (Join-Path (Join-Path $root $m.Groups[1].Value) (Join-Path $m.Groups[2].Value 'index.html')))) { $deadTopic.Add($m.Groups[1].Value + '/' + $m.Groups[2].Value) }
     }
   }
@@ -469,7 +488,7 @@ if ($UnitOnly) {
   # Digest: the posts the owner pastes into WhatsApp and Facebook. Kept out of search,
   # and every story link in them is a page that exists.
   $digestFile = Join-Path $root 'digest/index.html'
-  $digest = if (Test-Path $digestFile) { [IO.File]::ReadAllText($digestFile, [Text.Encoding]::UTF8) } else { '' }
+  $digest = if (Test-Path $digestFile) { Read-PageHtml $digestFile } else { '' }
   $deadDigest = New-Object System.Collections.Generic.List[string]
   foreach ($m in [regex]::Matches($digest, 'https?://[^/\s"&<]+/([a-z]{2})/([a-z0-9-]+)/')) {
     $key = $m.Groups[1].Value + '/' + $m.Groups[2].Value

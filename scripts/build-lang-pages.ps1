@@ -41,6 +41,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+. (Join-Path $PSScriptRoot 'page-files.ps1')    # Read-PageHtml, Write-PageHtml
 . (Join-Path $PSScriptRoot 'story-shape.ps1')   # Get-StorySlug, Get-IsoInstant
 . (Join-Path $PSScriptRoot 'lang-menu.ps1')     # Get-LangEditionList, Get-LangMenu
 . (Join-Path $PSScriptRoot 'about-page.ps1')    # Read-AboutWords, Get-AboutBody
@@ -56,7 +57,7 @@ function U([string]$s) { return [Uri]::EscapeDataString($s) }
 function JsonEsc([string]$s) { return $s.Replace('\', '\\').Replace('"', '\"').Replace("`r", ' ').Replace("`n", ' ').Replace('<', '\u003c') }
 function Write-Page([string]$Path, [string]$Html) {
   New-Item -ItemType Directory -Force -Path (Split-Path $Path -Parent) | Out-Null
-  [IO.File]::WriteAllText($Path, $Html, $utf8)
+  Write-PageHtml $Path $Html
 }
 # The English story's address now, following its moved-story redirects (a story told
 # again moves each time its headline is rewritten). A retired language page pointed at
@@ -98,7 +99,7 @@ function Test-PageHasStray([string]$Html, [string]$Key) {
   if (-not (Get-StrayWord $words $Lang)) { return $false }
   $kp = (Get-EnglishHome $Key) -split '/'
   $f = Join-Path (Join-Path (Join-Path $root $kp[0]) $kp[1]) 'index.html'
-  $en = if (Test-Path -LiteralPath $f) { Get-StoryPageText ([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)) } else { '' }
+  $en = if (Test-Path -LiteralPath $f) { Get-StoryPageText ((Read-PageHtml $f)) } else { '' }
   return [bool](Get-StrayWord $words $Lang $en)
 }
 function Get-RetiredPage([string]$Target, [string]$Keep) {
@@ -187,16 +188,7 @@ $headCommon = @"
 $($script:FILE_AGAIN)
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<script>
-function asjAnalytics(){var c=window.ASJ_ANALYTICS;if(!c)return;
-if(navigator.doNotTrack==='1'||window.doNotTrack==='1')return;var s;
-try{var q=location.search;if(/[?&]notrack=1(&|$)/.test(q))localStorage.setItem('asj-notrack','1');else if(/[?&]notrack=0(&|$)/.test(q))localStorage.removeItem('asj-notrack');if(localStorage.getItem('asj-notrack')==='1')return;}catch(e){}
-if(c.goatcounter){s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
-s.setAttribute('data-goatcounter','https://'+c.goatcounter+'.goatcounter.com/count');document.head.appendChild(s);}
-if(c.cloudflare){s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';
-s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.head.appendChild(s);}}
-</script>
-<script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
+<script src="/data/analytics-config.js" async onload="window.asjAnalytics&&asjAnalytics()"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
 <link rel="stylesheet" href="$BaseUrl/static-pages.css?v=223">
@@ -276,7 +268,7 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
     if ($withdrawnPages.ContainsKey($k)) { [IO.Directory]::Delete($sd.FullName, $true); $withdrawnNow++; continue }
     $listed = $pages.Contains($k)
     if (-not (Test-Path $file)) { continue }
-    $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+    $text = (Read-PageHtml $file)
     $sid = [regex]::Match($text, '<meta name="asj-story" content="([^"]+)"')
     if ($sid.Success -and $withdrawnIds.ContainsKey($sid.Groups[1].Value)) { [IO.Directory]::Delete($sd.FullName, $true); if ($listed) { $pages.Remove($k) }; $withdrawnNow++; continue }
     # A redirect page (a retired page, or the old address of a story that moved) goes once
@@ -319,7 +311,7 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
       for ($hop = 0; $hop -lt 6; $hop++) {
         $selfFile = Join-Path (Join-Path (Join-Path $langRoot $selfNext.Groups[1].Value) $selfNext.Groups[2].Value) 'index.html'
         if (-not (Test-Path -LiteralPath $selfFile)) { break }
-        $selfText = [IO.File]::ReadAllText($selfFile, [Text.Encoding]::UTF8)
+        $selfText = (Read-PageHtml $selfFile)
         $selfRet = [regex]::Match($selfText, '<meta http-equiv="refresh" content="0; url=' + [regex]::Escape("$BaseUrl/") + '([a-z]{2})/([^/"]+)/"')
         if ($selfRet.Success) { break }
         $selfHop = [regex]::Match($selfText, '<meta http-equiv="refresh" content="0; url=' + [regex]::Escape("$BaseUrl/$seg/") + '([a-z]{2})/([^/"]+)/"')
@@ -345,18 +337,18 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
     # Follow the English story to its page now (a story told again moves each time its
     # headline is rewritten: one Sierra Leone story had 19 old English addresses by 14 Dec).
     $dest = ''
-    $enText = [IO.File]::ReadAllText($enFile, [Text.Encoding]::UTF8)
+    $enText = (Read-PageHtml $enFile)
     for ($hop = 0; $hop -lt 5; $hop++) {
       $mv = [regex]::Match($enText, '<meta http-equiv="refresh" content="0; url=https?://[^/"]+/([a-z]{2})/([^/"]+)/"')
       if (-not $mv.Success) { break }
       $dest = "$($mv.Groups[1].Value)/$($mv.Groups[2].Value)"
       $nextEn = Join-Path (Join-Path (Join-Path $root $mv.Groups[1].Value) $mv.Groups[2].Value) 'index.html'
       if (-not (Test-Path $nextEn)) { $dest = ''; break }
-      $enText = [IO.File]::ReadAllText($nextEn, [Text.Encoding]::UTF8)
+      $enText = (Read-PageHtml $nextEn)
     }
     $twin = ''
     if ($dest -and $dest -ne $k) { $twin = Join-Path (Join-Path (Join-Path $langRoot ($dest -split '/')[0]) ($dest -split '/')[1]) 'index.html' }
-    if ($twin -and (Test-Path $twin) -and ([IO.File]::ReadAllText($twin, [Text.Encoding]::UTF8)).IndexOf('http-equiv="refresh"') -lt 0) {
+    if ($twin -and (Test-Path $twin) -and ((Read-PageHtml $twin)).IndexOf('http-equiv="refresh"') -lt 0) {
       $target = "$BaseUrl/$seg/$dest/"
       $movedTo[$k] = $dest
       $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
@@ -374,7 +366,7 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
     if ($dest -and $dest -ne $k) {
       $enMoved[$k] = $dest
       $fixedText = $text.Replace("$BaseUrl/$k/", "$BaseUrl/$dest/")
-      if ($fixedText -ne $text) { [IO.File]::WriteAllText($file, $fixedText, $utf8); $text = $fixedText; $enRelinked++ }
+      if ($fixedText -ne $text) { Write-PageHtml $file $fixedText; $text = $fixedText; $enRelinked++ }
     }
     if (Test-PageHasStray $text $k) { $held[$k] = 'now' }
     if ($listed) { continue }
@@ -496,7 +488,7 @@ if ($RetireDays -lt $StoryDays -or $holding) {
     $file = Join-Path $dir 'index.html'
     $target = "$BaseUrl/$(Get-EnglishHome $k)/"
     if (Test-Path $file) {
-      $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+      $text = (Read-PageHtml $file)
       $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
       if ($hold) { $keep += "`n<meta name=""asj-held"" content=""stray letters"">" }
       Write-Page $file (Get-RetiredPage $target $keep)
@@ -505,13 +497,13 @@ if ($RetireDays -lt $StoryDays -or $holding) {
     }
     $enFile = Join-Path (Join-Path (Join-Path $root $kp[0]) $kp[1]) 'index.html'
     if (Test-Path $enFile) {
-      $enText = [IO.File]::ReadAllText($enFile, [Text.Encoding]::UTF8)
+      $enText = (Read-PageHtml $enFile)
       $enNew = $twinLine.Replace($enText, [Text.RegularExpressions.MatchEvaluator]{ param($m) if ($m.Groups[1].Value -eq $k) { '' } else { $m.Value } })
       # The page's language menu (scripts/lang-menu.ps1) named the twin too: it now opens the
       # edition's country page, as it does for a story with no translation, rather than a
       # redirect straight back to this page.
       $enNew = $enNew.Replace("href=""$BaseUrl/$seg/$k/""", "href=""$BaseUrl/$seg/$($kp[0])/""")
-      if ($enNew -ne $enText) { [IO.File]::WriteAllText($enFile, $enNew, $utf8) }
+      if ($enNew -ne $enText) { Write-PageHtml $enFile $enNew }
     }
     $pages.Remove($k)
     $retired[$k] = 1
@@ -547,13 +539,13 @@ function Get-LangPhoto($r) {
   if (-not $T.photoFile) { return '' }
   $enPage = Join-Path $root "$($r.code)\$($r.slug)\index.html"
   if (-not (Test-Path $enPage)) { return '' }
-  $enHtml = [IO.File]::ReadAllText($enPage, [Text.Encoding]::UTF8)
+  $enHtml = (Read-PageHtml $enPage)
   # An English story that moved to a new address leaves a redirect; its picture is there.
   $mv = [regex]::Match($enHtml, '<meta http-equiv="refresh" content="0; url=https?://[^/"]+/([a-z]{2})/([^/"]+)/"')
   if ($mv.Success) {
     $enPage = Join-Path $root "$($mv.Groups[1].Value)\$($mv.Groups[2].Value)\index.html"
     if (-not (Test-Path $enPage)) { return '' }
-    $enHtml = [IO.File]::ReadAllText($enPage, [Text.Encoding]::UTF8)
+    $enHtml = (Read-PageHtml $enPage)
   }
   $m = $photoFigure.Match($enHtml)
   if (-not $m.Success) { return '' }
@@ -719,12 +711,12 @@ $relFixed = 0
 foreach ($r in $all) {
   $file = Join-Path (Join-Path (Join-Path $langRoot $r.code) $r.slug) 'index.html'
   if (-not (Test-Path $file)) { continue }
-  $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+  $text = (Read-PageHtml $file)
   $seenTo = @{}
   $new = $relRe.Replace($text, $dropGone)
   # A list left with nothing in it goes, and its heading with it.
   $new = [regex]::Replace($new, '<h2 class="section-label">[^<]*</h2><ul></ul>\s*', '')
-  if ($new -ne $text) { [IO.File]::WriteAllText($file, $new, $utf8); $relFixed++ }
+  if ($new -ne $text) { Write-PageHtml $file $new; $relFixed++ }
 }
 if ($relFixed) { Write-Host "[lang] $Lang : fixed links to taken-down or moved stories on $relFixed pages" }
 
@@ -743,7 +735,7 @@ $onDisk = @(Get-ChildItem -Path $langRoot -Directory -ErrorAction SilentlyContin
 foreach ($r in $onDisk) {
   $file = Join-Path (Join-Path (Join-Path $langRoot $r.code) $r.slug) 'index.html'
   if (-not (Test-Path $file)) { continue }
-  $text = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8)
+  $text = (Read-PageHtml $file)
   if ($text.IndexOf('name="asj-story"') -lt 0) { continue }
   # The story's own header, not the masthead's: the dek before it is no opening paragraph.
   $sh = $text.IndexOf('<header class="story-head"')
@@ -773,7 +765,7 @@ foreach ($r in $onDisk) {
     $hl = $new.IndexOf('<link rel="alternate" hreflang="en"')
     if ($hl -ge 0) { $new = $new.Insert($hl, $photoLite + "`n") }
   }
-  if ($new -ne $text0) { [IO.File]::WriteAllText($file, $new, $utf8); $picFixed++ }
+  if ($new -ne $text0) { Write-PageHtml $file $new; $picFixed++ }
 }
 if ($picFixed) { Write-Host "[lang] $Lang : added the picture to $picFixed older pages" }
 

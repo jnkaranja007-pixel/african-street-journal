@@ -52,6 +52,9 @@ $cases += @(
   @{ n = 'a terrorism designation is policy, not an attack'; s = (New-Story 'Egypt permanently lists Muslim Brotherhood as terrorist entity' 'The court order bars the group from all activity.' 0); pass = $true }
   @{ n = 'a mass terrorism trial is security policy'; s = (New-Story 'Nigeria convicts 653 terrorism suspects' 'The trials ran at Kainji military base.' 0); pass = $true }
   @{ n = 'an obituary "dies aged 72" runs'; s = (New-Story 'Former Attorney General Paul Kihara dies aged 72' 'He served under two presidents.' 0); pass = $true }
+  @{ n = 'one state calling another an aggressor is diplomacy'; s = (New-Story 'Sudan declares Ethiopia an aggressor state over 25 December attack' 'The government said the attack on a border town was launched from Ethiopian territory.' 4); pass = $true }
+  @{ n = 'a state''s answer to road deaths is policy'; s = (New-Story 'Guinea steps up road checks after accidents kill at least 16' 'Officers will test drivers on the main roads out of Conakry.' 3); pass = $true }
+  @{ n = 'a minister condemning one assault is still routine'; s = (New-Story 'Kenya''s youth minister condemns attack on award board chair' 'Police said the chair was attacked at home.' 2); pass = $false }
   @{ n = 'a dengue toll is health news'; s = (New-Story 'Chad health ministry reports 14 dengue deaths' 'Cases rose in N''Djamena this month.' 0); pass = $true }
   @{ n = 'African lens: South Sudan communal fighting is conflict'; s = (New-Story 'Nine killed in Bor County communal fighting' 'Local officials blamed a cattle dispute.' 0); pass = $true }
   @{ n = 'African lens: a mass abduction in Borno runs'; s = (New-Story 'Borno community urges Tinubu to rescue 78 abducted children' 'The children were taken from a school in Gwoza.' 0); pass = $true }

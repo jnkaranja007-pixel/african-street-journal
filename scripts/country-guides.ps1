@@ -346,7 +346,7 @@ $Scripts
   }
   $dir = Join-Path $root $url.Substring($BaseUrl.Length).Trim('/')
   if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-  [IO.File]::WriteAllText((Join-Path $dir 'index.html'), $html, (New-Object Text.UTF8Encoding($false)))
+  Write-PageHtml (Join-Path $dir 'index.html') $html
   $urls.Add($url)
 }
 

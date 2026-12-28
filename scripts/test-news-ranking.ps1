@@ -703,6 +703,16 @@ $slip = ConvertTo-FeedXml '<rss><channel><item><title>Kinshasa &ndash; Mais de 1
 Assert-Desk 'a feed with HTML names and a bare ampersand is read' ([string]$slip.rss.channel.item.title -ceq ('Kinshasa ' + [char]0x2013 + ' Mais de 100 & R&D ' + [char]0xE9 + ' &nope; ' + [char]0xE9))
 $broken = $false; try { $null = ConvertTo-FeedXml '<html><p>Not found' } catch { $broken = $true }
 Assert-Desk 'a page that is not a feed still fails' $broken
+# UN News packs its feed whether asked or not (28 Dec 2026).
+$pack = { param($Text) $out = New-Object IO.MemoryStream; $zip = New-Object IO.Compression.GZipStream($out, [IO.Compression.CompressionMode]::Compress); $raw = [Text.Encoding]::UTF8.GetBytes($Text); $zip.Write($raw, 0, $raw.Length); $zip.Dispose(); return ,$out.ToArray() }
+$packed = & $pack ('<rss><channel><item><title>Kinshasa ' + [char]0xE9 + '</title></item></channel></rss>')
+Assert-Desk 'the packed bytes are really packed' ($packed[0] -eq 0x1F -and $packed[1] -eq 0x8B)
+Assert-Desk 'a feed that arrives packed is unpacked' ([string](ConvertTo-FeedXml (ConvertFrom-FeedBytes $packed)).rss.channel.item.title -ceq ('Kinshasa ' + [char]0xE9))
+$plainBytes = [Text.Encoding]::UTF8.GetBytes('<rss>plain and longer than a header</rss>')
+Assert-Desk 'a feed that is not packed is left as it came' ((ConvertFrom-FeedBytes $plainBytes) -ceq '<rss>plain and longer than a header</rss>' -and (Expand-PackedBytes $plainBytes).Length -eq $plainBytes.Length)
+$torn = [byte[]](@($packed[0..19]) + @(1, 2, 3))
+Assert-Desk 'a torn packed page does not stop the desk' ((Expand-PackedBytes $torn).Length -ge 0)
+Assert-Desk 'an article page is unpacked too' ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'fetch-news.ps1')) -match 'StreamReader\(\(New-Object IO\.MemoryStream\(,\[byte\[\]\]\(Expand-PackedBytes')
 Assert-Desk 'UTF-8 is read as UTF-8, whatever it declares' ((ConvertFrom-FeedBytes ([Text.Encoding]::UTF8.GetBytes('<?xml encoding="iso-8859-1"?>' + [char]0xE7))).EndsWith([string][char]0xE7))
 
 Write-Host '[ranking-test] words that only look alike' -ForegroundColor Cyan
