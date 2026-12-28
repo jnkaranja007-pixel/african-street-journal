@@ -868,7 +868,7 @@ if (editionLineEl && AI_BRIEFS_AT) {
   const seen = new Map();
   // The country page's own parts (Signals, Atlas, the country file) and Compare: labels and
   // figures only, never a headline.
-  const PANELS = '#cv-panel-signals,#cv-panel-atlas,#cv-map-portal,#cv-country-file,.cv-rail-fact,.cv-rail-index,.cv-deskfile,#wire-compare-body,.wire-movement-line';
+  const PANELS = '#cv-follow,#cv-panel-signals,#cv-panel-atlas,#cv-map-portal,#cv-country-file,.cv-rail-fact,.cv-rail-index,.cv-deskfile,#wire-compare-body,.wire-movement-line';
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   function setWord(en, local, panel) {
     exact.set(en, { local, panel });
@@ -4353,7 +4353,7 @@ function mountWireListen() {
 document.getElementById('cv-copy-brief')?.addEventListener('click', async event => {
   if (!activeCountryMap) return;
   const ok = await copyPlainText(countryBriefText(activeCountryMap.countryId));
-  pulseButtonLabel(event.currentTarget, ok ? 'Copied' : 'Copy Failed');
+  pulseButtonLabel(event.currentTarget, ok ? 'Copied' : 'Could not copy');
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && countryView.classList.contains('open') && !storyReader?.classList.contains('open')) closeCountry();
@@ -9745,7 +9745,7 @@ canvas.addEventListener('click', (e) => {
   });
   copyBtn?.addEventListener('click', async event => {
     const ok = await copyPlainText(dailyBriefText(filtered()));
-    pulseButtonLabel(event.currentTarget, ok ? 'Copied' : 'Copy Failed');
+    pulseButtonLabel(event.currentTarget, ok ? 'Copied' : 'Could not copy');
   });
   shareBtn?.addEventListener('click', async event => {
     const text = dailyBriefText(filtered());
@@ -10466,14 +10466,19 @@ function isIosSafari() {
   const ua = navigator.userAgent || '';
   return /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
 }
+// "Add to Home Screen" as the iPhone itself names it: iOS speaks French, Portuguese and
+// Arabic, and English to readers of the others. (Shown in quotes, so that our own words are
+// not put in its place.)
+const IOS_ADD = { fr: 'Sur l\u2019\u00e9cran d\u2019accueil', pt: 'Adicionar ao ecr\u00e3 principal', ar: '\u0625\u0636\u0627\u0641\u0629 \u0625\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629 \u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629' };
 function maybeShowInstallPrompt() {
   if (installPromptShown || PROMPTS_OFF || isStandaloneApp() || VISIT_DAYS.length < 2 || promptDismissedRecently('install', 30)) return;
   if (!deferredInstallPrompt && !isIosSafari()) return;
   const el = document.getElementById('asj-install');
   if (!el) return;
   installPromptShown = true;
+  const iosName = LANG ? '\u201c' + (IOS_ADD[LANG.code] || 'Add to Home Screen') + '\u201d' : 'Add to Home Screen';
   el.innerHTML = '<p><b>Add the paper to your home screen.</b> ' +
-    (deferredInstallPrompt ? 'It opens in one tap, like an app, and works on a weak signal.' : 'On iPhone, tap Share, then <b>Add to Home Screen</b>.') + '</p>' +
+    (deferredInstallPrompt ? 'It opens in one tap, like an app, and works on a weak signal.' : 'On iPhone, tap Share, then <b>' + iosName + '</b>.') + '</p>' +
     '<div class="asj-install-actions">' + (deferredInstallPrompt ? '<button type="button" data-install>Add to home screen</button>' : '') +
     '<button type="button" data-later>' + (deferredInstallPrompt ? 'Not now' : 'OK') + '</button></div>';
   el.hidden = false;
