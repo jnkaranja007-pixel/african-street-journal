@@ -18,7 +18,12 @@ const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';
   const f = path.join(root, p);
-  if (!f.startsWith(root) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
+  if (!f.startsWith(root) || !fs.existsSync(f)) {
+    // A missing page gets 404.html, as on the live site.
+    if (!p.endsWith('/index.html')) { res.writeHead(404); return res.end(); }
+    res.writeHead(404, { 'content-type': 'text/html' });
+    return fs.createReadStream(path.join(root, '404.html')).pipe(res);
+  }
   res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
   const send = () => fs.createReadStream(f).pipe(res);
   if (holdPhotos && p.endsWith('/story-photos.json')) setTimeout(send, holdPhotos); else send();
@@ -848,6 +853,19 @@ for (const [seg, cc, w, h] of [['fr', 'sn', 390, 760], ['ar', 'eg', 1280, 550], 
   if (st.closed === false) fail(at + 'the feedback form is open before anyone asked for it');
   if (st.open === false) fail(at + 'the note of the feedback form does not open');
   errs.forEach(e => fail(at + 'page error: ' + e));
+  await ctx.close();
+}
+// A story that is gone says so in the reader's language and leads to that country's news.
+for (const [from, to, lang] of [['fr/sn/gone-123456/', '/fr/sn/', 'fr'], ['ar/eg/gone-123456/', '/ar/eg/', 'ar'], ['soomaali/so/gone-123456/', '/soomaali/', 'so'], ['ke/gone-123456/', '/ke/', 'en']]) {
+  if (!fs.existsSync(path.join(root, to, 'index.html'))) { console.log('not-found page: no ' + to + ' here'); continue; }
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 760 } });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|jotform/, r => r.abort());
+  const pg = await ctx.newPage();
+  await pg.goto(BASE + from, { waitUntil: 'load' });
+  const st = await pg.evaluate(() => ({ lang: document.documentElement.lang, go: document.getElementById('go').getAttribute('href'), said: document.getElementById('title').textContent }));
+  if (st.lang !== lang || (lang !== 'en') !== !/find that page/.test(st.said)) fail('the not-found page for ' + from + ' says "' + st.said + '" (' + st.lang + ')');
+  if (st.go !== to) fail('the not-found page for ' + from + ' leads to ' + st.go + ', not ' + to);
+  try { await pg.waitForURL(u => u.pathname === to, { timeout: 6000 }); } catch { fail('the not-found page for ' + from + ' does not go to ' + to); }
   await ctx.close();
 }
 await browser.close(); server.close();

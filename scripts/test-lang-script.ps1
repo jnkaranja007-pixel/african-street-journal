@@ -109,7 +109,23 @@ foreach ($f in $wordFiles) {
   catch { $failed++; Write-Host "[lang-script] FAIL $($f.Name) cannot be read: $($_.Exception.Message)" -ForegroundColor Red }
 }
 
+# Spaces that must hold are shown here as "_".
+$holds = @(
+  @('fr', 'La RD Congo enregistre 7 025 morts', 'La RD Congo enregistre 7_025 morts'),
+  @('fr', '1 234 567 personnes en 2026 150 fermes', '1_234_567 personnes en 2026 150 fermes'),
+  @('fr', "Hausse de 5,5 % : $([char]0xAB) un record $([char]0xBB) ?", "Hausse de 5,5_%_: $([char]0xAB)_un record_$([char]0xBB)_?"),
+  @('pt', 'mais de 12 500 casos: 5 % do total', 'mais de 12_500 casos: 5 % do total'),
+  @('sw', 'watu 7,025 na nyumba 12', 'watu 7,025 na nyumba 12')
+)
+foreach ($c in $holds) {
+  $got = (ConvertTo-Unbroken $c[1] $c[0]).Replace([char]0x00A0, '_')
+  if ($got -cne $c[2]) { $failed++; Write-Host "[lang-script] FAIL '$($c[1])' became '$got'" -ForegroundColor Red }
+}
+$one = [pscustomobject]@{ headline = '7 025 morts'; dek = ''; why = $null; paragraphs = @('les 12 000 cas') }
+Set-StoryUnbroken $one 'fr'
+if ("$($one.headline)$($one.paragraphs[0])".Split([char]0x00A0).Count -ne 3 -or @($one.paragraphs).Count -ne 1) { $failed++; Write-Host '[lang-script] FAIL a whole story does not get its spaces' -ForegroundColor Red }
+
 if ($failed) { Write-Host "[lang-script] $failed checks failed" -ForegroundColor Red; exit 1 }
-Write-Host "[lang-script] OK - $($cases.Count + 6 + $swaps.Count + $spellings.Count + $wordFiles.Count) checks" -ForegroundColor Green
+Write-Host "[lang-script] OK - $($cases.Count + 6 + $swaps.Count + $spellings.Count + $wordFiles.Count + $holds.Count + 1) checks" -ForegroundColor Green
 $global:LASTEXITCODE = 0
 exit 0

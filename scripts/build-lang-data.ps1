@@ -68,6 +68,7 @@ if (Test-Path $storePath) {
     # Letters from another alphabet inside a word: the page shows this story in English
     # until translate-briefs.ps1 has a clean translation.
     if (Get-StoryStrayWord $s $Lang $english[$p.Name]) { $held++; continue }
+    Set-StoryUnbroken $s $Lang
     $light[$p.Name] = [ordered]@{ h = [string]$s.headline; d = [string]$s.dek }
     if ($paged.ContainsKey($p.Name)) { $light[$p.Name].u = 1 }
     $full[$p.Name] = [ordered]@{ w = [string]$s.why; p = @($s.paragraphs | ForEach-Object { [string]$_ }) }
