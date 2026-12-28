@@ -120,7 +120,13 @@ $script:NEWS_HARM_EXEMPT = @('election','budget','tax','debt','inflation','inter
                              'activist','activists','disappearance','vice president','forensic','military court',
                              'freed','cost','costs','steel','factory','shutdown','school closures',
                              # People driven from their homes: the Gallabat attacks, Sudan, 27 Dec 2026.
-                             'displaced','displacement')
+                             'displaced','displacement',
+                             # One state against another is diplomacy: "Sudan declares Ethiopia an
+                             # aggressor state over 25 December attack" was the news of the day in both
+                             # countries and was dropped in both as routine crime (28 Dec 2026).
+                             'aggressor','aggression','sovereignty','diplomatic','ambassador','ambassadors',
+                             'foreign ministry','foreign minister','security council','severs ties','cuts ties',
+                             'road checks')
 $script:NEWS_PUBLIC = @('election','budget','tax','debt','inflation','interest rate','monetary policy','policy rate','currency','court','law','bill','parliament',
                         'strike','protest','security','hospital','health','school','university',
                         'fuel','food','power','electricity','unemployment','jobs','wage','sanctions','treaty',
@@ -1458,8 +1464,24 @@ function Get-NewsItemId([string]$Url, [string]$Title, [string]$Summary) {
 # that are not valid UTF-8 are read as Windows-1252, the set old Portuguese and French sites
 # declare as iso-8859-1: Novo Jornal (Angola) sends its list that way, and read as UTF-8 every
 # accented letter in it was lost (27 Dec 2026).
+# Some sites send every page packed (gzip), whether or not they were asked to. The desk never
+# asks, so it never unpacked either: on 28 Dec 2026 UN News began doing it, its feed was read
+# as noise, and it was lost to all 55 countries. Told by the first two bytes, so a page that
+# is not packed is left exactly as it came.
+function Expand-PackedBytes($Bytes) {
+  if (-not $Bytes -or $Bytes.Length -lt 18 -or $Bytes[0] -ne 0x1F -or $Bytes[1] -ne 0x8B) { return ,$Bytes }
+  $from = New-Object IO.MemoryStream(,[byte[]]$Bytes)
+  $to = New-Object IO.MemoryStream
+  try {
+    $unpack = New-Object IO.Compression.GZipStream($from, [IO.Compression.CompressionMode]::Decompress)
+    try { $unpack.CopyTo($to) } finally { $unpack.Dispose() }
+    return ,$to.ToArray()
+  } catch { return ,$Bytes } finally { $to.Dispose(); $from.Dispose() }
+}
+
 function ConvertFrom-FeedBytes($Bytes) {
   if (-not $Bytes -or $Bytes.Length -eq 0) { return '' }
+  $Bytes = Expand-PackedBytes $Bytes
   $strict = New-Object Text.UTF8Encoding($false, $true)
   try { return $strict.GetString($Bytes) } catch { }
   $head = [Text.Encoding]::ASCII.GetString($Bytes, 0, [Math]::Min(300, $Bytes.Length))

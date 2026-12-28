@@ -427,7 +427,9 @@ function Get-ArticleEvidence([string]$Url) {
     if ($resp.CharacterSet) {
       try { $encoding = [Text.Encoding]::GetEncoding($resp.CharacterSet) } catch { }
     }
-    $reader = New-Object IO.StreamReader($resp.GetResponseStream(), $encoding)
+    $page = New-Object IO.MemoryStream
+    $resp.GetResponseStream().CopyTo($page)
+    $reader = New-Object IO.StreamReader((New-Object IO.MemoryStream(,[byte[]](Expand-PackedBytes $page.ToArray()))), $encoding)
     $html = $reader.ReadToEnd()
     return Convert-ArticleHtmlToEvidence $html $MaxArticleEvidenceChars
   } finally { $resp.Close() }
