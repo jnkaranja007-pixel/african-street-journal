@@ -2589,6 +2589,13 @@ a.ask-story{text-decoration:none}
 @media (prefers-reduced-motion:reduce){.hear-bar{animation:none}}
 @media print{.hear-bar{display:none}}
 
+/* Until app.js has measured the map (layoutPhoneMap), a phone keeps for it exactly the height
+   that is left. The guess of 96% of the width was too tall on short phones, so the card and the
+   strip under it hopped up as the page opened: 5px at 390x664, 22px at 320x568 (28 Dec 2026). */
+@media (max-width:640px){
+  .stage:not(.stage--phone){height:0;aspect-ratio:auto}
+  .stage:not(.stage--phone) .map-view{visibility:hidden}
+}
 /* The country a finger chose, and the currencies that moved most (28 Dec 2026): a panel over the
    stories in the card under the map, which keeps the card's size. */
 .home-front.is-picked{position:relative}

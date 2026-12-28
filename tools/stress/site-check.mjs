@@ -766,6 +766,67 @@ for (const mode of ['save-data', 'prose-fails']) {
   errs.forEach(e => fail('tools page error: ' + e));
   await ctx.close();
 }
+// The front page in the hand (28 Dec 2026). Nothing hops as it opens; the podcast has its
+// button; the first tap on a country puts it in the card, with its top story or its rate, and
+// the second opens it; and the podcast goes on over a country's page, with a bar to stop it.
+for (const [w, h, lang] of [[390, 664, 'en'], [320, 568, 'so'], [430, 800, 'ar']]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|open\.er-api|open-meteo|flagcdn|ask\.africanstreetjournal/, r => r.abort());
+  // No sound comes from a test machine: play and pause only change the state.
+  await ctx.addInitScript(() => {
+    const on = new WeakSet(), P = HTMLMediaElement.prototype;
+    Object.defineProperty(P, 'paused', { get() { return !on.has(this); } });
+    P.play = function () { on.add(this); this.dispatchEvent(new Event('play')); return Promise.resolve(); };
+    P.pause = function () { on.delete(this); this.dispatchEvent(new Event('pause')); };
+  });
+  const pg = await ctx.newPage(); const errs = [], at = w + 'x' + h + ' ' + lang + ' front page: ';
+  pg.on('pageerror', e => errs.push(String(e)));
+  await pg.goto(BASE + '?notrack=1&lang=' + lang, { waitUntil: 'load' }); await pg.waitForTimeout(4500);
+  const start = await pg.evaluate(async () => {
+    let moved = 0; const what = [];
+    new PerformanceObserver(l => { for (const e of l.getEntries()) { moved += e.value; what.push(e.sources.slice(0, 3).map(s => (s.node?.id || s.node?.className || s.node?.nodeName || '?') + ' ' + Math.round(s.previousRect.y) + '>' + Math.round(s.currentRect.y)).join(', ')); } }).observe({ type: 'layout-shift', buffered: true });
+    await new Promise(r => setTimeout(r, 200));
+    const box = s => document.querySelector(s)?.getBoundingClientRect(), pill = box('.mobile-masthead .pod-pill'), bad = [];
+    if (!pill || pill.width < 30 || pill.height < 44) bad.push('no podcast button');
+    else for (const s of ['.mobile-masthead .lang-pick', '.mobile-wire-entry', '.title-block h1']) { const b = box(s); if (b && pill.left < b.right && b.left < pill.right && pill.top < b.bottom && b.top < pill.bottom) bad.push('the podcast button lies on ' + s); }
+    if (document.documentElement.scrollWidth > innerWidth) bad.push('scrolls sideways');
+    return { moved, what, bad };
+  });
+  start.bad.forEach(b => fail(at + b));
+  if (start.moved > 0.03) fail(at + 'moves as it opens (' + start.moved.toFixed(3) + '; ' + start.what.join('; ') + ')');
+  const tap = async id => {
+    const spot = await pg.evaluate(code => { const [x, y] = pinSpot(paths.findIndex(p => p.id === code)), r = canvas.getBoundingClientRect(); return [r.left + (x + 0.41) * r.width / 1000, r.top + (y + 2) * r.height / 1001]; }, id);
+    await pg.touchscreen.tap(...spot); await pg.waitForTimeout(700);
+    return pg.evaluate(() => {
+      const card = document.getElementById('home-front-top'), panel = card.querySelector('.hf-pick');
+      return { open: countryView.classList.contains('open') ? location.hash : '', picked: mapPicked, tall: Math.round(card.getBoundingClientRect().height), story: panel?.querySelector('[data-home-story]')?.dataset.homeStory || '',
+        text: panel?.innerText || '', cut: !!panel && panel.scrollHeight > panel.clientHeight + 1, tag: tooltip.classList.contains('show') };
+    });
+  };
+  const tall = await pg.evaluate(() => Math.round(document.getElementById('home-front-top').getBoundingClientRect().height));
+  await pg.locator('.mobile-masthead .pod-pill').tap();
+  const ke = await tap('ke');
+  if (ke.open || ke.picked !== 'ke' || ke.story !== 'slot:ke:0' || ke.tag) fail(at + 'one tap on Kenya gives ' + JSON.stringify(ke));
+  const front = await pg.evaluate(() => ({ time: document.querySelector('.mobile-masthead .pod-pill').innerText.trim(), bar: !!document.querySelector('.hear-bar') }));
+  if (!/^\d+:\d\d$/.test(front.time) && w > 340) fail(at + 'the podcast button reads "' + front.time + '" while it plays');
+  if (front.bar) fail(at + 'the listening bar lies on the front page');
+  await pg.locator('#map-view [data-view=money]').tap(); await pg.waitForTimeout(1200);
+  const all = await pg.evaluate(() => { pickCountry(''); const p = document.querySelector('#home-front-top .hf-pick'); return { ups: p?.querySelectorAll('.hf-moves .mv-up > span').length, downs: p?.querySelectorAll('.hf-moves .mv-down > span').length, cut: !!p && p.scrollHeight > p.clientHeight + 1 }; });
+  if (!(all.ups + all.downs) || all.cut) fail(at + 'the money card shows ' + JSON.stringify(all));
+  const zm = await tap('zm');
+  if (zm.open || zm.picked !== 'zm' || !/[\d.]+ ZMW/.test(zm.text)) fail(at + 'one tap on Zambia in the money view gives ' + JSON.stringify(zm));
+  for (const st of [ke, zm]) if (st.tall !== tall || st.cut) fail(at + 'the card changed its size or cuts its words (' + tall + ' to ' + st.tall + ')');
+  const inside = await tap('zm');
+  if (!inside.open.startsWith('#/zm') || inside.picked) fail(at + 'the second tap on Zambia gives ' + JSON.stringify(inside));
+  const heard = await pg.evaluate(async () => {
+    const bar = document.querySelector('.hear-bar'), was = !!bar;
+    bar?.querySelector('.hear-stop').click(); await new Promise(r => setTimeout(r, 200));
+    return [was, !!document.querySelector('.hear-bar')];
+  });
+  if (!heard[0] || heard[1]) fail(at + 'over a country the listening bar is ' + (heard[0] ? 'still there after Stop' : 'missing'));
+  errs.forEach(e => fail(at + 'page error: ' + e));
+  await ctx.close();
+}
 // A story page of an earlier day gives its country's newest stories, today's first. The page
 // read most in the last week of 2026 was twelve days old and offered that day's news from
 // three other countries. And no story page moves while it is read: until 28 Dec 2026 the map

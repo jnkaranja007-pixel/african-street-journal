@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 229 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 230 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -40,7 +40,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=229"` finds them.
+   `share.js`). `grep -rn "v=230"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -83,6 +83,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| 230 (28 Dec 2026, web) | **The podcast on the front page, and a tap that shows a country first.** The day's podcast was only in the Menu. It has a play button in the phone's top bar and a card under the date on a computer; it plays in place, goes on over a story or a country with the listening bar, and shares its place with `/listen/`. On a phone a tap used to flash a country's headline and leave the page: now the first tap marks the country and puts its top story in the card under the map (its rate, in the money view), and a second tap or the card opens it. A mouse works as before. With no country chosen, the money view's card names the currencies that moved most, with the numbers `/markets/` gives. Sudan was painted "up on the dollar" from a rate that jumps about in the source; it is grey now, as `/markets/` already treated it. The front page no longer hops as it opens on short phones (22px at 320x568). Nothing on the page changed its place or size. `site-check.mjs` taps through all of it on three phones. |
 | (28 Dec 2026, checks) | **Browser checks no longer wait for a download.** Two sound changes went red on 28 Dec because Ubuntu's package mirror stalled three times over while the check machine fetched its browsers. The three browser checks now run in Microsoft's own Playwright image, which has the browsers in it. The image version and the library version in check.yml go up together. |
 | (28 Dec 2026, desk) | **A takedown is complete.** Taking down one story showed three gaps in `audit-wsj-archive.ps1 -Apply -Ids`: it judged all 6,760 stories first (10 minutes; now it goes straight to the named ones), its French and Portuguese recordings stayed listed (`recording-lists.ps1` clears every list), and its translated text stayed in `data/lang-<code>.js` until the next translation (`build-lang-data.ps1` now leaves out any story the English edition no longer has). No reader saw it: the front page only shows translations of stories it still holds. `test-takedown.ps1` covers all of it. |
 | (28 Dec 2026, desk) | **One hard story at most in the first six.** The owner: "I want to be like the Wall Street Journal, they only report major news; I do not want to have too many negative things." After the editor picks the front page, `Limit-FrontHarm` (wsj-standards.ps1) keeps at most one story of war, attack, epidemic or disaster among the first six; the others move to just below, and stay in their country and on the Wire. In the 30 days before, the first six held 0.4 a day, never more than two, and 4% of all headlines were of that kind. The bar for deaths is unchanged (25 with national reach, or 100). |
