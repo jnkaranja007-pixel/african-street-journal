@@ -650,8 +650,12 @@ for (const mode of ['save-data', 'prose-fails']) {
     const blank = (top(''), document.querySelectorAll('#cf-list li').length);
     const head = Object.values(AI_BRIEFS).flat().find(s => s && s.headline).headline, story = (top(head), [...document.querySelectorAll('#cf-list .cf-story')].some(li => li.textContent === head));
     const got = { blank, kenya: top('kenya'), naira: top('naira'), planting: top('planting'), story };
+    // A slip of the finger still finds the country, and a place elsewhere is not taken for one.
+    const first = q => { box.value = q; box.dispatchEvent(new Event('input')); return document.querySelector('#cf-list li')?.dataset.country || ''; };
+    const slips = { kenia: 'ke', ethopia: 'et', marocco: 'ma', algerie: 'dz', 'cote divoire': 'ci', 'ivory cost': 'ci', camerun: 'cm', lybia: 'ly', mozambik: 'mz', zimbabew: 'zw', nairoby: 'ke', rsa: 'za', soudan: 'sd', qatar: '', dubai: '', bulgaria: '', xqzvw: '' };
+    got.slips = Object.entries(slips).filter(([q, id]) => first(q) !== id).map(([q, id]) => q + ' gives ' + (first(q) || 'nothing') + ', not ' + (id || 'nothing')).join('; ');
     window.__countryFinder.close(); await wait(300);
-    return blank === 55 && /^cf-country Kenya/.test(got.kenya) && /^cf-rate /.test(got.naira) && got.planting === 'cf-page What to plant' && story ? '' : JSON.stringify(got);
+    return !got.slips && blank === 55 && /^cf-country Kenya/.test(got.kenya) && /^cf-rate /.test(got.naira) && got.planting === 'cf-page What to plant' && story ? '' : JSON.stringify(got);
   });
   if (search) fail('Search does not find what it should: ' + search);
   await late.goto(BASE + 'markets/', { waitUntil: 'load' }); await late.waitForTimeout(1500);

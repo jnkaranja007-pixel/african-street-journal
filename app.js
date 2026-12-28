@@ -10897,21 +10897,22 @@ window.addEventListener('asj:full-loaded', () => {
   if (!openBtn || !sheet || !input || !list) return;
 
   const ALIASES = {
-    cd: ['DRC', 'Democratic Republic of the Congo', 'Congo-Kinshasa', 'Zaire'],
+    cd: ['DRC', 'Democratic Republic of the Congo', 'Congo-Kinshasa', 'Zaire', 'RDC'],
     cg: ['Congo', 'Congo-Brazzaville', 'Congo Republic'],
     ci: ['Ivory Coast', "Côte d'Ivoire", 'Abidjan'],
-    cv: ['Cape Verde'],
+    cv: ['Cape Verde', 'Cap-Vert'],
     sz: ['Swaziland'],
     st: ['São Tomé', 'Sao Tome'],
     gm: ['The Gambia'],
     gw: ['Guinea Bissau'],
-    cf: ['CAR'],
+    cf: ['CAR', 'Centrafrique'],
     eh: ['Sahrawi Republic', 'SADR'],
     so: ['Somaliland', 'Hargeisa'],
-    ng: ['Lagos'], za: ['Johannesburg', 'Cape Town', 'SA'], tz: ['Dar es Salaam', 'Zanzibar'],
-    ma: ['Casablanca'], cm: ['Douala'], bj: ['Cotonou'], bi: ['Bujumbura'], mw: ['Blantyre'],
-    eg: ['Alexandria'], gq: ['Bata'], ly: ['Benghazi'], et: ['Abyssinia'],
-    tg: ['Lomé']
+    ng: ['Lagos', 'Kano'], za: ['Johannesburg', 'Joburg', 'Cape Town', 'Durban', 'SA', 'RSA', 'Mzansi', 'Afrique du Sud'],
+    tz: ['Dar es Salaam', 'Zanzibar'], ma: ['Casablanca', 'Maroc'], cm: ['Douala'], bj: ['Cotonou'], bi: ['Bujumbura'],
+    mw: ['Blantyre'], eg: ['Alexandria', 'Misr'], gq: ['Bata'], ly: ['Benghazi', 'Lybia'], et: ['Abyssinia'],
+    tg: ['Lomé'], ke: ['Mombasa'], mu: ['Maurice', 'Île Maurice'], er: ['Érythrée'], bf: ['Upper Volta'],
+    mz: ['Mozambik'], zw: ['Bulawayo', 'Rhodesia'], gh: ['Kumasi'], sd: ['Soudan'], ss: ['Soudan du Sud']
   };
   // Letters of any script. In Arabic the vowel marks and the spellings people mix up
   // (hamza on alif, ta marbuta, alif maqsura) are typed either way.
@@ -10938,6 +10939,28 @@ window.addEventListener('asj:full-loaded', () => {
     if (e.alt.some(a => a.startsWith(q) || a.split(' ').some(w => w.startsWith(q)))) return 4;
     if (q.length >= 3 && (e.nameF.includes(q) || e.capF.includes(q))) return 5;
     return Infinity;
+  }
+  // Letters to add, drop, change or swap to turn one word into the other.
+  function edits(a, b) {
+    let before = [], row = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const next = [i];
+      for (let j = 1; j <= b.length; j++) {
+        next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) next[j] = Math.min(next[j], before[j - 2] + 1);
+      }
+      before = row; row = next;
+    }
+    return row[b.length];
+  }
+  // A name with a slip in it ("kenia", "ethopia", "marocco") used to find nothing. The nearest
+  // country, if one is near: one letter out in a word of four or five, two in a longer one,
+  // so Qatar does not become Dakar.
+  function nearest(q) {
+    const word = q.replace(/ /g, ''), allow = word.length < 4 ? -1 : word.length < 6 ? 1 : 2;
+    const near = ENTRIES.map(e => ({ e, d: Math.min(...[e.nameF, e.capF, ...e.alt].filter(Boolean).map(n => edits(word, n.replace(/ /g, '')))) }))
+      .filter(x => x.d <= allow).sort((a, b) => a.d - b.d || order(a.e, b.e));
+    return near.filter(x => x.d === near[0].d).slice(0, 3);
   }
   // The pages of the paper: name, address, and other words a reader may type for it.
   const PAGES = [
@@ -11002,10 +11025,10 @@ window.addEventListener('asj:full-loaded', () => {
     const words = !!(LANG && LANG.words);
     if (withWords !== words) { withWords = words; ENTRIES = entries(); labels(); }
     const q = fold(input.value);
+    const asCountry = x => ({ kind: 'country', id: x.e.id, name: x.e.name, cap: x.e.capital !== x.e.name ? x.e.capital : '' });
     shown = ENTRIES.map(e => ({ e, s: score(e, q) })).filter(x => x.s < Infinity)
-      .sort((a, b) => a.s - b.s || order(a.e, b.e))
-      .map(x => ({ kind: 'country', id: x.e.id, name: x.e.name, cap: x.e.capital !== x.e.name ? x.e.capital : '' }))
-      .concat(moreFor(q));
+      .sort((a, b) => a.s - b.s || order(a.e, b.e)).map(asCountry).concat(moreFor(q));
+    if (!shown.length) shown = nearest(q).map(asCountry);
     const flags = !window.ASJ_SAVE_DATA;
     list.innerHTML = shown.map((e, i) =>
       '<li role="option" id="' + optionId(i) + '" class="cf-' + e.kind + '"' + (e.kind === 'country' ? ' data-country="' + e.id + '"' : '') + ' aria-selected="false">' +

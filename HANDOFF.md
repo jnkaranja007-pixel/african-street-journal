@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 223 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 224 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -40,7 +40,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=223"` finds them.
+   `share.js`). `grep -rn "v=224"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -83,6 +83,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (28 Dec 2026) | **v224: search forgives a slip.** "Kenia", "ethopia", "marocco" or "cote divoire" found nothing. When nothing matches, the search shows the nearest country: one letter out in a word of four or five, two in a longer one, so Qatar does not become Dakar. It also knows more of the names readers type (RSA, Joburg, Maroc, RDC, Soudan). Sixteen slips and foreign places are in `site-check.mjs`. |
 | (28 Dec 2026, desk) | **UN News is read again, and one state against another is not crime.** UN News began sending its feed packed (gzip) without being asked; the desk never unpacked, read it as noise and lost it for all 55 countries. Feeds and article pages are now unpacked when their first bytes say so, and left alone otherwise. "Sudan declares Ethiopia an aggressor state", reach 4, was dropped in both countries as a routine crime story on the word "attack": diplomatic words (aggressor, sovereignty, ambassador, foreign ministry, security council) now make a story about its consequence. |
 | (28 Dec 2026, desk) | **The two filters over the stories fit in every language.** On a phone "All readers" and "All topics" were cut off in seven of nine languages (all but English and Arabic); Somali needed twice the room. Shorter words that say the same, a little less padding, and a check that measures them at 360 px in all nine. Compare no longer draws a bar for a GDP figure over seven years old (Eritrea 2011, South Sudan 2015): the figure and its year stay. Topics are counted for the chosen reader, so none leads to an empty page (Farmers was offered "Sport" with everyone's count), and the line above the list is said in the reader's language (v223). |
 | (28 Dec 2026, desk) | **Empty boxes go in pairs.** A Signals overview could show two boxes that both said "Not reported" (Equatorial Guinea, remittances, side by side; ten countries in one lens or another). Another figure still takes an empty box's place first; if two are left, that row goes. In the sections, two or more "Not reported" tiles become one line that names them, with the year each was last reported. A lone empty box or tile stays, so the grid keeps its shape (v223). |
