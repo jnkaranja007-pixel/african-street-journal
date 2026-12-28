@@ -74,6 +74,9 @@ For each line you list, first write why, quoting the story's words. Then give th
 
 BANNED = ('great question', 'absolutely', 'wow', 'dive in', 'stay tuned', "that's right", 'shocking', 'exciting', 'welcome back',
           'the story says', 'the story does', "the story doesn't", 'the article', 'the text')
+# The notes on a faulty part say "the story does not say who counted", and on 28 Dec 2026 the
+# lead's second version said so on air too, and was thrown out for those words.
+ON_AIR = """These notes speak of "the story". Listeners have never seen one, so never say "the story says" or "the report does not say" on air. Where a detail has nobody's name to it, give it without one or leave it out."""
 NODS = r'(?:^|[.?!] )(exactly|indeed|right|correct|of course)[.,]'   # as an answer; "where exactly" is a question
 SMALL = {w: str(i) for i, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
 SMALL.update({'thirty': '30', 'forty': '40', 'fifty': '50', 'sixty': '60', 'seventy': '70', 'eighty': '80', 'ninety': '90'})
@@ -258,15 +261,21 @@ def write_script(stories, key, log=print):
     for i, why in sorted(wrong.items()):
         log('[show] story %d again: %s' % (i + 1, '; '.join(why)[:400]))
         before = '\n'.join('%s: %s' % (x['who'], x['say']) for x in parts[i]) or '(nothing)'
-        try:
-            got_one, cost = ask(RULES, 'Write the part for this one story again. Keep what was right.\n\n%s\n\nYOUR LAST VERSION\n%s\n\nWHAT WAS WRONG WITH IT\n- %s'
-                                % (material(stories, {i}), before, '\n- '.join(why)), PART, 1500, key)
-            spent += cost
-            new = tidy(got_one.get('lines'))
-        except (RuntimeError, ValueError, OSError) as e:
-            log('[show] story %d: %s' % (i + 1, e))
-            new = []
-        still = faults(new, texts[i], stories[i]['country'])
+        # A second try when the first breaks a plain rule (a word, a name, a number).
+        for turn in range(2):
+            try:
+                got_one, cost = ask(RULES, 'Write the part for this one story again. Keep what was right.\n\n%s\n\nYOUR LAST VERSION\n%s\n\nWHAT WAS WRONG WITH IT\n- %s\n\n%s'
+                                    % (material(stories, {i}), before, '\n- '.join(why), ON_AIR), PART, 1500, key)
+                spent += cost
+                new = tidy(got_one.get('lines'))
+            except (RuntimeError, ValueError, OSError) as e:
+                log('[show] story %d: %s' % (i + 1, e))
+                new = []
+            still = faults(new, texts[i], stories[i]['country'])
+            if not still or not new:
+                break
+            before = '\n'.join('%s: %s' % (x['who'], x['say']) for x in new)
+            why = why + still
         if still:
             log('[show] story %d is read as printed: %s' % (i + 1, '; '.join(still)[:300]))
             parts[i] = []
@@ -320,7 +329,8 @@ def check():
             first = sum(1 for c, _ in asked if c) == 2   # only the second of the first pair sees it
             return {'faults': [{'story': 1, 'line': 1, 'why': 'right after all', 'verdict': 'holds'}] + ([{'story': 2, 'line': 1, 'why': 'not in the story', 'verdict': 'fault'}] if first or stand_in.stubborn else [])}, 0.001
         if shape is PART:
-            return {'lines': good}, 0.001
+            slips = sum(1 for c, u in asked if not c and 'YOUR LAST VERSION' in u) <= stand_in.slips
+            return {'lines': swap('How long can they stay there?', 'The story does not say how long?') if slips else good}, 0.001
         return {'teaser': 'Today: Ivory Coast, Haiti and Abidjan.', 'parts': [{'story': n + 1, 'lines': good if n != 2 or stand_in.count == 3 else swap('750', '9')} for n in range(stand_in.count)]}, 0.002
 
     global ask
@@ -328,9 +338,15 @@ def check():
     try:
         head, *rest = story.split('\n')
         rows = [{'country': 'Ivory Coast', 'headline': head, 'dek': '', 'paragraphs': rest}] * 3
-        stand_in.stubborn, stand_in.count = False, 3
+        stand_in.stubborn, stand_in.count, stand_in.slips = False, 3, 0
         teaser, parts, spent = write_script(rows, 'k', log=lambda *a: None)
         ok.append(('a faulty part is written again and kept', parts[1] == good and teaser.startswith('Today:') and abs(spent - 0.007) < 1e-9))
+        for slips, kept in ((1, True), (2, False)):
+            asked.clear()
+            stand_in.slips = slips
+            teaser, parts, spent = write_script(rows, 'k', log=lambda *a: None)
+            ok.append(('a rewrite that talks about the story %s' % ('gets one more try' if kept else 'twice is read from the story'), (parts[1] == good) == kept))
+        stand_in.slips = 0
         asked.clear()
         stand_in.stubborn = True
         teaser, parts, spent = write_script(rows, 'k', log=lambda *a: None)
