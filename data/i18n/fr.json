@@ -738,6 +738,9 @@
   },
   "places": {
     "Algiers": "Alger",
+    "Ismailia": "Ismaïlia",
+    "Massawa": "Massaoua",
+    "Mozambique Island": "Île de Mozambique",
     "N'Djamena": "N’Djaména",
     "Djibouti City": "Djibouti",
     "Cairo": "Le Caire",
@@ -745,13 +748,16 @@
     "Addis Ababa": "Addis-Abeba",
     "Port Louis": "Port-Louis",
     "Marrakesh": "Marrakech",
+    "Port Said": "Port-Saïd",
+    "Suakin": "Souakin",
     "Tangier": "Tanger",
     "Laayoune": "Laâyoune",
     "Mogadishu": "Mogadiscio",
     "Cape Town": "Le Cap",
     "Port Sudan": "Port-Soudan",
     "Luxor": "Louxor",
-    "Fez": "Fès"
+    "Fez": "Fès",
+    "Tobruk": "Tobrouk"
   },
   "ui": {
     "skip": "Aller à l'article",
