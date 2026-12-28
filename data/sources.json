@@ -1147,9 +1147,9 @@
       {
         "name": "La Gazette des Comores",
         "home": "https://lagazettedescomores.com/",
-        "feed": "https://lagazettedescomores.com/feed/",
-        "tier": 3,
-        "state": "missing"
+        "feed": "https://lagazettedescomores.com/#list",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "Comores Actualites",
@@ -1160,10 +1160,10 @@
       },
       {
         "name": "Masiwa Komor",
-        "home": "https://masiwa.info/",
-        "feed": "https://masiwa.info/feed/",
-        "tier": 3,
-        "state": "error"
+        "home": "https://masiwa-comores.com/",
+        "feed": "https://masiwa-comores.com/feed/",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "RFI Afrique",
@@ -1985,6 +1985,14 @@
         "tier": 2,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "Pan African Visions",
+        "home": "https://panafricanvisions.com/",
+        "feed": "https://panafricanvisions.com/feed/",
+        "tier": 3,
+        "scope": "regional",
+        "state": "ok"
       }
     ],
     "match": [
@@ -2294,9 +2302,9 @@
       {
         "name": "The Standard Gambia",
         "home": "https://standard.gm/",
-        "feed": "https://standard.gm/feed/",
+        "feed": "https://standard.gm/#list",
         "tier": 2,
-        "state": "blocked"
+        "state": "ok"
       },
       {
         "name": "The Chronicle Gambia",
@@ -2389,6 +2397,35 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "The Fatu Network",
+        "home": "https://thefatunetwork.com/",
+        "feed": "https://thefatunetwork.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Askanwi",
+        "home": "https://www.askanwi.com/",
+        "feed": "https://www.askanwi.com/#list",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "The Gambia Journal",
+        "home": "https://gambiaj.com/",
+        "feed": "https://gambiaj.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Pan African Visions",
+        "home": "https://panafricanvisions.com/",
+        "feed": "https://panafricanvisions.com/feed/",
+        "tier": 3,
         "scope": "regional",
         "state": "ok"
       }
@@ -2536,6 +2573,20 @@
         "state": "ok"
       },
       {
+        "name": "Capital News",
+        "home": "https://www.capitalnews.gw/",
+        "feed": "https://www.capitalnews.gw/feed.xml",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Jornal No Pintcha",
+        "home": "https://jornalnopintcha.gw/",
+        "feed": "https://jornalnopintcha.gw/feed/",
+        "tier": 1,
+        "state": "blocked"
+      },
+      {
         "name": "Bissau Digital",
         "home": "https://bissaudigital.com/",
         "feed": "https://bissaudigital.com/feed/",
@@ -2651,19 +2702,18 @@
         "tier": 2,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "Radio Bantaba",
+        "home": "https://radiobantaba.com/",
+        "feed": "https://radiobantaba.com/feed/",
+        "tier": 2,
+        "state": "ok"
       }
     ],
     "match": [
       "Guinea-Bissau",
-      "Bissau",
-      {
-        "name": "e-Global",
-        "home": "https://e-global.pt/",
-        "feed": "https://e-global.pt/feed/",
-        "tier": 2,
-        "scope": "regional",
-        "state": "ok"
-      }
+      "Bissau"
     ]
   },
   "ke": {
@@ -2795,6 +2845,7 @@
         "home": "https://sundayexpress.co.ls/",
         "feed": "https://sundayexpress.co.ls/?feed=rss2",
         "tier": 2,
+        "requireMatch": true,
         "state": "ok"
       },
       {
@@ -2824,6 +2875,20 @@
         "name": "The Reporter Lesotho",
         "home": "https://www.thereporter.co.ls/",
         "feed": "https://www.thereporter.co.ls/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Government of Lesotho",
+        "home": "https://www.gov.ls/",
+        "feed": "https://www.gov.ls/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Newsday Lesotho",
+        "home": "https://newsdayonline.co.ls/",
+        "feed": "https://newsdayonline.co.ls/feed/",
         "tier": 2,
         "state": "ok"
       }
@@ -2889,6 +2954,34 @@
         "feed": "https://gnnliberia.com/feed/",
         "tier": 3,
         "state": "ok"
+      },
+      {
+        "name": "The Liberian Investigator",
+        "home": "https://liberianinvestigator.com/",
+        "feed": "https://liberianinvestigator.com/feed/",
+        "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "Verity News",
+        "home": "https://verityonlinenews.com/",
+        "feed": "https://verityonlinenews.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Women Voices",
+        "home": "https://www.womenvoicesnewspaper.org/",
+        "feed": "https://www.womenvoicesnewspaper.org/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "News Public Trust",
+        "home": "https://newspublictrust.com/",
+        "feed": "https://newspublictrust.com/feed",
+        "tier": 3,
+        "state": "ok"
       }
     ]
   },
@@ -2945,6 +3038,34 @@
         "tier": 2,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "Sada Economic",
+        "home": "https://sada.ly/",
+        "feed": "https://sada.ly/feed/",
+        "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "Libyan News Agency",
+        "home": "https://lana.gov.ly/",
+        "feed": "https://lana.gov.ly/#list",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Ean Libya",
+        "home": "https://www.eanlibya.com/",
+        "feed": "https://www.eanlibya.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Al Marsad",
+        "home": "https://almarsad.co/",
+        "feed": "https://almarsad.co/feed/",
+        "tier": 3,
+        "state": "ok"
       }
     ]
   },
@@ -2993,6 +3114,13 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "2424.mg",
+        "home": "https://www.2424.mg/",
+        "feed": "https://www.2424.mg/feed",
+        "tier": 2,
         "state": "ok"
       }
     ]
@@ -3223,6 +3351,34 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Aqlame",
+        "home": "https://aqlame.com/",
+        "feed": "https://aqlame.com/rss.xml",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "El Hourriya",
+        "home": "https://elhourriya.net/",
+        "feed": "https://elhourriya.net/?feed=rss2",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Senalioune",
+        "home": "https://www.senalioune.com/",
+        "feed": "https://www.senalioune.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Al Mourassiloun",
+        "home": "https://mourassiloun.com/",
+        "feed": "https://mourassiloun.com/rss2.xml",
+        "tier": 2,
         "state": "ok"
       }
     ]
@@ -3955,15 +4111,7 @@
     ],
     "match": [
       "Sao Tome",
-      "Principe",
-      {
-        "name": "e-Global",
-        "home": "https://e-global.pt/",
-        "feed": "https://e-global.pt/feed/",
-        "tier": 2,
-        "scope": "regional",
-        "state": "ok"
-      }
+      "Principe"
     ]
   },
   "sn": {
@@ -4200,6 +4348,13 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "State House Seychelles",
+        "home": "https://www.statehouse.gov.sc/",
+        "feed": "https://www.statehouse.gov.sc/rss/news",
+        "tier": 2,
         "state": "ok"
       }
     ],

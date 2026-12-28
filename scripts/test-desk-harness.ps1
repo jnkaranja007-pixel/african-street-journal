@@ -234,7 +234,10 @@ $server = [PowerShell]::Create()
       # overwritten $STYLE (PowerShell names ignore case) - and a stand-in that accepted
       # anything let it through.
       $req = $raw | ConvertFrom-Json
-      $badContent = @($req.messages | Where-Object { $_.content -isnot [string] }).Count
+      # Or a list of text blocks marked for the cache, which only Claude's calls may carry.
+      $marked = @($req.messages | Where-Object { $_.content -isnot [string] -and @($_.content).Count -eq 1 -and @($_.content)[0].type -eq 'text' -and @($_.content)[0].text -is [string] -and @($_.content)[0].cache_control.type -eq 'ephemeral' }).Count
+      if ([string]$req.model -notlike 'anthropic/*') { $marked = 0 }
+      $badContent = @($req.messages | Where-Object { $_.content -isnot [string] }).Count - $marked
       if ($badContent) {
         [void]$Log.prompts.Add('INVALID-CONTENT')
         $ctx.Response.StatusCode = 400
@@ -258,7 +261,16 @@ $server = [PowerShell]::Create()
         reasoningOff = ([bool]$req.PSObject.Properties['reasoning'] -and $req.reasoning.enabled -eq $false)
         maxTokens = [int]$req.max_tokens
         deep = ($prompt -match 'LENGTH FOR THIS ASSIGNMENT')
+        marked = $marked
+        systemChars = $(if ($marked) { ([string]@($req.messages[0].content)[0].text).Length } else { ([string]$req.messages[0].content).Length })
       })
+      # A route that will not take the cache mark.
+      if ($marked -and [string]$req.model -eq 'anthropic/unmarked') {
+        $ctx.Response.StatusCode = 400
+        $err = [Text.Encoding]::UTF8.GetBytes('{"error":{"message":"cache_control: Extra inputs are not permitted","code":400}}')
+        $ctx.Response.OutputStream.Write($err, 0, $err.Length)
+        continue
+      }
       # As OpenRouter answers a model that cannot take the call (404, not transient).
       if ([string]$req.model -eq 'stand-in/refuser') {
         $ctx.Response.StatusCode = 404
@@ -282,7 +294,7 @@ $server = [PowerShell]::Create()
         continue
       }
       $content = & $respond $prompt
-      $body = [ordered]@{ model = 'stand-in'; choices = @(@{ message = @{ role = 'assistant'; content = $content } }); usage = @{ prompt_tokens = 100; completion_tokens = 100; total_tokens = 200; cost = 0 } } | ConvertTo-Json -Depth 8 -Compress
+      $body = [ordered]@{ model = 'stand-in'; choices = @(@{ message = @{ role = 'assistant'; content = $content } }); usage = @{ prompt_tokens = 100; completion_tokens = 100; total_tokens = 200; cost = 0; prompt_tokens_details = @{ cached_tokens = $(if ($marked) { 40 } else { 0 }) } } } | ConvertTo-Json -Depth 8 -Compress
       $bytes = [Text.Encoding]::UTF8.GetBytes($body)
       $ctx.Response.ContentType = 'application/json'
       $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
@@ -294,6 +306,12 @@ $server = [PowerShell]::Create()
 $serverHandle = $server.BeginInvoke()
 
 $outPath = Join-Path $tmp 'out.json'
+$markOutPath = Join-Path $tmp 'out-mark.json'
+$markMetricsPath = Join-Path $tmp 'metrics-mark.json'
+$markLogPath = Join-Path $tmp 'writer-mark.log'
+$noMarkOutPath = Join-Path $tmp 'out-nomark.json'
+$noMarkMetricsPath = Join-Path $tmp 'metrics-nomark.json'
+$noMarkLogPath = Join-Path $tmp 'writer-nomark.log'
 $metricsPath = Join-Path $tmp 'metrics.json'
 $logPath = Join-Path $tmp 'writer.log'
 $refuseOutPath = Join-Path $tmp 'out-refused.json'
@@ -384,6 +402,24 @@ try {
   $deepExit = $LASTEXITCODE
   $deepRequests = @($log.requests)[$beforeDeep..($log.requests.Count - 1)]
   $deepPrompts = @($log.prompts)[$beforeDeep..($log.prompts.Count - 1)]
+  # And with Claude rewriting and editing: its repeated instructions carry the cache mark
+  # (27 Dec 2026), once on a route that takes the mark and once on one that refuses it.
+  $beforeMark = $log.requests.Count
+  $env:ASJ_REWRITE_MODEL = 'anthropic/stand-in'
+  $env:ASJ_EDITOR_MODEL = 'anthropic/stand-in'
+  & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $markOutPath `
+    -MetricsFile $markMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $markLogPath
+  $markExit = $LASTEXITCODE
+  $markRequests = @($log.requests)[$beforeMark..($log.requests.Count - 1)]
+  $beforeNoMark = $log.requests.Count
+  $env:ASJ_REWRITE_MODEL = 'anthropic/unmarked'
+  $env:ASJ_EDITOR_MODEL = 'anthropic/unmarked'
+  & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $noMarkOutPath `
+    -MetricsFile $noMarkMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $noMarkLogPath
+  $noMarkExit = $LASTEXITCODE
+  $noMarkRequests = @($log.requests)[$beforeNoMark..($log.requests.Count - 1)]
+  $env:ASJ_REWRITE_MODEL = 'stand-in/rewriter'
+  $env:ASJ_EDITOR_MODEL = 'none'
   # And with an API that stops answering after the first country (24 Dec 2026): once
   # with enough countries finished to publish, once without.
   $env:ASJ_MODEL = 'stand-in/quota'
@@ -407,6 +443,19 @@ try {
   if ($writerExit -ne 0) { Get-Content $logPath | Select-Object -Last 30 | ForEach-Object { Write-Host "    $_" } }
   Assert-Harness 'writer exits cleanly' ($writerExit -eq 0) "exit $writerExit"
   Assert-Harness 'every request sends text messages (the system prompt survives a style check)' (@($log.prompts | Where-Object { $_ -eq 'INVALID-CONTENT' }).Count -eq 0)
+  Write-Host '[harness] instructions Claude has just read are marked for the cheaper price' -ForegroundColor Cyan
+  $markStories = @(([IO.File]::ReadAllText($markOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx)
+  $noMarkStories = @(([IO.File]::ReadAllText($noMarkOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx)
+  $markMetrics = [IO.File]::ReadAllText($markMetricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $noMarkMetrics = [IO.File]::ReadAllText($noMarkMetricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $claude = @($markRequests | Where-Object { $_.model -like 'anthropic/*' })
+  Assert-Harness 'both runs exit cleanly' ($markExit -eq 0 -and $noMarkExit -eq 0) "exits $markExit and $noMarkExit"
+  # The front-page calls have a one-line instruction, too short to be worth a mark.
+  Assert-Harness 'every long instruction to Claude is marked' ($claude.Count -gt 0 -and @($claude | Where-Object { $_.systemChars -gt 2000 -and -not $_.marked }).Count -eq 0 -and @($claude | Where-Object { $_.marked }).Count -gt 0) "$($claude.Count) calls"
+  Assert-Harness 'the writer''s own model is never marked' (@($markRequests | Where-Object { $_.model -notlike 'anthropic/*' -and $_.marked }).Count -eq 0)
+  Assert-Harness 'the run reports the words read at the cheaper price' ([int]$markMetrics.cachedPromptTokens -eq 40 * @($claude | Where-Object { $_.marked }).Count) "$($markMetrics.cachedPromptTokens)"
+  Assert-Harness 'a route that refuses the mark is asked once, then never again' (@($noMarkRequests | Where-Object { $_.marked }).Count -eq 1) "$(@($noMarkRequests | Where-Object { $_.marked }).Count) marked calls"
+  Assert-Harness 'and loses no story and no grade' ($noMarkStories.Count -eq $markStories.Count -and [int]$noMarkMetrics.editorErrors -eq [int]$markMetrics.editorErrors) "$($noMarkStories.Count) stories against $($markStories.Count), $($noMarkMetrics.editorErrors) errors against $($markMetrics.editorErrors)"
   $out = [IO.File]::ReadAllText($outPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
   $stories = @($out.xx)
   $metrics = [IO.File]::ReadAllText($metricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json

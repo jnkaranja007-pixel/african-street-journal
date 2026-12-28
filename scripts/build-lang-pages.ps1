@@ -256,13 +256,30 @@ $swept = 0
 $repointed = 0   # retired pages pointed again at an English story that had moved
 $chained = 0     # old addresses pointed straight at the story's live page
 $sweepCut = (Get-Date).ToUniversalTime().AddDays(-$StoryDays)
+# A story taken down in English (data/wsj-withdrawn.json) is taken down here too, by its
+# address or its id, and never built again. Until 27 Dec 2026 only the English builder read
+# that list, so the translated copies of four withdrawn stories stayed up.
+$withdrawnIds = @{}
+$withdrawnPages = @{}
+$withdrawnNow = 0
+$withdrawnPath = Join-Path $root 'data/wsj-withdrawn.json'
+if (Test-Path $withdrawnPath) {
+  foreach ($w in (Read-Json $withdrawnPath).withdrawn.PSObject.Properties) {
+    $withdrawnIds[[string]$w.Name] = $true
+    foreach ($pg in @($w.Value.pages)) { if ($pg) { $withdrawnPages[[string]$pg] = $true } }
+  }
+}
+foreach ($k in @($pages.Keys)) { if ($withdrawnPages.ContainsKey($k) -or $withdrawnIds.ContainsKey([string]$pages[$k].id)) { $pages.Remove($k); $withdrawnPages[$k] = $true } }
 foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^[a-z]{2}$' })) {
   foreach ($sd in @(Get-ChildItem -Path $cd.FullName -Directory)) {
     $k = "$($cd.Name)/$($sd.Name)"
-    $listed = $pages.Contains($k)
     $file = Join-Path $sd.FullName 'index.html'
+    if ($withdrawnPages.ContainsKey($k)) { [IO.Directory]::Delete($sd.FullName, $true); $withdrawnNow++; continue }
+    $listed = $pages.Contains($k)
     if (-not (Test-Path $file)) { continue }
     $text = (Read-PageHtml $file)
+    $sid = [regex]::Match($text, '<meta name="asj-story" content="([^"]+)"')
+    if ($sid.Success -and $withdrawnIds.ContainsKey($sid.Groups[1].Value)) { [IO.Directory]::Delete($sd.FullName, $true); if ($listed) { $pages.Remove($k) }; $withdrawnNow++; continue }
     # A redirect page (a retired page, or the old address of a story that moved) goes once
     # the story is -StoryDays old, like the English page it points to.
     if ($text.IndexOf('http-equiv="refresh"') -ge 0) {
@@ -382,6 +399,7 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
 }
 if ($adopted) { Write-Host "[$Lang] $adopted older pages on disk put back on the page list" }
 if ($redirected) { Write-Host "[$Lang] $redirected pages now redirect to the story's new address" }
+if ($withdrawnNow) { Write-Host "[$Lang] $withdrawnNow pages of withdrawn stories taken down" }
 if ($swept) { Write-Host "[$Lang] $swept redirect pages past $StoryDays days removed" }
 if ($repointed) { Write-Host "[$Lang] $repointed retired pages now point straight at the English story's current address" }
 if ($chained) { Write-Host "[$Lang] $chained old addresses now point straight at the story's page" }
@@ -425,6 +443,7 @@ $restored = 0
 foreach ($p in $store.stories.PSObject.Properties) {
   $en = $english[$p.Name]
   if (-not $en) { continue }
+  if ($withdrawnIds.ContainsKey([string]$p.Name)) { continue }
   $b = $en.b; $fr = $p.Value; $code = $en.code
   if (@(@($fr.headline, $fr.dek, $fr.why) + @($fr.paragraphs)) | Where-Object { [string]$_ -match $markup }) { continue }
   if (Get-StoryStrayWord $fr $Lang $b) { continue }

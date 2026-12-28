@@ -25,6 +25,7 @@ on:
       - 'data/holiday-names.json'
       - 'data/currencies.json'
       - 'data/neighbours.json'
+      - 'data/wsj-withdrawn.json'
       - '.github/workflows/rebuild-pages.yml'
   workflow_dispatch: {}
 

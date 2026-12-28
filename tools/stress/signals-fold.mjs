@@ -91,6 +91,9 @@ function judge(r, tag, index) {
 // 24 Dec 2026 (the tabs at 198 on their way to 235), so look once nothing moves. Bars that
 // never come back are still a failure: judge() then finds them in the wrong place.
 async function look(pg, mode) {
+  // A tap queues its scroll for the next frame. On 27 Dec 2026 a slow machine had not drawn that
+  // frame after 300ms (heading at 92, where the page was before the scroll), so let two go by.
+  await pg.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
   await pg.waitForFunction(() => !['#country-view .cv-header', '#cv-dots', '#cv-sig-tabs'].some(s => document.querySelector(s)?.getAnimations().length), null, { timeout: 2000 }).catch(() => {});
   return pg.evaluate(STATE, mode);
 }

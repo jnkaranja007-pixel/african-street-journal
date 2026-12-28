@@ -141,6 +141,11 @@ Assert-Desk 'Juba on the Somalia desk is the river, not South Sudan''s capital' 
 $mogadishu = Get-CountryRelevance 'Mogadishu delegation flies to Nairobi for talks' 'Officials will meet regional envoys on Monday.' $soTerms '' $false @() $soPlaces
 Assert-Desk 'naming the desk''s own capital keeps a story home whatever else it names' ($mogadishu.Match -eq 'title')
 $keTerms = @('Kenya', 'Kenyan', 'Nairobi')
+# 27 Dec 2026: Lesotho's Sunday Express carries South African town news.
+$lsPlaces = @(Get-ForeignCapitalTerms $repoRoot 'ls')
+$fire = Get-CountryRelevance 'Du Noon fire leaves families displaced as Cape Town teams assess needs' 'Emergency teams in Cape Town were assessing the impact of the fire.' @('Lesotho', 'Basotho') '' $false @('South Africa') $lsPlaces
+Assert-Desk 'a Cape Town fire in a Lesotho paper is not Lesotho news' ($fire.Match -eq 'external' -and $fire.Score -lt 0) $fire.Match
+Assert-Desk 'and Cape Town is home on the South African desk' (@(Get-ForeignCapitalTerms $repoRoot 'za') -notcontains 'Cape Town')
 $lake = Get-CountryRelevance 'Lake Victoria fishermen count losses after storm' 'Boats were damaged at Dunga beach on Sunday.' $keTerms '' $false @() @(Get-ForeignCapitalTerms $repoRoot 'ke')
 Assert-Desk 'Lake Victoria does not make a Kenyan story foreign' ($lake.Match -eq 'domestic')
 
@@ -500,6 +505,79 @@ Assert-Desk 'the Office du Niger is Malian' (-not (Get-HomeMatch 'ml' 'Segou : l
 Assert-Desk 'a neighbour alone is still abroad' ((Get-HomeMatch 'bi' 'Les refugies congolais confrontes a la faim').HardReject)
 Assert-Desk 'a pan-African wire still has to name the country' ((Get-HomeMatch 'bi' 'Cibitoke : les refugies congolais confrontes a la faim' 'regional').HardReject)
 
+# 27 Dec 2026: Comores Infos named only the South African bidder in its headline.
+foreach ($cc in 'km','zw','ls') { $desk[$cc] = Get-NewsDeskTerms $registry $cc $repoRoot }
+$chuTitle = 'CHU El-Maarouf : un groupe sud-africain se positionne pour la gestion du nouvel hopital'
+$chuOpening = 'A l''approche de la mise en service du nouveau Centre hospitalier universitaire El-Maarouf, les autorites comoriennes multiplient les echanges.'
+$chu = Get-DeskRelevance 'km' $chuTitle $chuOpening
+Assert-Desk 'a home paper whose opening names home is read, whatever its headline names' (-not $chu.HardReject -and $chu.Match -eq 'lede' -and $chu.Score -lt 2.5) $chu.Reason
+Assert-Desk 'the same words on a pan-African wire are still turned away' `
+  (Get-CountryRelevance $chuTitle $chuOpening $desk['km'].Own 'regional' $false $desk['km'].Foreign $desk['km'].Places).HardReject
+Assert-Desk 'a headline and an opening about a neighbour are still turned away' `
+  (Get-DeskRelevance 'zw' 'Mozambique floods displace thousands' 'Rivers burst their banks in Mozambique on Friday, officials in Maputo said.').HardReject
+
+Write-Host '[ranking-test] words a feed repeats before every story' -ForegroundColor Cyan
+function New-Opening([string[]]$Texts) { return @($Texts | ForEach-Object { [pscustomobject]@{ title = 'x'; summary = $_ } }) }
+$front = 'Mali Actu - maliactu.net - Mali Actualites, Les Actus et Informations sur le Mali '
+$fed = New-Opening @("${front}Cameroun : neuf jeunes femmes perdent la vie avant un concert", "${front}Segou : la campagne de riz commence", "${front}Bamako : le prix du pain baisse", "${front}Kayes : une route rouverte", 'Un texte sans rien devant, qui dit tout de suite de quoi il parle, comme il se doit.')
+Remove-RepeatedOpening $fed
+Assert-Desk 'the repeated words go and the story stays' ($fed[0].summary -ceq 'Cameroun : neuf jeunes femmes perdent la vie avant un concert' -and $fed[3].summary -ceq 'Kayes : une route rouverte') $fed[0].summary
+Assert-Desk 'a story without them is not touched' ($fed[4].summary -like 'Un texte sans rien*')
+Assert-Desk 'Cameroon''s news on a Malian feed is foreign once the paper''s own name is off' ((Get-DeskRelevance 'ml' 'Cameroun : neuf jeunes femmes perdent la vie' $fed[0].summary).HardReject)
+$three = New-Opening @("${front}Un", "${front}Deux", "${front}Trois")
+Remove-RepeatedOpening $three
+Assert-Desk 'three stories are too few to call it a habit' ($three[0].summary -like 'Mali Actu*')
+$notice = New-Opening @(1..5 | ForEach-Object { "${front}Abonnez-vous pour lire la suite." })
+Remove-RepeatedOpening $notice
+Assert-Desk 'one notice on every story is left for the notice check' ($notice[0].summary -like '*Abonnez-vous*')
+$datelines = New-Opening @('Maputo, 27 Dec (AIM) - At least 168 students in Cabo Delgado missed their exams this month.', 'Maputo, 27 Dec (AIM) - The government has approved a new port tariff for Nacala and Beira.', 'Maputo, 27 Dec (AIM) - Rivers in Zambezia are above the alert level after a week of rain.', 'Maputo, 27 Dec (AIM) - The central bank kept its policy rate where it was on Friday.')
+Remove-RepeatedOpening $datelines
+Assert-Desk 'a dateline is part of the story' ($datelines[1].summary -like 'Maputo, 27 Dec*')
+
+Write-Host '[ranking-test] the same story counts the same in every language' -ForegroundColor Cyan
+# 27 Dec 2026: "Penurie d'eau a Moroni" scored nothing for public importance.
+function Get-LangScore([string]$Title, [string]$Summary) {
+  return Get-EditorialScore ([pscustomobject]@{ title = $Title; summary = $Summary; countryScore = 4.0; countryMatch = 'title'; tier = 2; published = [datetime]::UtcNow.AddHours(-3) }) 1 ([datetime]::UtcNow)
+}
+$pairs = @(
+  @('a strike in Togo', 'Teachers in Togo begin strike over wages', 'The unions said on Friday that schools in the capital will stay shut until the government pays the wages it owes for the year.',
+    'Togo : les enseignants en gr\u00e8ve pour leurs salaires', 'Les syndicats ont dit vendredi que les \u00e9coles de la capitale resteront ferm\u00e9es tant que le gouvernement ne paie pas les salaires dus pour l''ann\u00e9e.'),
+  @('floods in Mozambique', 'Floods in Mozambique cut electricity to the port', 'The government said that the floods left the port and the hospital without electricity for the third day in a row.',
+    'Inunda\u00e7\u00f5es em Mo\u00e7ambique deixam porto sem electricidade', 'O governo disse que as inunda\u00e7\u00f5es deixaram os portos e o hospital sem electricidade pelo terceiro dia consecutivo, em toda a prov\u00edncia.'),
+  @('a law in Equatorial Guinea', 'Parliament approves tax law', 'The parliament has approved the law that raises the tax on imports from January, in a vote on Friday.',
+    'El parlamento aprueba la ley de impuestos', 'El parlamento ha aprobado la ley que sube los impuestos a las importaciones desde enero, en una votaci\u00f3n del viernes.')
+)
+foreach ($p in $pairs) {
+  $en = Get-LangScore $p[1] $p[2]; $other = Get-LangScore ([regex]::Unescape($p[3])) ([regex]::Unescape($p[4]))
+  Assert-Desk ("{0}: the other language is worth as much" -f $p[0]) ($other.Breakdown.publicImpact -ge $en.Breakdown.publicImpact -and $other.Breakdown.publicImpact -gt 2) ("{0} against {1}" -f $other.Breakdown.publicImpact, $en.Breakdown.publicImpact)
+}
+$water = Get-LangScore ([regex]::Unescape('P\u00e9nurie d''eau \u00e0 Moroni : le gouvernement veut \u00e9viter un ramadan sans eau')) 'La ville est sans eau potable depuis une semaine et les habitants font la queue aux puits.'
+Assert-Desk 'a water shortage is public news' ($water.Breakdown.publicImpact -gt 1) $water.Breakdown.publicImpact
+$crashFr = Get-LangScore 'Un accident de la route fait trois morts et dix blesses' 'Le bus a quitte la route dans la nuit de samedi a dimanche, selon les pompiers de la ville.'
+Assert-Desk 'a French crash report is marked down like an English one' ($crashFr.Breakdown.penalties -le -3.0) $crashFr.Breakdown.penalties
+$rebelsFr = Get-LangScore 'Mali : une attaque de jihadistes fait dix morts dans le centre' 'Les jihadistes ont attaque un poste de l''armee dans la nuit, selon les autorites de la region.'
+Assert-Desk 'an insurgent attack in French is conflict news, not crime' ($rebelsFr.Breakdown.penalties -gt -3.0) $rebelsFr.Breakdown.penalties
+$callsFr = Get-LangScore 'Le ministre appelle les jeunes au calme' 'Le ministre a parle aux jeunes de la ville dans un stade et leur a dit de rester chez eux pour les fetes.'
+Assert-Desk 'a French "minister calls on the young" is marked down like an English one' ($callsFr.Breakdown.penalties -le -2.5) $callsFr.Breakdown.penalties
+$fled = Get-LangScore ([regex]::Unescape('\u0627\u0644\u0647\u062c\u0645\u0627\u062a \u0639\u0644\u0649 \u0627\u0644\u0642\u0644\u0627\u0628\u0627\u062a \u062a\u062f\u0641\u0639 6 \u0622\u0644\u0627\u0641 \u0634\u062e\u0635 \u0625\u0644\u0649 \u0627\u0644\u0646\u0632\u0648\u062d')) ''
+Assert-Desk 'attacks that drive thousands from home are not routine crime' ($fled.Breakdown.penalties -gt -3.0) $fled.Breakdown.penalties
+Assert-Desk 'Hezbollah on a Mozambican feed is external' ((Get-CountryRelevance 'Hezbollah confirma morte do Chefe de Estado-Maior' 'O movimento confirmou a morte no domingo.' @('Mocambique', 'Maputo') '' $false @()).Match -eq 'external')
+Assert-Desk 'French words change nothing in an English story' `
+  ((ConvertTo-DeskEnglish 'Mort Walker and the coup of the season at the port' (Get-NewsLanguage 'mort walker and the coup of the season at the port')) -ceq 'mort walker and the coup of the season at the port')
+Assert-Desk 'a "coup dur" is not a coup, a "coup d''Etat" is' `
+  ((ConvertTo-DeskEnglish 'Un coup dur pour le club' 'fr') -notmatch 'coup' -and (ConvertTo-DeskEnglish 'Un coup d''Etat dejoue' 'fr') -match '\bcoup\b')
+Assert-Desk 'Arabic words are found under "the", "and" and "for"' `
+  ((ConvertTo-DeskEnglish ([regex]::Unescape('\u0648\u0627\u0644\u062d\u0643\u0648\u0645\u0629 \u0644\u0644\u0643\u0647\u0631\u0628\u0627\u0621 \u0627\u0644\u0646\u0641\u0637')) 'ar') -ceq 'government electricity oil')
+Assert-Desk 'cocoa is a farming story in French' ((Get-NewsTopicHint 'Le prix du cacao baisse pour les paysans' 'Les producteurs de cacao de l''ouest attendent la campagne.') -eq 'Agriculture')
+# Every English word on the left is one the lists hold, or it does nothing.
+$held = @{}
+foreach ($v in 'NEWS_URGENT','NEWS_ROUTINE_HARM','NEWS_CONFLICT_ACTORS','NEWS_HARM_EXEMPT','NEWS_PUBLIC','NEWS_ECONOMIC','NEWS_JUNK','NEWS_LOW_VALUE','NEWS_ACTION','NEWS_SPEECH') { foreach ($w in (Get-Variable -Scope Script -Name $v -ValueOnly)) { $held[$w] = $true } }
+foreach ($topic in $script:NEWS_TOPIC_RULES.Keys) { foreach ($w in $script:NEWS_TOPIC_RULES[$topic]) { $held[$w] = $true } }
+$wordFile = [IO.File]::ReadAllText((Join-Path $repoRoot 'data\desk-words.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
+$idle = New-Object System.Collections.Generic.List[string]
+foreach ($l in 'fr','pt','es','ar') { foreach ($p in $wordFile.$l.PSObject.Properties) { if ($p.Name -ne '-' -and $p.Name -ne 'arab league' -and -not $held.ContainsKey($p.Name)) { $idle.Add("$l $($p.Name)") } } }
+Assert-Desk 'every word in data/desk-words.json is one the desk scores by' ($idle.Count -eq 0) ($idle.ToArray() -join ', ')
+
 Write-Host '[ranking-test] links without tracking tags' -ForegroundColor Cyan
 $links = @(
   @('https://a.example/x/?utm_source=rss&utm_medium=feed&utm_campaign=feed-news', 'https://a.example/x/'),
@@ -536,6 +614,16 @@ foreach ($t in 'Libyans queue for fuel in the west', 'Les Libyens attendent la p
 Assert-Desk 'Kenyans are another country''s people on the Libya desk' ((Get-NewsPlaceHits (ConvertTo-NewsText 'Kenyans queue for fuel') $lyDesk.Own $lyDesk.Foreign).Foreign -eq 1)
 Assert-Desk 'a story about Sahrawis is Western Sahara''s' (-not (Get-StoryPlaceIssue ([pscustomobject]@{ headline = 'Moroccan forces block families gathering for 15 missing Sahrawis'; dek = ''; paragraphs = @('The gathering was planned for Friday.') }) $ehDesk))
 Assert-Desk 'a word that only ends like a people is no country' ((Get-NewsPlaceHits (ConvertTo-NewsText 'Sudans Post and the chads of the ballot') $lyDesk.Own $lyDesk.Foreign).ForeignNames.Count -eq 0)
+
+# Dates with no year, alone in their box (La Gazette des Comores, 27 Dec 2026).
+$gzNow = (Get-Date).ToUniversalTime()
+$gzGap = '<div class="' + ('actu-mini-img ' * 30) + '"></div>'
+$gzCard = { param($slug, $title, $day) "<div class=""actu-mini"">$gzGap<a href=""societe/$slug.html""><img src=""a.jpg"" alt=""image""/></a><a href=""societe/$slug.html""><h5><strong>$title</strong></h5>Lors d'un point de presse tenu ce lundi 1 janvier, le directeur a parle.</a><ul><li title=""Date""><i class=""fa""></i> $($day.Day) $($day.ToString('MMM', [Globalization.CultureInfo]::InvariantCulture))</li><li>0</li></ul></div>" }
+$gzPage = (& $gzCard 'a' 'Le gouvernement tente de sauver une annee' $gzNow) + (& $gzCard 'b' 'Deux nouvelles unites pour le port de Moroni' $gzNow.AddDays(-2)) + (& $gzCard 'c' 'La banque centrale publie son rapport annuel' $gzNow.AddDays(-200)) + (& $gzCard 'd' 'Un match reporte a la semaine prochaine ici' $gzNow.AddDays(40))
+$gz = @(Get-NewsPageItems $gzPage 'https://gazette.example/')
+Assert-Desk 'a day and month alone in their box are the last such day' ($gz.Count -eq 4 -and $gz[0].pubDate.StartsWith($gzNow.ToString('yyyy-MM-dd')) -and $gz[1].pubDate.StartsWith($gzNow.AddDays(-2).ToString('yyyy-MM-dd')) -and $gz[2].pubDate.StartsWith($gzNow.AddDays(-200).ToString('yyyy-MM-dd')))
+Assert-Desk 'a day still to come this year was last year' ($gz.Count -eq 4 -and [datetime]::Parse($gz[3].pubDate).ToUniversalTime() -lt $gzNow)
+Assert-Desk 'a day and month inside a sentence date nothing' (@(Get-NewsPageItems ($gzPage -replace '</i> \d+ \w+</li>', '</i></li>') 'https://gazette.example/').Count -eq 0)
 
 # A paper's own page of headlines, for papers with no feed (27 Dec 2026, Get-NewsPageItems).
 $pageNow = (Get-Date).ToUniversalTime()
@@ -575,6 +663,12 @@ Assert-Desk 'one or two dated links are not a list of news' (@(Get-NewsPageItems
 Assert-Desk 'an empty page gives nothing' (@(Get-NewsPageItems '' 'https://b.example/').Count -eq 0)
 $listed = @((ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'data/sources.json'), [Text.Encoding]::UTF8))).PSObject.Properties | Where-Object { $_.Name -ne '_comment' } | ForEach-Object { $_.Value.sources } | Where-Object { $_.feed -like '*#list*' })
 Assert-Desk 'a page of headlines is read only over the web address of the outlet itself' ($listed.Count -ge 10 -and -not @($listed | Where-Object { $_.feed -notmatch '^https://[^#]+#list$' -or ([Uri]$_.feed).Host -ne ([Uri]$_.home).Host }).Count) "$($listed.Count)"
+# e-Global sat among the names of Guinea-Bissau and Sao Tome, so nothing ever read it (found 27 Dec 2026).
+$lists = @((ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'data/sources.json'), [Text.Encoding]::UTF8))).PSObject.Properties | Where-Object { $_.Name -ne '_comment' })
+$oddNames = @($lists | Where-Object { @($_.Value.match | Where-Object { $null -ne $_ -and $_ -isnot [string] }).Count } | ForEach-Object { $_.Name })
+Assert-Desk 'a country''s names are words, not a paper put in the wrong list' ($lists.Count -eq 55 -and -not $oddNames.Count) ($oddNames -join ' ')
+$oddPapers = @($lists | ForEach-Object { $c = $_.Name; $feeds = @($_.Value.sources | ForEach-Object { [string]$_.feed }); if (@($_.Value.sources | Where-Object { -not $_.name -or -not $_.home -or $_.feed -notmatch '^https?://' -or [int]$_.tier -notin 1, 2, 3 }).Count -or @($feeds | Select-Object -Unique).Count -ne $feeds.Count) { $c } })
+Assert-Desk 'every paper has a name, a home, a feed and a tier, and is listed once' (-not $oddPapers.Count) ($oddPapers -join ' ')
 $slip = ConvertTo-FeedXml '<rss><channel><item><title>Kinshasa &ndash; Mais de 100 &amp; R&D &eacute; &nope; &#233;</title></item></channel></rss>'
 Assert-Desk 'a feed with HTML names and a bare ampersand is read' ([string]$slip.rss.channel.item.title -ceq ('Kinshasa ' + [char]0x2013 + ' Mais de 100 & R&D ' + [char]0xE9 + ' &nope; ' + [char]0xE9))
 $broken = $false; try { $null = ConvertTo-FeedXml '<html><p>Not found' } catch { $broken = $true }
