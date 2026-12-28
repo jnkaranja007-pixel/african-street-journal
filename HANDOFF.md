@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 221 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 222 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -40,7 +40,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=221"` finds them.
+   `share.js`). `grep -rn "v=222"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -83,6 +83,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (28 Dec 2026) | **v222: sunrise and sunset, for the capital or the reader's own town.** They stand beside the town picker under Signals > Farmers > Weather, and on the card of a place in the Atlas, in the place's own time. They come in the same free Open-Meteo answer as the forecast, so nothing more is fetched. `sunLine()` in `app.js` writes both; the words are in all nine languages |
 | (28 Dec 2026, desk) | **v221: the daily recording is a conversation.** `/listen/` and the English podcast feed now carry two hosts talking through the day's eight top stories, instead of one voice reading them out. `scripts/voice-show.py` has a model write it from the paper's own stories, then checks each part twice: by rule (every number and name must be in that story, no quotation marks, a sane length) and by a second reading that lists any line the story does not say. A faulty part is written once more; if it fails again it is read from the story itself; a day with more than three such parts, or without a key, goes out joined as before. About one cent a day (owner's yes, 28 Dec). French and Portuguese stay as they were. The page says a computer made the script and the voices, in nine languages. To hear a new version without publishing: run "Voice every story" with `daily_only` and `trial`; the recording and its script are kept with the run |
 | (28 Dec 2026, desk) | **The editor and the rewrites cost less, word for word the same.** Claude bills words it has just read at a tenth of the price, but only when they are marked, and the desk never marked them: the editor's rubric and the rewrite rules went out 273 times in the 27 December edition at full price. `New-SystemMessage` (`write-briefs.ps1`) marks them, for Claude only; the writer's own model does it unasked. If a route ever refuses the mark, that call is sent again without it and it stays off for the run. Expected saving, worked out from that edition's calls: 4 to 5 cents a night of about 30. The run's summary now says how many input tokens were billed at the cached price |
 | (27 Dec 2026, desk) | **A strike in Lome counts as much as one in Nairobi.** The words the desk ranks by were English: of 5,940 stories in the feeds, 56% of the French, 71% of the Portuguese and 97% of the Arabic ones scored nothing for public importance, against 32% of the English, so in some thirty countries it chose without knowing which story mattered, and French crash reports were never marked down. `data/desk-words.json` holds the same words in French, Portuguese, Spanish and Arabic, good and bad alike; `ConvertTo-DeskEnglish` (`news-ranking.ps1`) swaps them in for scoring only, and only when the text is in that language. After: 38%, 38% and 44%; Portuguese stories past the bar 70% to 77%, Arabic 35% to 54%, English unchanged. The bar, the models and the limit per country are the same. Also: water shortages are public news, displacement is not routine crime, and Hezbollah, Hamas, the Houthis and the USSR are "abroad". To add a language or a word, edit the file; a test refuses a word the desk does not score by |
