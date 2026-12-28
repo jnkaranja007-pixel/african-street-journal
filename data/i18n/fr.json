@@ -783,7 +783,7 @@
     "homeLatest": "À la une",
     "homeCountries": "Les 55 pays",
     "countryTitle": "{country} : l'actualité en français",
-    "countryDek": "Les dernières nouvelles de {country}, traduites de l'édition anglaise de The African Street Journal.",
+    "countryDek": "Les dernières nouvelles {of}, traduites de l'édition anglaise de The African Street Journal.",
     "countryEmpty": "Pas encore d'article traduit pour ce pays.",
     "englishEdition": "Read in English",
     "menuRead": "Lire",

@@ -789,7 +789,7 @@
     "homeLatest": "Destaques",
     "homeCountries": "Os 55 países",
     "countryTitle": "{country}: as notícias em português",
-    "countryDek": "{country}: as últimas notícias, traduzidas da edição inglesa de The African Street Journal.",
+    "countryDek": "As últimas notícias {of}, traduzidas da edição inglesa de The African Street Journal.",
     "countryEmpty": "Ainda não há artigos traduzidos para este país.",
     "englishEdition": "Read in English",
     "menuRead": "Ler",

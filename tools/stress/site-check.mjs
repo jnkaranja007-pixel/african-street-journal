@@ -761,6 +761,45 @@ for (const mode of ['save-data', 'prose-fails']) {
   errs.forEach(e => fail('tools page error: ' + e));
   await ctx.close();
 }
+// A story page of an earlier day gives its country's newest stories, today's first. The page
+// read most in the last week of 2026 was twelve days old and offered that day's news from
+// three other countries. And no story page moves while it is read: until 28 Dec 2026 the map
+// card pushed the sources 177px down as the reader reached them.
+for (const [cc, w, h] of [['er', 390, 760], ['cf', 1280, 550], ['sc', 390, 760], ['eg', 1280, 550]]) {
+  const before = JSON.parse(fs.readFileSync(path.join(root, 'data/earlier/' + cc + '.json'), 'utf8').replace(/^\uFEFF/, ''));
+  const feed = [...fs.readFileSync(path.join(root, cc, 'feed.xml'), 'utf8').matchAll(/<item>[\s\S]*?<link>https?:\/\/[^/]+(\/[^<]+)<\/link>/g)].map(m => m[1]);
+  const old = before.find(e => fs.existsSync(path.join(root, e.u, 'index.html')) && !feed.includes(e.u));
+  if (!old || !feed.length) { console.log('older story pages: nothing to open for ' + cc); continue; }
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic/, r => r.abort());
+  const pg = await ctx.newPage(); const errs = [];
+  pg.on('pageerror', e => errs.push(String(e)));
+  const read = async u => {
+    await pg.goto(BASE + u.slice(1), { waitUntil: 'load' }); await pg.waitForTimeout(700);
+    return pg.evaluate(async () => {
+      let moved = 0;
+      new PerformanceObserver(l => { for (const e of l.getEntries()) moved += e.value; }).observe({ type: 'layout-shift', buffered: true });
+      for (let y = 0; y < document.body.scrollHeight; y += 150) { scrollTo(0, y); await new Promise(r => setTimeout(r, 80)); }
+      await new Promise(r => setTimeout(r, 900));
+      const related = document.querySelector('nav.related');
+      return { moved, shown: getComputedStyle(related).visibility, lists: related.querySelectorAll(':scope > ul').length,
+        latest: [...related.querySelectorAll('.asj-kit-latest a')].map(a => a.pathname), card: document.querySelector('.asj-kit-visual')?.className || '' };
+    });
+  };
+  const was = await read(old.u), at = cc + ' at ' + w + 'px: ';
+  if (was.latest[0] !== feed[0]) fail(at + 'an older story page starts its list with ' + was.latest[0] + ', not ' + feed[0]);
+  if (was.lists) fail(at + 'an older story page still shows the lists of its own day');
+  if (was.latest.includes(old.u)) fail(at + 'an older story page lists itself');
+  const now = await read(feed[0]);
+  if (now.latest.length) fail(at + 'a story page of today lost its own lists');
+  for (const [name, st] of [['older', was], ['today\'s', now]]) {
+    if (st.shown !== 'visible') fail(at + 'the lists under the ' + name + ' story stayed hidden');
+    if (/is-coming/.test(st.card)) fail(at + 'the map card of the ' + name + ' story never came');
+    if (st.moved > 0.05) fail(at + 'the ' + name + ' story moves while it is read (' + st.moved.toFixed(3) + ')');
+  }
+  errs.forEach(e => fail(at + 'page error: ' + e));
+  await ctx.close();
+}
 await browser.close(); server.close();
 
 // Market data must never carry a fake or impossible number.
