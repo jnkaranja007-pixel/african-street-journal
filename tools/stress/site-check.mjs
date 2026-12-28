@@ -558,6 +558,8 @@ for (const mode of ['save-data', 'prose-fails']) {
     const keys = () => [...list.querySelectorAll('[data-story-key]')].map(e => e.dataset.storyKey);
     const type = async v => { box.value = v; box.dispatchEvent(new Event('input', { bubbles: true })); };
     const out = {};
+    // The diaspora reader above is remembered, and that reader's feed is a short one.
+    setStoryLens('general'); await wait(500);
     pick.value = [...pick.options].find(o => /business/i.test(o.value)).value; pick.dispatchEvent(new Event('change', { bubbles: true }));
     out.first = keys().length; await wait(500); out.topic = keys().length; out.said = Number((pick.selectedOptions[0].textContent.match(/\((\d+)\)/) || [])[1]);
     pick.value = 'All'; pick.dispatchEvent(new Event('change', { bubbles: true })); await wait(500);
