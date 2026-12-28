@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 224 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 225 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -40,7 +40,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=224"` finds them.
+   `share.js`). `grep -rn "v=225"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -83,6 +83,7 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| (28 Dec 2026, v225) | **Taps answer sooner.** For readers one tap in seven was slow (Cloudflare, last week: 9% needs improvement, 5% poor). Opening a country built all three of its panels, and measured the page four times, before anything showed; now the news goes up first and the rest is drawn after the first picture (`afterPaint`), at once for a reader who taps Signals straight away. The date of the edition was worked out 418 times per opened story and is now remembered. The feed puts up its first 20 rows and adds the others a moment later, and makes its search index when the box is tapped. Measured on one computer: map tap 50 to 26 ms, next country 44 to 12-22 ms, picking a topic 21 to 7 ms, first letter of a search 60 to 12 ms. Also: our own checks at 127.0.0.1 were 2,940 of the 3,050 "new readers" we counted in a week; test machines are no longer counted (`ASJ_TEST_HOST`), so that number starts again from here. |
 | (28 Dec 2026, desk) | **Translations survive a collision.** The first language run of 28 December took 74 minutes and saved nothing: a change of layout had rewritten 680 Zulu pages meanwhile, and the two versions did not fit together. `publish-languages.sh` now keeps the translations, takes the site as it is by then and makes the pages again (about 20 seconds a language). If even that fails the translations are saved alone. `test-publish-languages.sh` recreates the collision (24 checks; the old script fails it). |
 | (28 Dec 2026, workflow) | **Each language goes live when it is ready.** All eight editions used to go out in one push at the end, so French waited for Zulu: after the bigger 28 Dec edition the French front page still showed 26 Dec 50 minutes into the run. `scripts/publish-languages.sh` now sends what is finished after each language, at most one push in five minutes. A refused push keeps its commit and the next one takes it along (before, the final step saw "nothing new" and left it behind). `test-publish-languages.sh`, 16 checks in a throwaway repository, in Checks. |
 | (28 Dec 2026, voice) | **The daily show's rewrite gets a second try.** The first real two-host show (28 Dec, 9:01, eight stories, $0.0061) read its lead story as printed: the checker's note said "the story does not say who counted", and the rewrite said so on air. It is now told that listeners have never seen "the story", and a rewrite that breaks a plain rule (a word, a name, a number) is written once more. |

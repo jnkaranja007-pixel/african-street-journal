@@ -109,17 +109,30 @@ function isStoryReadKey(key) {
   return !!storyReadHistory[String(key || '')];
 }
 
+// A tap first draws what the reader asked for; what is out of sight comes right after
+// (28 Dec 2026). On readers' own phones one tap in eight took over a fifth of a second to
+// answer: a country built its Signals before its news showed, a story counted what was
+// unread before its first line did.
+function afterPaint(job) {
+  let done = false;
+  const go = () => { if (!done) { done = true; job(); } };
+  requestAnimationFrame(() => setTimeout(go));
+  setTimeout(go, 250);   // a tab in the background draws no frames
+}
+
 function markStoryReadKey(key) {
   const id = String(key || '');
   if (!id) return;
   storyReadHistory[id] = new Date().toISOString();
-  const recent = Object.entries(storyReadHistory)
-    .sort((a, b) => String(b[1]).localeCompare(String(a[1])))
-    .slice(0, 500);
-  storyReadHistory = Object.fromEntries(recent);
-  try { localStorage.setItem(STORY_READ_KEY, JSON.stringify(storyReadHistory)); } catch {}
-  // The landing front page dims stories you have already read, so it needs to know.
-  try { window.dispatchEvent(new CustomEvent('asj:story-read', { detail: { key: id } })); } catch {}
+  afterPaint(() => {
+    const recent = Object.entries(storyReadHistory)
+      .sort((a, b) => String(b[1]).localeCompare(String(a[1])))
+      .slice(0, 500);
+    storyReadHistory = Object.fromEntries(recent);
+    try { localStorage.setItem(STORY_READ_KEY, JSON.stringify(storyReadHistory)); } catch {}
+    // The landing front page dims stories you have already read, so it needs to know.
+    try { window.dispatchEvent(new CustomEvent('asj:story-read', { detail: { key: id } })); } catch {}
+  });
 }
 
 function storyLensData(story, lens = activeStoryLens) {
@@ -418,13 +431,17 @@ function formatShortDate(value) {
   }).format(date);
 }
 
+// Worked out once: the dates come with the page. Opening one story asked 418 times.
+let editionDay = '';
 function latestBriefDate() {
+  if (editionDay) return editionDay;
   const dates = Object.values(AI_BRIEFS_DATES || {})
     .concat(AI_BRIEFS_AT || [])
     .map(value => String(value || '').slice(0, 10))
     .filter(Boolean)
     .sort();
-  return dates[dates.length - 1] || '';
+  editionDay = dates[dates.length - 1] || '';
+  return editionDay;
 }
 
 function isStaleDate(value, days = 3) {
@@ -3200,8 +3217,9 @@ countryFileToggle?.addEventListener('click', () => {
 if (mobileDossierMedia.addEventListener) mobileDossierMedia.addEventListener('change', syncCountryFileViewport);
 else mobileDossierMedia.addListener?.(syncCountryFileViewport);
 
+// A sideways scroll by focus or a search is undone by the listener above, as it happens.
+// Setting it back here as well measured the whole page on every tap (28 Dec 2026).
 function updateSlidePos() {
-  if (countryCarousel) countryCarousel.scrollLeft = 0;
   if (track) track.style.transform = 'translateX(-' + (activePanelIndex * 33.333333) + '%)';
   document.body.dataset.panel = String(activePanelIndex);
   dots.forEach(dot => {
@@ -3234,14 +3252,25 @@ function updateSlidePos() {
 function setPanel(index) {
   activePanelIndex = Math.max(0, Math.min(2, Number(index) || 0));
   updateSlidePos();
-  updateAudienceMeta();
-  if (activePanelIndex === 1) requestAnimationFrame(updateInfoNavState);
+  if (activePanelIndex === 1) {
+    drawSignals();
+    updateAudienceMeta();
+    requestAnimationFrame(updateInfoNavState);
+  }
   if (activePanelIndex === 2 && activeCountryMap) {
     preloadAdjacentCountryData(activeCountryMap.countryId);
   }
 }
 
 window.__resetPanel = () => setPanel(0);
+
+// Signals of the country just opened, not drawn yet because its news came first.
+let signalsDue = null;
+function drawSignals() {
+  const job = signalsDue;
+  signalsDue = null;
+  job?.();
+}
 
 function activeInfoGrid() {
   const mode = audienceSelect?.value || 'farmers';
@@ -3484,7 +3513,6 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   updateCountryFileSummary(info);
   renderAnthem(countryId, info);
   renderHeaderMeta(countryId, info);
-  fitCountryHeader();
 
   const flag = document.getElementById('cv-flag');
   flag.hidden = false;
@@ -3496,7 +3524,7 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   flag.style.visibility = '';
   flag.onerror = () => { flag.style.visibility = 'hidden'; };
 
-  renderAlmanacFromGis(countryId, info);
+  signalsDue = null;
   if (countryPopTimer) clearInterval(countryPopTimer);
   countryPopTimer = setInterval(() => {
     if (!document.hidden && activeCountryMap?.countryId === countryId) updateCountryFileSummary(info);
@@ -3506,20 +3534,14 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
   stopAudioChannel();
 
   countryView.classList.add('open');
-  if (!wasOpen) {
-    setCountryFileExpanded(false);
-    if (mobileDossierMedia.matches) countryView.scrollTop = 0;
-  } else {
-    syncCountryFileViewport();
-  }
+  setCountryFileExpanded(wasOpen && countryFileExpanded);
   document.body.style.overflow = 'hidden';
   updateOverlayAccessibility();
   currentSlideIndex = sortedCountryIds.indexOf(countryId);
   if (currentSlideIndex < 0) currentSlideIndex = 0;
-  updateSlidePos();
-  restoreInfoGridPosition();
   if (Number.isInteger(options.panel)) setPanel(options.panel);
   else if (!wasOpen && window.__resetPanel) window.__resetPanel();
+  else updateSlidePos();
   renderCountryDesk(countryId, countryPath);
   // Paging through the Atlas: the neighbours' map data and relief load while this one is read.
   if (activePanelIndex === 2 || mapPortal?.classList.contains('active')) preloadAdjacentCountryData(countryId);
@@ -3529,12 +3551,23 @@ function openCountry(countryId, sourceElement = document.activeElement, options 
     renderYourDesk();
   }
   syncRoute();
-  renderInvestorPanel(countryId, info);
-  renderDiasporaPanel(countryId, info);
-  renderAudienceKpis(countryId, info);
-  updateAudienceMeta();
+  signalsDue = () => {
+    if (activeCountryMap?.countryId !== countryId) return;
+    renderAlmanacFromGis(countryId, info);
+    renderCropCalendar(countryId);
+    renderForecast(countryId);
+    renderInvestorPanel(countryId, info);
+    renderDiasporaPanel(countryId, info);
+    renderAudienceKpis(countryId, info);
+    updateAudienceMeta();
+  };
+  if (activePanelIndex === 1) drawSignals();
+  else afterPaint(drawSignals);
   updateMapToolbarTitle();
   updateMapPortalChrome();
+  // What measures the page comes last and together, so it is laid out once, not four times.
+  if (!wasOpen && mobileDossierMedia.matches) countryView.scrollTop = 0;
+  fitCountryHeader();
   if (keepPanelStart) countryView.scrollTop = panelStartScrollTop();
   // A fresh open moves focus to Back. Paging leaves it on the control that paged, so Next
   // can be pressed again; Back sits in the sticky header, and focusing a sticky element
@@ -4344,14 +4377,20 @@ trapFocus(countryView);
 trapFocus(document.getElementById('wire-view'));
 trapFocus(storyReader);
 
+// What opens is let in at once, so it can take the keyboard. What it covers is shut off
+// right after the first picture: the map alone took a sixth of the tap (28 Dec 2026).
 function updateOverlayAccessibility() {
+  blockCovered(false);
+  afterPaint(() => blockCovered(true));
+}
+function blockCovered(shut) {
   const main = document.querySelector('main');
   const wireView = document.getElementById('wire-view');
   const wireOpen = wireView?.classList.contains('open');
   const countryOpen = countryView.classList.contains('open');
   const storyOpen = storyReader?.classList.contains('open');
   const setBlocked = (element, blocked) => {
-    if (!element) return;
+    if (!element || (blocked && !shut)) return;
     element.setAttribute('aria-hidden', String(blocked));
     if ('inert' in element) element.inert = blocked;
   };
@@ -4395,8 +4434,6 @@ function renderCountryDesk(countryId, countryPath) {
   renderNewsPanel(countryId, stories);
   renderEarlierStories(countryId);
   renderFollowNudge(countryId);
-  renderCropCalendar(countryId);
-  renderForecast(countryId);
   renderAtlasAltText(countryId);
   if (activePanelIndex === 2 || mapPortal?.classList.contains('active')) {
     preloadAdjacentCountryData(countryId);
@@ -4522,13 +4559,18 @@ function askTerms(folded) {
 // end, so "ruto" finds the start of a word and not the middle of one, and Cote d'Ivoire is
 // found with or without its accent and apostrophe.
 function searchWords(text) {
-  return ' ' + foldForSearch(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+  return foldedWords(foldForSearch(text));
+}
+function foldedWords(folded) {
+  return ' ' + folded.replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
 }
 // What a story is searched by. "M-Pesa" is also typed "mpesa": words joined by a hyphen
 // count as one word too.
 function searchHay(text) {
-  const joined = foldForSearch(text).match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu);
-  return searchWords(text) + (joined ? joined.map(w => w.replace(/-/g, '')).join(' ') + ' ' : '');
+  const folded = foldForSearch(text);
+  // Only the few words that hold a hyphen are looked at closely.
+  const joined = (folded.match(/\S*-\S*/g) || []).flatMap(w => w.match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+/gu) || []);
+  return foldedWords(folded) + (joined.length ? joined.map(w => w.replace(/-/g, '')).join(' ') + ' ' : '');
 }
 // What readers type for a country besides its name. Capitals and cities are not here: a
 // search for Nairobi wants Nairobi, not every story from Kenya.
@@ -5354,7 +5396,7 @@ function openStoryReader(story, context = {}, sourceElement = document.activeEle
   if (scroll) scroll.scrollTop = 0;
   readerSwipe?.settle();
   focusQuietly(document.getElementById('story-reader-back'));
-  renderYourDesk();
+  afterPaint(renderYourDesk);
 }
 
 function closeStoryReader() {
@@ -8917,7 +8959,7 @@ canvas.addEventListener('click', (e) => {
   // raised would still be on the map when the reader comes back.
   pendingPointerEvent = null;
   tooltip.classList.remove('show');
-  if (hoveredIdx !== -1) { hoveredIdx = -1; render(3.5); }
+  if (hoveredIdx !== -1) { hoveredIdx = -1; afterPaint(() => render(3.5)); }
   // From the money view a country opens at its money: the rate, the month and the converter.
   openCountry(paths[idx].id, canvas, mapView === 'money' ? { panel: 1, audience: 'diaspora' } : {});
 });
@@ -8955,6 +8997,11 @@ canvas.addEventListener('click', (e) => {
   let editionDate = null, editionBriefs = null;
   const editionCache = {};
 
+  const folded = (item, key, text) => {
+    const value = searchHay(text);
+    Object.defineProperty(item, key, { value, enumerable: true });
+    return value;
+  };
   function buildIndex(){
     const out = [];
     const briefsByCountry = editionBriefs || AI_BRIEFS || {};
@@ -8987,9 +9034,10 @@ canvas.addEventListener('click', (e) => {
           editorialScore,
           lensScore:lensData.score,
           storyKey,
-          // Folded once here so search is a substring test, not a rebuild per keystroke.
-          hay: searchHay(storySearchHaystack(b, { country: info.name })),
-          head: searchHay(b.headline || ''),
+          // Folded once, so search is a substring test and not a rebuild per keystroke; and at
+          // the first search, not when the feed opens (28 Dec 2026).
+          get hay() { return folded(this, 'hay', storySearchHaystack(b, { country: info.name })); },
+          get head() { return folded(this, 'head', b.headline || ''); },
           story: b
         });
       });
@@ -9467,7 +9515,9 @@ canvas.addEventListener('click', (e) => {
     const better = nearestSpelling(INDEX, query).split(' ').map(w => countryNamesForSearch().some(x => x.n === w) ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
     return better ? '<div class="wire-spelling"><button type="button" data-wire-spelling="' + escapeHtml(better) + '">Did you mean \u201c' + escapeHtml(better) + '\u201d?</button></div>' : '';
   }
-  function renderResults(){
+  // "fresh" is a list seen from its top, after a tap: the rows a screen holds go up at once
+  // and the others join after the first picture. A list being read is always drawn whole.
+  function renderResults(fresh = false){
     if (!INDEX.length){ activeWireStoryKeys = []; updateResultCount([]); resultsEl.innerHTML = '<div class="wire-empty">No edition has been published yet.</div>'; return; }
     const items = filtered();
     activeWireStoryKeys = items.map(item => item.storyKey);
@@ -9496,6 +9546,7 @@ canvas.addEventListener('click', (e) => {
     // items[0], and slicing blindly would both duplicate it and drop the story it skipped.
     const list = hero ? items.filter(it => it !== hero) : items;
     const visible = list.slice(0, visibleCount);
+    const now = fresh ? visible.slice(0, 20) : visible;
     // A lead, then one list. There used to be a lead, a three-column "Highlights" grid of
     // six, a "What changed" box and THEN the list - four layouts to read through before
     // the paper settled into one. The six best stories are simply the top of the list.
@@ -9503,10 +9554,14 @@ canvas.addEventListener('click', (e) => {
       spellingMarkup(true) +
       (hero ? heroMarkup(hero) : '') +
       (frontPage ? movementMarkup(items) : '') +
-      '<div class="wire-list">' + visible.map(itemMarkup).join('') + '</div>' +
+      '<div class="wire-list">' + now.map(itemMarkup).join('') + '</div>' +
       loadMoreMarkup(list.length, visible.length) +
       // Mount point for the sign-up, after the reader has had the front page.
       (frontPage ? '' : '<div id="wire-older"></div>');
+    if (now.length < visible.length) {
+      const rows = resultsEl.querySelector('.wire-list');
+      afterPaint(() => { if (rows.isConnected) rows.insertAdjacentHTML('beforeend', visible.slice(now.length).map(itemMarkup).join('')); });
+    }
     renderOlder();
   }
   // Under today's results: the same search over the editions before it. The last four weeks
@@ -9555,7 +9610,7 @@ canvas.addEventListener('click', (e) => {
     wireLastFocus = document.activeElement;
     previousSnapshot = readWireSnapshot();
     setMobileActionsOpen(false);
-    updateStoryLensControls(); renderTopics(); renderTrust(); populateCompare(); renderResults();
+    updateStoryLensControls(); renderTopics(); renderTrust(); populateCompare(); renderResults(true);
     resultsEl.scrollTop = 0;
     if (!editionDate) saveWireSnapshot(INDEX);
     view.classList.add('open'); document.body.style.overflow='hidden'; syncCompareUrl();
@@ -9706,7 +9761,7 @@ canvas.addEventListener('click', (e) => {
   topicSelect?.addEventListener('change', () => {
     activeTopic = topicSelect.value || 'All';
     visibleCount = 60;
-    renderResults();
+    renderResults(true);
     resultsEl.scrollTop = 0;
   });
   // The audience select drives the same setStoryLens() the country page's lens buttons
@@ -9717,11 +9772,13 @@ canvas.addEventListener('click', (e) => {
     if (compareOpen) renderCompare();
     INDEX = buildIndex();
     visibleCount = 60;
-    renderTopics(); renderTrust(); renderResults();
+    renderTopics(); renderTrust(); renderResults(true);
     resultsEl.scrollTop = 0;
   });
+  // The index is made while the keyboard comes up, not with the first letter.
+  searchInput.addEventListener('focus', () => afterPaint(() => INDEX.forEach(it => it.hay + it.head)));
   searchInput.addEventListener('input', ()=>{
-    query = searchInput.value; visibleCount = 60; olderShown = 12; renderResults(); resultsEl.scrollTop = 0;
+    query = searchInput.value; visibleCount = 60; olderShown = 12; renderResults(true); resultsEl.scrollTop = 0;
     clearTimeout(olderTimer);
     if (!OLDER.next && !window.ASJ_SAVE_DATA && olderWanted() && query.trim().length >= 3) olderTimer = setTimeout(() => { if (olderWanted() && !OLDER.next) searchBack(4); }, 450);
     // Data saver skips the prose download; a reader who searches has asked for it, and

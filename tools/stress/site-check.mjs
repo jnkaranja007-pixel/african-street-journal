@@ -517,6 +517,59 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (!once.asked.length || once.asked.some(p => !/^9\.\d*,7\.\d*$/.test(p))) fail('Nigeria\'s weather is asked for ' + (once.asked.join(' and ') || 'nowhere') + ', not for Abuja');
   if (once.cards < 6) fail('only ' + once.cards + ' of the six figures show without scrolling at 1280x550');
   if (!/Weather/.test(once.facts) || !/Stock market/.test(once.facts)) fail('Quick facts lost the weather or the stock market: ' + once.facts.replace(/\s+/g, ' ').slice(0, 120));
+  // A tap shows what was asked for first and draws the rest after the first picture (28 Dec 2026:
+  // one tap in seven was slow for readers). What is drawn late must still be there, whole, and
+  // belong to the country on the screen, also for a reader who taps faster than that.
+  await pg.setViewportSize({ width: 390, height: 760 });
+  await pg.goto(BASE + '?quick=1#/ke/news', { waitUntil: 'load' }); await pg.waitForTimeout(3000);
+  const quick = await pg.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const signals = document.getElementById('cv-panel-signals');
+    const at = () => location.hash.split('/')[1];
+    const out = { test: window.ASJ_TEST_HOST === true };
+    // Farmers' Signals carry live weather, which may land between two readings.
+    setStoryLens('diaspora');
+    // On to the next country and straight to Signals, in one breath.
+    document.getElementById('cv-next').click();
+    document.querySelector('#cv-dots [data-panel="1"]').click();
+    await wait(1200);
+    out.code = at(); out.fast = signals.innerText.trim();
+    // The same country, unhurried.
+    document.querySelector('#cv-dots [data-panel="0"]').click(); await wait(500);
+    document.querySelector('#cv-dots [data-panel="1"]').click(); await wait(900);
+    out.slow = signals.innerText.trim();
+    // A country left at once must not draw over the one that follows.
+    document.querySelector('#cv-dots [data-panel="0"]').click(); await wait(500);
+    document.getElementById('cv-next').click(); document.getElementById('cv-next').click(); await wait(900);
+    out.name = document.querySelector('.cv-id-main .cv-name, .cv-file-title strong')?.textContent.trim();
+    out.want = COUNTRY_INFO[at()]?.name; out.stories = document.querySelectorAll('#cv-panel-news [data-story-key]').length;
+    document.getElementById('back-btn').click(); await wait(700);
+    out.closed = !document.getElementById('country-view').classList.contains('open') && !document.querySelector('main').inert && !document.body.style.overflow;
+    return out;
+  });
+  if (!quick.test) fail('our own checks are counted as readers: ASJ_TEST_HOST is not set at ' + BASE);
+  if (quick.fast.length < 200 || quick.fast !== quick.slow) fail('Signals tapped in a hurry (' + quick.code + ') shows ' + quick.fast.length + ' letters, and ' + quick.slow.length + ' unhurried');
+  if (!quick.name || quick.name !== quick.want || !quick.stories) fail('two quick taps on Next show "' + quick.name + '" at the address of ' + quick.want + ', with ' + quick.stories + ' stories');
+  if (!quick.closed) fail('closing a country leaves the page behind it blocked');
+  await pg.goto(BASE + '?quick=2#/wire', { waitUntil: 'load' }); await pg.waitForTimeout(2500);
+  const feed = await pg.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const list = document.getElementById('wire-results'), box = document.getElementById('wire-search-input'), pick = document.getElementById('wire-topic-select');
+    const keys = () => [...list.querySelectorAll('[data-story-key]')].map(e => e.dataset.storyKey);
+    const type = async v => { box.value = v; box.dispatchEvent(new Event('input', { bubbles: true })); };
+    const out = {};
+    pick.value = [...pick.options].find(o => /business/i.test(o.value)).value; pick.dispatchEvent(new Event('change', { bubbles: true }));
+    out.first = keys().length; await wait(500); out.topic = keys().length; out.said = Number((pick.selectedOptions[0].textContent.match(/\((\d+)\)/) || [])[1]);
+    pick.value = 'All'; pick.dispatchEvent(new Event('change', { bubbles: true })); await wait(500);
+    out.all = keys().length; out.twice = out.all - new Set(keys()).size;
+    // Typed faster than the late rows arrive: only the last search may be on the screen.
+    await type('a'); await type('ni'); await type('nigeria'); await wait(700); out.typed = keys().join();
+    await type(''); await wait(500); await type('nigeria'); await wait(700); out.calm = keys().join();
+    return out;
+  });
+  if (feed.first < Math.min(10, feed.said) || feed.topic !== Math.min(60, feed.said)) fail('Business says ' + feed.said + ' stories and lists ' + feed.topic + ' (' + feed.first + ' at once)');
+  if (feed.all < 50 || feed.twice) fail('the feed lists ' + feed.all + ' stories, ' + feed.twice + ' of them twice');
+  if (!feed.typed || feed.typed !== feed.calm) fail('a search typed quickly lists other stories than the same one typed slowly');
   // The two filters over the stories, in every language: they were cut off in seven of nine on
   // a phone, and English, where we look first, was not one of them (28 Dec 2026).
   // Measured from data/i18n, where the words are written: data/lang-*.js is rebuilt from it at night.
