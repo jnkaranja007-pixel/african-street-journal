@@ -783,6 +783,7 @@ for (const [cc, w, h] of [['er', 390, 760], ['cf', 1280, 550], ['sc', 390, 760],
       await new Promise(r => setTimeout(r, 900));
       const related = document.querySelector('nav.related');
       return { moved, shown: getComputedStyle(related).visibility, lists: related.querySelectorAll(':scope > ul').length,
+        edition: [...related.querySelectorAll('a.open')].pop()?.pathname + ([...related.querySelectorAll('a.open')].pop()?.search || ''),
         latest: [...related.querySelectorAll('.asj-kit-latest a')].map(a => a.pathname), card: document.querySelector('.asj-kit-visual')?.className || '' };
     });
   };
@@ -796,6 +797,8 @@ for (const [cc, w, h] of [['er', 390, 760], ['cf', 1280, 550], ['sc', 390, 760],
     if (st.shown !== 'visible') fail(at + 'the lists under the ' + name + ' story stayed hidden');
     if (/is-coming/.test(st.card)) fail(at + 'the map card of the ' + name + ' story never came');
     if (st.moved > 0.05) fail(at + 'the ' + name + ' story moves while it is read (' + st.moved.toFixed(3) + ')');
+    // It led back to the same story on 13,000 pages.
+    if (st.edition !== '/') fail(at + '"Open today\'s edition" under the ' + name + ' story goes to ' + st.edition);
   }
   errs.forEach(e => fail(at + 'page error: ' + e));
   await ctx.close();

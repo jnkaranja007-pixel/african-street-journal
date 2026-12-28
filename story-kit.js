@@ -1072,6 +1072,11 @@
     (related || article).parentNode.insertBefore(land, (related || article).nextSibling);
     mountFollow(land, { cc: cc, country: country, home: home, headline: headline, english: /^en/i.test(document.documentElement.lang || 'en') });
 
+    // "Open today's edition" went to /?story=<this story>, which on a page of an earlier day
+    // came straight back to that page (13,000 pages, found 28 Dec 2026). Pages built since
+    // have the front page's address.
+    if (related) Array.prototype.forEach.call(related.querySelectorAll('a.open[href*="?story="]'), function (a) { a.href = home; });
+
     // The lists under the story, made ready while its last paragraph is read, so that nothing
     // moves in front of the reader.
     // A page of an earlier day kept the lists of that day, and it is the older pages people

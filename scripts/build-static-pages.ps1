@@ -1651,7 +1651,6 @@ foreach ($sp in $pagesToWrite) {
       if (-not $hasShare) { $ogImage = "$BaseUrl/$($photo.file)"; $ogW = $psz[0]; $ogH = $psz[1]; $ogAlt = [string]$photo.subject }
     }
   }
-  $appUrl = "$BaseUrl/?story=$([Uri]::EscapeDataString($sp.key))"
 
   $srcs = @($b.sources | Where-Object { $_ -and $_.url -and $_.url -match '^https?://' })
   $srcHtml = New-Object System.Text.StringBuilder
@@ -1827,7 +1826,7 @@ $($srcHtml.ToString())
 $threadHtml
     $(if($moreHtml){"<h2 class=""section-label"">More from $(Esc $sp.country)</h2><ul>$moreHtml</ul>"})
     $(if($latestHtml){"<h2 class=""section-label"">Latest across Africa</h2><ul>$latestHtml</ul>"})
-    <p><a class="open" href="$BaseUrl/$($sp.code)/">All $(Esc $sp.country) stories &rarr;</a> &nbsp; <a class="open" href="$appUrl">Open today's edition &rarr;</a></p>
+    <p><a class="open" href="$BaseUrl/$($sp.code)/">All $(Esc $sp.country) stories &rarr;</a> &nbsp; <a class="open" href="$BaseUrl/">Open today's edition &rarr;</a></p>
   </nav>
   </main>
   $(Get-CountryFooter $sp.code)

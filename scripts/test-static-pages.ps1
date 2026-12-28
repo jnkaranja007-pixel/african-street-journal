@@ -286,6 +286,11 @@ $odd = "a`tb`nc`"d\e<f$([char]7)g"
 $back = $null; try { $back = ('{"x":"' + (JsonEsc $odd) + '"}' | ConvertFrom-Json).x } catch { }
 Check 'a tab, a quote, a backslash and < survive the data block' ($back -eq "a b c`"d\e<f g") "got '$back'"
 
+# "Open today's edition" under a story goes to the front page. It went to the story itself,
+# a circle for every reader of an older page (28 Dec 2026).
+$builder = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'build-static-pages.ps1'))
+Check 'Open today''s edition goes to the front page' ($builder.Contains('href="$BaseUrl/">Open today''s edition') -and -not $builder.Contains('$BaseUrl/?story=')) ''
+
 if ($UnitOnly) {
   Write-Host '  SKIP  built pages (-UnitOnly: checked after the build step)' -ForegroundColor Yellow
 } elseif ($pages.Count -eq 0) {
