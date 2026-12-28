@@ -10435,6 +10435,7 @@ function renderFollowNudge(countryId) {
   }
   const tg = String(window.ASJ_SOCIAL?.telegram || '');
   const wa = String(window.ASJ_SOCIAL?.whatsapp || '');
+  if (LANG?.dir) el.dir = LANG.dir;   // in Arabic the first button is the one on the right
   el.innerHTML = '<p class="cv-follow-copy"><b>Back for ' + escapeHtml(name) + '?</b> Follow it, and its latest stories will lead your front page on this device.</p>' +
     '<div class="cv-follow-actions"><button type="button" class="cv-follow-go" data-follow>Follow ' + escapeHtml(name) + '</button>' +
     (/^[A-Za-z0-9]{16,40}$/.test(wa) ? '<a href="https://whatsapp.com/channel/' + wa + '" target="_blank" rel="noopener">Get the paper on WhatsApp</a>' : '') +
@@ -10477,6 +10478,7 @@ function maybeShowInstallPrompt() {
   if (!el) return;
   installPromptShown = true;
   const iosName = LANG ? '\u201c' + (IOS_ADD[LANG.code] || 'Add to Home Screen') + '\u201d' : 'Add to Home Screen';
+  if (LANG?.dir) el.dir = LANG.dir;
   el.innerHTML = '<p><b>Add the paper to your home screen.</b> ' +
     (deferredInstallPrompt ? 'It opens in one tap, like an app, and works on a weak signal.' : 'On iPhone, tap Share, then <b>' + iosName + '</b>.') + '</p>' +
     '<div class="asj-install-actions">' + (deferredInstallPrompt ? '<button type="button" data-install>Add to home screen</button>' : '') +
