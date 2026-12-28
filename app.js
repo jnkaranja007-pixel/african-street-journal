@@ -6141,6 +6141,9 @@ function renderGlance(countryId) {
   const cell = (item, mode, target, cls = '') => ({
     when: item.value === '—' ? -1 : Number(item.when) || 0,
     empty: item.value === '—' || item.value === 'Landlocked',
+    // A World Bank figure or a stock market is on file from the start, so a dash is final.
+    // An exchange rate or a forecast may still be on its way.
+    final: item.value === '—' && !!item.onFile,
     html: '<button type="button" class="cv-glance-cell' + cls + (item.value === '—' ? ' is-missing' : '') + '" data-glance-mode="' + mode + '" data-glance-target="' + target + '">' +
       '<span class="cv-glance-key">' + escapeHtml(item.key) + '</span>' +
       '<span class="cv-glance-val">' + escapeHtml(item.value) + '</span>' +
@@ -6186,6 +6189,7 @@ function renderGlance(countryId) {
   const fact = (key, label) => {
     const k = kpiFact(countryId, key, label);
     const f = countryFact(countryId, key);
+    k.onFile = true;
     if (k.value === '—' || !f) return k;
     k.sub = FACT_DEFS[key].sub + ' · ' + String(k.sub).replace(/^World Bank /, '');
     k.when = Date.UTC(f.y, 6, 1);
@@ -6209,7 +6213,7 @@ function renderGlance(countryId) {
       ? { key: 'Stock market', value: Number(idx.level).toLocaleString('en-US', { maximumFractionDigits: idx.level >= 1000 ? 0 : 2 }),
           when: Date.parse(String(idx.date || '').slice(0, 10) + 'T12:00:00Z') || 0,
           sub: idx.name + (pct !== null ? ' · ' + (pct > 0 ? '+' : '') + pct + '% on the day' : '') + ' · ' + (idxStale ? 'stale, ' : '') + formatMarketDate(idx.date) }
-      : { key: 'Stock market', value: '—', sub: 'No index on file' };
+      : { key: 'Stock market', value: '—', sub: 'No index on file', onFile: true };
     cells = [
       cell(fact('growth'), mode, 'cv-econ-wrap'),
       cell(fact('inflation'), mode, 'cv-econ-wrap'),
@@ -6253,17 +6257,21 @@ function renderGlance(countryId) {
   // 2026). Another figure the country does report takes its place, and "Landlocked" gives way
   // the same way. The section behind each box still says what is not reported.
   for (const key of spare) {
-    const gap = cells.findIndex(c => c.empty);
+    const sure = cells.findIndex(c => c.final), gap = sure < 0 ? cells.findIndex(c => c.empty) : sure;
     if (gap < 0) break;
     const c = cell(fact(key), mode, SPARE_AT[mode]);
     if (!c.empty) cells[gap] = c;
   }
+  // Still two dashes: the row goes (28 Dec 2026). Equatorial Guinea said "Remittances, not
+  // reported" twice, side by side. In pairs, so no box is left standing alone.
+  const bare = cells.filter(c => c.final), cut = bare.slice(-Math.min(bare.length - bare.length % 2, cells.length - 2));
+  if (bare.length > 1) cells = cells.filter(c => !cut.includes(c));
   // Newest first: today's exchange rate or stock move before a World Bank figure from two
   // years ago, and anything with no figure last. Ties keep the order above.
   cells = cells.map((c, i) => ({ ...c, i })).sort((a, b) => b.when - a.when || a.i - b.i);
   el.innerHTML =
     '<h4 class="sr-only">At a glance</h4>' +
-    '<div class="cv-glance-grid">' + cells.map(c => c.html).join('') + '</div>' + holidayLineHtml(countryId);
+    '<div class="cv-glance-grid' + (cells.length < 6 ? ' is-short' : '') + '">' + cells.map(c => c.html).join('') + '</div>' + holidayLineHtml(countryId);
   loadHolidays();
 }
 

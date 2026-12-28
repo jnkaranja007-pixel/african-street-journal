@@ -517,6 +517,12 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (!once.asked.length || once.asked.some(p => !/^9\.\d*,7\.\d*$/.test(p))) fail('Nigeria\'s weather is asked for ' + (once.asked.join(' and ') || 'nowhere') + ', not for Abuja');
   if (once.cards < 6) fail('only ' + once.cards + ' of the six figures show without scrolling at 1280x550');
   if (!/Weather/.test(once.facts) || !/Stock market/.test(once.facts)) fail('Quick facts lost the weather or the stock market: ' + once.facts.replace(/\s+/g, ' ').slice(0, 120));
+  // Two boxes that both say "Not reported" tell the reader nothing (28 Dec 2026).
+  for (const [id, lens] of [['gq', 'diaspora'], ['er', 'investors'], ['ke', 'diaspora']]) {
+    await pg.goto(BASE + '?boxes=' + id + '#/' + id + '/' + lens, { waitUntil: 'load' }); await pg.waitForTimeout(2500);
+    const box = await pg.evaluate(() => { const all = [...document.querySelectorAll('#cv-glance .cv-glance-cell')]; return { n: all.length, none: all.filter(e => /Not reported|Last reported/.test(e.textContent)).length }; });
+    if (box.n < 2 || box.n % 2 || box.none > 1) fail(id + ' ' + lens + ': ' + box.n + ' overview boxes, ' + box.none + ' of them with nothing reported');
+  }
   const late = await ctx.newPage(); await late.setViewportSize({ width: 390, height: 844 });
   // Seven days of weather for a town the reader picks (27 Dec 2026), from a stand-in forecast:
   // the farther south, the wetter.
