@@ -57,6 +57,39 @@ function Get-LangEditionList([string]$Root) {
   return , $list
 }
 
+# Which editions a country's stories are offered in ("Lire en francais" under the opening
+# paragraph), read from the one list there is: EDITIONS in info-panel.js, which adds the line
+# on pages written without it. Throws if the list no longer reads, so the line cannot
+# quietly go missing.
+function Get-ReadInList([string]$Root) {
+  $js = [IO.File]::ReadAllText((Join-Path $Root 'info-panel.js'), [Text.Encoding]::UTF8)
+  $list = New-Object System.Collections.Generic.List[object]
+  $entry = [regex]"\{ code: '([a-z]{2})', path: '([a-z]+)', name: '[^']+', read: '([^']+)', dir: '(ltr|rtl)',(?: regional: true,)?\s*countries: \[([^\]]*)\]"
+  foreach ($m in $entry.Matches($js)) {
+    $codes = @([regex]::Matches($m.Groups[5].Value, '[a-z]{2}') | ForEach-Object { $_.Value })
+    $list.Add([pscustomobject]@{ code = $m.Groups[1].Value; seg = $m.Groups[2].Value; read = [regex]::Unescape($m.Groups[3].Value); dir = $m.Groups[4].Value; countries = $codes })
+  }
+  if ($list.Count -lt 8) { throw "lang-menu.ps1: only $($list.Count) of the languages in info-panel.js could be read" }
+  return , $list
+}
+
+# The line itself, for one story: a link to each translation it has in a language of its
+# country. $Path is "code/slug"; $Editions is Get-LangEditionList, $ReadIn is Get-ReadInList.
+function Get-ReadInLine($Editions, $ReadIn, [string]$Path, [string]$BaseUrl) {
+  $country = $Path.Substring(0, 2)
+  $links = foreach ($r in $ReadIn) {
+    if ($r.countries -notcontains $country) { continue }
+    $has = $false
+    foreach ($e in $Editions) { if ($e.code -eq $r.code -and $e.pages.Contains($Path)) { $has = $true } }
+    if (-not $has) { continue }
+    $arrow = if ($r.dir -eq 'rtl') { '&larr;' } else { '&rarr;' }
+    "<a href=""$BaseUrl/$($r.seg)/$Path/"" lang=""$($r.code)"" hreflang=""$($r.code)"" dir=""$($r.dir)"">$([Net.WebUtility]::HtmlEncode($r.read)) $arrow</a>"
+  }
+  $links = @($links | Where-Object { $_ })
+  if (-not $links.Count) { return '' }
+  return '<p class="meta asj-lang-note">' + ($links -join '') + '</p>'
+}
+
 # The button. $Path is the page's address under the site root without slashes:
 # "ke/<slug>" for a story, "ke" for a country page, "" for any other page.
 # $SelfUrl is this page's own address and $EnglishUrl its English original (the same
