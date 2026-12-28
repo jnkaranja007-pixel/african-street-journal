@@ -491,7 +491,9 @@ if ($UnitOnly) {
   # pages, on the country page and on its stories (28 Dec 2026).
   $footBad = New-Object System.Collections.Generic.List[string]
   foreach ($c in $gcc) {
-    $one = @(Get-ChildItem (Join-Path $root $c) -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'index.html' } | Where-Object { (Test-Path $_) -and [IO.File]::ReadAllText($_, [Text.Encoding]::UTF8) -match 'class="foot-links"' } | Select-Object -First 1)
+    # The first story its page lists is one of today's. Older stories keep the footer of their day.
+    $lead = [regex]::Match([IO.File]::ReadAllText((Join-Path $root "$c/index.html"), [Text.Encoding]::UTF8), "href=""/$c/([a-z0-9-]+)/""").Groups[1].Value
+    $one = @(if ($lead) { Join-Path $root "$c/$lead/index.html" })
     foreach ($pf in @(Join-Path $root "$c/index.html") + $one) {
       $foot = [regex]::Match([IO.File]::ReadAllText($pf, [Text.Encoding]::UTF8), '<nav class="foot-links".*?</nav>', 'Singleline').Value
       $to = @([regex]::Matches($foot, 'href="(/(?:rates|farming|holidays)/[^"]*)"') | ForEach-Object { $_.Groups[1].Value })
