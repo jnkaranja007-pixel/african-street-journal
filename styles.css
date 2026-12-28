@@ -1753,7 +1753,11 @@ main{position:relative}
 .cv-food-change.up{color:var(--warn)}
 .cv-food-change.down{color:var(--green-bright)}
 /* The next seven days (27 Dec 2026): a line a day, all seven on one laptop screen. */
-.cv-days-town{display:flex;align-items:center;gap:12px;margin:0 0 6px;font:500 15px/1.3 var(--sans);color:var(--text-muted)}
+.cv-days-top{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin:0 0 6px;max-width:720px}
+.cv-days-sun{margin:0;min-height:24px;font:400 15px/24px var(--sans);color:var(--text-muted)}
+.cv-days-sun b,.cv-place-sky b{font-weight:600;color:var(--text)}
+.cv-days-sun i,.cv-place-sky i{font-style:normal}
+.cv-days-town{display:flex;flex:0 1 auto;min-width:0;align-items:center;gap:12px;margin:0;font:500 15px/1.3 var(--sans);color:var(--text-muted)}
 .cv-days-town select{flex:0 1 260px;min-width:0;height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:10px;background:var(--field,var(--surface));color:var(--text);font:600 16px/1.2 var(--sans)}
 .cv-day-list{list-style:none;margin:0 0 8px;padding:0;max-width:720px;display:grid;grid-template-columns:minmax(0,max-content) minmax(0,max-content) max-content minmax(76px,1fr);gap:0 clamp(10px,2.4vw,28px)}
 /* Each column is as wide as its longest word, in any language: "Umkhemezelo" ran into the figures. */
@@ -2740,8 +2744,8 @@ a.ask-story{text-decoration:none}
 .cv-place-close:hover{color:var(--text)}
 .cv-place p{margin:3px 0 0;color:var(--text-muted)}
 .cv-place-facts span:not(:last-child)::after{content:"\00b7";margin-inline:.4em}
-.cv-place-sky{min-height:40px}
-.cv-place-sky span{display:block}
+.cv-place-sky{min-height:60px}
+.cv-place-sky>span{display:block}
 .cv-place-stories{list-style:none;margin:9px 0 0;padding:0;border-top:1px solid var(--rule)}
 .cv-place-stories button{display:block;width:100%;min-height:44px;padding:9px 0 7px;border:0;background:none;color:var(--text);font:700 15px/1.3 var(--serif);text-align:start;cursor:pointer}
 .cv-place-stories button:hover{text-decoration:underline;text-underline-offset:3px}

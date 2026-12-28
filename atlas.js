@@ -408,7 +408,7 @@
   function sky(lon, lat) {
     const key = lon.toFixed(1) + ',' + lat.toFixed(1), kept = SKY.get(key);
     if (kept && Date.now() - kept.at < 18e5) return kept.data;
-    const data = fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) + '&current=temperature_2m,weather_code&daily=precipitation_sum&forecast_days=7&timezone=auto')
+    const data = fetch('https://api.open-meteo.com/v1/forecast?latitude=' + lat.toFixed(2) + '&longitude=' + lon.toFixed(2) + '&current=temperature_2m,weather_code&daily=precipitation_sum,sunrise,sunset&forecast_days=7&timezone=auto')
       .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .catch(e => { SKY.delete(key); throw e; });
     SKY.set(key, { at: Date.now(), data });
@@ -435,8 +435,8 @@
     }
     const parts = [head, facts];
     if (!area) {
-      const weather = make('p', 'cv-place-sky'), now = make('span', '', 'Weather\u2026'), rain = make('span');
-      weather.append(now, rain);
+      const weather = make('p', 'cv-place-sky'), now = make('span', '', 'Weather\u2026'), rain = make('span'), sun = make('div');
+      weather.append(now, rain, sun);
       parts.push(weather);
       const mine = chosen;
       sky(place.lon, place.lat).then(d => {
@@ -444,6 +444,7 @@
         const t = d.current?.temperature_2m, sums = (d.daily?.precipitation_sum || []).filter(Number.isFinite), mm = Math.round(sums.reduce((a, b) => a + b, 0));
         now.textContent = weatherCodeLabel(d.current?.weather_code) + (t != null ? ' \u00b7 ' + Math.round(t) + '\u00b0C / ' + Math.round(t * 9 / 5 + 32) + '\u00b0F' : '');
         rain.textContent = !sums.length ? '' : mm < 1 ? 'No rain expected in the next 7 days' : 'Rain in the next 7 days: ' + mm + ' mm';
+        sun.innerHTML = sunLine(d.daily?.sunrise?.[0], d.daily?.sunset?.[0]);
       }).catch(() => { if (chosen === mine) now.textContent = 'No weather right now'; });
     }
     const t = { name: place.name, say: place.say || local(place.name), aka: place.aka };

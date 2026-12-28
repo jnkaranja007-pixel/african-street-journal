@@ -242,6 +242,36 @@ Assert-Desk 'ceremonial appeal is rejected before scoring' `
   ((Get-NewsEditorialRejectReason 'Governor urges citizens to embrace peace and patience' 'The message marked a holiday.') -ne '')
 Assert-Desk 'personality quote is rejected before scoring' `
   ((Get-NewsEditorialRejectReason "Gachagua to Duale: You don't own pastoralists" 'The politicians traded remarks.') -ne '')
+# Notices, weather, parties and signed columns in the papers' own languages (28 Dec 2026).
+foreach ($n in @(
+  'Emploi : Un cabinet recrute cinq cadres pour un groupe de soci\u00e9t\u00e9s \u00e0 Ouagadougou',
+  'Avis d\u2019Appel d\u2019Offres : Travaux de r\u00e9paration des bureaux et r\u00e9sidences du projet \u00e0 Bafata et \u00e0 Bissau',
+  'NECROLOGIE \u2013 Les Forces arm\u00e9es malgaches rendent hommage \u00e0 l\u2019initiateur de la Journ\u00e9e des officiers',
+  'M\u00e9t\u00e9o Alg\u00e9rie : mer dangereuse et pluies attendues dans plusieurs wilayas ce dimanche et lundi',
+  'No\u00ebl des enfants : Plus de 1 000 tout-petits ont c\u00e9l\u00e9br\u00e9 la f\u00eate dans la joie \u00e0 D\u00e9dougou',
+  'C\u00f4te d\u2019Ivoire-AIP/ Plus de 1 000 cadeaux de No\u00ebl offerts aux enfants de Bi\u00e9lou',
+  'Le football djiboutien, une passion vivante \u2013 Par Frank Simon, consultant RFI, Canal+',
+  'Tribune : la jeunesse attend des actes',
+  'Opini\u00e3o: o pa\u00eds que queremos',
+  '\u0625\u0639\u0644\u0627\u0646 \u0645\u0646\u0627\u0642\u0635\u0629 \u0644\u0635\u064a\u0627\u0646\u0629 \u0627\u0644\u0637\u0631\u0642')) {
+  $n = [regex]::Unescape($n)
+  Assert-Desk ("not news: " + $n.Substring(0, [Math]::Min(48, $n.Length))) ((Get-NewsEditorialRejectReason $n '') -ne '')
+}
+foreach ($n in @(
+  'M\u00e9t\u00e9o : le cyclone Grace fait 12 morts \u00e0 Toamasina',
+  'L\u2019Etat recrute 5 000 enseignants pour la rentr\u00e9e 2027',
+  'Centrafrique : \u00e0 Zawa, les policiers tirent en l\u2019air et interrompent les festivit\u00e9s de No\u00ebl des enfants',
+  '\u201cBoas festas\u201d - Crian\u00e7as a pedir nas ruas da Praia levantam preocupa\u00e7\u00f5es sobre a sua seguran\u00e7a',
+  'Effondrement d\u2019une tribune au stade de Conakry : neuf morts',
+  'Attaque \u2013 Par ailleurs, l\u2019arm\u00e9e confirme 56 morts',
+  'Bangui : la chronique d\u2019une crise annonc\u00e9e \u00e0 l\u2019h\u00f4pital',
+  'Le minist\u00e8re annule un appel d\u2019offres de 40 milliards pour le port de Lom\u00e9',
+  'Le Ghana lance un appel d\u2019offres international pour le port de Tema',
+  '\u0627\u0644\u062d\u0643\u0648\u0645\u0629 \u062a\u0644\u063a\u064a \u0645\u0646\u0627\u0642\u0635\u0629 \u0627\u0644\u0645\u064a\u0646\u0627\u0621',
+  'Bamako : la municipalit\u00e9 distribue de l\u2019eau apr\u00e8s la p\u00e9nurie')) {
+  $n = [regex]::Unescape($n)
+  Assert-Desk ("still news: " + $n.Substring(0, [Math]::Min(48, $n.Length))) ((Get-NewsEditorialRejectReason $n '') -eq '')
+}
 $staleCompetitionYear = (Get-Date).Year - 3
 Assert-Desk 'stale competition year is rejected before scoring' `
   ((Get-NewsEditorialRejectReason "AFCON qualifiers ${staleCompetitionYear}: Senegal learns its opponent" 'The draw was republished.') -ne '')
