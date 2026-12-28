@@ -7308,66 +7308,7 @@
                                                  ],
                                      "countryRank":  3
                                  },
-                                 {
-                                     "articleId":  "56e2e31cb9b63b60bbb6",
-                                     "headline":  "Uganda MP’s mansion claims remain unverified",
-                                     "dek":  "Photographs and videos of a residence in Bushenyi prompted online debate, while reports linked it to a friend hosting a celebration.",
-                                     "paragraphs":  [
-                                                        "Photographs and videos of a mansion in Kigoma, Igara, in Uganda’s Bushenyi District have prompted online debate over whether it belongs to Annet Katusiime Mugisha, the district’s woman member of Parliament. The claims linking the residence to her have not been independently verified.",
-                                                        "Reports circulating with the images say the property belongs to a friend who hosted a baptism and housewarming celebration there. Parliament records identify Katusiime as a teacher and politician; she won re-election in January 2026 with 59,472 votes.",
-                                                        "Katusiime chairs the Bushenyi District Roads Committee. In September 2026, the committee deferred approval of the district’s 2026/2027 roads work plan over inconsistencies including fuel prices, and asked technical officials to revise the figures."
-                                                    ],
-                                     "body":  "Photographs and videos of a mansion in Kigoma, Igara, in Uganda’s Bushenyi District have prompted online debate over whether it belongs to Annet Katusiime Mugisha, the district’s woman member of Parliament. The claims linking the residence to her have not been independently verified.\n\nReports circulating with the images say the property belongs to a friend who hosted a baptism and housewarming celebration there. Parliament records identify Katusiime as a teacher and politician; she won re-election in January 2026 with 59,472 votes.\n\nKatusiime chairs the Bushenyi District Roads Committee. In September 2026, the committee deferred approval of the district’s 2026/2027 roads work plan over inconsistencies including fuel prices, and asked technical officials to revise the figures.",
-                                     "why":  "Bushenyi residents awaiting a roads plan must wait for district officials to revise its figures before the committee reconsiders approval.",
-                                     "lensVersion":  1,
-                                     "lenses":  {
-                                                    "farmers":  {
-                                                                    "score":  10,
-                                                                    "why":  "Bushenyi residents awaiting a roads plan must wait for district officials to revise its figures before the committee reconsiders approval."
-                                                                },
-                                                    "investors":  {
-                                                                      "score":  10,
-                                                                      "why":  "Bushenyi residents awaiting a roads plan must wait for district officials to revise its figures before the committee reconsiders approval."
-                                                                  },
-                                                    "diaspora":  {
-                                                                     "score":  21,
-                                                                     "why":  "This politics report may interest diaspora readers following national public affairs from abroad."
-                                                                 }
-                                                },
-                                     "topic":  "Politics",
-                                     "published":  "2026-12-27T14:17:17Z",
-                                     "sourceTitle":  "Bushenyi Woman MP Annet Katusiime Mugisha in spotlight as mansion ownership debate erupts",
-                                     "editorialScore":  10.15,
-                                     "selectionScore":  7.7,
-                                     "reach":  2,
-                                     "confidence":  "medium",
-                                     "corroboration":  1,
-                                     "scoreBreakdown":  {
-                                                            "relevance":  0.5,
-                                                            "corroboration":  0.0,
-                                                            "sourceQuality":  0.5,
-                                                            "freshness":  3.5,
-                                                            "publicImpact":  4.4,
-                                                            "evidence":  1.25,
-                                                            "materiality":  0.0,
-                                                            "penalties":  0.0
-                                                        },
-                                     "rankReasons":  [
-                                                         "published within 18h",
-                                                         "public-policy consequence"
-                                                     ],
-                                     "countryMatch":  "domestic",
-                                     "wordCount":  117,
-                                     "readMinutes":  1,
-                                     "sources":  [
-                                                     {
-                                                         "name":  "Watchdog Uganda",
-                                                         "url":  "https://www.watchdoguganda.com/news/20261227/203300/bushenyi-woman-mp-annet-katusiime-mugisha-in-spotlight-as-mansion-ownership-debate-erupts.html",
-                                                         "published":  "2026-12-27T14:17:17Z"
-                                                     }
-                                                 ],
-                                     "countryRank":  4
-                                 },
+                                 
                                  {
                                      "articleId":  "f9e99de1e7d8744111c2",
                                      "headline":  "Fire destroys former Vice President Ssekandi’s lead car in Mpigi",
