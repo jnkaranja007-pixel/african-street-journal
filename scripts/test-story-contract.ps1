@@ -705,6 +705,19 @@ foreach ($fine in @('The city closed Kenyatta Avenue.', 'They paved 12 kilometre
   if (Test-StreetAddress $fine) { throw "read as a street address: $fine" }
 }
 if ((ConvertTo-HouseFigures 'A consulate in Dajla' 'eh') -cne 'A consulate in Dakhla') { throw 'Dajla was not written Dakhla' }
+# One name for one country, the one on its page; a quotation and the adjective stay.
+$tome = 'S' + [char]0xE3 + 'o Tom' + [char]0xE9
+foreach ($n in @(
+    @('Cape Verde plans to restore arms commission', 'Cabo Verde plans to restore arms commission'),
+    @("In Cape Verde, 12% agreed. Cape Verde's president", "In Cabo Verde, 12% agreed. Cabo Verde's president"),
+    @('BAI Cabo Verde opens a branch; Cape Verdeans vote', 'BAI Cabo Verde opens a branch; Cape Verdeans vote'),
+    @('He said: "Cape Verde is ready." Cape Verde votes', 'He said: "Cape Verde is ready." Cabo Verde votes'),
+    @('Sao Tome central bank orders a halt', ($tome + ' central bank orders a halt')),
+    @('Sao Tome and Principe signs', ($tome + ' and Pr' + [char]0xED + 'ncipe signs')))) {
+  $said = ConvertTo-HouseFigures $n[0] 'cv'
+  if ($said -cne $n[1]) { throw "house name: '$($n[0])' became '$said'" }
+}
+Write-Host 'PASS each country has one name, and a quotation is left as it was said'
 Write-Host 'PASS a house number and street send the draft back; Dajla is Dakhla'
 
 Write-Host '[story-contract] OK - 47 checks'

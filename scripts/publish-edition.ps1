@@ -39,7 +39,9 @@ param(
   [string]$RequiredFreshCountries = '',
   # The second look of the day adds to the pages already out (add-briefs.ps1 -TopUp).
   [switch]$TopUp,
-  [int]$Attempts = 3
+  # Main can move again during a rebuild: on 28 December 2026 it moved twice, and the
+  # edition went out on the last of its three attempts.
+  [int]$Attempts = 5
 )
 
 $ErrorActionPreference = 'Continue'
@@ -49,8 +51,11 @@ Set-Location $root
 # Everything the desk publishes ($script:EDITION_PATHS) and Add-EditionFiles, which stages it.
 . (Join-Path $PSScriptRoot 'edition-files.ps1')
 
+# Out-Host, and not a bare call: what a step prints would otherwise be part of what this
+# function returns, and a list that ends in $false counts as true. Until 28 December 2026
+# a rebuilt edition was pushed whatever the gate had said, and its log showed nothing.
 function Invoke-Step([string]$Label, [scriptblock]$Body) {
-  & $Body
+  & $Body | Out-Host
   if ($LASTEXITCODE -ne 0) { Write-Host "[publish] $Label failed (exit $LASTEXITCODE)"; return $false }
   return $true
 }
@@ -71,7 +76,7 @@ function Update-OnNewMain {
   if (-not (Invoke-Step 'gate'  { & powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/validate-briefs.ps1 @gate })) { return $false }
   # Today's exchange rates went with the commit that was reset away; save them again.
   # Never a reason to stop: the script exits 0 whatever the source does.
-  & powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/update-fx-history.ps1
+  & powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/update-fx-history.ps1 | Out-Host
   if (-not (Invoke-Step 'pages' { & powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/build-static-pages.ps1 })) { return $false }
   if (-not (Invoke-Step 'page checks' { & powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/test-static-pages.ps1 })) { return $false }
   return $true
@@ -98,7 +103,9 @@ for ($attempt = 1; $attempt -le $Attempts; $attempt++) {
   git push -q
   if ($LASTEXITCODE -eq 0) { Write-Host '[publish] Pushed refreshed stories.'; exit 0 }
 
-  Write-Host "[publish] Push rejected (attempt $attempt): main moved during the run. Rebuilding the edition on top of it."
+  Write-Host "[publish] Push rejected (attempt $attempt of $Attempts): main moved during the run."
+  if ($attempt -eq $Attempts) { break }
+  Write-Host '[publish] Rebuilding the edition on top of it.'
   git fetch -q origin main
   if ($LASTEXITCODE -ne 0) { Write-Host '[publish] Could not fetch main.'; exit 1 }
   # Drop our commit and every generated file with it. auto-briefs.json is gitignored,
