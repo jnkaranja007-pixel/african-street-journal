@@ -123,6 +123,8 @@ param(
   [string]$PromptVersion = 'story-v17-wsj-african-lens',
   [string]$CacheFile = 'data/story-cache.json',
   [string]$MetricsFile = 'data/desk-run-metrics.json',
+  # The night's exchange rates, for the dollar value after an amount of local money.
+  [string]$FxHistoryFile = 'data/fx-history.json',
   [switch]$NoCache,
   # Skips the side-by-side ranking call (Invoke-CountryRanking); the column keeps its score order.
   [switch]$NoCountryRanking,
@@ -149,6 +151,7 @@ $root    = Split-Path $PSScriptRoot -Parent
 # under pwsh, and stringifying one directly stamps the runner's culture onto the
 # published field the site sorts by.
 . (Join-Path $PSScriptRoot 'story-shape.ps1')
+. (Join-Path $PSScriptRoot 'dollar-values.ps1')
 # Get-NewsDeskTerms and Get-StoryPlaceIssue: each country's names, for the place check.
 . (Join-Path $PSScriptRoot 'news-ranking.ps1')
 # The Wall Street Journal bar and standards checks (Test-WsjBar, Get-WsjStandardsIssues).
@@ -161,6 +164,9 @@ $inPath  =if ([IO.Path]::IsPathRooted($InFile))  { $InFile }  else { Join-Path $
 $outPath = if ([IO.Path]::IsPathRooted($OutFile)) { $OutFile } else { Join-Path $root $OutFile }
 $cachePath = if ([IO.Path]::IsPathRooted($CacheFile)) { $CacheFile } else { Join-Path $root $CacheFile }
 $metricsPath = if ([IO.Path]::IsPathRooted($MetricsFile)) { $MetricsFile } else { Join-Path $root $MetricsFile }
+$fxHistoryPath = if ([IO.Path]::IsPathRooted($FxHistoryFile)) { $FxHistoryFile } else { Join-Path $root $FxHistoryFile }
+$dollarRates = Get-DollarRates $fxHistoryPath (Join-Path $root 'data\currencies.json')
+if (-not $dollarRates) { Write-Host '::warning::[write] no exchange rates from the last ten days: local money is printed without its dollar value' }
 
 $apiKey = $env:OPENROUTER_API_KEY
 # Provider: 'openrouter' (default) or 'gemini' (Google AI Studio's OpenAI-compatible
@@ -2442,6 +2448,7 @@ $keptWhyGeneric = 0
 $deskLanguageRemoved = 0
 $silenceLinesRemoved = 0
 $houseFiguresFixed = 0
+$dollarValuesAdded = 0
 $weakAssignmentsSkipped = 0
 $deksRepaired = 0
 $editorDropped = 0
@@ -3121,6 +3128,13 @@ weekday, write that instead of a month. Do not add facts while repairing.
     for ($p = 0; $p -lt $paragraphs.Count; $p++) { $paragraphs[$p] = ConvertTo-HouseFigures $paragraphs[$p] $code }
     foreach ($lens in @($lensData.Keys)) { $lensData[$lens]['why'] = ConvertTo-HouseFigures ([string]$lensData[$lens]['why']) $code }
     if ($figuresBefore -cne ($headline + $dek + $why + ($paragraphs.ToArray() -join ''))) { $houseFiguresFixed++ }
+    # And what the money is worth in dollars (dollar-values.ps1). Our own sum, so it goes in
+    # after every check of the model's figures.
+    $valued = @(Add-DollarValues $paragraphs.ToArray() $headline $code $dollarRates)
+    if ($valued.Count -eq $paragraphs.Count -and ($valued -join '') -cne ($paragraphs.ToArray() -join '')) {
+      $dollarValuesAdded++
+      for ($p = 0; $p -lt $paragraphs.Count; $p++) { $paragraphs[$p] = [string]$valued[$p] }
+    }
     $body = $paragraphs.ToArray() -join "`n`n"
     $wordCount = Get-WordCount $body
 
@@ -3302,6 +3316,7 @@ $metrics = [ordered]@{
   deskLanguageRemoved = $deskLanguageRemoved
   silenceLinesRemoved = $silenceLinesRemoved
   houseFiguresFixed = $houseFiguresFixed
+  dollarValuesAdded = $dollarValuesAdded
   weakAssignmentsSkipped = $weakAssignmentsSkipped
   # Long-packet assignments offered the deeper form, and how many stories used it.
   deepAssigned = $deepAssigned

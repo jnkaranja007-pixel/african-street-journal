@@ -848,6 +848,8 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
   $out = [regex]::Replace($out, '(\d)\s?(?:per cent|percent)\b', '$1%')
   $out = [regex]::Replace($out, '(\d)\s?(?:bn|bln)\b', '$1 billion')
   $out = [regex]::Replace($out, '(\d)\s?(?:mn|mln)\b', '$1 million')
+  # "P80m", "K30m", "$5m": the m is a million only behind a sign of money, never "80m" tall.
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])((?:CFA|KSh|USh|TSh|EGP|LE|MAD|Rs|GH[\u00a2\u20b5]|US\$|N\$|[RNKPEMD$\u20a6\u20ac\u00a3])\s?\d[\d,]*(?:\.\d+)?)m(?![\p{L}\p{N}])', '$1 million')
   # French writes thousands with spaces and decimals with a comma: "18 466,1 milliards FCFA",
   # "2 000 000 FCFA". The CFA rule once took only the last group and printed "18 CFA466,1
   # billion" and "2 000 CFA000" (23-29 Nov 2026), so a spaced amount is taken whole and

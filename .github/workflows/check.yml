@@ -128,6 +128,7 @@ jobs:
           ./scripts/test-food-basket.ps1;      if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-story-case.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-fx-history.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-dollar-values.ps1;    if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-markets.ps1;          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-story-photos.ps1;     if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-lang-script.ps1;      if ($LASTEXITCODE) { exit $LASTEXITCODE }

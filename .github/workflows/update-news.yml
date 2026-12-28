@@ -436,6 +436,7 @@ jobs:
             @('Kept, why line guessing', $m.keptWhyGuessing),
             @('Kept, why line generic', $m.keptWhyGeneric),
             @('Stories cleaned of desk wording', $m.deskLanguageRemoved),
+            @('Stories given a dollar value for local money', $m.dollarValuesAdded),
             @('Deks rewritten to match their headline', $m.deksRepaired),
             @('Weak single-outlet reports skipped', $m.weakAssignmentsSkipped),
             @('Front page stories picked', $m.frontPageStories),
