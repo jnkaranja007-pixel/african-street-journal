@@ -75,8 +75,8 @@ $responder = {
     elseif ($PromptText -match 'Headline: Fixtel switches on' -and $PromptText -notmatch 'served by 300 new masts') { $g.context = 2; $fixes = @('Say what the 300 masts the packet names change for the 2 million people.') }
     elseif ($PromptText -match 'Headline: Port Nova hospital receives') { $g.context = 2; $fixes = @('Say that the health ministry sent the ambulances, as the packet does.') }
     elseif ($PromptText -match 'Headline: Cholera has killed') { return 'The story reads well to me.' }
-    # Soft at 2: held while a reserve tries for the slot. The country has no reserve
-    # that fills it, so the fertiliser story runs after all.
+    # Soft at 2: held while the others try for the slot. The country ends with four other
+    # stories, so the fertiliser story stays out (28 Dec 2026; it used to run).
     elseif ($PromptText -match 'Headline: Ministry buys 50,000 tonnes') { $g.standards = 2 }
     $g['problems'] = @()
     $g['fixes'] = $fixes
@@ -554,14 +554,14 @@ try {
   $edCalls = @($editorRequests | Where-Object { $_.model -eq 'stand-in/editor' })
   Assert-Harness 'the editor reads every story that passed the checks, and both rewrites' ($edCalls.Count -eq 7 -and [int]$edMetrics.editorCalls -eq 7) ("asked {0}, metrics {1}" -f $edCalls.Count, $edMetrics.editorCalls)
   Assert-Harness 'the editor is asked with reasoning off and no temperature' (@($edCalls | Where-Object { -not $_.reasoningOff -or $_.temperature }).Count -eq 0)
-  Assert-Harness 'soft news is dropped when the country has other copy' (-not $edById.ContainsKey('budget') -and [int]$edMetrics.editorDropped -eq 1 -and $edited.Count -eq 5) ("stories {0}, dropped {1}" -f $edited.Count, $edMetrics.editorDropped)
+  Assert-Harness 'soft news is dropped when the country has other copy' (-not $edById.ContainsKey('budget') -and [int]$edMetrics.editorDropped -eq 1 -and $edited.Count -eq 4) ("stories {0}, dropped {1}" -f $edited.Count, $edMetrics.editorDropped)
   Assert-Harness 'weak context is sent back and the better rewrite is published' ($edById['tele'] -and [string]$edById['tele'].why -match 'served by 300 new masts') ([string]$edById['tele'].why)
   $edRepair = @($editorPrompts | Where-Object { $_ -match 'REPAIR: The standards editor' })
   Assert-Harness 'the editor''s rewrite goes to the rewrite model with the fixes and the draft' ($edRepair.Count -eq 2 -and ($edRepair -join ' ') -match '300 masts the packet names' -and ($edRepair -join ' ') -match 'Previous draft:' -and @($editorRequests | Where-Object { $_.repair -and $_.model -eq 'stand-in/rewriter' -and -not $_.style -and -not $_.dateRepair }).Count -ge 2) ("repairs {0}" -f $edRepair.Count)
   Assert-Harness 'an editor''s rewrite that invents a figure is refused; the checked story runs' ($edById['amb'] -and (& $text $edById['amb']) -notmatch '9,999')
   Assert-Harness 'an editor that answers with prose leaves the story as the checks passed it' ($edById['cholera'] -and [int]$edMetrics.editorErrors -eq 1)
-  Assert-Harness 'metrics count the editor''s work' ([int]$edMetrics.editorRevised -eq 2 -and [int]$edMetrics.editorRewritesKept -eq 1 -and $edMetrics.editorModel -eq 'stand-in/editor' -and [int]$edMetrics.editorGradesFirst.stories -eq 5 -and [int]$edMetrics.editorGradesFinal.stories -eq 4) ("revised {0} kept {1} first {2} final {3}" -f $edMetrics.editorRevised, $edMetrics.editorRewritesKept, $edMetrics.editorGradesFirst.stories, $edMetrics.editorGradesFinal.stories)
-  Assert-Harness 'soft news is held for a reserve, and runs when the country would be short' ($edById.ContainsKey('fert') -and [int]$edMetrics.editorHeldSoft -eq 1 -and [int]$edMetrics.editorHeldSoftUsed -eq 1 -and (Get-Content $editorLogPath -Raw) -match 'held as soft news') ("held {0} used {1}" -f $edMetrics.editorHeldSoft, $edMetrics.editorHeldSoftUsed)
+  Assert-Harness 'metrics count the editor''s work' ([int]$edMetrics.editorRevised -eq 2 -and [int]$edMetrics.editorRewritesKept -eq 1 -and $edMetrics.editorModel -eq 'stand-in/editor' -and [int]$edMetrics.editorGradesFirst.stories -eq 5 -and [int]$edMetrics.editorGradesFinal.stories -eq 3) ("revised {0} kept {1} first {2} final {3}" -f $edMetrics.editorRevised, $edMetrics.editorRewritesKept, $edMetrics.editorGradesFirst.stories, $edMetrics.editorGradesFinal.stories)
+  Assert-Harness 'soft news stays out of a page that has four other stories' (-not $edById.ContainsKey('fert') -and [int]$edMetrics.editorHeldSoft -eq 1 -and [int]$edMetrics.editorHeldSoftUsed -eq 0 -and (Get-Content $editorLogPath -Raw) -match 'left out as soft news, the page has 4') ("held {0} used {1}" -f $edMetrics.editorHeldSoft, $edMetrics.editorHeldSoftUsed)
   Assert-Harness 'the final grades are higher than the first' ([double]$edMetrics.editorGradesFinal.context -gt [double]$edMetrics.editorGradesFirst.context) ("context {0} -> {1}" -f $edMetrics.editorGradesFirst.context, $edMetrics.editorGradesFinal.context)
   Assert-Harness 'the editor run spends nothing on the writer that the plain run did not, beyond the two rewrites' ([int]$edMetrics.apiCalls -le [int]$metrics.apiCalls + 2) ("calls {0} against {1}" -f $edMetrics.apiCalls, $metrics.apiCalls)
 

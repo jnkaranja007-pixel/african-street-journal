@@ -51,6 +51,25 @@ function Test-EditorHold($Grades) {
   return ($s -gt $script:EDITOR_DROP_AT -and $s -le $script:EDITOR_HOLD_AT)
 }
 
+# Which held stories come back once every candidate has been tried. Until 28 December 2026
+# they filled the page to its limit of five to eight: 88 of that day's 248 stories were soft
+# news ("Customs commander gives over 1,000 Christmas gifts", "Zinder wrestling event doubles
+# one restaurant's chicken output"). Now they only keep a page from looking thin: up to
+# $Floor stories, the ones of widest reach first. Past the floor only a story the desk itself
+# judged of national interest (reach 3 or more) comes back. $Held: Brief, Index, Reach.
+# Returns the Index of each story to run, in the order to run them: take it as @(...).
+function Select-EditorHeld($Held, [int]$Have, [int]$Max, [int]$Floor) {
+  $out = New-Object System.Collections.Generic.List[int]
+  $count = $Have
+  foreach ($h in @($Held | Sort-Object @{ Expression = { [int]$_.Reach }; Descending = $true }, @{ Expression = { [int]$_.Index } })) {
+    if ($count -ge $Max) { break }
+    if ($count -ge $Floor -and [int]$h.Reach -lt 3) { continue }
+    $out.Add([int]$h.Index)
+    $count++
+  }
+  return $out.ToArray()
+}
+
 function Get-EditorRubric([switch]$WithPacket) {
   $lines = New-Object System.Collections.Generic.List[string]
   $lines.Add(@'

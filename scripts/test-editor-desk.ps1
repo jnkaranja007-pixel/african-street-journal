@@ -77,6 +77,14 @@ Assert-Editor 'foreign news at 2 is kept' ((Get-EditorDecision (New-Grades -Coun
 Assert-Editor 'soft news at standards 2 is held for a reserve' (Test-EditorHold (New-Grades -Standards 2))
 Assert-Editor 'acceptable copy at standards 3 is not held' (-not (Test-EditorHold (New-Grades -Standards 3)))
 Assert-Editor 'copy at standards 1 is dropped, not held' (-not (Test-EditorHold (New-Grades -Standards 1)))
+# Which held stories come back (28 Dec 2026: 88 of 248 stories were soft news).
+$soft = @([pscustomobject]@{ Index = 1; Reach = 2 }, [pscustomobject]@{ Index = 3; Reach = 1 }, [pscustomobject]@{ Index = 4; Reach = 3 }, [pscustomobject]@{ Index = 6; Reach = 2 })
+$back = { param($Have, $Max) @(Select-EditorHeld $soft $Have $Max 4) -join ',' }
+Assert-Editor 'a page of one takes three back, the widest reach first' ((& $back 1 5) -eq '4,1,6') (& $back 1 5)
+Assert-Editor 'a page of four takes back only a story of national interest' ((& $back 4 5) -eq '4') (& $back 4 5)
+Assert-Editor 'a full page takes none' ((& $back 5 5) -eq '') (& $back 5 5)
+Assert-Editor 'a country with nothing else still gets its stories' ((& $back 0 5) -eq '4,1,6,3') (& $back 0 5)
+Assert-Editor 'nothing held, nothing back' (@(Select-EditorHeld @() 2 5 4).Count -eq 0)
 Assert-Editor 'the mean is the average of six' ([Math]::Abs((Get-EditorMean (New-Grades 1 2 3 4 5 3)) - 3.0) -lt 0.001)
 
 # --- the repair note -----------------------------------------------------------------------
