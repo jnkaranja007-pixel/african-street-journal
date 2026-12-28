@@ -135,6 +135,7 @@ jobs:
           ./scripts/test-lang-words.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-port-names.ps1;       if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-translate.ps1;        if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          ./scripts/test-takedown.ps1;         if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-indexnow.ps1;         if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-morning-mail.ps1;     if ($LASTEXITCODE) { exit $LASTEXITCODE }
           ./scripts/test-publication-gate.ps1; if ($LASTEXITCODE) { exit $LASTEXITCODE }

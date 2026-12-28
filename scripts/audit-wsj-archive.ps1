@@ -143,7 +143,9 @@ $appearances = @{}        # articleId -> list of places it was found
 function Add-Verdict([string]$Id, [string]$Code, $Story, [string]$Where) {
   if (-not $Id) { return }
   if (-not $script:verdicts.ContainsKey($Id)) {
-    $v = Test-WsjArchiveKeep $Story
+    # Taking down named stories judges nothing, so the other six thousand are not read
+    # against the bar: that took over ten minutes on 28 Dec 2026, for one story.
+    $v = if ($Ids) { [pscustomobject]@{ Keep = $true; Reason = ''; Class = 'none' } } else { Test-WsjArchiveKeep $Story }
     $script:verdicts[$Id] = [pscustomobject]@{ id = $Id; code = $Code; headline = [string]$Story.headline; keep = $v.Keep; reason = $v.Reason; class = $v.Class; reach = (Get-WsjReach $Story); first = $Where }
     $script:appearances[$Id] = New-Object System.Collections.Generic.List[string]
   }
@@ -227,15 +229,21 @@ if ($kept.Count) {
   $lines.Add('')
   foreach ($v in $kept) { $lines.Add("- **$($v.code.ToUpperInvariant())** $($v.headline) - $($v.class)$(if ($v.reach) { ", reach $($v.reach)" })") }
 }
-[IO.File]::WriteAllText((Join-Path $root $ReportFile), (($lines.ToArray() -join "`n") + "`n"), $utf8)
-Write-Host "[audit] report: $ReportFile"
+# Named stories were not judged, so the report of the last full audit stands.
+if (-not $Ids) {
+  [IO.File]::WriteAllText((Join-Path $root $ReportFile), (($lines.ToArray() -join "`n") + "`n"), $utf8)
+  Write-Host "[audit] report: $ReportFile"
+}
 if (-not $Apply) { exit 0 }
 
 # --- apply -----------------------------------------------------------------------
+. (Join-Path $PSScriptRoot 'recording-lists.ps1')   # Remove-RecordingLines
 $storyIds = @{}
 foreach ($v in $out) { if ($v.id -notmatch '^page:') { $storyIds[$v.id] = $true } }
 $fromArchive = 0
 foreach ($path in @($archiveText.Keys)) {
+  $holds = @($storyIds.Keys | Where-Object { $archiveText[$path].Contains($_) }).Count
+  if (-not $holds) { continue }
   $r = Remove-StoryObjects $archiveText[$path] $storyIds
   if ($r.Removed) {
     [IO.File]::WriteAllText($path, $r.Text, $utf8)
@@ -264,6 +272,19 @@ foreach ($c in $codes) {
     $listsEdited++
   }
 }
+# The lists of recordings, English and translated: the player and the podcast read these.
+$recordingsUnlisted = 0
+$outSlugs = @{}
+foreach ($p in $outPages) { $outSlugs["$($p.code)/$($p.slug)"] = $true }
+foreach ($af in @(Get-ChildItem -Path (Join-Path $root 'data\audio') -Filter '*.json' -Recurse -ErrorAction SilentlyContinue)) {
+  $was = [IO.File]::ReadAllText($af.FullName, [Text.Encoding]::UTF8)
+  $now = Remove-RecordingLines $was $af.BaseName $outSlugs
+  if ($now -ne $was) {
+    $null = ($now | ConvertFrom-Json)   # still valid JSON before it is written
+    [IO.File]::WriteAllText($af.FullName, $now, $utf8)
+    $recordingsUnlisted++
+  }
+}
 # The permanent record the page builder honours.
 $wdPath = Join-Path $root 'data\wsj-withdrawn.json'
 $record = [ordered]@{}
@@ -281,5 +302,5 @@ $doc = [ordered]@{ note = 'Stories withdrawn as below the Wall Street Journal ba
 
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'rebuild-briefs-payload.ps1')
 if ($LASTEXITCODE) { throw 'rebuild-briefs-payload.ps1 failed' }
-Write-Host "[audit] applied: $fromArchive archived entries, $($rs.Removed) from today's edition, $pagesDeleted pages, $listsEdited earlier-story lists; recorded in data/wsj-withdrawn.json" -ForegroundColor Green
+Write-Host "[audit] applied: $fromArchive archived entries, $($rs.Removed) from today's edition, $pagesDeleted pages, $listsEdited earlier-story lists, $recordingsUnlisted recording lists; recorded in data/wsj-withdrawn.json" -ForegroundColor Green
 exit 0
