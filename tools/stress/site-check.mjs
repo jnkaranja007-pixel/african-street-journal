@@ -519,18 +519,23 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (!/Weather/.test(once.facts) || !/Stock market/.test(once.facts)) fail('Quick facts lost the weather or the stock market: ' + once.facts.replace(/\s+/g, ' ').slice(0, 120));
   // The two filters over the stories, in every language: they were cut off in seven of nine on
   // a phone, and English, where we look first, was not one of them (28 Dec 2026).
+  // Measured from data/i18n, where the words are written: data/lang-*.js is rebuilt from it at night.
   await pg.setViewportSize({ width: 360, height: 740 });
-  for (const l of ['en', 'fr', 'pt', 'sw', 'ar', 'am', 'ha', 'so', 'zu']) {
-    await pg.goto(BASE + '?filters=' + l + '&lang=' + l + '#/wire', { waitUntil: 'load' });
-    await pg.waitForFunction(c => c === 'en' || window.ASJ_LANG?.code === c, l, { timeout: 9000 }).catch(() => {});
-    await pg.waitForTimeout(900);
-    const cut = await pg.evaluate(() => { const c = document.createElement('canvas').getContext('2d');
-      return [...document.querySelectorAll('#wire-view .wire-pick select')].filter(s => s.getClientRects().length).map(s => { const cs = getComputedStyle(s); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-        return { t: s.options[s.selectedIndex]?.textContent.trim() || '', over: Math.round(c.measureText(s.options[s.selectedIndex]?.textContent.trim() || '').width - (s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))) }; }); });
-    if (cut.length !== 2) fail('the stories page shows ' + cut.length + ' filters in ' + l);
-    // CI's stand-in fonts run wider than a phone's.
-    for (const x of cut) if (x.over > 14) fail('filter "' + x.t + '" is cut off by ' + x.over + ' px on a phone (' + l + ')');
-  }
+  await pg.goto(BASE + '?filters=1#/wire', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
+  const filters = await pg.evaluate(async langs => {
+    const c = document.createElement('canvas').getContext('2d'), out = [];
+    const picks = [...document.querySelectorAll('#wire-view .wire-pick select')].filter(s => s.getClientRects().length);
+    for (const l of ['en', ...langs]) {
+      const words = l === 'en' ? {} : JSON.stringify(await (await fetch('/data/i18n/' + l + '.json')).json());
+      const say = en => l === 'en' ? en : (words.match(new RegExp('"' + en + '":"([^"]+)"')) || [])[1];
+      picks.forEach((s, i) => { const cs = getComputedStyle(s); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; const t = say(['All readers', 'All topics'][i]);
+        out.push({ l, t, over: t ? Math.round(c.measureText(t).width - (s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))) : 999 }); });
+    }
+    return out;
+  }, ['fr', 'pt', 'sw', 'ar', 'am', 'ha', 'so', 'zu']);
+  if (filters.length !== 18) fail('the stories page shows ' + filters.length / 9 + ' filters, not two');
+  // CI's stand-in fonts run wider than a phone's.
+  for (const x of filters) if (x.over > 14) fail('filter "' + x.t + '" is cut off by ' + x.over + ' px on a phone (' + x.l + ')');
   await pg.setViewportSize({ width: 1280, height: 550 });
   // Two boxes that both say "Not reported" tell the reader nothing (28 Dec 2026).
   for (const [id, lens] of [['gq', 'diaspora'], ['er', 'investors'], ['ke', 'diaspora']]) {
