@@ -186,32 +186,25 @@ jobs:
       matrix:
         part: [site, signals, themes]
     runs-on: ubuntu-latest
+    # Microsoft's own image for these checks, with the browsers and all they need in it.
+    # Until 28 Dec 2026 each machine fetched them from Ubuntu's package mirror, which
+    # stalled on 15 Dec and twice on 28 Dec (three tries of seven minutes, then a red
+    # check on a sound change). The version here and in "Install Playwright" must be
+    # the same one.
+    container: mcr.microsoft.com/playwright:v1.66.1-noble
     timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@v5
-      # Node 20 reached end of life in April 2026. 22 is the maintained LTS line.
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      # On 15 Dec 2026 the runner's Ubuntu package mirror stalled inside --with-deps and
-      # the job hit its 20 minutes with no check run. Each try now gets 7 minutes, and a
-      # stalled one is tried again, so a slow mirror costs a retry, not the whole check.
-      # The job limit went from 20 to 30 minutes to leave room for the checks after one.
+      # Only the library: the browsers are in the image, and it finds them there.
       - name: Install Playwright
         run: |
-          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
-          ok=0
-          for try in 1 2 3; do
-            if timeout 420 npx playwright install --with-deps chromium webkit; then ok=1; break; fi
-            echo "Playwright install failed or stalled (try $try of 3); retrying in 20 s"
-            # A stalled try leaves apt-get running with its lock held, and every later try
-            # then failed on the lock (28 Dec 2026). End it and tidy up first.
-            sudo pkill -9 -x apt-get || true; sudo pkill -9 -x dpkg || true
-            sudo dpkg --configure -a || true
-            sleep 20
-          done
-          [ "$ok" = 1 ] || { echo 'Playwright could not be installed in 3 tries'; exit 1; }
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null
+          for try in 1 2 3; do timeout 120 npm i playwright@1.66.1 >/dev/null && break; sleep 5; done
+          node -e "console.log('playwright', require('playwright/package.json').version, 'node', process.version)"
       - name: Site check
         if: matrix.part == 'site'
         run: NODE_PATH=/tmp/pw/node_modules node tools/stress/site-check.mjs
