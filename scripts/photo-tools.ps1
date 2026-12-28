@@ -156,10 +156,22 @@ $grave = [regex]'(?i)\b(abus\w*|rape\w*|raping|sexual\w*|molest\w*|defil\w*|traf
 # of it: on 24 Dec 2026 a lawyer's portrait came up for an abuse case, and two serving
 # ministers for an obituary.
 $somebody = [regex]'(?i)(\b(portraits?|lawyers?|advocates?|politicians?|ministers?|secretar(y|ies)|presidents?|governors?|mayors?|ambassadors?|judges|justices|directors?|chair(man|woman|person)|CEO|businesspeople|activists?|journalists?|musicians?|singers?|actors?|actresses|players?|coach(es)?|cricketers|footballers|members of|delegations?|meets|meeting|visits?|handshakes?|courtesy call|interview\w*|speech|speak(s|ing|ers?)|births|people (of|from|by|associated)|(men|women) (of|from|by))\b|\b(Dr|Mr|Mrs|Ms|Hon|Prof|Gen|Col|Sir)\b\.?[ _.])'
+# A protest, a riot or an arrest of another year. Beside today's story it says something that
+# did not happen: soldiers holding protesters in N'Djamena in 2018 stood beside 56 soldiers
+# killed by Boko Haram (28 Dec 2026), marked as a photo with nobody in it.
+$unrest = [regex]'(?i)(?<![a-z])(protest(s|ers?|ing|os?|ations?)?|demonstrators?|demonstrations and|riots?|rioters?|unrest|uprising|arrest(s|ed|ing)?|detain(ed|ees?|ing)|clashes|barricades?|tear ?gas|lacrymog\w*|manifestants?|manifestations?|gr[e\u00e8]ves?|[e\u00e9]meutes?|coup d.[e\u00e9]tat)(?![a-z])'
 # No child beside a story, except where the name is a hospital's (24 Dec 2026).
 $young = [regex]'(?i)\b(child(ren)?|kids?|enfants?|crian[c\u00e7]as?|girls?|boys?|filles|pupils?|babies|baby|orphan\w*)\b(?!.{0,3}[ _](public )?(hospital|clinic))'
 # Somebody named, photographed with somebody the caption does not name.
 $company = [regex]'(?i)(?<![a-z])(with|meets?|met|meeting|and|avec|et|con|en compagnie|receives?|greets?|welcomes?)(?![a-z])'
+# So has a "&" or a row of full names: "Abiy Ahmed" was the caption under a photo of the prime
+# minister, his wife and the Bidens (28 Dec 2026). Cut down to one of them it is a portrait.
+$nameRow = [regex]"(\p{Lu}[\p{L}.'-]+( [\p{L}.'-]+)* \p{Lu}[\p{L}'-]+, ?){2}\p{Lu}[\p{L}.'-]+ \p{Lu}"
+function Test-Together([string]$Title) {
+  $t = $Title -replace '_', ' '
+  if ($t -match '(?i)\bcropp?ed\b') { return $false }
+  return ($company.IsMatch($t) -or $t.Contains('&') -or $nameRow.IsMatch($t))
+}
 # A club that carries the name of the police or of a bank is a football team.
 $pitch = [regex]'(?i)(?<![a-z])(F\.?C\.?|football|supporters)(?![a-z])'
 # A foreign body in the headline (the IMF, a telecoms group) is shown by its own building.
@@ -308,6 +320,9 @@ function Read-Library([string]$Root, [string]$Cc) {
 }
 # Photos turned down by eye, one file name to a line in data/story-photos-never.txt: never
 # shown, and never taken into the library again.
+# May a story keep the picture it has? Not once the picture is on the list of those turned
+# down. Until 28 Dec 2026 one already published stayed for as long as its story did.
+function Test-KeepsPhoto($Photo, $NeverUse) { return -not $NeverUse.ContainsKey((Get-Mark ([string]$Photo.source))) }
 function Get-NeverMarks([string]$Root) {
   $path = Join-Path $Root 'data/story-photos-never.txt'
   $marks = @{}
