@@ -244,6 +244,19 @@ $script:NEWS_GALLERY_PATHS = '/multimedia/|/gallery/|/galleries/|/photo-gallery|
 # and Kapitalis' "/promotion-deco-..." are ordinary reports.
 $script:NEWS_PAID_PATHS = '/(?:promoted|sponsored(?:-?(?:content|posts?|stories|features?))?|partner-?content|partnered(?:-content)?|brand-?(?:story|stories|voices?|content|book)|branded-content|advertorials?|native-?content|paid-?(?:content|posts?)|infomercials?|press-?office|publi-?reportages?|publi-?redactionnels?|contenus?-(?:sponsorises?|partenaires?)|conteudo-patrocinado)/'
 
+# What is not news in the other languages the papers print in. The lists above are English,
+# so on 27 Dec 2026 "Un cabinet recrute cinq cadres", a tender in Bissau, death notices, the
+# day's weather and a column signed "Par Frank Simon, consultant" all stood among the
+# candidates. Read against the plain text (no accents, no punctuation). A cyclone, a flood
+# or a death toll in the same headline is news whatever it opens with.
+$script:NEWS_NOTICES = '\b(?:avis d appels? d offres?|avis de (?:recrutement|vacance|vente|marche|deces|perte)|avis a manifestation d interet|appel a manifestation d interet|cabinet recrute|offres? d emploi|anuncio de (?:concurso|vaga)|abertura de concurso|vagas? de emprego|convocatoria de empleo)\b|^(?:appels? d offres?|necrologie|necrologia|remerciements|faire part|nota de falecimento)\b'
+$script:NEWS_NOTICES_AR = '^(?:\u0627\u0639\u0644\u0627\u0646 (?:\u0639\u0646 )?)?(?:\u0645\u0646\u0627\u0642\u0635\u0629|\u062a\u0648\u0638\u064a\u0641|\u0648\u0638\u0627\u064a\u0641)\b'
+$script:NEWS_WEATHER_NOTE = '^(?:meteo|previsions meteo|bulletin meteo|meteorologia|previsao do tempo|el tiempo)\b'
+$script:NEWS_WEATHER_NEWS = '\b(?:cyclones?|ciclones?|inondations?|inundac\w+|cheias|tempetes?|tempestades?|morts?|mortes?|mortos?|victimes?|deces|secheresse|seca|canicule|degats)\b'
+$script:NEWS_PARTY = '^(?:noel des enfants|arbre de noel|natal das criancas)\b|\b(?:cadeaux|presentes) de n(?:oel|atal) (?:offerts|remis|distribues|oferecidos)\b|\bcelebre la (?:fete de la )?nativite\b'
+# A signed column: the label before a colon or bar, or the byline at the end.
+$script:NEWS_COLUMN = '^\W*(?i:tribune|chronique|[e\u00e9]dito(?:rial)?|libre opinion|libre propos|point de vue|r[e\u00e9]flexion|billet d.humeur|lettre ouverte|carta aberta|opini[a\u00e3]o|opini[o\u00f3]n|cr[o\u00f3]nica|\u0645\u0642\u0627\u0644|\u0631\u0623\u064a)\s*(?:[:|/]|[\u2013\u2014-]\s)|[\u2013\u2014-]\s*(?:Par|Por)\s+(?:Dr\.?\s+|Pr\.?\s+)?\p{Lu}[\p{L}''\u2019.-]+\s+\p{Lu}'
+
 # $Url is optional so every existing caller and test keeps working unchanged.
 function Get-NewsEditorialRejectReason([string]$Title, [string]$Summary, [string]$Url = '') {
   if ($Url -and $Url -match $script:NEWS_OPINION_PATHS) { return 'filed under opinion or analysis' }
@@ -255,6 +268,11 @@ function Get-NewsEditorialRejectReason([string]$Title, [string]$Summary, [string
   if ((Get-NewsMatchCount $text $script:NEWS_TABLOID 1) -gt 0) { return 'tabloid or lurid subject' }
   if ($headline -match $script:NEWS_CLICKBAIT) { return 'clickbait headline rather than a newsworthy event' }
   if ((Get-NewsMatchCount $headline $script:NEWS_HARD_LOW_VALUE 1) -gt 0) { return 'opinion, roundup, or sponsored copy' }
+  if ($Title -cmatch $script:NEWS_COLUMN) { return 'opinion, roundup, or sponsored copy' }
+  $plainTitle = ConvertTo-NewsText $Title
+  if ($plainTitle -match $script:NEWS_NOTICES -or $plainTitle -match $script:NEWS_NOTICES_AR) { return 'a notice (tender, job or death), not a report' }
+  if ($plainTitle -match $script:NEWS_WEATHER_NOTE -and $plainTitle -notmatch $script:NEWS_WEATHER_NEWS) { return 'the day''s weather' }
+  if ($plainTitle -match $script:NEWS_PARTY) { return 'a party or a gift-giving' }
   $headlineYears = @([regex]::Matches($headline, '\b20\d{2}\b') | ForEach-Object { [int]$_.Value })
   if ($headlineYears.Count -and
       ($headline -match '\b(?:afcon|can|championship|cup|eliminatoires|games|qualifiers?|tournament)\b') -and
