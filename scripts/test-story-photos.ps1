@@ -23,6 +23,7 @@ foreach ($st in $parsed) {
 }
 $usedAt = @{}; $takenLook = @{}
 $script:spent = @{}; $script:answered = @{}; $script:busy = @{}; $script:askUntil = [datetime]::MaxValue
+$script:askGap = 0.0; $script:askedAt = @{}; $script:askCount = 0; $script:askTime = New-Object Diagnostics.Stopwatch
 foreach ($w in $want) { Test-That "the rule `$$w is still there" ($null -ne (Get-Variable $w -ValueOnly -ErrorAction SilentlyContinue)) }
 
 function Get-First([string]$Headline) {
@@ -230,6 +231,23 @@ Test-That 'a second story looks elsewhere' ((@(Get-Unshown $palaces ([pscustomob
 Test-That 'the first may choose again' (@(Get-Unshown $palaces ([pscustomobject]@{ cc = 'gw'; id = 'a' })).Count -eq 2)
 Test-That 'another country is free to' (@(Get-Unshown $palaces ([pscustomobject]@{ cc = 'sn'; id = 'b' })).Count -eq 2)
 Test-That 'nothing stays nothing' (@(Get-Unshown @() ([pscustomobject]@{ cc = 'sn'; id = 'b' })).Count -eq 0)
+
+# The gap between two questions runs from one to the next, so a slow answer is not followed
+# by a rest as well (28 Dec 2026).
+$script:slept = 0
+function Start-Sleep { param([double]$Seconds, [int]$Milliseconds) $script:slept += $Milliseconds }
+$script:askGap = 4.2; $script:askedAt = @{}
+Wait-Turn 'a'; Wait-Turn 'b'
+Test-That 'the first question to each model goes at once' ($script:slept -eq 0)
+Wait-Turn 'a'
+Test-That "a quick answer: the rest of the gap ($script:slept ms)" ($script:slept -gt 3500 -and $script:slept -le 4200)
+$script:slept = 0; $script:askedAt['a'] = [datetime]::UtcNow.AddSeconds(-9)
+Wait-Turn 'a'
+Test-That 'a slow answer: no rest' ($script:slept -eq 0)
+$script:askGap = 0.0; Wait-Turn 'a'
+Test-That 'no gap set, no rest' ($script:slept -eq 0)
+Remove-Item function:Start-Sleep
+Test-That 'the picture step asks for the gap and does not sleep on its own' ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'find-story-photos.ps1')) -match 'askGap = 4\.2' -and [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'find-story-photos.ps1')) -notmatch 'Start-Sleep')
 
 # Slow services never cost a story its picture (25 Dec 2026): nobody waits for a model past
 # the hour set, and three slow answers from Wikimedia end the questions.

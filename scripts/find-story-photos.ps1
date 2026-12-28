@@ -529,6 +529,7 @@ function Get-Verdicts($Batch, [string]$Key) {
 }
 $eyeKey = ([string]$env:GEMINI_API_KEY).Trim()
 $script:askUntil = [datetime]::UtcNow.AddMinutes($MaxMinutes + 14 - $clock.Elapsed.TotalMinutes)
+$script:askGap = 4.2
 # Looks at every choice in the list. One turned down is chosen again, twice at most, and goes
 # when the last is no better. So does what nobody could look at, unless it is the portrait of
 # the person the story names: the library has something for every country.
@@ -555,7 +556,6 @@ function Test-Picks($List, [string]$Step) {
           $faces = Get-FaceFaults @($peopled | ForEach-Object { $_.pick.url }) $eyeKey
           for ($i = 0; $i -lt $peopled.Count; $i++) { $fault[$peopled[$i].id] = $faces[$i] }
         }
-        Start-Sleep -Milliseconds 4500
       }
       foreach ($s in $b) {
         if (-not $fault[$s.id] -and (Test-Gone $s.pick.url)) { $fault[$s.id] = 'too heavy for a phone, or gone' }
@@ -696,7 +696,6 @@ function Use-Library($List, [bool]$Strong) {
         }
         $s | Add-Member desk $says.ToArray() -Force
       }
-      Start-Sleep -Milliseconds 4200
     }
     foreach ($s in $g.Group) {
       foreach ($d in @($s.desk)) {
@@ -770,6 +769,7 @@ if ($still.Count) { Write-Host ("::warning::[photos] {0} stories have no picture
 Save-Photos
 $found = @($stories | Where-Object { $kept.Contains($_.id) }).Count
 Write-Host ("[photos] {0} of {1} stories have their own photo; {2} new today, {3} requests, {4:N1} min" -f $found, $stories.Count, @($todo | Where-Object { $_.pick }).Count, $script:asked, $clock.Elapsed.TotalMinutes)
+Write-Host ("[photos] {0} questions to the free models, {1:N1} min waiting for their answers" -f $script:askCount, $script:askTime.Elapsed.TotalMinutes)
 if ($script:refused -ge 4) { Write-Host '[photos] Wikimedia stopped answering; the library filled in for the rest.' -ForegroundColor Yellow }
 
 if ($Review) {

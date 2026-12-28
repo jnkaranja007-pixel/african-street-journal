@@ -225,6 +225,21 @@ $script:busy = @{}
 # After this moment nobody waits for a model any more. One slow answer after another could
 # otherwise use up the night's time before the library has filled the gaps.
 $script:askUntil = [datetime]::MaxValue
+# The free models take about 15 questions a minute each. A script that asks one after another
+# sets the seconds from one question to the next; the wait for the answer counts towards them.
+# The picture step used to sleep after every answer as well, about four minutes a night
+# (28 Dec 2026).
+$script:askGap = 0.0
+$script:askedAt = @{}
+$script:askTime = New-Object Diagnostics.Stopwatch
+$script:askCount = 0
+function Wait-Turn([string]$Model) {
+  if ($script:askGap -gt 0 -and $script:askedAt.ContainsKey($Model)) {
+    $left = $script:askGap - ([datetime]::UtcNow - $script:askedAt[$Model]).TotalSeconds
+    if ($left -gt 0) { Start-Sleep -Milliseconds ([int](1000 * $left)) }
+  }
+  $script:askedAt[$Model] = [datetime]::UtcNow
+}
 function Invoke-Google([string[]]$Models, [string]$System, $Parts, [string]$Key) {
   # A busy model gives way to the next at once; only when all are busy does it wait.
   for ($round = 1; $round -le 4; $round++) {
@@ -233,13 +248,17 @@ function Invoke-Google([string[]]$Models, [string]$System, $Parts, [string]$Key)
       if ($script:spent.ContainsKey($model)) { continue }
       $left = ($script:askUntil - [datetime]::UtcNow).TotalSeconds
       if ($left -lt 5) { return $null }
+      Wait-Turn $model
       $body = @{ model = $model; temperature = 0; messages = @(@{ role = 'system'; content = $System }, @{ role = 'user'; content = @($Parts) }) } | ConvertTo-Json -Depth 8 -Compress
+      $script:askCount++; $script:askTime.Start()
       try {
         $r = Invoke-WebRequest -Uri 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions' -Method Post -Headers @{ Authorization = "Bearer $Key" } -ContentType 'application/json; charset=utf-8' -Body $utf8.GetBytes($body) -TimeoutSec ([int][Math]::Min(100.0, $left)) -UseBasicParsing
+        $script:askTime.Stop()
         $text = [string](($(if ($r.RawContentStream) { $utf8.GetString($r.RawContentStream.ToArray()) } else { [string]$r.Content }) | ConvertFrom-Json).choices[0].message.content)
         $m = [regex]::Match($text, '(?s)\{.*\}')
         if ($m.Success) { try { $script:answered[$model] = 1 + [int]$script:answered[$model]; return ($m.Value | ConvertFrom-Json) } catch { } }
       } catch {
+        $script:askTime.Stop()
         $say = [string]$_.ErrorDetails.Message + ' ' + $_.Exception.Message
         $script:busy[$model] = 1 + [int]$script:busy[$model]
         if ($env:PHOTO_TRACE) { Write-Host "[google] $model round ${round}: $(($say -replace '\s+', ' ').Substring(0, [Math]::Min(300, ($say -replace '\s+', ' ').Length)))" -ForegroundColor DarkGray }
