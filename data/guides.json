@@ -187,35 +187,7 @@
    "Palm oil": "Oil palm",
    "Sugar": "Sugar cane"
   },
-  "ports": {
-   "Alger": "Algiers",
-   "As Suways": "Suez",
-   "Bur Sa'id": "Port Said",
-   "Ad Dakhla": "Dakhla",
-   "Mitsiwa Harbor": "Massawa",
-   "Port Owendo": "Owendo",
-   "Port Gentil": "Port-Gentil",
-   "Pointe Noire": "Pointe-Noire",
-   "Kribi Deep Sea Port": "Kribi",
-   "Porto Da Praia": "Praia",
-   "Porto Grande": "Porto Grande (Mindelo)",
-   "Dzaoudzi": "",
-   "Moutsamoudu": "Mutsamudu",
-   "Banghazi": "Benghazi",
-   "Al Burayqah": "Brega",
-   "Tangier-Mediterranean": "Tanger Med",
-   "Andoany": "Hell-Ville",
-   "Luderitz Bay": "Lüderitz",
-   "Sawakin Harbor": "Suakin",
-   "St Louis": "Saint-Louis",
-   "Muqdisho": "Mogadishu",
-   "Boosaaso": "Bosaso",
-   "Sao Tome": "São Tomé",
-   "Santo Antonio": "Santo António",
-   "Lome": "Lomé",
-   "Rades": "Radès",
-   "Dar Es Salaam": "Dar es Salaam"
-  }
+  "ports": { "Dzaoudzi": "" }
  },
  "fr": {
   "weekdays": ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
