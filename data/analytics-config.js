@@ -13,6 +13,29 @@ window.ASJ_ANALYTICS = {
   cloudflare: '3abb46c7260d4cb5914d98ebbebeb69c'
 };
 
+// The loader every page calls once this file is here. It lived in each page until 28 Dec
+// 2026 (17 MB of the site); index.html and pages built before then still bring their own.
+window.asjAnalytics = window.asjAnalytics || function () {
+  var c = window.ASJ_ANALYTICS, s;
+  if (!c || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
+  try {
+    var q = location.search;
+    if (/[?&]notrack=1(&|$)/.test(q)) localStorage.setItem('asj-notrack', '1');
+    else if (/[?&]notrack=0(&|$)/.test(q)) localStorage.removeItem('asj-notrack');
+    if (localStorage.getItem('asj-notrack') === '1') return;
+  } catch (e) { /* storage switched off */ }
+  if (c.goatcounter) {
+    s = document.createElement('script'); s.async = true; s.src = 'https://gc.zgo.at/count.js';
+    s.setAttribute('data-goatcounter', 'https://' + c.goatcounter + '.goatcounter.com/count');
+    document.head.appendChild(s);
+  }
+  if (c.cloudflare) {
+    s = document.createElement('script'); s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', JSON.stringify({ token: c.cloudflare }));
+    document.head.appendChild(s);
+  }
+};
+
 /* How many readers come back (asked for by the owner, 25 Dec 2026). Nobody signs in and
    nothing that says who a reader is leaves the page. The browser keeps its own list of the
    days it was here in the last 30, and once a day it opens one of three small pages out of

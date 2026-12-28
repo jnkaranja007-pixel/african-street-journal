@@ -232,6 +232,12 @@ Check 'links, pictures, scripts, styles and icons are shortened' ($plShort.Conta
 Check 'what other sites and apps read stays whole' ($plShort.Contains("rel=""canonical"" href=""$plSite/ke/a/""") -and $plShort.Contains("hreflang=""fr"" href=""$plSite/") -and $plShort.Contains("rss+xml"" href=""$plSite/feed.xml") -and $plShort.Contains("content=""$plSite/og/ke.jpg") -and $plShort.Contains("{""url"":""$plSite/ke/a/") -and $plShort.Contains("data-url=""$plSite/ke/a/") -and $plShort.Contains('href="https://example.org/ke/"') -and $plShort.Contains('text=https%3A%2F%2Fafricanstreetjournal.com')) $plShort
 Check 'read back, a page is what it was' ((Get-WholeLinks $plShort) -ceq $plWhole -and (Get-ShortLinks $plShort) -ceq $plShort -and (Get-WholeLinks '<script src="//cdn.example/x.js"></script>') -ceq '<script src="//cdn.example/x.js"></script>') (Get-WholeLinks $plShort)
 
+Write-Host '[static-pages] the visitor count is loaded from one file'
+$anFile = [IO.File]::ReadAllText((Join-Path $root 'data/analytics-config.js'), [Text.Encoding]::UTF8)
+Check 'analytics-config.js brings the loader the pages call' ($anFile.Contains('window.asjAnalytics = window.asjAnalytics || function') -and $anFile.Contains("'asj-notrack'") -and $anFile.Contains('doNotTrack')) ''
+$anOwn = @('build-static-pages.ps1', 'build-lang-pages.ps1' | Where-Object { $b = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $_), [Text.Encoding]::UTF8); $b.Contains('function asjAnalytics') -or -not $b.Contains('onload="window.asjAnalytics&&asjAnalytics()"') })
+Check 'no builder writes its own copy into every page' ($anOwn.Count -eq 0) ($anOwn -join ', ')
+
 Write-Host '[static-pages] pictures in a list'
 $seen = New-Object 'System.Collections.Generic.HashSet[string]'
 $fig = { param($src) "<figure class=""photo""><img src=""$src"" width=""960"" height=""540"" alt=""x"">" }
