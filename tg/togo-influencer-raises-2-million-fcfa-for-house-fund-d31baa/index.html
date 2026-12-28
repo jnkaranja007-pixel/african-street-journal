@@ -16,19 +16,7 @@
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="https://africanstreetjournal.com/feed.xml">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<script>
-function asjAnalytics(){var c=window.ASJ_ANALYTICS;if(!c)return;
-if(navigator.doNotTrack==='1'||window.doNotTrack==='1')return;var s;
-try{var q=location.search;if(/[?&]notrack=1(&|$)/.test(q))localStorage.setItem('asj-notrack','1');else if(/[?&]notrack=0(&|$)/.test(q))localStorage.removeItem('asj-notrack');if(localStorage.getItem('asj-notrack')==='1')return;}catch(e){}
-if(c.goatcounter){s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
-s.setAttribute('data-goatcounter','https://'+c.goatcounter+'.goatcounter.com/count');document.head.appendChild(s);}
-if(c.cloudflare){s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';
-s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.head.appendChild(s);}}
-</script>
-<script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
-<!-- Headline font, non-blocking (display=swap: Georgia first, Playfair when it arrives).
-     Data saver: with Save-Data on, or on 3G and slower, it is not fetched at all (~60-90 KB
-     on a first visit), the same rule as the app. -->
+<script src="/data/analytics-config.js" async onload="window.asjAnalytics&&asjAnalytics()"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"></noscript>
 <meta property="og:site_name" content="The African Street Journal">
@@ -46,23 +34,23 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <meta name="twitter:image" content="https://africanstreetjournal.com/og/tg.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"Togo influencer raises 2 million FCFA for house fund","description":"Maa Bio's online fundraiser for her home project collected nearly 2 million FCFA in two hours.","url":"https://africanstreetjournal.com/tg/togo-influencer-raises-2-million-fcfa-for-house-fund-d31baa/","datePublished":"2026-10-28T22:55:51Z","dateModified":"2026-10-28T22:55:51Z","inLanguage":"en","isAccessibleForFree":true,"publisher":{"@type":"NewsMediaOrganization","name":"The African Street Journal","url":"https://africanstreetjournal.com/","logo":{"@type":"ImageObject","url":"https://africanstreetjournal.com/icon-512.png"},"sameAs":["https://whatsapp.com/channel/0029Vb9FDpiCRs1xMjnqBy3Q","https://x.com/thestreetafrica","https://www.instagram.com/theafricanstreetjournal/","https://www.youtube.com/@theafricanstreetjournal","https://t.me/theafricanstreetjournal"]},"author":{"@type":"Organization","name":"The African Street Journal","url":"https://africanstreetjournal.com/about/"},"image":["https://africanstreetjournal.com/og/tg.jpg"],"mainEntityOfPage":"https://africanstreetjournal.com/tg/togo-influencer-raises-2-million-fcfa-for-house-fund-d31baa/","contentLocation":{"@type":"Country","name":"Togo"},"citation":[{"@type":"CreativeWork","name":"L-Frii","url":"https://l-frii.com/maa-bio-recolte-pres-de-2-millions-de-fcfa-en-deux-heures-pour-sa-cagnotte-immobiliere/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"https://africanstreetjournal.com/"},{"@type":"ListItem","position":2,"name":"Togo","item":"https://africanstreetjournal.com/tg/"},{"@type":"ListItem","position":3,"name":"Togo influencer raises 2 million FCFA for house fund","item":"https://africanstreetjournal.com/tg/togo-influencer-raises-2-million-fcfa-for-house-fund-d31baa/"}]}</script>
-<link rel="stylesheet" href="https://africanstreetjournal.com/static-pages.css?v=74">
-<link rel="icon" href="https://africanstreetjournal.com/favicon.ico" sizes="32x32"><link rel="icon" href="https://africanstreetjournal.com/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="https://africanstreetjournal.com/apple-touch-icon.png">
+<link rel="stylesheet" href="/static-pages.css?v=74">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to story</a>
 <div class="wrap">
-  <header class="masthead"><a class="brand-lockup" href="https://africanstreetjournal.com/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="https://africanstreetjournal.com/tg/">Togo</a><details class="asj-info asj-info--right"><summary>About</summary><div class="asj-info-menu"><a href="https://africanstreetjournal.com/countries/">Text-only edition</a><a href="https://africanstreetjournal.com/topics/">Topics</a><a href="https://africanstreetjournal.com/markets/">Markets</a><a href="https://africanstreetjournal.com/about/">About</a><a href="https://africanstreetjournal.com/contact/">Contact</a><a href="https://africanstreetjournal.com/corrections/">Corrections</a><a href="https://africanstreetjournal.com/privacy/">Privacy</a></div></details></header>
+  <header class="masthead"><a class="brand-lockup" href="/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="/tg/">Togo</a><details class="asj-info asj-info--right"><summary>About</summary><div class="asj-info-menu"><a href="/countries/">Text-only edition</a><a href="/topics/">Topics</a><a href="/markets/">Markets</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a></div></details></header>
   <main id="main">
   <article class="story">
   <header class="story-head">
-  <div class="meta"><a href="https://africanstreetjournal.com/topics/culture/">Culture</a></div>
+  <div class="meta"><a href="/topics/culture/">Culture</a></div>
   <h1>Togo influencer raises 2 million FCFA for house fund</h1>
   <p class="dek">Maa Bio's online fundraiser for her home project collected nearly 2 million FCFA in two hours.</p>
   <p class="byline">Source: <a href="https://l-frii.com/maa-bio-recolte-pres-de-2-millions-de-fcfa-en-deux-heures-pour-sa-cagnotte-immobiliere/" rel="nofollow noopener" target="_blank">L-Frii</a> &middot; <time datetime="2026-10-28T22:55:51Z">2026-10-30</time> &middot; 1 min read</p>
   </header>
 <p>Influencer Maa Bio launched a fundraiser to symbolically finance the construction of her house, collecting nearly 2 million FCFA in just two hours. She announced that 15% of the collected amount will be donated to autistic children.</p>
-<figure class="photo photo--map"><img src="https://africanstreetjournal.com/photos/map-tg.jpg" width="720" height="405" alt="Map of Togo and its neighbours" loading="lazy" decoding="async"><figcaption><span class="photo-kind">Map</span> Togo, shown in green.</figcaption></figure>
+<figure class="photo photo--map"><img src="/photos/map-tg.jpg" width="720" height="405" alt="Map of Togo and its neighbours" loading="lazy" decoding="async"><figcaption><span class="photo-kind">Map</span> Togo, shown in green.</figcaption></figure>
 <p>Maa Bio explained that her subscribers wanted to continue contributing to her project, viewing their financial support as a symbolic way to gift her a house. She stated that contributions would continue.</p>
 <p>The influencer humorously addressed her financial situation, suggesting that acquiring property might be part of her future. The fundraiser was conducted via the Tikerama platform.</p>
 <p class="why"><b>Why it matters</b>Togo's influencer Maa Bio is raising funds for her house and donating a portion to autistic children.</p>
@@ -82,13 +70,13 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <div class="src"><a href="https://l-frii.com/maa-bio-recolte-pres-de-2-millions-de-fcfa-en-deux-heures-pour-sa-cagnotte-immobiliere/" rel="nofollow noopener" target="_blank">L-Frii</a></div>
   </article>
   <nav class="related" aria-label="More stories">
-    <h2 class="section-label">More from Togo</h2><ul><li><a href="https://africanstreetjournal.com/tg/togo-launches-maritime-crime-money-hunt-09a45c/"><span class="rel-topic">Politics</span>Togo launches maritime crime money hunt</a></li><li><a href="https://africanstreetjournal.com/tg/universite-de-kara-opens-arts-degree-in-2026-84d24d/"><span class="rel-topic">Education</span>Université de Kara opens arts degree in 2026</a></li></ul>
-    <h2 class="section-label">Latest across Africa</h2><ul><li><a href="https://africanstreetjournal.com/gh/four-arrested-for-leasing-land-to-illegal-miners-3bd852/"><span class="rel-topic">Ghana</span>Four arrested for leasing land to illegal miners</a></li><li><a href="https://africanstreetjournal.com/cv/cape-verde-to-install-five-mammography-machines-by-2027-d1ad8e/"><span class="rel-topic">Cabo Verde</span>Cape Verde to install five mammography machines by 2027</a></li><li><a href="https://africanstreetjournal.com/sl/sierra-leone-seeks-russian-mining-expertise-d54edb/"><span class="rel-topic">Sierra Leone</span>Sierra Leone seeks Russian mining expertise</a></li><li><a href="https://africanstreetjournal.com/td/n-djamena-mayor-joins-cemetery-cleanup-09fbf3/"><span class="rel-topic">Chad</span>N'Djaména mayor joins cemetery cleanup</a></li></ul>
-    <p><a class="open" href="https://africanstreetjournal.com/tg/">All Togo stories &rarr;</a> &nbsp; <a class="open" href="https://africanstreetjournal.com/?story=id%3Ad31baae85d6dd1ecc7d8">Open today's edition &rarr;</a></p>
+    <h2 class="section-label">More from Togo</h2><ul><li><a href="/tg/togo-launches-maritime-crime-money-hunt-09a45c/"><span class="rel-topic">Politics</span>Togo launches maritime crime money hunt</a></li><li><a href="/tg/universite-de-kara-opens-arts-degree-in-2026-84d24d/"><span class="rel-topic">Education</span>Université de Kara opens arts degree in 2026</a></li></ul>
+    <h2 class="section-label">Latest across Africa</h2><ul><li><a href="/gh/four-arrested-for-leasing-land-to-illegal-miners-3bd852/"><span class="rel-topic">Ghana</span>Four arrested for leasing land to illegal miners</a></li><li><a href="/cv/cape-verde-to-install-five-mammography-machines-by-2027-d1ad8e/"><span class="rel-topic">Cabo Verde</span>Cape Verde to install five mammography machines by 2027</a></li><li><a href="/sl/sierra-leone-seeks-russian-mining-expertise-d54edb/"><span class="rel-topic">Sierra Leone</span>Sierra Leone seeks Russian mining expertise</a></li><li><a href="/td/n-djamena-mayor-joins-cemetery-cleanup-09fbf3/"><span class="rel-topic">Chad</span>N'Djaména mayor joins cemetery cleanup</a></li></ul>
+    <p><a class="open" href="/tg/">All Togo stories &rarr;</a> &nbsp; <a class="open" href="/?story=id%3Ad31baae85d6dd1ecc7d8">Open today's edition &rarr;</a></p>
   </nav>
   </main>
-  <footer>The African Street Journal &middot; every source named and linked<span class="follow"> &middot; Follow on <a href="https://whatsapp.com/channel/0029Vb9FDpiCRs1xMjnqBy3Q" rel="me noopener">WhatsApp</a> &middot; <a href="https://t.me/theafricanstreetjournal" rel="me noopener">Telegram</a> &middot; <a href="https://x.com/thestreetafrica" rel="me noopener">X</a> &middot; <a href="https://www.instagram.com/theafricanstreetjournal/" rel="me noopener">Instagram</a> &middot; <a href="https://www.youtube.com/@theafricanstreetjournal" rel="me noopener">YouTube</a></span><script src="https://africanstreetjournal.com/info-panel.js?v=146" defer></script></footer>
+  <footer>The African Street Journal &middot; every source named and linked<span class="follow"> &middot; Follow on <a href="https://whatsapp.com/channel/0029Vb9FDpiCRs1xMjnqBy3Q" rel="me noopener">WhatsApp</a> &middot; <a href="https://t.me/theafricanstreetjournal" rel="me noopener">Telegram</a> &middot; <a href="https://x.com/thestreetafrica" rel="me noopener">X</a> &middot; <a href="https://www.instagram.com/theafricanstreetjournal/" rel="me noopener">Instagram</a> &middot; <a href="https://www.youtube.com/@theafricanstreetjournal" rel="me noopener">YouTube</a></span><script src="/info-panel.js?v=146" defer></script></footer>
 </div>
-<script src="https://africanstreetjournal.com/share.js" defer></script>
+<script src="/share.js" defer></script>
 </body>
 </html>

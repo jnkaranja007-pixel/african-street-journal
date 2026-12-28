@@ -16,19 +16,7 @@
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="https://africanstreetjournal.com/feed.xml">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<script>
-function asjAnalytics(){var c=window.ASJ_ANALYTICS;if(!c)return;
-if(navigator.doNotTrack==='1'||window.doNotTrack==='1')return;var s;
-try{var q=location.search;if(/[?&]notrack=1(&|$)/.test(q))localStorage.setItem('asj-notrack','1');else if(/[?&]notrack=0(&|$)/.test(q))localStorage.removeItem('asj-notrack');if(localStorage.getItem('asj-notrack')==='1')return;}catch(e){}
-if(c.goatcounter){s=document.createElement('script');s.async=true;s.src='https://gc.zgo.at/count.js';
-s.setAttribute('data-goatcounter','https://'+c.goatcounter+'.goatcounter.com/count');document.head.appendChild(s);}
-if(c.cloudflare){s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';
-s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.head.appendChild(s);}}
-</script>
-<script src="/data/analytics-config.js" async onload="asjAnalytics()" onerror="window.ASJ_ANALYTICS=null"></script>
-<!-- Headline font, non-blocking (display=swap: Georgia first, Playfair when it arrives).
-     Data saver: with Save-Data on, or on 3G and slower, it is not fetched at all (~60-90 KB
-     on a first visit), the same rule as the app. -->
+<script src="/data/analytics-config.js" async onload="window.asjAnalytics&&asjAnalytics()"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"></noscript>
 <meta property="og:site_name" content="The African Street Journal">
@@ -46,13 +34,13 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <meta name="twitter:image" content="https://africanstreetjournal.com/og/sc.jpg">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NewsArticle","headline":"PUC repairs La Digue manholes after floods","description":"About 200 drainage system manholes have been fixed, with 300 more needing work on the island.","url":"https://africanstreetjournal.com/sc/puc-repairs-la-digue-manholes-after-floods-b054f6/","datePublished":"2026-10-22T10:23:14Z","dateModified":"2026-10-22T10:23:14Z","inLanguage":"en","isAccessibleForFree":true,"publisher":{"@type":"NewsMediaOrganization","name":"The African Street Journal","url":"https://africanstreetjournal.com/","logo":{"@type":"ImageObject","url":"https://africanstreetjournal.com/icon-512.png"},"sameAs":["https://whatsapp.com/channel/0029Vb9FDpiCRs1xMjnqBy3Q","https://x.com/thestreetafrica","https://www.instagram.com/theafricanstreetjournal/","https://www.youtube.com/@theafricanstreetjournal","https://t.me/theafricanstreetjournal"]},"author":{"@type":"Organization","name":"The African Street Journal","url":"https://africanstreetjournal.com/about/"},"image":["https://africanstreetjournal.com/og/sc.jpg"],"mainEntityOfPage":"https://africanstreetjournal.com/sc/puc-repairs-la-digue-manholes-after-floods-b054f6/","contentLocation":{"@type":"Country","name":"Seychelles"},"citation":[{"@type":"CreativeWork","name":"Seychelles Broadcasting Corp","url":"https://www.sbc.sc/sbc-news/lo-la-digue-puc-pe-repar-bann-manhole/"}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"https://africanstreetjournal.com/"},{"@type":"ListItem","position":2,"name":"Seychelles","item":"https://africanstreetjournal.com/sc/"},{"@type":"ListItem","position":3,"name":"PUC repairs La Digue manholes after floods","item":"https://africanstreetjournal.com/sc/puc-repairs-la-digue-manholes-after-floods-b054f6/"}]}</script>
-<link rel="stylesheet" href="https://africanstreetjournal.com/static-pages.css?v=74">
-<link rel="icon" href="https://africanstreetjournal.com/favicon.ico" sizes="32x32"><link rel="icon" href="https://africanstreetjournal.com/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="https://africanstreetjournal.com/apple-touch-icon.png">
+<link rel="stylesheet" href="/static-pages.css?v=74">
+<link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to story</a>
 <div class="wrap">
-  <header class="masthead"><a class="brand-lockup" href="https://africanstreetjournal.com/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="https://africanstreetjournal.com/sc/">Seychelles</a><details class="asj-info asj-info--right"><summary>About</summary><div class="asj-info-menu"><a href="https://africanstreetjournal.com/countries/">Text-only edition</a><a href="https://africanstreetjournal.com/topics/">Topics</a><a href="https://africanstreetjournal.com/markets/">Markets</a><a href="https://africanstreetjournal.com/about/">About</a><a href="https://africanstreetjournal.com/contact/">Contact</a><a href="https://africanstreetjournal.com/corrections/">Corrections</a><a href="https://africanstreetjournal.com/privacy/">Privacy</a></div></details></header>
+  <header class="masthead"><a class="brand-lockup" href="/"><em>The</em> African Street <b>Journal</b></a> <span aria-hidden="true">/</span> <a href="/sc/">Seychelles</a><details class="asj-info asj-info--right"><summary>About</summary><div class="asj-info-menu"><a href="/countries/">Text-only edition</a><a href="/topics/">Topics</a><a href="/markets/">Markets</a><a href="/about/">About</a><a href="/contact/">Contact</a><a href="/corrections/">Corrections</a><a href="/privacy/">Privacy</a></div></details></header>
   <main id="main">
   <article class="story">
   <header class="story-head">
@@ -62,7 +50,7 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
   <p class="byline">Source: <a href="https://www.sbc.sc/sbc-news/lo-la-digue-puc-pe-repar-bann-manhole/" rel="nofollow noopener" target="_blank">Seychelles Broadcasting Corp</a> &middot; <time datetime="2026-10-22T10:23:14Z">2026-10-24</time> &middot; 1 min read</p>
   </header>
 <p>The Public Utilities Company (PUC) is repairing manholes connected to its drainage system on La Digue, which were damaged by floods. PUC officials and contractors from Anse Reunion and La Passe were observed working on the repairs.</p>
-<figure class="photo photo--map"><img src="https://africanstreetjournal.com/photos/map-sc.jpg" width="720" height="405" alt="Map of Seychelles and its neighbours" loading="lazy" decoding="async"><figcaption><span class="photo-kind">Map</span> Seychelles, shown in green.</figcaption></figure>
+<figure class="photo photo--map"><img src="/photos/map-sc.jpg" width="720" height="405" alt="Map of Seychelles and its neighbours" loading="lazy" decoding="async"><figcaption><span class="photo-kind">Map</span> Seychelles, shown in green.</figcaption></figure>
 <p>Approximately 200 manholes have been fixed so far, with an additional 300 still requiring attention. The work is being carried out by PUC and contractors.</p>
 <p>The repairs aim to restore the island's drainage system following the inundation.</p>
 
@@ -81,13 +69,13 @@ s.setAttribute('data-cf-beacon',JSON.stringify({token:c.cloudflare}));document.h
 <div class="src"><a href="https://www.sbc.sc/sbc-news/lo-la-digue-puc-pe-repar-bann-manhole/" rel="nofollow noopener" target="_blank">Seychelles Broadcasting Corp</a></div>
   </article>
   <nav class="related" aria-label="More stories">
-    <h2 class="section-label">More from Seychelles</h2><ul><li><a href="https://africanstreetjournal.com/sc/air-seychelles-staff-protest-salary-increases-6d92c9/"><span class="rel-topic">Business</span>Air Seychelles staff protest salary increases</a></li><li><a href="https://africanstreetjournal.com/sc/seychelles-launches-41st-kreol-festival-5a748e/"><span class="rel-topic">Culture</span>Seychelles launches 41st Kreol Festival</a></li><li><a href="https://africanstreetjournal.com/sc/seychelles-broadcasters-meet-on-technology-adoption-8634f2/"><span class="rel-topic">Tech</span>Seychelles broadcasters meet on technology adoption</a></li></ul>
-    <h2 class="section-label">Latest across Africa</h2><ul><li><a href="https://africanstreetjournal.com/rw/rwanda-coffee-fetches-record-us-452-per-kilogramme-5e548a/"><span class="rel-topic">Rwanda</span>Rwanda coffee fetches record US$452 per kilogramme</a></li><li><a href="https://africanstreetjournal.com/km/comoros-police-trained-in-crime-scene-management-609723/"><span class="rel-topic">Comoros</span>Comoros police trained in crime scene management</a></li><li><a href="https://africanstreetjournal.com/mw/malawi-fuel-black-market-fuels-deadly-fires-7568cb/"><span class="rel-topic">Malawi</span>Malawi fuel black market fuels deadly fires</a></li><li><a href="https://africanstreetjournal.com/mg/madagascar-groups-submit-reform-proposals-32179b/"><span class="rel-topic">Madagascar</span>Madagascar groups submit reform proposals</a></li></ul>
-    <p><a class="open" href="https://africanstreetjournal.com/sc/">All Seychelles stories &rarr;</a> &nbsp; <a class="open" href="https://africanstreetjournal.com/?story=id%3Ab054f65b5cb9c6f7596c">Open today's edition &rarr;</a></p>
+    <h2 class="section-label">More from Seychelles</h2><ul><li><a href="/sc/air-seychelles-staff-protest-salary-increases-6d92c9/"><span class="rel-topic">Business</span>Air Seychelles staff protest salary increases</a></li><li><a href="/sc/seychelles-launches-41st-kreol-festival-5a748e/"><span class="rel-topic">Culture</span>Seychelles launches 41st Kreol Festival</a></li><li><a href="/sc/seychelles-broadcasters-meet-on-technology-adoption-8634f2/"><span class="rel-topic">Tech</span>Seychelles broadcasters meet on technology adoption</a></li></ul>
+    <h2 class="section-label">Latest across Africa</h2><ul><li><a href="/rw/rwanda-coffee-fetches-record-us-452-per-kilogramme-5e548a/"><span class="rel-topic">Rwanda</span>Rwanda coffee fetches record US$452 per kilogramme</a></li><li><a href="/km/comoros-police-trained-in-crime-scene-management-609723/"><span class="rel-topic">Comoros</span>Comoros police trained in crime scene management</a></li><li><a href="/mw/malawi-fuel-black-market-fuels-deadly-fires-7568cb/"><span class="rel-topic">Malawi</span>Malawi fuel black market fuels deadly fires</a></li><li><a href="/mg/madagascar-groups-submit-reform-proposals-32179b/"><span class="rel-topic">Madagascar</span>Madagascar groups submit reform proposals</a></li></ul>
+    <p><a class="open" href="/sc/">All Seychelles stories &rarr;</a> &nbsp; <a class="open" href="/?story=id%3Ab054f65b5cb9c6f7596c">Open today's edition &rarr;</a></p>
   </nav>
   </main>
-  <footer>The African Street Journal &middot; every source named and linked<span class="follow"> &middot; Follow on <a href="https://whatsapp.com/channel/0029Vb9FDpiCRs1xMjnqBy3Q" rel="me noopener">WhatsApp</a> &middot; <a href="https://t.me/theafricanstreetjournal" rel="me noopener">Telegram</a> &middot; <a href="https://x.com/thestreetafrica" rel="me noopener">X</a> &middot; <a href="https://www.instagram.com/theafricanstreetjournal/" rel="me noopener">Instagram</a> &middot; <a href="https://www.youtube.com/@theafricanstreetjournal" rel="me noopener">YouTube</a></span><script src="https://africanstreetjournal.com/info-panel.js?v=146" defer></script></footer>
+  <footer>The African Street Journal &middot; every source named and linked<span class="follow"> &middot; Follow on <a href="https://whatsapp.com/channel/0029Vb9FDpiCRs1xMjnqBy3Q" rel="me noopener">WhatsApp</a> &middot; <a href="https://t.me/theafricanstreetjournal" rel="me noopener">Telegram</a> &middot; <a href="https://x.com/thestreetafrica" rel="me noopener">X</a> &middot; <a href="https://www.instagram.com/theafricanstreetjournal/" rel="me noopener">Instagram</a> &middot; <a href="https://www.youtube.com/@theafricanstreetjournal" rel="me noopener">YouTube</a></span><script src="/info-panel.js?v=146" defer></script></footer>
 </div>
-<script src="https://africanstreetjournal.com/share.js" defer></script>
+<script src="/share.js" defer></script>
 </body>
 </html>
