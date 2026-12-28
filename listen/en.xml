@@ -4,7 +4,7 @@
 <title>The African Street Journal: today's top stories</title>
 <link>https://africanstreetjournal.com/listen/</link>
 <atom:link href="https://africanstreetjournal.com/listen/en.xml" rel="self" type="application/rss+xml"/>
-<description>The day's top stories from across Africa, from all 55 countries, read aloud in about ten minutes. Every story names its sources at africanstreetjournal.com. Read by a computer voice.</description>
+<description>Two hosts talk you through the day's top stories from across Africa, from all 55 countries, in about ten minutes. Every story names its sources at africanstreetjournal.com. The script and the voices are made by a computer, from the paper's own stories.</description>
 <language>en</language>
 <itunes:author>The African Street Journal</itunes:author>
 <itunes:type>episodic</itunes:type>
@@ -12,6 +12,16 @@
 <itunes:image href="https://africanstreetjournal.com/listen/cover.jpg"/>
 <itunes:explicit>false</itunes:explicit>
 <itunes:category text="News"><itunes:category text="Daily News"/></itunes:category>
+<item>
+<title>28 December 2026: DR Congo records 7,025 Ebola deaths as active transmission continues</title>
+<guid isPermaLink="false">asj-en-2026-12-28</guid>
+<pubDate>Mon, 28 Dec 2026 05:00:00 +0000</pubDate>
+<link>https://africanstreetjournal.com/listen/</link>
+<enclosure url="https://ask.africanstreetjournal.com/audio/2026-12-28/en-daily-2026-12-28.mp3" length="2164156" type="audio/mpeg"/>
+<itunes:duration>0:09:01</itunes:duration>
+<itunes:explicit>false</itunes:explicit>
+<description>&lt;ol&gt;&lt;li&gt;00:23 &lt;a href="https://africanstreetjournal.com/cd/dr-congo-records-7-025-ebola-deaths-as-active-transmission-37ede9/"&gt;DR Congo records 7,025 Ebola deaths as active transmission continues&lt;/a&gt;&lt;/li&gt;&lt;li&gt;01:52 &lt;a href="https://africanstreetjournal.com/so/trump-plans-to-ban-us-remittances-to-somalia-putting-215-bd5292/"&gt;Trump plans to ban US remittances to Somalia, putting $215 million at risk&lt;/a&gt;&lt;/li&gt;&lt;li&gt;02:50 &lt;a href="https://africanstreetjournal.com/sn/imf-approves-senegal-s-2-billion-36-month-loan-1731b0/"&gt;IMF approves Senegal’s $2 billion, 36-month loan&lt;/a&gt;&lt;/li&gt;&lt;li&gt;04:05 &lt;a href="https://africanstreetjournal.com/td/boko-haram-attack-kills-56-chadian-soldiers-and-wounds-145-f0e509/"&gt;Boko Haram attack kills 56 Chadian soldiers and wounds 145, army says&lt;/a&gt;&lt;/li&gt;&lt;li&gt;04:55 &lt;a href="https://africanstreetjournal.com/ke/ruto-tells-politicians-to-leave-kenya-s-election-commission-4b9c4e/"&gt;Ruto tells politicians to leave Kenya’s election commission in charge&lt;/a&gt;&lt;/li&gt;&lt;li&gt;05:56 &lt;a href="https://africanstreetjournal.com/eg/egypt-s-tax-revenue-up-le1-1-trillion-in-two-years-minister-bc1176/"&gt;Egypt's tax revenue up LE1.1 trillion in two years, minister says&lt;/a&gt;&lt;/li&gt;&lt;li&gt;06:45 &lt;a href="https://africanstreetjournal.com/za/south-africa-s-petrol-levy-relief-ends-pushing-january-pump-9c14fc/"&gt;South Africa's petrol levy relief ends, pushing January pump prices up&lt;/a&gt;&lt;/li&gt;&lt;li&gt;07:40 &lt;a href="https://africanstreetjournal.com/gh/fidelity-bank-raises-137-35-million-usd-in-ghana-s-largest-d5bac9/"&gt;Fidelity Bank raises 137.35 million USD in Ghana's largest bank share sale&lt;/a&gt;&lt;/li&gt;&lt;/ol&gt;</description>
+</item>
 <item>
 <title>27 December 2026: Ivory Coast sends 750 soldiers to Haiti for gang-fighting mission</title>
 <guid isPermaLink="false">asj-en-2026-12-27</guid>
