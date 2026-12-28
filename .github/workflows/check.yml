@@ -200,6 +200,10 @@ jobs:
           for try in 1 2 3; do
             if timeout 420 npx playwright install --with-deps chromium webkit; then ok=1; break; fi
             echo "Playwright install failed or stalled (try $try of 3); retrying in 20 s"
+            # A stalled try leaves apt-get running with its lock held, and every later try
+            # then failed on the lock (28 Dec 2026). End it and tidy up first.
+            sudo pkill -9 -x apt-get || true; sudo pkill -9 -x dpkg || true
+            sudo dpkg --configure -a || true
             sleep 20
           done
           [ "$ok" = 1 ] || { echo 'Playwright could not be installed in 3 tries'; exit 1; }
