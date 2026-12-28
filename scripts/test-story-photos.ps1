@@ -16,7 +16,7 @@ function Test-That([string]$What, [bool]$Ok) { $script:checks++; if (-not $Ok) {
 
 # The rules and the functions, without running the search.
 $parsed = foreach ($f in 'photo-tools.ps1', 'find-story-photos.ps1', 'build-photo-library.ps1') { ([Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot $f), [ref]$null, [ref]$null)).EndBlock.Statements }
-$want = 'harm', 'calm', 'grave', 'somebody', 'unrest', 'anybody', 'young', 'company', 'pitch', 'seat', 'cityView', 'notNews', 'fromSpace', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays', 'photoTags', 'plainTags', 'skipCollection', 'skipTitle', 'looksFor', 'faceEyes', 'faceSays'
+$want = 'harm', 'calm', 'grave', 'somebody', 'unrest', 'anybody', 'young', 'company', 'nameRow', 'pitch', 'seat', 'cityView', 'notNews', 'fromSpace', 'notOnHarm', 'freeLicence', 'subjects', 'loose', 'plainWords', 'dull', 'sha1', 'eyes', 'editorSays', 'photoTags', 'plainTags', 'skipCollection', 'skipTitle', 'looksFor', 'faceEyes', 'faceSays'
 foreach ($st in $parsed) {
   if ($st -is [Management.Automation.Language.FunctionDefinitionAst]) { . ([scriptblock]::Create($st.Extent.Text)); continue }
   if ($st -is [Management.Automation.Language.AssignmentStatementAst] -and $want -contains ([string]$st.Left.Extent.Text).TrimStart('$')) { . ([scriptblock]::Create($st.Extent.Text)) }
@@ -175,6 +175,8 @@ foreach ($bad in 'Protests in Njamena, Chad, 22 January 2018', 'Manifestation co
 Test-That 'a protest is known by its file name too' ((Get-LibraryBar (New-Kept @{ source = 'https://commons.wikimedia.org/wiki/File:Protests_in_Lom%C3%A9.jpg' }) 'Food prices rise' $false $false) -ne '')
 foreach ($good in 'A Protestant church in Bangui', 'Lightning arresters at a substation', 'A demonstration farm in Moundou') { Test-That "not a protest: $good" ((Get-LibraryBar (New-Kept @{ shows = $good }) 'Food prices rise' $false $false) -eq '') }
 Test-That 'a protest is shown by a place, not by an earlier protest' (@($subjects | Where-Object { $_.cats -match '(?i)protest|demonstration' }).Count -eq 0)
+foreach ($t in 'Zinash_Tayachew,_Abiy_Ahmed,_Joe_Biden,_Jill_Biden.jpg', 'Ursula_von_der_Leyen,_Alice_Wahome_&_Rigathi_Gachagua_-_2023.jpg', 'William Ruto with Joe Biden.jpg') { Test-That "more than one person: $t" (Test-Together $t) }
+foreach ($t in 'Benjamin_A._Hounkpatin_&_Cornel_Feruta_(48760174401)_(cropped).jpg', 'Abiy Ahmed, Addis Ababa, 2022.jpg', 'President Ruto Potrait 2022.jpg', 'Kagisho_Dikgacoi_(19107154174).jpg') { Test-That "one person: $t" (-not (Test-Together $t)) }
 # A picture turned down by eye leaves its story, though it has been published already.
 $downMark = @{}; $downMark[(Get-Mark (Get-FilePage 'Road in Chad.jpg'))] = $true
 Test-That 'a picture turned down leaves its story' (-not (Test-KeepsPhoto ([pscustomobject]@{ source = (Get-FilePage 'Road in Chad.jpg') }) $downMark))

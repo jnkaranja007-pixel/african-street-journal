@@ -294,7 +294,7 @@ function Measure-Photo($Photo, $StoryWords, $HelpWords, [bool]$Sad, [bool]$Perso
     if ($somebody.IsMatch($who) -or ($Sad -and $anybody.IsMatch($who)) -or $unrest.IsMatch($who)) { return -1 }
     if ($young.IsMatch(($Photo.title -replace '_', ' ') + ' | ' + $Photo.from)) { return -1 }
     if (-not $Named -and $HelpWords -notcontains 'stadium' -and $pitch.IsMatch(($Photo.title -replace '_', ' ') + ' | ' + $Photo.from)) { return -1 }
-  } elseif ($company.IsMatch(($Photo.title -replace '_', ' '))) { return -1 }
+  } elseif (Test-Together $Photo.title) { return -1 }
   # What is named must be in the photo's own title: a bank's collection has its guests too.
   if ($Named -and -not (Test-SaysName $Photo.title $Named)) { return -1 }
   $ratio = $Photo.w / $Photo.h

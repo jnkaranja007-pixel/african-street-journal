@@ -164,6 +164,14 @@ $unrest = [regex]'(?i)(?<![a-z])(protest(s|ers?|ing|os?|ations?)?|demonstrators?
 $young = [regex]'(?i)\b(child(ren)?|kids?|enfants?|crian[c\u00e7]as?|girls?|boys?|filles|pupils?|babies|baby|orphan\w*)\b(?!.{0,3}[ _](public )?(hospital|clinic))'
 # Somebody named, photographed with somebody the caption does not name.
 $company = [regex]'(?i)(?<![a-z])(with|meets?|met|meeting|and|avec|et|con|en compagnie|receives?|greets?|welcomes?)(?![a-z])'
+# So has a "&" or a row of full names: "Abiy Ahmed" was the caption under a photo of the prime
+# minister, his wife and the Bidens (28 Dec 2026). Cut down to one of them it is a portrait.
+$nameRow = [regex]"(\p{Lu}[\p{L}.'-]+( [\p{L}.'-]+)* \p{Lu}[\p{L}'-]+, ?){2}\p{Lu}[\p{L}.'-]+ \p{Lu}"
+function Test-Together([string]$Title) {
+  $t = $Title -replace '_', ' '
+  if ($t -match '(?i)\bcropp?ed\b') { return $false }
+  return ($company.IsMatch($t) -or $t.Contains('&') -or $nameRow.IsMatch($t))
+}
 # A club that carries the name of the police or of a bank is a football team.
 $pitch = [regex]'(?i)(?<![a-z])(F\.?C\.?|football|supporters)(?![a-z])'
 # A foreign body in the headline (the IMF, a telecoms group) is shown by its own building.
