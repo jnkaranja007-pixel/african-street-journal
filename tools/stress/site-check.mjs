@@ -805,7 +805,9 @@ for (const [cc, w, h] of [['er', 390, 760], ['cf', 1280, 550], ['sc', 390, 760],
     if (st.moved > 0.1) fail(at + 'the ' + name + ' story moves while it is read (' + st.moved.toFixed(3) + '; ' + st.what.join('; ') + ')');
     // The link to the story in a language of its country is in the page, not added by a script.
     const file = fs.readFileSync(path.join(root, name === 'older' ? old.u : feed[0], 'index.html'), 'utf8');
-    if (cc === 'er' && /hreflang="am"/.test(file) && !/<p class="meta asj-lang-note"><a [^>]*lang="am"/.test(file)) fail(at + 'the ' + name + ' story has an Amharic page and does not say so in its own HTML');
+    // (A page is built again after a merge, so one from an older version is not asked.)
+    const built = Number((/static-pages\.css\?v=(\d+)/.exec(file) || [])[1] || 0);
+    if (built >= 228 && cc === 'er' && /hreflang="am"/.test(file) && !/<p class="meta asj-lang-note"><a [^>]*lang="am"/.test(file)) fail(at + 'the ' + name + ' story has an Amharic page and does not say so in its own HTML');
     // It led back to the same story on 13,000 pages.
     if (st.edition !== '/') fail(at + '"Open today\'s edition" under the ' + name + ' story goes to ' + st.edition);
   }
