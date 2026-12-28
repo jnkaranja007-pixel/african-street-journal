@@ -6704,7 +6704,17 @@ function factGridHtml(countryId, group) {
     // substituted: that would answer a sovereignty question by spreadsheet.
     return '<div class="cv-empty">The World Bank does not publish figures for Western Sahara.</div>' + factCheckLinksHtml(countryId);
   }
-  return '<div class="cv-facts">' + FACT_GROUPS[group].map(key => factCellHtml(countryId, key)).join('') + '</div>' +
+  // Two or more tiles that say "Not reported" become one line naming them (28 Dec 2026): seven
+  // countries report no remittances at all, and said so in three tiles. The share of GDP goes
+  // without saying once the sum itself is missing.
+  const has = key => !!countryFact(countryId, key);
+  const none = FACT_GROUPS[group].filter(key => !has(key));
+  const listed = none.length < 2 ? [] : none.filter(key => key !== 'remitGdp' || has('remitUsd'));
+  return '<div class="cv-facts">' + FACT_GROUPS[group].filter(key => has(key) || !listed.length).map(key => factCellHtml(countryId, key)).join('') + '</div>' +
+    (listed.length
+      ? '<div class="cv-ag-line cv-fact-none"><span class="cv-ag-line-key">No recent figure</span><span class="cv-ag-line-val">' +
+          listed.map(key => { const old = staleFactYear(countryId, key); return '<span>' + escapeHtml(FACT_DEFS[key].label) + '</span>' + (old ? '&nbsp;<small>last reported ' + old + '</small>' : ''); }).join('&nbsp;· ') + '</span></div>'
+      : '') +
     '<div class="cv-fact-source">World Bank, World Development Indicators · latest year reported, none older than ' + (new Date().getFullYear() - FACT_MAX_AGE) + ' (growth, inflation and unemployment: ' + (new Date().getFullYear() - 3) + ')' +
       ' · median of the African countries that report it</div>' + factCheckLinksHtml(countryId);
 }

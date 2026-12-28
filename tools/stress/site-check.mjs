@@ -523,6 +523,8 @@ for (const mode of ['save-data', 'prose-fails']) {
     const box = await pg.evaluate(() => { const all = [...document.querySelectorAll('#cv-glance .cv-glance-cell')]; return { n: all.length, none: all.filter(e => /Not reported|Last reported/.test(e.textContent)).length }; });
     if (box.n < 2 || box.n % 2 || box.none > 1) fail(id + ' ' + lens + ': ' + box.n + ' overview boxes, ' + box.none + ' of them with nothing reported');
   }
+  const tiles = await pg.evaluate(() => Object.keys(COUNTRY_INFO).flatMap(id => ['farmers', 'investors', 'diaspora'].filter(g => { const d = document.createElement('div'); d.innerHTML = factGridHtml(id, g); return d.querySelectorAll('.cv-fact.is-missing').length > 1; }).map(g => id + ' ' + g)));
+  if (tiles.length) fail('sections with more than one tile that says nothing: ' + tiles.join(', '));
   const late = await ctx.newPage(); await late.setViewportSize({ width: 390, height: 844 });
   // Seven days of weather for a town the reader picks (27 Dec 2026), from a stand-in forecast:
   // the farther south, the wetter.

@@ -1501,6 +1501,8 @@ main{position:relative}
 #cv-panel-signals .cv-panel-head{justify-content:flex-start!important}
 #cv-panel-signals .cv-news-tools{justify-content:flex-start!important}
 #cv-panel-signals .cv-ag-line-key{font:500 14px/1.4 var(--sans)!important;color:var(--text-muted)!important}
+#cv-panel-signals .cv-fact-none .cv-ag-line-val{font-size:14px;font-weight:400;line-height:1.5;color:var(--text-muted)}
+#cv-panel-signals .cv-fact-none small{font-size:12px;color:var(--text-dim)}
 #cv-panel-signals .cv-ag-line-key::before,#cv-panel-signals .cv-ag-line-key::after{content:none!important}
 @media (min-width:721px){#cv-panel-signals .cv-panel-head>div:first-child{display:none!important}#cv-panel-signals .cv-panel-head{padding-left:0!important}}
 /* signals-v1: all audience modes (farmers, investors, diaspora) share one calm type system */
