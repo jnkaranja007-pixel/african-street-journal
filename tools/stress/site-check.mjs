@@ -517,6 +517,21 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (!once.asked.length || once.asked.some(p => !/^9\.\d*,7\.\d*$/.test(p))) fail('Nigeria\'s weather is asked for ' + (once.asked.join(' and ') || 'nowhere') + ', not for Abuja');
   if (once.cards < 6) fail('only ' + once.cards + ' of the six figures show without scrolling at 1280x550');
   if (!/Weather/.test(once.facts) || !/Stock market/.test(once.facts)) fail('Quick facts lost the weather or the stock market: ' + once.facts.replace(/\s+/g, ' ').slice(0, 120));
+  // The two filters over the stories, in every language: they were cut off in seven of nine on
+  // a phone, and English, where we look first, was not one of them (28 Dec 2026).
+  await pg.setViewportSize({ width: 360, height: 740 });
+  for (const l of ['en', 'fr', 'pt', 'sw', 'ar', 'am', 'ha', 'so', 'zu']) {
+    await pg.goto(BASE + '?filters=' + l + '&lang=' + l + '#/wire', { waitUntil: 'load' });
+    await pg.waitForFunction(c => c === 'en' || window.ASJ_LANG?.code === c, l, { timeout: 9000 }).catch(() => {});
+    await pg.waitForTimeout(900);
+    const cut = await pg.evaluate(() => { const c = document.createElement('canvas').getContext('2d');
+      return [...document.querySelectorAll('#wire-view .wire-pick select')].filter(s => s.getClientRects().length).map(s => { const cs = getComputedStyle(s); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        return { t: s.options[s.selectedIndex]?.textContent.trim() || '', over: Math.round(c.measureText(s.options[s.selectedIndex]?.textContent.trim() || '').width - (s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))) }; }); });
+    if (cut.length !== 2) fail('the stories page shows ' + cut.length + ' filters in ' + l);
+    // CI's stand-in fonts run wider than a phone's.
+    for (const x of cut) if (x.over > 14) fail('filter "' + x.t + '" is cut off by ' + x.over + ' px on a phone (' + l + ')');
+  }
+  await pg.setViewportSize({ width: 1280, height: 550 });
   // Two boxes that both say "Not reported" tell the reader nothing (28 Dec 2026).
   for (const [id, lens] of [['gq', 'diaspora'], ['er', 'investors'], ['ke', 'diaspora']]) {
     await pg.goto(BASE + '?boxes=' + id + '#/' + id + '/' + lens, { waitUntil: 'load' }); await pg.waitForTimeout(2500);

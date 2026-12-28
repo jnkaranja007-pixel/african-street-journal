@@ -9275,7 +9275,10 @@ canvas.addEventListener('click', (e) => {
     }
     if (key === 'gdp') {
       const wb = WORLD_BANK_ECONOMY[code];
-      return Number.isFinite(wb?.gdp) ? { v: wb.gdp, text: formatBillions(wb.gdp), note: String(wb.gdpYear || '') } : { v: null, text: 'Not reported', note: '' };
+      // A figure too old for our own fact tiles is shown with its year but gets no bar:
+      // Eritrea's is from 2011, and the bar set it beside the others' 2025.
+      const dated = wb?.gdpYear && new Date().getFullYear() - wb.gdpYear > FACT_MAX_AGE;
+      return Number.isFinite(wb?.gdp) ? { v: dated ? null : wb.gdp, text: formatBillions(wb.gdp), note: String(wb.gdpYear || '') } : { v: null, text: 'Not reported', note: '' };
     }
     if (key === 'fx') {
       const ccy = investorForCountry(code, info).currency;

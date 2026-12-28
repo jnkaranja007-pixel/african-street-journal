@@ -1677,7 +1677,7 @@ main{position:relative}
 @media (max-width:720px){
   #wire-view .wire-controls{display:grid;}
   #wire-view .wire-pick{display:flex;flex-direction:column;align-items:stretch;}
-  #wire-view .wire-pick select{width:100%;min-height:44px;font-size:16px!important}
+  #wire-view .wire-pick select{width:100%;min-height:44px;font-size:16px!important;padding:0 26px 0 10px;background-position:right 7px center;text-overflow:ellipsis}
   #wire-view .wire-more{margin-left:0}
   #wire-view .wire-hero{padding:20px 16px 18px}
   #wire-view .wire-hero-title{font-size:25px!important}
