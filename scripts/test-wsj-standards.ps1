@@ -104,6 +104,9 @@ Assert-Wsj 'a clean business story has no standards problem' (-not @($clean.Issu
 Write-Host '[wsj] the toll reader'
 Assert-Wsj 'reads "leaves 31 dead"' ((Get-NewsMassToll 'Truck crash leaves 31 dead') -eq 31)
 Assert-Wsj 'reads "kills at least 1,200"' ((Get-NewsMassToll 'Flood kills at least 1,200 in Derna') -eq 1200)
+Assert-Wsj 'an age between commas is not a toll' ((Get-NewsMassToll 'Moses Ncube, 83, was killed at home; Sipho, 41, died later.') -eq 0)
+Assert-Wsj 'nor one in brackets, nor "aged 70 and 83"' ((Get-NewsMassToll 'Ncube (83) died. Two relatives aged 70 and 83 were killed.') -eq 0)
+Assert-Wsj 'a toll beside a place name still counts' ((Get-NewsMassToll 'In Yaounde, 21 people died, and in Goma, 40 were killed.') -eq 40)
 Assert-Wsj 'a year is not a toll' ((Get-NewsMassToll 'Founder who died in 2023') -eq 0)
 
 Write-Host '[wsj] the feed-stage bar'
