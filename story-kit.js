@@ -448,7 +448,7 @@
     '.asj-kit *{box-sizing:border-box}',
     '.asj-kit[hidden]{display:none!important}',
     '.asj-kit-visual{display:flex;gap:18px;align-items:center;margin:22px 0 8px;padding:14px;border:1px solid var(--k-rule);background:var(--k-surface);text-align:left}',
-    '.asj-kit-visual.is-coming{visibility:hidden;box-sizing:border-box;min-height:201px}',
+    '.asj-kit-visual.is-coming{visibility:hidden}',
     '.asj-kit-map{flex:0 0 150px;margin:0;padding:0}',
     '.asj-kit-map svg{display:block;width:150px;height:150px;background:var(--k-sea)}',
     '.asj-kit-map figcaption{margin-top:7px;font:500 11px/1.3 var(--k-mono);letter-spacing:.03em;text-transform:uppercase;color:var(--k-dim)}',
@@ -499,7 +499,7 @@
     // (reader-tools.js adds the last two), and a phone's first screen keeps the headline,
     // the summary and the opening sentence (the head was ~460px before).
     '.asj-toolrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 2px}.asj-toolrow .asj-listen{margin:0}',
-    '@media (max-width:520px){.asj-kit-visual{gap:12px;padding:10px;align-items:flex-start}.asj-kit-visual.is-coming{min-height:155px}.asj-kit-map{flex-basis:112px}.asj-kit-map svg{width:112px;height:112px}.asj-kit-signal b,.asj-kit-where b{font-size:22px}}'
+    '@media (max-width:520px){.asj-kit-visual{gap:12px;padding:10px;align-items:flex-start}.asj-kit-map{flex-basis:112px}.asj-kit-map svg{width:112px;height:112px}.asj-kit-signal b,.asj-kit-where b{font-size:22px}}'
   ].join('\n');
   function ensureCss() {
     if (document.getElementById('asj-kit-css')) return;
@@ -512,21 +512,39 @@
   /* ── The visual block: map, number, figure ── */
   var seq = 0;
   // o: { cc, country, headline, dek, paragraphs, topic, link(tab) -> href }
+  // What the card will hold, read from the story alone: its big figure, and which of the
+  // country's figures goes with it.
+  function visualParts(o) {
+    var big = null, want = null;
+    try { big = bigNumber(o.headline, o.dek); } catch (e) {}
+    try { want = pickSignal([o.headline, o.dek].filter(Boolean).join('. '), o.topic); } catch (e) {}
+    if (want && want.kind === 'wb' && hasOwnFigure(want.key, [o.headline, o.dek].concat(o.paragraphs || []))) want = null;
+    return { big: big, want: want };
+  }
+  function bigHtml(big) {
+    return '<div class="asj-kit-big"><b>' + esc(big.value) + '</b>' + (big.caption ? '<span>' + esc(big.caption) + '</span>' : '') + '</div>';
+  }
+  // The card's place on a story's page, kept from the start. The card came in after the
+  // reader had, and pushed the sources up to 250 pixels down in front of them (28 Dec 2026).
+  // It is laid out with what the card will hold and not shown, so it is as tall as the card.
+  function keepRoom(host, o) {
+    var has = visualParts(o);
+    host.className = 'asj-kit asj-kit-visual is-coming';
+    host.innerHTML = '<figure class="asj-kit-map"><svg viewBox="0 0 1 1"></svg><figcaption>' + esc(o.country || '') + '</figcaption></figure><div class="asj-kit-stats">' +
+      (has.big ? bigHtml(has.big) : '') +
+      (has.want ? '<a class="asj-kit-signal"><small>From Signals \u00b7 Inflation</small><b>0%</b><span>consumer prices, 2025 \u00b7 World Bank <em>More figures \u2192</em></span></a>' : '') +
+      (has.big || has.want ? '' : '<div class="asj-kit-where"><small>Where</small><b>' + esc(o.country || '') + '</b><span>Capital</span></div>') + '</div>';
+    host.hidden = false;
+  }
   function mountVisual(host, o) {
     if (!host || !o || !o.cc) return Promise.resolve(false);
     ensureCss();
     var token = String(++seq);
     host.setAttribute('data-kit-token', token);
-    // o.room: a story's page keeps the card's place free from the start (see below).
-    host.hidden = !o.room;
-    host.innerHTML = '';
-    host.className = 'asj-kit asj-kit-visual' + (o.room ? ' is-coming' : '');
-    var text = [o.headline, o.dek].filter(Boolean).join('. ');
-    var big = null;
-    try { big = bigNumber(o.headline, o.dek); } catch (e) {}
-    var want = null;
-    try { want = pickSignal(text, o.topic); } catch (e) {}
-    if (want && want.kind === 'wb' && hasOwnFigure(want.key, [o.headline, o.dek].concat(o.paragraphs || []))) want = null;
+    host.className = 'asj-kit asj-kit-visual';
+    var has = visualParts(o), big = has.big, want = has.want;
+    // o.room: a story's page keeps the card's place free from the start (keepRoom).
+    if (o.room) keepRoom(host, o); else { host.hidden = true; host.innerHTML = ''; }
     return Promise.all([ensureFacts(o.cc), locator(), resolveSignal(want, o.cc)]).then(function (got) {
       if (host.getAttribute('data-kit-token') !== token) return false;
       var f = got[0], loc = got[1], signal = got[2];
@@ -538,7 +556,7 @@
         html += '<figure class="asj-kit-map">' + svg + '<figcaption>' + esc((place ? place.name + ', ' : '') + (o.country || '')) + '</figcaption></figure>';
       }
       var stats = '';
-      if (big) stats += '<div class="asj-kit-big"><b>' + esc(big.value) + '</b>' + (big.caption ? '<span>' + esc(big.caption) + '</span>' : '') + '</div>';
+      if (big) stats += bigHtml(big);
       if (signal) {
         var href = o.link ? o.link(signal.tab) : '';
         var inner = '<small>From Signals · ' + esc(signal.label) + '</small><b>' + esc(signal.value) + '</b>' +
@@ -1030,13 +1048,10 @@
     if (head) {
       var visual = document.createElement('aside');
       visual.setAttribute('aria-label', 'This story at a glance');
-      // Its room is kept from the start. The card came in after the reader had, and pushed
-      // the sources 177 pixels down in front of them on every story page (28 Dec 2026).
-      visual.className = 'asj-kit asj-kit-visual is-coming';
+      var about = { cc: cc, country: country, headline: headline, dek: dek, paragraphs: paragraphs, topic: topic, link: link, room: true };
+      keepRoom(visual, about);
       place(visual);
-      whenNear(paraEls[paraEls.length - 1] || after, function () {
-        mountVisual(visual, { cc: cc, country: country, headline: headline, dek: dek, paragraphs: paragraphs, topic: topic, link: link, room: true });
-      });
+      whenNear(paraEls[paraEls.length - 1] || after, function () { mountVisual(visual, about); });
       // A byline that named one outlet when the story cites several (pages built before
       // 12 Nov 2026): name them all, from the sources list under the story.
       var byline = head.querySelector('.byline');
@@ -1077,21 +1092,21 @@
     // have the front page's address.
     if (related) Array.prototype.forEach.call(related.querySelectorAll('a.open[href*="?story="]'), function (a) { a.href = home; });
 
-    // The lists under the story, made ready while its last paragraph is read, so that nothing
-    // moves in front of the reader.
+    // The lists under the story, fetched at once (3 KB, compressed) so that nothing moves in
+    // front of the reader.
     // A page of an earlier day kept the lists of that day, and it is the older pages people
     // reach from search and shared links: the page read most in the last week of 2026 offered
     // Eritrea's readers three countries' news from twelve days before. Such a page now gives
     // the country's newest stories instead. Today's pages are in the country's feed and keep
     // their own lists.
     // Then "Earlier on this story", for a page with no "Related coverage" of its own.
-    // On a laptop the lists stand beside the story from the first moment: they are fetched at
-    // once, and those of an older page are not shown until the answer is in.
+    // On a laptop the lists stand beside the story from the first moment: those of an older
+    // page are not shown until the answer is in.
     var beside = !!related && related.getBoundingClientRect().top < window.innerHeight * 1.5;
     var told = Date.parse(((head && head.querySelector('time')) || {}).dateTime || '');
     var reveal = function () { if (related) related.style.visibility = ''; };
     if (beside && Date.now() - told > 36 * 3600 * 1000) { related.style.visibility = 'hidden'; setTimeout(reveal, 1500); }
-    if (related) (beside ? function (el, fn) { fn(); } : whenNear)(paraEls[paraEls.length - 1] || related, function () {
+    if (related) {
       Promise.all([countryFeed(BASE + cc + '/feed.xml').catch(function () { return []; }), getJson(BASE + 'data/earlier/' + cc + '.json').catch(function () { return []; })]).then(function (got) {
         var hrefs = function () { return Array.prototype.map.call(related.querySelectorAll('li a'), function (a) { return a.pathname; }); };
         var box = function (title, rows) {
@@ -1119,7 +1134,7 @@
         var hits = earlierOnThis(got[1], headline, dek, country, location.pathname).filter(function (e) { return shown.indexOf(e.u) < 0; });
         if (hits.length) related.insertBefore(box('Earlier on this story', hits), related.querySelector(':scope > p'));
       }).catch(reveal);
-    });
+    }
   }
 
   window.ASJ_STORY_KIT = {
