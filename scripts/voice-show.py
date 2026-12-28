@@ -64,6 +64,7 @@ For each numbered line, ask: does the story it belongs to say this? List a line 
 - it gives as fact what the story gives as someone's claim, or drops a doubt the story keeps
 - it gets who did what, where or when wrong
 - a question assumes something the story does not say
+- it credits the wrong one: for every line with "the army says", "he says", "the agency says" and the like, find in the story who gave that very detail. An attack described by local sources is not the army's account, and a newspaper's count is not the government's.
 
 Listeners hear the lines in order. When a line says whose account this is ("the army says", "in his statement"), the lines that carry on with the same account are covered by it.
 
@@ -222,13 +223,17 @@ def read_over(stories, parts, only, key):
     for i in only:
         text.append('STORY %d (%s)\n%s\n\nSCRIPT FOR STORY %d\n%s' % (i + 1, stories[i]['country'], story_text(stories[i]), i + 1,
                     '\n'.join('%d. %s: %s' % (n + 1, x['who'], x['say']) for n, x in enumerate(parts[i]))))
-    got, cost = ask(CHECKER, '\n\n---\n\n'.join(text), VERDICT, 2000, key)
-    out = {}
-    for f in got.get('faults') or []:
-        i = int(f.get('story') or 0) - 1
-        if i in only and f.get('verdict') == 'fault':
-            out.setdefault(i, []).append('line %s: %s' % (f.get('line'), str(f.get('why') or '')[:300]))
-    return out, cost
+    # Read twice, and a fault found once is a fault: on the trial show of 27 Dec one reading
+    # caught the army credited with local sources' account, and the next one let it through.
+    out, spent = {}, 0.0
+    for _ in range(2):
+        got, cost = ask(CHECKER, '\n\n---\n\n'.join(text), VERDICT, 2000, key)
+        spent += cost
+        for f in got.get('faults') or []:
+            i = int(f.get('story') or 0) - 1
+            if i in only and f.get('verdict') == 'fault':
+                out.setdefault(i, []).append('line %s: %s' % (f.get('line'), str(f.get('why') or '')[:300]))
+    return out, spent
 
 
 def write_script(stories, key, log=print):
@@ -312,7 +317,7 @@ def check():
     def stand_in(system, user, shape, most, key):
         asked.append((system is CHECKER, user))
         if system is CHECKER:
-            first = sum(1 for c, _ in asked if c) == 1
+            first = sum(1 for c, _ in asked if c) == 2   # only the second of the first pair sees it
             return {'faults': [{'story': 1, 'line': 1, 'why': 'right after all', 'verdict': 'holds'}] + ([{'story': 2, 'line': 1, 'why': 'not in the story', 'verdict': 'fault'}] if first or stand_in.stubborn else [])}, 0.001
         if shape is PART:
             return {'lines': good}, 0.001
@@ -325,7 +330,7 @@ def check():
         rows = [{'country': 'Ivory Coast', 'headline': head, 'dek': '', 'paragraphs': rest}] * 3
         stand_in.stubborn, stand_in.count = False, 3
         teaser, parts, spent = write_script(rows, 'k', log=lambda *a: None)
-        ok.append(('a faulty part is written again and kept', parts[1] == good and teaser.startswith('Today:') and abs(spent - 0.005) < 1e-9))
+        ok.append(('a faulty part is written again and kept', parts[1] == good and teaser.startswith('Today:') and abs(spent - 0.007) < 1e-9))
         asked.clear()
         stand_in.stubborn = True
         teaser, parts, spent = write_script(rows, 'k', log=lambda *a: None)
