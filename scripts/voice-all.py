@@ -68,8 +68,33 @@ def fingerprint(story):
     return hashlib.sha1('\n'.join(vs.story_parts(story)).encode('utf-8')).hexdigest()[:8]
 
 
+def figure_words(whole, part):
+    """How many words a figure takes to say: 9,732.2 is eight."""
+    whole = whole.replace(',', '')
+    if not part and re.fullmatch(r'(?:1[1-9]|20)\d\d', whole):
+        return 3   # a year
+    n, words, group = int(whole), 0, 0
+    while n:
+        n, three = divmod(n, 1000)
+        rest = three % 100
+        words += (2 if three >= 100 else 0) + (0 if not rest else 1 if rest <= 20 or rest % 10 == 0 else 2)
+        words += 1 if group and three else 0   # thousand, million
+        group += 1
+    return (words or 1) + (1 + len(part) if part else 0)
+
+
 def words_in(story):
-    return len(' '.join(vs.story_parts(story)).split())
+    """The words as they are said. "CFA9,732.2 billion" was counted as two, so a sound
+    recording of Cameroon's budget story looked too slow and was thrown away in every run
+    (28 Dec 2026). Over that day's 228 recordings the pace runs from 117 to 168 this way,
+    from 93 to 157 when a figure counts as one word."""
+    total = 0
+    for token in ' '.join(vs.story_parts(story)).split():
+        figures = re.findall(r'(\d+(?:,\d{3})*)(?:[.,](\d+))?', token)
+        total += sum(figure_words(*f) for f in figures) or 1
+        if figures and re.search(r'[%$\u20ac\u00a3A-Za-z]', token):
+            total += 1   # percent, dollars
+    return total
 
 
 def list_dir(lang):
@@ -348,6 +373,15 @@ def check():
         ('a release with another name is left alone', pick_release([{'on': 'test', 'files': 1}], 5, day) == ('2026-12-26', True)),
         ('a recording past the cutoff leaves the list', merged({'a': [60, '2026-09-01', 'x'], 'b': [61, '2026-12-01', 'y']}, [], '2026-10-07') == {'b': [61, '2026-12-01', 'y']}),
         ('a story recorded again replaces the old one', merged({'a': [60, '2026-12-20', 'x']}, [{'slug': 'a', 's': 70, 'on': '2026-12-24', 'h': 'z'}], '2026-10-07') == {'a': [70, '2026-12-24', 'z']}),
+    ]
+    said = lambda text: words_in({'headline': text})
+    budget = ('Cameroon sets 2027 budget at CFA9,732.2 billion. The plan is 41.4% of the 23,500 billion total, with '
+              'spending of CFA6,905.5 billion and a deficit of 948.8 billion.')
+    ok += [
+        ('words without a figure count as they stand', said('The bank cut its rate in March.') == 7),
+        ('a year is three words and 9,732.2 is eight', said('In 2027.') == 4 and figure_words('9,732', '2') == 8),
+        ('zero, round and long figures are counted', [figure_words(x, '') for x in ('0', '20', '45', '500', '1,000,000')] == [1, 1, 2, 2, 2]),
+        ('a story full of figures is not taken for a slow recording', said(budget) > 1.7 * len(budget.split())),
     ]
     lists = glob.glob(os.path.join(LISTS, '**', '*.json'), recursive=True)
     ok.append(('every list gives the site\'s own address, never GitHub\'s', all('"base":"%s"' % BASE in open(p, encoding='utf-8').read() and 'github' not in open(p, encoding='utf-8').read() for p in lists)))
