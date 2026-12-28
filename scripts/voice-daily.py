@@ -16,8 +16,11 @@ In English the day is a conversation since 28 Dec 2026: scripts/voice-show.py wr
 those same stories and checks it, and two voices read it here. When it cannot, that day's
 recording is the stories joined together, as in the other two languages.
 
-A day's recording is made once and never replaced: the address is kept by the podcast apps
-and by Cloudflare for a day, and the start of each story has to match the file.
+A file is never replaced: the address is kept by the podcast apps and by Cloudflare for a
+day, and the start of each story has to match the file. When a story in the day's recording
+has been corrected or taken down since, the day is recorded again under a new address
+(en-daily-2026-12-28-2.mp3) and the list and the feeds point there. An older day with a
+story that was taken down leaves the list.
 
   need   which languages have a new day to record (so that a run without one stays short)
   make   record, join, upload, and write the list and the feeds
@@ -49,6 +52,7 @@ LIST = os.path.join(vs.ROOT, 'data', 'podcast.json')
 SITE = 'https://africanstreetjournal.com'
 STORIES = 8    # about eleven minutes
 FEWEST = 6     # fewer than this is not a day's edition: wait for the next run
+MOST = 4       # a day is recorded at most this often, however often its stories change
 KEEP = 30
 GAP = 0.8      # seconds of silence between two stories
 HOSTS = {'A': 'af_heart', 'B': 'am_michael'}
@@ -98,21 +102,73 @@ def pick(lang):
             continue
         local = os.path.join(vs.ROOT, 'audio', cc, s['slug'] + '.mp3')
         if cc + '/' + s['slug'] in kept and os.path.exists(local):
-            out.append({'cc': cc, 'slug': s['slug'], 'h': story['headline'], 'file': local})
+            out.append({'cc': cc, 'slug': s['slug'], 'h': story['headline'], 'f': va.fingerprint(story), 'file': local})
             continue
         if cc not in lists:
             lists[cc] = va.read_list(cc, lang)
         row = lists[cc].get(s['slug'])
         # Only a recording of the story as it reads now.
         if isinstance(row, list) and len(row) > 2 and row[2] == va.fingerprint(story):
-            out.append({'cc': cc, 'slug': s['slug'], 'h': story['headline'], 'release': row[1]})
+            out.append({'cc': cc, 'slug': s['slug'], 'h': story['headline'], 'f': row[2], 'release': row[1]})
     return day, out
+
+
+def texts_now(lang):
+    """The live stories and what they say: (country, slug) -> fingerprint."""
+    return {(cc, s['slug']): va.fingerprint(s) for cc, rows in va.stories_in(lang).items() for s in rows or []}
+
+
+def changed(entry, now):
+    """The stories of a recording that were corrected or taken down after it was made."""
+    out = []
+    for s in entry['stories']:
+        said, reads = s.get('f'), now.get((s['cc'], s['slug']))
+        # Recordings from before 28 Dec 2026 carry no fingerprint: only their address tells.
+        if not reads or (said and said != reads):
+            out.append(s['cc'] + '/' + s['slug'])
+    return out
+
+
+def version(entry):
+    got = re.search(r'-daily-\d{4}-\d\d-\d\d-(\d+)\.mp3$', entry['url'])
+    return int(got.group(1)) if got else 1
+
+
+def name_for(lang, day, old):
+    return '%s-daily-%s%s.mp3' % (lang, day, '-%d' % (version(old) + 1) if old else '')
+
+
+def of_day(done, lang, day):
+    return next((e for e in done.get(lang, []) if e.get('day') == day), None)
+
+
+def withdrawn():
+    """Stories taken down, as (country, the end of their address)."""
+    try:
+        with open(os.path.join(vs.ROOT, 'data', 'wsj-withdrawn.json'), encoding='utf-8-sig') as f:
+            got = json.load(f).get('withdrawn') or {}
+    except (OSError, ValueError):
+        return set()
+    return {(v.get('code'), k[:6]) for k, v in got.items()}
+
+
+def still_fit(entries, gone):
+    return [e for e in entries if not any((s['cc'], s['slug'][-6:]) in gone for s in e['stories'])]
 
 
 def wanted(lang, done, again=False):
     day, rows = pick(lang)
-    if not day or not again and any(e.get('day') == day for e in done.get(lang, [])):
+    if not day:
         return '', []
+    old = of_day(done, lang, day)
+    if old and not again:
+        wrong = changed(old, texts_now(lang))
+        if not wrong or version(old) >= MOST:
+            return '', []
+        print('[daily] %s: changed since %s was recorded: %s' % (lang, day, ', '.join(wrong)))
+        if len(rows) < len(old['stories']):
+            print('[daily] %s: %d of its %d stories are recorded as they read now, waiting' % (lang, len(rows), len(old['stories'])))
+            return '', []
     if len(rows) < FEWEST:
         print('[daily] %s: %d of the first %d stories of %s are recorded, waiting' % (lang, len(rows), STORIES, day))
         return '', []
@@ -232,7 +288,7 @@ def show_lines(script, day, w):
     return hello, parts, [{'who': 'AB'[i % 2], 'say': t} for i, t in enumerate(s['bye'])]
 
 
-def make_one(lang, day, rows, release, folder):
+def make_one(lang, day, rows, release, folder, old=None):
     import numpy as np
     from kokoro import KPipeline
     w = words_for(lang)
@@ -272,7 +328,7 @@ def make_one(lang, day, rows, release, folder):
                 f.write('\n-\n'.join('\n'.join(x['who'] + ': ' + x['say'] for x in p) for p in [hello] + told + [bye]) + '\n')
         else:
             parts = joined()
-        out = os.path.join(folder, '%s-daily-%s.mp3' % (lang, day))
+        out = os.path.join(folder, name_for(lang, day, old))
         starts = join(parts, out, w['title'] + ', ' + spoken_date(day, w, False), tmp)
     seconds, bytes_ = length_of(out), os.path.getsize(out)
     if not 240 <= seconds <= 1800:
@@ -280,7 +336,7 @@ def make_one(lang, day, rows, release, folder):
     if release:
         va.upload(release, out)
     entry = {'day': day, 'url': va.BASE + '%s/%s' % (release or 'trial', os.path.basename(out)), 's': int(round(seconds)), 'bytes': bytes_,
-            'stories': [{'cc': r['cc'], 'slug': r['slug'], 'h': r['h'], 'at': a} for r, a in zip(rows, starts)]}
+            'stories': [{'cc': r['cc'], 'slug': r['slug'], 'h': r['h'], 'at': a, 'f': r['f']} for r, a in zip(rows, starts)]}
     if script:
         entry['show'] = True
     return entry
@@ -320,7 +376,8 @@ def feed(lang, episodes, w):
 
 def write(done):
     os.makedirs(os.path.join(vs.ROOT, 'listen'), exist_ok=True)
-    kept = {lang: sorted(done.get(lang, []), key=lambda e: e['day'], reverse=True)[:KEEP] for lang in va.VOICES}
+    gone = withdrawn()
+    kept = {lang: sorted(still_fit(done.get(lang, []), gone), key=lambda e: e['day'], reverse=True)[:KEEP] for lang in va.VOICES}
     lines = []
     for lang, rows in kept.items():
         lines.append(' %s: [%s]' % (json.dumps(lang), ''.join('\n  ' + json.dumps(e, ensure_ascii=False, separators=(',', ':')) + (',' if i < len(rows) - 1 else '\n ') for i, e in enumerate(rows))))
@@ -356,12 +413,13 @@ def make(args):
     os.makedirs(args.folder, exist_ok=True)
     for lang, (day, rows) in todo.items():
         try:
-            e = make_one(lang, day, rows, release, args.folder)
+            old = None if args.trial else of_day(done, lang, day)
+            e = make_one(lang, day, rows, release, args.folder, old)
         except Exception as x:  # one language must not hold back the others
             print('[daily] %s failed: %s' % (lang, x))
             failed += 1
             continue
-        done.setdefault(lang, []).append(e)
+        done[lang] = [x for x in done.get(lang, []) if x['day'] != day] + [e]
         made += 1
         print('[daily] %s %s: %d stories, %s, %.1f MB' % (lang, day, len(e['stories']), clock(e['s']), e['bytes'] / 1e6))
     write(done)
@@ -388,6 +446,16 @@ def check():
     hello, told, bye = show_lines(script, '2026-12-27', en)
     ok.append(('the conversation opens with the day, how many stories and how long', hello[0]['say'].startswith("Hello. It's Sunday the 27th of December") and hello[1]['say'] == 'Two stories in about 3 minutes. Today: rice.' and len(told) == 2))
     ok.append(('and ends by saying what made it', any('computer' in x['say'] for x in bye) and bye[0]['who'] == 'A' and len(en['show']['numbers']) >= STORIES))
+    # A corrected story and one taken down (28 Dec 2026: the show opened with a wrong count).
+    was = {'day': '2026-12-28', 'url': va.BASE + '2026-12-28/en-daily-2026-12-28.mp3', 'stories': [{'cc': 'ke', 'slug': 'a-111111', 'f': 'aa'}, {'cc': 'ng', 'slug': 'b-222222'}]}
+    now = {('ke', 'a-111111'): 'aa', ('ng', 'b-222222'): 'bb'}
+    ok += [('a recording whose stories read as they did stays', changed(was, now) == []),
+           ('a corrected text is noticed', changed(was, {**now, ('ke', 'a-111111'): 'cc'}) == ['ke/a-111111']),
+           ('and a new headline, or a story taken down', changed(was, {('ke', 'a-111111'): 'aa'}) == ['ng/b-222222']),
+           ('the day made again has an address of its own', name_for('en', '2026-12-28', None) == 'en-daily-2026-12-28.mp3' and name_for('en', '2026-12-28', was) == 'en-daily-2026-12-28-2.mp3' and
+            name_for('en', '2026-12-28', {'url': 'x/en-daily-2026-12-28-2.mp3'}) == 'en-daily-2026-12-28-3.mp3'),
+           ('which the audio Worker serves too', bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}/[a-z]{2}-[a-z0-9-]{1,140}\.mp3', '2026-12-28/' + name_for('en', '2026-12-28', was)))),
+           ('a day with a story taken down leaves the list', still_fit([was], {('ng', '222222')}) == [] and still_fit([was], {('ke', '222222')}) == [was])]
     done = load_list()
     ok.append(('the list has the site\'s own addresses, and no day twice', all(x['url'].startswith(va.BASE) for v in done.values() for x in v) and all(len({x['day'] for x in v}) == len(v) for v in done.values())))
     for name, passed in ok:
