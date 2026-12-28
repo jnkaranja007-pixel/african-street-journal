@@ -130,8 +130,9 @@ serious first. Empty when there is nothing.
   if ($WithPacket -and -not $script:EDITOR_REVISE_ON.Count) {
     $lines.Add(@'
 
-You also have the SOURCE PACKET the story was written from. Use it for one thing only:
-"whyline". When your grade for why is 1 or 2, write the line the paper should print
+You also have the SOURCE PACKET the story was written from. Use it for two things only.
+
+First, "whyline". When your grade for why is 1 or 2, write the line the paper should print
 instead: one sentence of 12 to 32 words that gives the most concrete consequence the
 packet reports, in this order: what it costs or pays, and to whom; the deadline or next
 dated step; how many people it reaches; what a named person or body must now do.
@@ -144,8 +145,18 @@ dated step; how many people it reaches; what a named person or body must now do.
 When the packet reports no such consequence, or your grade for why is 3 or more,
 "whyline" is "".
 
+Second, "newhead". A headline is read alone, in a list of news from 55 countries. When your
+grade for headline is 1 or 2, or when the headline's subject is a bare surname, a company or
+initials that a reader in another country cannot place, write the headline to print instead:
+45 to 90 characters, sentence case, no full stop, an active verb. It reports the same event
+and keeps the headline's figure. It says who acts by what they are ("central bank governor",
+"doctors' union", "mining company"), with the name only if there is room, and it names the
+country when nothing else in it does. Every name and figure in it is in the packet. A
+president, a prime minister or a body known across Africa needs no change. Otherwise
+"newhead" is "".
+
 Return ONLY a JSON object:
-{"context":<1-5>,"headline":<1-5>,"why":<1-5>,"clarity":<1-5>,"country":<1-5>,"standards":<1-5>,"whyline":"..."}
+{"context":<1-5>,"headline":<1-5>,"why":<1-5>,"clarity":<1-5>,"country":<1-5>,"standards":<1-5>,"whyline":"...","newhead":"..."}
 '@)
   } elseif ($WithPacket) {
     $lines.Add(@'
@@ -205,7 +216,7 @@ function Get-EditorPrompt($Story, [string]$CountryName, [string]$PacketText, [in
 # criterion, or the verdict is not used. Problems and fixes are trimmed to one line each.
 function ConvertFrom-EditorVerdict([string]$Text) {
   $grades = [ordered]@{}
-  $out = [pscustomobject]@{ Valid = $false; Grades = $grades; Problems = @(); Fixes = @(); WhyLine = ''; Error = '' }
+  $out = [pscustomobject]@{ Valid = $false; Grades = $grades; Problems = @(); Fixes = @(); WhyLine = ''; Headline = ''; Error = '' }
   $m = [regex]::Match([string]$Text, '\{[\s\S]*\}')
   if (-not $m.Success) { $out.Error = 'no JSON in the answer'; return $out }
   try { $obj = $m.Value | ConvertFrom-Json } catch { $out.Error = 'unreadable JSON'; return $out }
@@ -227,6 +238,9 @@ function ConvertFrom-EditorVerdict([string]$Text) {
   $line = (([string]$obj.whyline) -replace '\s+', ' ').Trim().Trim('"').Trim()
   $words = @($line -split ' ' | Where-Object { $_ }).Count
   if ($grades['why'] -le $script:EDITOR_FAIL_AT -and $words -ge 8 -and $words -le 40 -and $line -cmatch '^[\p{Lu}\p{N}]' -and $line -match '[.!?]$') { $out.WhyLine = $line }
+  # And its own headline, for one that fails or that opens on a name nobody abroad knows.
+  $head = ((([string]$obj.newhead) -replace '\s+', ' ').Trim().Trim('"').Trim()) -replace '(?<!\.\p{L})\.$', ''
+  if ($head.Length -ge 30 -and $head.Length -le 90 -and $head -cmatch '^[\p{Lu}\p{N}]') { $out.Headline = $head }
   $out.Valid = $true
   return $out
 }

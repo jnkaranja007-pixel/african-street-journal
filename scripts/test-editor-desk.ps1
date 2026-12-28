@@ -27,6 +27,7 @@ Assert-Editor 'the desk rubric asks for a why line' ($desk -match '"whyline":"\.
 Assert-Editor 'a why line may only use packet facts' ($desk -match 'never add what you know from elsewhere')
 Assert-Editor 'the desk pays for no fixes and no problems it does not use' ($desk -notmatch '"fixes"' -and $desk -notmatch '"problems"')
 Assert-Editor 'the weekly rubric still asks for problems, and for no why line' ($weekly -match '"problems"' -and $weekly -notmatch 'whyline')
+Assert-Editor 'the desk rubric asks for a clearer headline, the weekly one does not' ($desk -match '"newhead":"\.\.\."' -and $weekly -notmatch 'newhead')
 $reviseWas = $script:EDITOR_REVISE_ON
 $script:EDITOR_REVISE_ON = @('context')
 $sendBack = Get-EditorRubric -WithPacket
@@ -72,6 +73,13 @@ Assert-Editor 'an empty why line stays empty' ((ConvertFrom-EditorVerdict ($sixT
 Assert-Editor 'a verdict with no why line is still valid' ((ConvertFrom-EditorVerdict '{"context":4,"headline":4,"why":2,"clarity":4,"country":4,"standards":4}').Valid)
 Assert-Editor 'a fragment is not a why line' ((ConvertFrom-EditorVerdict ($sixTwos + 'traders at Busia pay the levy in cash from Monday"}')).WhyLine -eq '')
 Assert-Editor 'three words are not a why line' ((ConvertFrom-EditorVerdict ($sixTwos + 'Traders pay more."}')).WhyLine -eq '')
+
+# And its own headline.
+$withHead = '{"context":4,"headline":3,"why":4,"clarity":4,"country":4,"standards":4,"whyline":"","newhead":"'
+Assert-Editor 'a headline is read, and its full stop goes' ((ConvertFrom-EditorVerdict ($withHead + 'Central bank governor holds the policy rate at 9% for a third time."}')).Headline -ceq 'Central bank governor holds the policy rate at 9% for a third time')
+Assert-Editor 'initials at the end keep their full stop' ((ConvertFrom-EditorVerdict ($withHead + 'Mining company signs a ten-year copper supply deal with the U.S."}')).Headline -match 'U\.S\.$')
+Assert-Editor 'an empty headline stays empty' ((ConvertFrom-EditorVerdict ($withHead + '"}')).Headline -eq '')
+Assert-Editor 'a headline over 90 characters is not used' ((ConvertFrom-EditorVerdict ($withHead + ('Central bank ' * 9) + '"}')).Headline -eq '')
 
 # Names the source does not have.
 $known = "Le gouvernement alg$([char]0xE9)rien et la Banque d'Alg$([char]0xE9)rie ont sign$([char]0xE9) mardi avec Sonatrach."
