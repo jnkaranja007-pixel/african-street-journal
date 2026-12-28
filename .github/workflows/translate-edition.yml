@@ -64,6 +64,16 @@ jobs:
           # budget and never more than what is left; pages are still built when none is left.
           $clock = [Diagnostics.Stopwatch]::StartNew()
           $total = 90
+          # A language goes on the site when it is ready, not when all eight are. At most one
+          # push in five minutes, since each one publishes the whole site again; what is left
+          # goes out in the Publish step.
+          $sent = [Diagnostics.Stopwatch]::StartNew()
+          function Send-ReadyPages {
+            if ($sent.Elapsed.TotalMinutes -lt 5) { return }
+            & bash scripts/publish-languages.sh | Out-Host
+            if ($LASTEXITCODE) { Write-Host '::warning::could not publish yet; the next push takes these pages along' }
+            $sent.Restart()
+          }
           foreach ($l in ($env:LANGS -split '\s+' | Where-Object { $_ })) {
             if (-not (Test-Path "data/i18n/$l.json")) { Write-Host "[$l] no data/i18n/$l.json; skipped"; continue }
             $left = [int][Math]::Floor($total - $clock.Elapsed.TotalMinutes)
@@ -75,6 +85,7 @@ jobs:
               ./scripts/build-lang-pages.ps1 -Lang $l
               ./scripts/build-lang-data.ps1 -Lang $l
             } catch { Write-Host "::warning::[$l] $($_.Exception.Message)" }
+            Send-ReadyPages
           }
           # Second pass. Gemini's HTTP 503 comes and goes: on 9 Dec 2026 Swahili and Arabic
           # were turned away at 18:00 UTC while Somali and Zulu got through minutes later. A
@@ -91,6 +102,7 @@ jobs:
               ./scripts/build-lang-pages.ps1 -Lang $l
               ./scripts/build-lang-data.ps1 -Lang $l
             } catch { Write-Host "::warning::[$l] $($_.Exception.Message)" }
+            Send-ReadyPages
           }
           exit 0
 
@@ -98,24 +110,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          git config user.name 'asj-news-bot'
-          git config user.email 'github-actions[bot]@users.noreply.github.com'
-          # Folders are each language's "path": Somali lives in soomaali/ because so/ is Somalia.
-          for d in fr pt sw ar am ha soomaali zu; do [ -d "$d" ] && git add --all -- "$d"; done
-          # Retiring an old translated page (build-lang-pages.ps1, -RetireDays) also takes its
-          # hreflang line off the English page; those English pages go in this commit.
-          git add -u -- '*/index.html'
-          for l in fr pt sw ar am ha so zu; do
-            for f in "data/briefs-$l.json" "data/pages-$l.json" "data/lang-$l.js" "data/lang-$l-full.js" "data/lang-$l-words.js"; do [ -f "$f" ] && git add -- "$f"; done
-            [ -d "data/earlier/$l" ] && git add --all -- "data/earlier/$l"
-          done
-          if git diff --staged --quiet; then echo "No new translated pages."; exit 0; fi
-          git commit -q -m "chore(asj-lang): language editions ($(date -u +%F))"
-          for i in 1 2 3; do
-            if git pull -q --rebase origin main && git push -q origin main; then echo "Pushed."; exit 0; fi
-            echo "Push failed (attempt $i); retrying"; sleep 15
-          done
-          echo "::error::Could not push the language editions"; exit 1
+          bash scripts/publish-languages.sh || { echo "::error::Could not push the language editions"; exit 1; }
 
       # The desk builds the English pages before this run translates them, so the newest
       # edition's English pages do not name their twins until the next desk build. This adds

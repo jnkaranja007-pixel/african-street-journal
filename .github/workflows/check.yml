@@ -236,6 +236,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+      - name: Language pages go out one language at a time
+        run: bash scripts/test-publish-languages.sh
       - name: Desk harness
         shell: pwsh
         run: ./scripts/test-desk-harness.ps1
