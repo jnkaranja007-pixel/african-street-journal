@@ -536,6 +536,26 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (filters.length !== 18) fail('the stories page shows ' + filters.length / 9 + ' filters, not two');
   // CI's stand-in fonts run wider than a phone's.
   for (const x of filters) if (x.over > 14) fail('filter "' + x.t + '" is cut off by ' + x.over + ' px on a phone (' + x.l + ')');
+  // Every topic a reader is offered has stories, as many as it says (28 Dec 2026: Farmers was
+  // offered "Sport (14)", which was everyone's count, and it led to an empty page).
+  const topics = await pg.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), bad = [];
+    const L = document.getElementById('wire-lens-select'), T = document.getElementById('wire-topic-select');
+    const set = async (s, v) => { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); await wait(60); };
+    let tried = 0;
+    for (const lens of ['farmers', 'investors', 'diaspora', 'general']) {
+      await set(L, lens);
+      for (const [v, said] of [...T.options].map(o => [o.value, +(o.textContent.match(/\((\d+)\)/) || [])[1] || 0])) {
+        await set(T, v); tried++;
+        const n = document.querySelectorAll('#wire-results .wire-item,#wire-results .wire-hero').length;
+        if (!n || (said && said <= 60 && n !== said)) bad.push(lens + ' ' + v + ' says ' + said + ', shows ' + n);
+      }
+      await set(T, 'All');
+    }
+    return { tried, bad };
+  });
+  if (topics.tried < 12) fail('only ' + topics.tried + ' reader and topic pairs could be tried');
+  if (topics.bad.length) fail('topics that lead nowhere or count wrong: ' + topics.bad.slice(0, 6).join('; '));
   await pg.setViewportSize({ width: 1280, height: 550 });
   // Two boxes that both say "Not reported" tell the reader nothing (28 Dec 2026).
   for (const [id, lens] of [['gq', 'diaspora'], ['er', 'investors'], ['ke', 'diaspora']]) {

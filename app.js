@@ -9007,14 +9007,17 @@ canvas.addEventListener('click', (e) => {
     out.sort((a, b) => (a.stale - b.stale) || b.score - a.score || a.rank - b.rank || a.country.localeCompare(b.country));
     return out;
   }
+  // Counted for the chosen reader (28 Dec 2026). They counted everyone's stories, so Farmers
+  // was offered "Sport (14)" and picking it led to an empty page.
   function topicCounts(){
-    const c = {}; TOPICS.forEach(t=>c[t]=0); c['All']=INDEX.length;
-    INDEX.forEach(it=>{ if (c[it.type]!==undefined) c[it.type]++; });
+    const c = {}; TOPICS.forEach(t=>c[t]=0);
+    INDEX.forEach(it=>{ if (!lensQualifies(it)) return; c['All']++; if (it.type !== 'All' && c[it.type]!==undefined) c[it.type]++; });
     return c;
   }
   function renderTopics(){
     if (!topicSelect) return;
     const c = topicCounts();
+    if (activeTopic !== 'All' && !(c[activeTopic] > 0)) activeTopic = 'All';
     // Counts stay in the labels: "Agriculture (6)" tells a reader what is in today's
     // paper before they choose, which the old pills did and a bare dropdown would not.
     topicSelect.innerHTML = TOPICS.filter(t => t === 'All' || c[t] > 0).map(t =>
@@ -9022,7 +9025,7 @@ canvas.addEventListener('click', (e) => {
       // stories there are, and on a phone the count pushed the label out of its box.
       '<option value="' + t + '">' + (t === 'All' ? mapLabel('All topics') : (t === 'News' ? pageWord('Other') : (LANG && LANG.topics && LANG.topics[t]) || t) + ' (' + c[t] + ')') + '</option>'
     ).join('');
-    topicSelect.value = TOPICS.includes(activeTopic) && (activeTopic === 'All' || c[activeTopic] > 0) ? activeTopic : 'All';
+    topicSelect.value = activeTopic;
   }
   // The relevance floor a lens has to clear before it may claim a story.
   //
@@ -9135,6 +9138,11 @@ canvas.addEventListener('click', (e) => {
       text = !n ? 'Nothing in ' + (editionDate ? 'this' : 'today\u2019s') + ' edition matches ' + said
         : searchLoose ? 'No story has all of ' + said + '. The closest ' + n + ':'
         : n + ' ' + noun + ' matching ' + said;
+    } else if (LANG && (lens || activeTopic !== 'All')) {
+      // The English sentences below are not in any word file: the filters' own names are, in
+      // every language, so the line says those (28 Dec 2026).
+      const pick = sel => (document.getElementById(sel)?.selectedOptions[0]?.textContent || '').replace(/\s*\(\d+\)$/, '').trim();
+      text = n + ' ' + noun + ' matching ' + [lens && pick('wire-lens-select'), activeTopic !== 'All' && pick('wire-topic-select')].filter(Boolean).join(' \u00b7 ');
     } else if (lens) {
       text = n + ' of ' + s.stories + ' stories affect ' + lensWho +
         (activeTopic !== 'All' ? ' in ' + activeTopic : '') + ' today';
