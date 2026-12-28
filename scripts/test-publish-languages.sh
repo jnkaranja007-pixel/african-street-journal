@@ -43,14 +43,40 @@ echo new > soomaali/index.html
 that 'Somali lands on top' '0 4' "$(run) $(commits)"
 that 'and keeps the other push' 'theirs new' "$(on_main notes.md) $(on_main soomaali/index.html)"
 
-# The push is refused three times: the commit waits, and the next call sends it.
+# The push is refused every time: the commit waits, and the next call sends it.
 printf '#!/bin/sh\nexit 1\n' > "$base/remote.git/hooks/pre-receive"; chmod +x "$base/remote.git/hooks/pre-receive"
 echo newer > fr/index.html
 that 'a refused push is said' '1 4' "$(run) $(commits)"
-that 'three tries' 3 "$(grep -c 'Push failed' "$base/said")"
+that 'four tries' 4 "$(grep -c 'Push failed' "$base/said")"
 rm "$base/remote.git/hooks/pre-receive"
 that 'the next call sends it, with nothing new made' '0 newer' "$(run) $(on_main fr/index.html)"
 that 'and then there is nothing left' 0 "$(git rev-list --count origin/main..HEAD)"
+
+# Somebody changes the layout of the same pages while a language is being translated, as on
+# 28 Dec 2026. The stand-in builder makes a page from the layout and the translations.
+cat > "$base/make.sh" <<'MAKE'
+d="$1"; [ "$d" = so ] && d=soomaali
+[ -f broken ] && [ "$(cat broken)" = "$1" ] && { echo half > "$d/index.html"; echo x > "$d/half.html"; exit 1; }
+echo "$(cat layout) $(cat "data/briefs-$1.json")" > "$d/index.html"
+MAKE
+export ASJ_MAKE_PAGES="$base/make.sh"
+push_other() { (cd "$base/other" && git pull -q --rebase origin main && eval "$1" && git add -A && git commit -q -m other && git push -q origin HEAD:main); }
+push_other 'echo A > layout'
+(cd "$base/run" && git pull -q --rebase --autostash origin main)
+push_other 'echo B > layout; echo "B before" > fr/index.html; echo "B before" > soomaali/index.html; printf "top\n\n\n\nnew picture\n" > ke/story/index.html'
+echo '{"a":2}' > data/briefs-fr.json; echo 'A {"a":2}' > fr/index.html
+that 'a clash is not a loss' 0 "$(run)"
+that 'the new translations, in the new layout' 'B {"a":2}' "$(on_main fr/index.html)"
+that 'and their file' '{"a":2}' "$(on_main data/briefs-fr.json)"
+that 'the other language keeps the page it was given' 'B before' "$(on_main soomaali/index.html)"
+that 'the English page keeps the other change' 'topnew picture' "$(on_main ke/story/index.html | tr -d '\n')"
+that 'nothing is left behind' '0 0' "$(git rev-list --count origin/main..HEAD) $(git status --porcelain -- fr soomaali data | wc -l | tr -d ' ')"
+
+# The pages cannot be made again: the translations are still saved, and no half-made page.
+push_other 'echo C > layout; echo "C before" > soomaali/index.html; echo so > broken'
+echo '{"s":1}' > data/briefs-so.json; echo 'B {"s":1}' > soomaali/index.html
+that 'translations are kept when the pages fail' '0 {"s":1}' "$(run) $(on_main data/briefs-so.json)"
+that 'with the page the site had' 'C before none' "$(on_main soomaali/index.html) $(on_main soomaali/half.html)"
 
 [ "$failed" = 0 ] || { echo "[publish-languages] $failed of $ran checks failed."; exit 1; }
 echo "[publish-languages] OK - $ran checks"
