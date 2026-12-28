@@ -2322,6 +2322,12 @@ Return ONLY a JSON object: {"order":[<the $want story numbers, most important fi
       if ($order.Count -lt $want -and [int]::TryParse([string]$v, [ref]$idx) -and $idx -ge 0 -and $idx -lt $cands.Count -and -not $order.Contains($idx)) { $order.Add($idx) }
     }
     if ($order.Count -lt 3) { throw "only $($order.Count) usable story numbers" }
+    $harm = @($order.ToArray() | Where-Object { (Get-WsjHarmClass ([string]$cands[$_].story['headline']) ([string]$cands[$_].story['dek'])) -eq 'conflict' })
+    $was = $order.ToArray() -join ','
+    $limited = @(Limit-FrontHarm $order.ToArray() $harm)
+    $order = New-Object System.Collections.Generic.List[int]
+    foreach ($v in $limited) { $order.Add($v) }
+    if (($order.ToArray() -join ',') -ne $was) { Write-Host '  [front] more than one story of war, attack or epidemic among the first six; the others moved below them' -ForegroundColor DarkGray }
     $day = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
     for ($p = 0; $p -lt $order.Count; $p++) {
       $st = $cands[$order[$p]].story
