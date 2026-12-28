@@ -123,6 +123,8 @@ param(
   [string]$PromptVersion = 'story-v17-wsj-african-lens',
   [string]$CacheFile = 'data/story-cache.json',
   [string]$MetricsFile = 'data/desk-run-metrics.json',
+  # The night's exchange rates, for the dollar value after an amount of local money.
+  [string]$FxHistoryFile = 'data/fx-history.json',
   [switch]$NoCache,
   # Skips the side-by-side ranking call (Invoke-CountryRanking); the column keeps its score order.
   [switch]$NoCountryRanking,
@@ -149,6 +151,7 @@ $root    = Split-Path $PSScriptRoot -Parent
 # under pwsh, and stringifying one directly stamps the runner's culture onto the
 # published field the site sorts by.
 . (Join-Path $PSScriptRoot 'story-shape.ps1')
+. (Join-Path $PSScriptRoot 'dollar-values.ps1')
 # Get-NewsDeskTerms and Get-StoryPlaceIssue: each country's names, for the place check.
 . (Join-Path $PSScriptRoot 'news-ranking.ps1')
 # The Wall Street Journal bar and standards checks (Test-WsjBar, Get-WsjStandardsIssues).
@@ -161,6 +164,9 @@ $inPath  =if ([IO.Path]::IsPathRooted($InFile))  { $InFile }  else { Join-Path $
 $outPath = if ([IO.Path]::IsPathRooted($OutFile)) { $OutFile } else { Join-Path $root $OutFile }
 $cachePath = if ([IO.Path]::IsPathRooted($CacheFile)) { $CacheFile } else { Join-Path $root $CacheFile }
 $metricsPath = if ([IO.Path]::IsPathRooted($MetricsFile)) { $MetricsFile } else { Join-Path $root $MetricsFile }
+$fxHistoryPath = if ([IO.Path]::IsPathRooted($FxHistoryFile)) { $FxHistoryFile } else { Join-Path $root $FxHistoryFile }
+$dollarRates = Get-DollarRates $fxHistoryPath (Join-Path $root 'data\currencies.json')
+if (-not $dollarRates) { Write-Host '::warning::[write] no exchange rates from the last ten days: local money is printed without its dollar value' }
 
 $apiKey = $env:OPENROUTER_API_KEY
 # Provider: 'openrouter' (default) or 'gemini' (Google AI Studio's OpenAI-compatible
@@ -1703,6 +1709,8 @@ $script:editorCost = 0.0
 $script:editorWhyGrades = @(0, 0, 0, 0, 0, 0)
 $script:editorWhyOffered = 0
 $script:editorWhyUsed = 0
+$script:editorHeadOffered = 0
+$script:editorHeadUsed = 0
 $script:rewriteCalls = 0
 $script:rewriteRouteErrors = 0
 $script:rewriteEmptyAnswers = 0
@@ -2141,6 +2149,35 @@ function Test-EditorWhyLine($Brief, [string]$Line, $Item, [int]$Index, $PlaceTer
   return [pscustomobject]@{ Issue = $issue; Why = ([string]$try.why).Trim() }
 }
 
+# The editor's own headline, for one that failed or that opened on a name a reader abroad
+# cannot place ("newhead"). The same checks, and it must be the same event told more
+# clearly: the old headline's figures stay, and two of its words at least.
+function Test-EditorHeadline($Brief, [string]$Line, $Item, [int]$Index, $PlaceTerms, [string]$CountryName) {
+  $try = $Brief | ConvertTo-Json -Depth 10 | ConvertFrom-Json
+  $old = ([string]$Brief.headline).Trim()
+  $evidence = Get-ItemEvidenceText $Item
+  $before = @((Get-DraftStyleIssues $try $evidence).Issues).Count
+  $words = { param([string]$t) @([regex]::Matches($t.ToLowerInvariant(), '\p{L}{4,}') | ForEach-Object { $_.Value.Substring(0, 4) } | Select-Object -Unique) }
+  $figures = { param([string]$t) @([regex]::Matches($t, '\d[\d.,]*\d|\d') | ForEach-Object { $_.Value }) }
+  $try.headline = $Line
+  $issue = ''
+  $lost = @((& $figures $old) | Where-Object { (& $figures $Line) -notcontains $_ })
+  $newWords = @(& $words $Line)
+  $shared = @((& $words $old) | Where-Object { $newWords -contains $_ }).Count
+  if ($Line -ieq $old) { $issue = 'the same headline' }
+  elseif ($lost.Count) { $issue = 'loses the figure ' + $lost[0] }
+  elseif ($shared -lt 2) { $issue = 'may be another event' }
+  elseif (Test-SpeculativeText $Line) { $issue = 'guesses' }
+  elseif (Test-WsjQuestionHeadline $Line) { $issue = 'asks a question' }
+  else { $issue = Get-EditedDraftIssue $try $Item $Index $PlaceTerms }
+  if (-not $issue) {
+    $names = @(Get-UnknownNames $Line ($evidence + "`n" + (Get-DraftFactText $Brief) + "`n" + $CountryName))
+    if ($names.Count) { $issue = 'a name the source does not have: ' + (($names | Select-Object -First 3) -join ', ') }
+    elseif (@((Get-DraftStyleIssues $try $evidence).Issues).Count -gt $before) { $issue = 'more style problems than the one it replaces' }
+  }
+  return [pscustomobject]@{ Issue = $issue; Headline = ([string]$try.headline).Trim() }
+}
+
 function Invoke-FrontRanking($ByCountry, $CountryNames, [int]$Pick) {
   $codesWithStories = @($ByCountry.Keys | Where-Object { @($ByCountry[$_]).Count -gt 0 })
   if ($codesWithStories.Count -lt 3) { return 0 }
@@ -2442,6 +2479,7 @@ $keptWhyGeneric = 0
 $deskLanguageRemoved = 0
 $silenceLinesRemoved = 0
 $houseFiguresFixed = 0
+$dollarValuesAdded = 0
 $weakAssignmentsSkipped = 0
 $deksRepaired = 0
 $editorDropped = 0
@@ -2924,6 +2962,17 @@ weekday, write that instead of a month. Do not add facts while repairing.
           } elseif ($edWhyGrade -eq 1) {
             Write-Host ("      {0}#{1}: why line graded 1, no better one offered: {2}" -f $code, $i, ([string]$oneBrief.why)) -ForegroundColor DarkGray
           }
+          if ($edFinal.Headline) {
+            $script:editorHeadOffered++
+            $edHead = Test-EditorHeadline $oneBrief $edFinal.Headline $it $i $placeTerms $name
+            if ($edHead.Issue) {
+              Write-Host ("      {0}#{1}: headline graded {2}, the editor's not used ({3}): {4} [kept: {5}]" -f $code, $i, $edFinal.Grades['headline'], $edHead.Issue, $edFinal.Headline, ([string]$oneBrief.headline)) -ForegroundColor DarkGray
+            } else {
+              Write-Host ("      {0}#{1}: headline graded {2}, the editor's used: {3} [was: {4}]" -f $code, $i, $edFinal.Grades['headline'], $edHead.Headline, ([string]$oneBrief.headline)) -ForegroundColor DarkGray
+              $oneBrief.headline = $edHead.Headline
+              $script:editorHeadUsed++
+            }
+          }
           if (Test-EditorHold $edFinal.Grades) {
             $edHeld.Add([pscustomobject]@{ Brief = $oneBrief; Grades = $edFinal.Grades; Index = $i; Reach = (Get-WsjReach $oneBrief) })
             $editorHeld++
@@ -3121,6 +3170,13 @@ weekday, write that instead of a month. Do not add facts while repairing.
     for ($p = 0; $p -lt $paragraphs.Count; $p++) { $paragraphs[$p] = ConvertTo-HouseFigures $paragraphs[$p] $code }
     foreach ($lens in @($lensData.Keys)) { $lensData[$lens]['why'] = ConvertTo-HouseFigures ([string]$lensData[$lens]['why']) $code }
     if ($figuresBefore -cne ($headline + $dek + $why + ($paragraphs.ToArray() -join ''))) { $houseFiguresFixed++ }
+    # And what the money is worth in dollars (dollar-values.ps1). Our own sum, so it goes in
+    # after every check of the model's figures.
+    $valued = @(Add-DollarValues $paragraphs.ToArray() $headline $code $dollarRates)
+    if ($valued.Count -eq $paragraphs.Count -and ($valued -join '') -cne ($paragraphs.ToArray() -join '')) {
+      $dollarValuesAdded++
+      for ($p = 0; $p -lt $paragraphs.Count; $p++) { $paragraphs[$p] = [string]$valued[$p] }
+    }
     $body = $paragraphs.ToArray() -join "`n`n"
     $wordCount = Get-WordCount $body
 
@@ -3302,6 +3358,7 @@ $metrics = [ordered]@{
   deskLanguageRemoved = $deskLanguageRemoved
   silenceLinesRemoved = $silenceLinesRemoved
   houseFiguresFixed = $houseFiguresFixed
+  dollarValuesAdded = $dollarValuesAdded
   weakAssignmentsSkipped = $weakAssignmentsSkipped
   # Long-packet assignments offered the deeper form, and how many stories used it.
   deepAssigned = $deepAssigned
@@ -3332,6 +3389,8 @@ $metrics = [ordered]@{
   editorWhyGrades = @($script:editorWhyGrades[1..5])
   editorWhyOffered = $script:editorWhyOffered
   editorWhyUsed = $script:editorWhyUsed
+  editorHeadOffered = $script:editorHeadOffered
+  editorHeadUsed = $script:editorHeadUsed
   editorGradesFirst = (Get-EditorGradeAverages 'first')
   editorGradesFinal = (Get-EditorGradeAverages 'final')
   lensScoresCappedAsSpeculative = $lensCapped
@@ -3364,8 +3423,8 @@ if ($EditorModel) {
   Write-Host ("[write] standards editor {0}: {1} calls, {2} errors; {3} dropped, {4} sent back, {5} rewrites kept, {6} not read (budget); {11} held as soft news, {12} of them run; grade {7} -> {8} (why {9} -> {10})" -f `
     $EditorModel, $script:editorCalls, $script:editorErrors, $editorDropped, $editorRevised, $editorImproved, $editorSkipped,
     $edFirstOut['mean'], $edFinalOut['mean'], $edFirstOut['why'], $edFinalOut['why'], $editorHeld, $editorHeldUsed) -ForegroundColor DarkGray
-  Write-Host ("[write] why lines graded 1 to 5: {0}; the editor wrote {1} of its own, {2} used; the editor cost `${3:0.0000}" -f `
-    ($metrics.editorWhyGrades -join ' / '), $script:editorWhyOffered, $script:editorWhyUsed, $script:editorCost) -ForegroundColor DarkGray
+  Write-Host ("[write] why lines graded 1 to 5: {0}; the editor wrote {1} of its own, {2} used; it wrote {4} headlines, {5} used; the editor cost `${3:0.0000}" -f `
+    ($metrics.editorWhyGrades -join ' / '), $script:editorWhyOffered, $script:editorWhyUsed, $script:editorCost, $script:editorHeadOffered, $script:editorHeadUsed) -ForegroundColor DarkGray
 }
 $mixOut = $metrics.editionMix
 Write-Host ("[write] Wall Street Journal bar: {0} dropped; edition {1} stories, economy {2:P0}, security {3:P0}, routine harm {4:P0}, standards problems {5:P0}" -f `

@@ -249,6 +249,25 @@ Check 'analytics-config.js brings the loader the pages call' ($anFile.Contains('
 $anOwn = @('build-static-pages.ps1', 'build-lang-pages.ps1' | Where-Object { $b = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $_), [Text.Encoding]::UTF8); $b.Contains('function asjAnalytics') -or -not $b.Contains('onload="window.asjAnalytics&&asjAnalytics()"') })
 Check 'no builder writes its own copy into every page' ($anOwn.Count -eq 0) ($anOwn -join ', ')
 
+Write-Host '[static-pages] a story names its translations'
+. (Join-Path $PSScriptRoot 'lang-menu.ps1')
+$ri = Get-ReadInList $root
+Check 'the languages of info-panel.js are read' ($ri.Count -eq 8) "$($ri.Count)"
+$riOff = @()
+foreach ($r in $ri) {
+  $ij = [IO.File]::ReadAllText((Join-Path $root "data/i18n/$($r.code).json"), [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $sc = @($ij.scope | Where-Object { $_ })
+  $seg = if ($ij.path) { [string]$ij.path } else { $r.code }
+  if ($seg -ne $r.seg) { $riOff += "$($r.code) folder" }
+  if ($sc.Count -and (($sc | Sort-Object) -join ',') -ne (($r.countries | Sort-Object) -join ',')) { $riOff += "$($r.code) countries" }
+}
+Check 'they agree with data/i18n on folders and countries' ($riOff.Count -eq 0) ($riOff -join ', ')
+$riPages = { param([string[]]$P) $s = New-Object 'System.Collections.Generic.HashSet[string]'; foreach ($x in $P) { [void]$s.Add($x) }; , $s }
+$riEd = @([pscustomobject]@{ code = 'fr'; pages = (& $riPages @('td/a', 'ke/b')) }, [pscustomobject]@{ code = 'ar'; pages = (& $riPages @('td/a')) }, [pscustomobject]@{ code = 'ha'; pages = (& $riPages @('ng/c')) })
+$riTd = Get-ReadInLine $riEd $ri 'td/a' 'https://x'
+Check 'a Chad story links its French and Arabic pages, and no Hausa one it lacks' ($riTd.StartsWith('<p class="meta asj-lang-note"><a href="https://x/fr/td/a/" lang="fr"') -and $riTd.Contains('dir="rtl"') -and $riTd.Contains('&larr;') -and -not $riTd.Contains('/ha/')) $riTd
+Check 'a Kenyan story does not offer French' ((Get-ReadInLine $riEd $ri 'ke/b' 'https://x') -eq '') ''
+
 Write-Host '[static-pages] pictures in a list'
 $seen = New-Object 'System.Collections.Generic.HashSet[string]'
 $fig = { param($src) "<figure class=""photo""><img src=""$src"" width=""960"" height=""540"" alt=""x"">" }

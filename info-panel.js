@@ -476,6 +476,7 @@
     '.asj-fb textarea{display:block;width:100%;box-sizing:border-box;min-height:72px;margin-bottom:12px;padding:10px 12px;border-radius:8px;border:1px solid ' + RULE + ';background:' + SURFACE + ';color:' + INK + ';font:16px/1.5 ' + SANS + ';resize:vertical}' +
     '.asj-fb .asj-fb-send{background:' + GREEN + ';border-color:' + GREEN + ';color:var(--c-0c0c0c,#0c0c0c);font-weight:600}' +
     '.asj-fb .asj-fb-send[disabled]{opacity:.45;cursor:default}' +
+    '.asj-fb:not(.is-open) .asj-fb-opts{margin-bottom:0}.asj-fb:not(.is-open) label,.asj-fb:not(.is-open) textarea,.asj-fb:not(.is-open) .asj-fb-send,.asj-fb-status:empty{display:none}' +
     '.asj-fb button:focus-visible,.asj-fb textarea:focus-visible{outline:2px solid ' + GREEN + ';outline-offset:2px}' +
     '.asj-fb-status{margin:10px 0 0;color:' + GREEN + ';font:400 14px/1.4 ' + SANS + '}';
 
@@ -566,8 +567,10 @@
   // phone the byline is already low, and a line above the story pushed the opening
   // sentence off the first screen (Checks, 30 Nov 2026). Under the opening it is still
   // on the first screen for most stories.
-  // One found later (offerTranslations asks for it) must not push the words being read, so
-  // it goes after the story.
+  // The page carries the line itself since 28 Dec 2026 (lang-menu.ps1 Get-ReadInLine). One
+  // that comes later must not push the words being read, so it goes after the story: found
+  // later (offerTranslations asks for it), or this script itself came after the first paint
+  // on a page written before that day.
   function note(e, href, late) {
     var head = document.querySelector('article.story .story-head');
     var by = document.querySelector('article.story .byline');
@@ -575,9 +578,12 @@
     var after = lede || by;
     if (!after) return;
     var p = document.querySelector('.asj-lang-note');
+    var paint = window.performance && performance.getEntriesByName ? performance.getEntriesByName('first-contentful-paint') : [];
+    if (paint.length) late = true;
     if (!p) {
       p = document.createElement('p'); p.className = 'meta asj-lang-note';
-      if (late) while (after.nextElementSibling && after.nextElementSibling.tagName === 'P') after = after.nextElementSibling;
+      // Past the picture too: it stands under the opening paragraph.
+      if (late) for (var n = after; n; n = n.nextElementSibling) if (n.tagName === 'P') after = n;
       after.parentNode.insertBefore(p, after.nextSibling);
     }
     if (p.querySelector('[lang="' + e.code + '"]')) return;
@@ -611,7 +617,9 @@
   }
   // The feedback box under a translated story: the reader's verdict and note go to a
   // Jotform form that emails the desk, so no mail app is needed. If the post cannot
-  // leave the phone at all, the reader's own mail app opens instead.
+  // leave the phone at all, the reader's own mail app opens instead. "Good" says it all and
+  // goes at once; the note and its button come up for the other two (28 Dec 2026: the whole
+  // form stood between every translated story and the news under it).
   var JOTFORM = '263235431994058';
   function feedback() {
     Array.prototype.forEach.call(document.querySelectorAll('.asj-fb'), function (box) {
@@ -624,6 +632,9 @@
           verdict = b.getAttribute('data-v');
           Array.prototype.forEach.call(box.querySelectorAll('.asj-fb-opts button'), function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
           send.disabled = false;
+          var note = b !== b.parentNode.firstElementChild;
+          box.classList.toggle('is-open', note);
+          if (!note) send.click();
         });
       });
       send.addEventListener('click', function () {
@@ -653,6 +664,9 @@
           .then(function () {
             status.textContent = box.getAttribute('data-thanks') || 'Thank you.';
             if (text) text.value = '';
+            box.classList.remove('is-open');
+            // Said once is enough.
+            Array.prototype.forEach.call(box.querySelectorAll('.asj-fb-opts button'), function (x) { x.disabled = true; });
           })
           .catch(function () {
             send.disabled = false;

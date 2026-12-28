@@ -247,20 +247,59 @@
       Array.prototype.forEach.call(row.querySelectorAll('.share-label,.share a:not(.share-wa)'), function (el) { el.remove(); });
       if (ask) story.insertBefore(ask, row.nextSibling);
     }
+    try { newest(); } catch (e) {}
+  }
+  // The page of an earlier day gives the country's newest stories in the reader's language, in
+  // place of the lists of its own day (what story-kit.js does in English). They are read from
+  // the country's page in that language, which the list links to; on it stories run newest
+  // first, so whatever stands above this one is newer.
+  function newest() {
+    var nav = document.querySelector('nav.related'), all = nav && nav.querySelector('a.open[href]');
+    var when = story.querySelector('time[datetime]');
+    if (!all || !when || !(Date.now() - Date.parse(when.getAttribute('datetime')) > 36 * 3600 * 1000)) return;
+    var reveal = function () { nav.style.visibility = ''; };
+    // On a laptop the list stands beside the story: kept out of sight until the answer is in.
+    if (nav.getBoundingClientRect().top < window.innerHeight * 1.5) { nav.style.visibility = 'hidden'; setTimeout(reveal, 1500); }
+    fetch(all.href).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.text(); }).then(function (text) {
+      var doc = new DOMParser().parseFromString(text, 'text/html'), ul = document.createElement('ul');
+      ul.className = 'asj-kit-latest';
+      Array.prototype.some.call(doc.querySelectorAll('nav.related li a'), function (from) {
+        if (from.pathname === location.pathname || ul.children.length === 4) return true;
+        var topic = from.querySelector('.rel-topic'), label = topic ? topic.textContent : '';
+        var head = from.textContent.replace(label, '').trim();
+        if (!head || !/^\/[a-z-]+\/[a-z]{2}\/[a-z0-9-]+\/$/.test(from.pathname)) return false;
+        var li = document.createElement('li'), a = document.createElement('a'), tag = document.createElement('span');
+        a.href = from.pathname;
+        tag.className = 'rel-topic';
+        tag.textContent = label;
+        if (label) a.appendChild(tag);
+        a.appendChild(document.createTextNode(head));
+        li.appendChild(a);
+        ul.appendChild(li);
+        return false;
+      });
+      if (ul.children.length < 2) return;
+      Array.prototype.forEach.call(nav.querySelectorAll(':scope > ul, :scope > h2'), function (x) { x.remove(); });
+      var title = document.createElement('h2');
+      title.className = 'section-label';
+      title.textContent = nav.getAttribute('aria-label') || '';
+      nav.insertBefore(ul, nav.firstChild);
+      nav.insertBefore(title, ul);
+    }).then(reveal, reveal);
   }
   if (!story) return;
   var me = document.currentScript, src = (me && me.src) || '';
   // Save and the text size (reader-tools.js), on every story page in every language.
   if (!window.ASJ_TOOLS) {
     var t = document.createElement('script');
-    t.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'reader-tools.min.js?v=227';
+    t.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'reader-tools.min.js?v=228';
     t.async = true;
     document.head.appendChild(t);
   }
   // A translated story's page has only Listen from the kit (window.ASJ_LISTEN, its words).
   if (window.ASJ_STORY_KIT && !window.ASJ_LISTEN) return;
   var s = document.createElement('script');
-  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.min.js?v=227';
+  s.src = (src ? src.replace(/share\.js(\?.*)?$/, '') : '/') + 'story-kit.min.js?v=228';
   s.async = true;
   document.head.appendChild(s);
 }());

@@ -48,13 +48,16 @@ $items = @(
   (New-Item5 'lisbon' 'Police clear Lisbon housing camp' 'Portuguese police cleared a protest camp in Lisbon on Wednesday and arrested 55 people. Protesters had camped in Rossio square for a week against rising rents. Police said the gathering was no longer legal. Organisers said they would return. The protests began in Porto earlier this month and spread to the capital.'),
   (New-Item5 'budget' 'Council adopts city budget' 'The Port Nova city council adopted its budget for next year on Thursday after a four-hour session. The budget totals 80 million dollars, with 25 million for roads and 15 million for water. The opposition voted against it. The mayor said road works start in January and that tenders open next week.'),
   (New-Item5 'tele' 'Telecom company expands network' 'Fixtel, the largest telecom company in Fixtureland, switched on 300 new mobile masts in rural districts on Friday. The company said 2 million people now have a signal for the first time. Fixtel did not say what the masts cost. The regulator said it would inspect coverage in December.'),
-  (New-Item5 'amb' 'Hospital receives ambulances' 'The Port Nova general hospital received 12 new ambulances from the health ministry on Saturday. The hospital director said the vehicles will serve 6 rural clinics. Two of the ambulances carry intensive care equipment. The ministry said drivers have been trained and the vehicles enter service on Monday.'),
+  (New-Item5 'amb' 'Hospital receives ambulances' 'The Port Nova general hospital received 12 new ambulances from the health ministry on Saturday. The hospital director said the vehicles will serve 6 rural clinics. Two of the ambulances carry intensive care equipment. The ministry said drivers have been trained and the vehicles enter service on Monday. It paid CFA60 million for them.'),
   (New-Item5 'cholera' 'Colera ja matou 5.103 pessoas na Fixtureland' 'O Instituto Nacional de Saude Publica da Fixtureland confirmou ate a data 5.103 mortos e 10.467 infectados com colera, segundo o boletim de terca-feira, 3 de Novembro de 2026. Nas ultimas 24 horas morreram 45 pessoas e houve 53 novos casos. Estao internados 980 doentes em oito provincias. O surto ja ultrapassa o de 2014, que fez 11.325 mortos.')
 )
 # Published on 3 Nov, like the Folha 8 report: the stamp grounds the 11 in "March 11".
 $items[6].published = '2026-11-03T18:36:30Z'
 $feed = [ordered]@{ fetched = '2026-10-22T06:30:00Z'; byCountry = [ordered]@{ xx = [ordered]@{ country = 'Fixtureland'; items = $items } } }
 $feedPath = Join-Path $tmp 'feed.json'
+# The night's exchange rates, made up: 600 CFA francs to the dollar, today.
+$fxPath = Join-Path $tmp 'fx-history.json'
+[IO.File]::WriteAllText($fxPath, ('{"base":"USD","days":["' + [DateTime]::UtcNow.ToString('yyyy-MM-dd') + '"],"rates":{"XOF":[600.0],"XAF":[600.0]}}'))
 [IO.File]::WriteAllText($feedPath, ($feed | ConvertTo-Json -Depth 10), $utf8)
 
 # --- the stand-in model -----------------------------------------------------------------
@@ -68,7 +71,8 @@ $responder = {
   # the ambulance story back (whose rewrite invents a figure), and answers the cholera
   # story with prose, which the desk must survive. It grades the fertiliser story soft
   # news (standards 2). It fails two why lines and writes its own: the port's stands, the
-  # ambulances' has a figure nobody gave.
+  # ambulances' has a figure nobody gave. The same with two headlines: the port's stands, the
+  # ambulances' has lost its 12.
   if ($PromptText -match '^STORY' -and $PromptText -match 'SOURCE PACKET') {
     $g = [ordered]@{ context = 4; headline = 4; why = 4; clarity = 4; country = 4; standards = 4 }
     $fixes = @()
@@ -81,8 +85,8 @@ $responder = {
     elseif ($PromptText -match 'Headline: Ministry buys 50,000 tonnes') { $g.standards = 2 }
     $g['problems'] = @()
     $g['fixes'] = $fixes
-    if ($PromptText -match 'Headline: Port Nova opens berth') { $g.why = 2; $g['whyline'] = 'Truck drivers at Port Nova already wait in shorter queues at the gate, and the state bank that financed the project carries its cost.' }
-    elseif ($PromptText -match 'Headline: Port Nova hospital receives') { $g.why = 1; $g['whyline'] = 'Patients of the 6 rural clinics get 45 trained drivers with the ambulances the health ministry sent on Saturday.' }
+    if ($PromptText -match 'Headline: Port Nova opens berth') { $g.why = 2; $g['whyline'] = 'Truck drivers at Port Nova already wait in shorter queues at the gate, and the state bank that financed the project carries its cost.'; $g['newhead'] = 'Fixtureland opens a port berth for 400,000 containers a year.' }
+    elseif ($PromptText -match 'Headline: Port Nova hospital receives') { $g.why = 1; $g['whyline'] = 'Patients of the 6 rural clinics get 45 trained drivers with the ambulances the health ministry sent on Saturday.'; $g['newhead'] = 'Port Nova hospital receives ambulances for its rural clinics' }
     return ($g | ConvertTo-Json -Compress)
   }
   # The side-by-side ranking call (Invoke-CountryRanking): the stand-in editor orders by
@@ -189,7 +193,7 @@ $responder = {
       $paragraphs = @(
         $p1,
         'The vehicles will serve 6 rural clinics, the director said, and the ministry said two of them carry intensive care equipment.',
-        'The ministry said the drivers have been trained and that the vehicles will enter service on Monday at the rural clinics they are assigned to, which until now have shared a single vehicle between them.')
+        'The ministry said the drivers have been trained and that the vehicles will enter service on Monday at the rural clinics they are assigned to, which until now have shared a single vehicle between them. It paid CFA60 million for the 12.')
       $why = 'Patients at 6 rural clinics get ambulance cover, two with intensive care equipment.'
     }
     'Colera ja matou 5.103 pessoas na Fixtureland' {
@@ -361,7 +365,7 @@ try {
   $exe = (Get-Process -Id $PID).Path
   # Six slots, so the seventh assignment is the reserve the desk reaches for.
   & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $outPath `
-    -MetricsFile $metricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $logPath
+    -MetricsFile $metricsPath -FxHistoryFile $fxPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $logPath
   $writerExit = $LASTEXITCODE
   $mainRequests = @($log.requests)
   # The same desk with a rewrite model that refuses every call: its rewrites must go
@@ -492,6 +496,7 @@ try {
   Assert-Harness 'a direct investor reason keeps its score' ([int]$byId['port'].lenses.investors.score -eq 70)
   $amb = $byId['amb']
   Assert-Harness 'when the rewrite invents a figure, the fact-checked draft is published' ($amb -and (& $text $amb) -notmatch '9,999' -and (& $text $amb) -match '12 much-needed ambulances')
+  Assert-Harness 'local money carries its dollar value, worked out after the fact checks' ((& $text $amb) -match 'CFA60 million \(about \$100,000\)' -and $metrics.dollarValuesAdded -eq 1) ("valued {0}: {1}" -f $metrics.dollarValuesAdded, (& $text $amb))
   $cholera = $byId['cholera']
   Assert-Harness 'a month the source never gives is sent back, and the repaired story is published' ($cholera -and (& $text $cholera) -notmatch 'March' -and (& $text $cholera) -match 'November 3')
   $datePrompt = @($log.prompts | Where-Object { $_ -match 'REPAIR: The previous draft named dates' -and $_ -match 'Colera ja matou' }) | Select-Object -First 1
@@ -567,6 +572,8 @@ try {
   Assert-Harness 'a why line the editor failed is replaced by its own' ([string]$edById['port'].why -match '^Truck drivers at Port Nova already wait in shorter queues') ((Get-Content $editorLogPath | Where-Object { $_ -match 'xx#0: why line' }) -join ' ')
   Assert-Harness 'an editor''s why line with a figure the source does not have is refused' ($edById['amb'] -and [string]$edById['amb'].why -notmatch '45' -and (Get-Content $editorLogPath -Raw) -match 'not used \(unsupported number') ([string]$edById['amb'].why)
   Assert-Harness 'the editor''s why lines and its own cost are counted' ([int]$edMetrics.editorWhyOffered -eq 2 -and [int]$edMetrics.editorWhyUsed -eq 1 -and @($edMetrics.editorWhyGrades).Count -eq 5 -and [int]$edMetrics.editorWhyGrades[0] -eq 1 -and [int]$edMetrics.editorWhyGrades[1] -eq 1) ("offered {0} used {1} grades {2}" -f $edMetrics.editorWhyOffered, $edMetrics.editorWhyUsed, ($edMetrics.editorWhyGrades -join '/'))
+  Assert-Harness 'the editor''s clearer headline is printed, without its full stop' ([string]$edById['port'].headline -ceq 'Fixtureland opens a port berth for 400,000 containers a year') ((Get-Content $editorLogPath | Where-Object { $_ -match 'xx#0: headline' }) -join ' ')
+  Assert-Harness 'a headline that loses the figure is refused' ([string]$edById['amb'].headline -match '12 ambulances' -and (Get-Content $editorLogPath -Raw) -match 'not used \(loses the figure 12\)' -and [int]$edMetrics.editorHeadOffered -eq 2 -and [int]$edMetrics.editorHeadUsed -eq 1) ("{0}; offered {1}, used {2}" -f [string]$edById['amb'].headline, $edMetrics.editorHeadOffered, $edMetrics.editorHeadUsed)
   Assert-Harness 'soft news stays out of a page that has four other stories' (-not $edById.ContainsKey('fert') -and [int]$edMetrics.editorHeldSoft -eq 1 -and [int]$edMetrics.editorHeldSoftUsed -eq 0 -and (Get-Content $editorLogPath -Raw) -match 'left out as soft news, the page has 4') ("held {0} used {1}" -f $edMetrics.editorHeldSoft, $edMetrics.editorHeldSoftUsed)
   Assert-Harness 'the final grades are higher than the first' ([double]$edMetrics.editorGradesFinal.context -gt [double]$edMetrics.editorGradesFirst.context) ("context {0} -> {1}" -f $edMetrics.editorGradesFirst.context, $edMetrics.editorGradesFinal.context)
   Assert-Harness 'the editor run spends nothing on the writer that the plain run did not, beyond the two rewrites' ([int]$edMetrics.apiCalls -le [int]$metrics.apiCalls + 2) ("calls {0} against {1}" -f $edMetrics.apiCalls, $metrics.apiCalls)

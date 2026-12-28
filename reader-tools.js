@@ -78,7 +78,7 @@
   var READING = '#story-reader-dek,#story-reader-copy,#story-reader-why,article.story>p,article.story .dek,.sv-text';
   var CSS =
     'html[data-text="1"] :is(' + READING + '){zoom:1.15}html[data-text="2"] :is(' + READING + '){zoom:1.32}' +
-    '.asj-toolrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px}.asj-toolrow .asj-listen{margin:0!important}' +
+    '.asj-toolrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 2px}.asj-toolrow .asj-listen{margin:0!important}' +
     '.asj-tools{display:flex;gap:8px}.asj-tools[hidden]{display:none}' +
     '.asj-tools button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;padding:0 14px 0 11px;border:1px solid ' + RULE + ';border-radius:999px;background:' + SURFACE + ';color:' + INK + ';font:600 15px/1 ' + SANS + ';letter-spacing:0;text-transform:none;cursor:pointer}' +
     '.asj-tools button:hover{border-color:' + GREEN + '}.asj-tools button:focus-visible{outline:2px solid ' + GREEN + ';outline-offset:2px}' +

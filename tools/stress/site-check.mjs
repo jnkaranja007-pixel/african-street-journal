@@ -774,6 +774,8 @@ for (const [cc, w, h] of [['er', 390, 760], ['cf', 1280, 550], ['sc', 390, 760],
   await ctx.route(/cloudflareinsights|googleapis|gstatic/, r => r.abort());
   const pg = await ctx.newPage(); const errs = [];
   pg.on('pageerror', e => errs.push(String(e)));
+  // A slow phone paints the words well before this script comes: what it adds must not push them.
+  await ctx.route(/info-panel/, async r => { await new Promise(s => setTimeout(s, 900)); await r.continue(); });
   const read = async u => {
     await pg.goto(BASE + u.slice(1), { waitUntil: 'load' }); await pg.waitForTimeout(700);
     return pg.evaluate(async () => {
@@ -801,9 +803,50 @@ for (const [cc, w, h] of [['er', 390, 760], ['cf', 1280, 550], ['sc', 390, 760],
     if (/is-coming/.test(st.card)) fail(at + 'the map card of the ' + name + ' story never came');
     // 0.1 is where Google stops calling a page steady.
     if (st.moved > 0.1) fail(at + 'the ' + name + ' story moves while it is read (' + st.moved.toFixed(3) + '; ' + st.what.join('; ') + ')');
+    // The link to the story in a language of its country is in the page, not added by a script.
+    const file = fs.readFileSync(path.join(root, name === 'older' ? old.u : feed[0], 'index.html'), 'utf8');
+    // (A page is built again after a merge, so one from an older version is not asked.)
+    const built = Number((/static-pages\.css\?v=(\d+)/.exec(file) || [])[1] || 0);
+    if (built >= 228 && cc === 'er' && /hreflang="am"/.test(file) && !/<p class="meta asj-lang-note"><a [^>]*lang="am"/.test(file)) fail(at + 'the ' + name + ' story has an Amharic page and does not say so in its own HTML');
     // It led back to the same story on 13,000 pages.
     if (st.edition !== '/') fail(at + '"Open today\'s edition" under the ' + name + ' story goes to ' + st.edition);
   }
+  errs.forEach(e => fail(at + 'page error: ' + e));
+  await ctx.close();
+}
+// The same in the other languages: the country's newest stories, in the reader's language. And
+// the box that asks how the translation reads is a question and three buttons until one is
+// pressed, not a form between the story and the news.
+for (const [seg, cc, w, h] of [['fr', 'sn', 390, 760], ['ar', 'eg', 1280, 550], ['ha', 'ng', 390, 760]]) {
+  const file = path.join(root, 'data/earlier/' + seg + '/' + cc + '.json');
+  const page = path.join(root, seg, cc, 'index.html');
+  if (!fs.existsSync(file) || !fs.existsSync(page)) { console.log('older translated pages: nothing to open for ' + seg + '/' + cc); continue; }
+  const list = [...fs.readFileSync(page, 'utf8').matchAll(new RegExp('<li><a href="(/' + seg + '/' + cc + '/[a-z0-9-]+/)"', 'g'))].map(m => m[1]);
+  const limit = Date.now() - 3 * 864e5;
+  const old = JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '')).find(e => Date.parse(e.d) < limit && fs.existsSync(path.join(root, e.u, 'index.html')) && !list.slice(0, 2).includes(e.u));
+  if (!old || list.length < 2) { console.log('older translated pages: nothing old enough for ' + seg + '/' + cc); continue; }
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  await ctx.route(/cloudflareinsights|googleapis|gstatic|jotform/, r => r.abort());
+  const pg = await ctx.newPage(); const errs = [], at = old.u + ' at ' + w + 'px: ';
+  pg.on('pageerror', e => errs.push(String(e)));
+  await pg.goto(BASE + old.u.slice(1), { waitUntil: 'load' }); await pg.waitForTimeout(1200);
+  const st = await pg.evaluate(async () => {
+    const nav = document.querySelector('nav.related'), box = document.querySelector('.asj-fb');
+    const seen = e => !!e && e.getClientRects().length > 0;
+    const out = { shown: getComputedStyle(nav).visibility, latest: [...nav.querySelectorAll('.asj-kit-latest a')].map(a => a.pathname), lists: nav.querySelectorAll(':scope > ul').length, heads: nav.querySelectorAll(':scope > h2').length };
+    if (box) {
+      out.closed = !seen(box.querySelector('textarea')) && !seen(box.querySelector('.asj-fb-send'));
+      box.querySelectorAll('.asj-fb-opts button')[1].click();
+      out.open = seen(box.querySelector('textarea')) && seen(box.querySelector('.asj-fb-send'));
+    }
+    return out;
+  });
+  if (st.shown !== 'visible') fail(at + 'the lists under the story stayed hidden');
+  if (st.latest[0] !== list[0]) fail(at + 'an older translated story starts its list with ' + st.latest[0] + ', not ' + list[0]);
+  if (st.lists !== 1 || st.heads !== 1) fail(at + 'an older translated story shows ' + st.lists + ' lists under ' + st.heads + ' headings');
+  if (st.latest.includes(old.u)) fail(at + 'an older translated story lists itself');
+  if (st.closed === false) fail(at + 'the feedback form is open before anyone asked for it');
+  if (st.open === false) fail(at + 'the note of the feedback form does not open');
   errs.forEach(e => fail(at + 'page error: ' + e));
   await ctx.close();
 }
