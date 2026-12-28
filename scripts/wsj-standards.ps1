@@ -146,6 +146,32 @@ function Test-WsjBar($Brief) {
   return [pscustomobject]@{ Pass = $pass; Class = $class; Reach = $reach; Toll = $toll; Reason = $why }
 }
 
+# Talk going round online that nobody has confirmed, from one outlet: not a story. On
+# 28 Dec 2026 the paper ran "Uganda MP's mansion claims remain unverified": photographs of
+# a house, an "online debate" over whether a named MP owns it, one source, and its own
+# second sentence saying nobody had checked. The owner: "stories like these should not be
+# published, we want credible sources." All of these must hold, so that reporting stays:
+#   - one outlet, and the desk itself judged the reach local (1 or 2; 0 = not recorded)
+#   - the story says the talk is online, and says it is unconfirmed
+#   - one of the two is in the headline or dek: it is what the story is about
+#   - it is not a security story, nor one with a war, coup, epidemic or disaster in the
+#     headline ("could not be verified" is honest reporting there), and nobody with the
+#     power to act is acting in it (a court, the police, a ministry, a denial)
+# Over the 6,107 stories of 29 Nov to 28 Dec 2026 it holds for that one story and no other.
+$script:WSJ_ONLINE_TALK = '\b(?:online (?:debates?|claims?|speculation|criticism|backlash|rumou?rs?)|social media (?:users?|posts?|claims?|debates?|speculation|reactions?|rumou?rs?)|circulat\w* (?:online|on social|on whatsapp|on facebook|on tiktok|with the)|(?:went|gone|goes|going) viral|viral (?:videos?|clips?|photos?|posts?|claims?|images?|messages?)|netizens|whatsapp messages?|tiktok)\b'
+$script:WSJ_UNPROVEN = '\b(?:unverified|unconfirmed|unproven|unsubstantiated|rumou?rs?|speculation|(?:not|never|nor) (?:yet )?(?:been |be )?(?:independently |officially |immediately )?(?:verified|confirmed|established|authenticated)|could not (?:independently )?(?:verify|confirm))\b'
+$script:WSJ_ACTS = '\b(?:court|judge|magistrate|prosecutors?|police|probes?|investigat\w*|inquiry|charged|charges|arrest\w*|detain\w*|ministry|minister|government|regulator|commission|parliament (?:votes|approves|summons)|den(?:y|ies|ied)|rejects?|rejected|refutes?|dismisses)\b'
+function Test-WsjOnlineRumour($Brief, [int]$Outlets) {
+  if ($Outlets -gt 1 -or (Get-WsjReach $Brief) -gt 2 -or [string]$Brief.topic -eq 'Security') { return $false }
+  $parts = Get-WsjStoryParts $Brief
+  $rx = [Text.RegularExpressions.RegexOptions]::IgnoreCase
+  $talk = [regex]::IsMatch($parts.All, $script:WSJ_ONLINE_TALK, $rx)
+  if (-not $talk -or -not [regex]::IsMatch($parts.All, $script:WSJ_UNPROVEN, $rx)) { return $false }
+  if (-not [regex]::IsMatch($parts.Lead, $script:WSJ_ONLINE_TALK, $rx) -and -not [regex]::IsMatch($parts.Lead, $script:WSJ_UNPROVEN, $rx)) { return $false }
+  if ([regex]::IsMatch($parts.Lead, $script:WSJ_ACTS, $rx)) { return $false }
+  return ((Get-WsjHarmClass $parts.Headline $parts.Dek) -ne 'conflict')
+}
+
 # Would the Wall Street Journal ever have published this story? The audit of the
 # archive (scripts/audit-wsj-archive.ps1) removes what fails. Beyond the bar: a tabloid
 # or gossip subject, or graphic detail in the headline or dek. Loaded words in the body

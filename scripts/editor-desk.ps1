@@ -112,8 +112,9 @@ its best. Be strict: most overnight copy is a 3, not a 5.
   result: these are the paper's daily business, however small. 2 for soft news with no
   decision or figure behind it: speeches at a forum, a ceremony, an anniversary, a
   courtesy visit, an internal dispute of a private body with no wider stake. 1 for a
-  report with nothing to tell (no facts beyond a headline), a routine crime, crash or
-  killing, tabloid words ("horrific",
+  report with nothing to tell (no facts beyond a headline), a rumour or accusation about a
+  named person that the report itself says nobody has confirmed and that no court, police
+  or public body is acting on, a routine crime, crash or killing, tabloid words ("horrific",
   "brutal", "tragedy"), graphic detail of injuries or bodies, a headline that opens with
   a death toll, or Africa written as a place where things happen to people rather than
   where people decide and act.

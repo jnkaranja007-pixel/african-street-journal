@@ -222,3 +222,12 @@ jobs:
             sleep 15
           done
           exit 1
+      # The owner's yes, 28 Dec 2026. Only a day the list did not have: a corrected
+      # recording of the same day is not posted again.
+      - name: Send a new day's show to the Telegram channel
+        if: steps.need.outputs.langs != '' && !inputs.trial
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/voice-daily.py post
