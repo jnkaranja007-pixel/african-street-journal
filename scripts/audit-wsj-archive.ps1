@@ -143,7 +143,9 @@ $appearances = @{}        # articleId -> list of places it was found
 function Add-Verdict([string]$Id, [string]$Code, $Story, [string]$Where) {
   if (-not $Id) { return }
   if (-not $script:verdicts.ContainsKey($Id)) {
-    $v = Test-WsjArchiveKeep $Story
+    # Taking down named stories judges nothing, so the other six thousand are not read
+    # against the bar: that took over ten minutes on 28 Dec 2026, for one story.
+    $v = if ($Ids) { [pscustomobject]@{ Keep = $true; Reason = ''; Class = 'none' } } else { Test-WsjArchiveKeep $Story }
     $script:verdicts[$Id] = [pscustomobject]@{ id = $Id; code = $Code; headline = [string]$Story.headline; keep = $v.Keep; reason = $v.Reason; class = $v.Class; reach = (Get-WsjReach $Story); first = $Where }
     $script:appearances[$Id] = New-Object System.Collections.Generic.List[string]
   }
@@ -227,8 +229,11 @@ if ($kept.Count) {
   $lines.Add('')
   foreach ($v in $kept) { $lines.Add("- **$($v.code.ToUpperInvariant())** $($v.headline) - $($v.class)$(if ($v.reach) { ", reach $($v.reach)" })") }
 }
-[IO.File]::WriteAllText((Join-Path $root $ReportFile), (($lines.ToArray() -join "`n") + "`n"), $utf8)
-Write-Host "[audit] report: $ReportFile"
+# Named stories were not judged, so the report of the last full audit stands.
+if (-not $Ids) {
+  [IO.File]::WriteAllText((Join-Path $root $ReportFile), (($lines.ToArray() -join "`n") + "`n"), $utf8)
+  Write-Host "[audit] report: $ReportFile"
+}
 if (-not $Apply) { exit 0 }
 
 # --- apply -----------------------------------------------------------------------
@@ -236,6 +241,8 @@ $storyIds = @{}
 foreach ($v in $out) { if ($v.id -notmatch '^page:') { $storyIds[$v.id] = $true } }
 $fromArchive = 0
 foreach ($path in @($archiveText.Keys)) {
+  $holds = @($storyIds.Keys | Where-Object { $archiveText[$path].Contains($_) }).Count
+  if (-not $holds) { continue }
   $r = Remove-StoryObjects $archiveText[$path] $storyIds
   if ($r.Removed) {
     [IO.File]::WriteAllText($path, $r.Text, $utf8)
