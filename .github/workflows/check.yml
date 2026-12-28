@@ -95,8 +95,9 @@ jobs:
 
       - name: Narration shares its work out
         run: |
-          python3 scripts/voice-all.py check
-          python3 scripts/voice-daily.py check
+          python3 scripts/voice-all.py check; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python3 scripts/voice-daily.py check; if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python3 scripts/voice-show.py
 
       - name: Pipeline scripts parse
         shell: pwsh

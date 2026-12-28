@@ -12,6 +12,10 @@ GitHub release as the others:
 data/podcast.json lists the last thirty days in each language, with where each story starts;
 /listen/ plays from it. listen/en.xml, fr.xml and pt.xml are the podcast feeds.
 
+In English the day is a conversation since 28 Dec 2026: scripts/voice-show.py writes it from
+those same stories and checks it, and two voices read it here. When it cannot, that day's
+recording is the stories joined together, as in the other two languages.
+
 A day's recording is made once and never replaced: the address is kept by the podcast apps
 and by Cloudflare for a day, and the start of each story has to match the file.
 
@@ -37,6 +41,9 @@ spec = importlib.util.spec_from_file_location('voice_all', os.path.join(HERE, 'v
 va = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(va)
 vs = va.vs
+spec = importlib.util.spec_from_file_location('voice_show', os.path.join(HERE, 'voice-show.py'))
+show = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(show)
 
 LIST = os.path.join(vs.ROOT, 'data', 'podcast.json')
 SITE = 'https://africanstreetjournal.com'
@@ -44,6 +51,8 @@ STORIES = 8    # about eleven minutes
 FEWEST = 6     # fewer than this is not a day's edition: wait for the next run
 KEEP = 30
 GAP = 0.8      # seconds of silence between two stories
+HOSTS = {'A': 'af_heart', 'B': 'am_michael'}
+PACE = 1.04    # a conversation is a little quicker than a reading
 
 
 def words_for(lang):
@@ -100,9 +109,9 @@ def pick(lang):
     return day, out
 
 
-def wanted(lang, done):
+def wanted(lang, done, again=False):
     day, rows = pick(lang)
-    if not day or any(e.get('day') == day for e in done.get(lang, [])):
+    if not day or not again and any(e.get('day') == day for e in done.get(lang, [])):
         return '', []
     if len(rows) < FEWEST:
         print('[daily] %s: %d of the first %d stories of %s are recorded, waiting' % (lang, len(rows), STORIES, day))
@@ -141,10 +150,93 @@ def join(parts, out_path, title, tmp):
     return starts
 
 
+def level(x):
+    """The same loudness for both voices, and no peak that crackles."""
+    import numpy as np
+    loud = x[np.abs(x) > 0.02]
+    y = x * (0.11 / (float(np.sqrt(np.mean(loud ** 2))) if len(loud) else 1.0))
+    peak = float(np.abs(y).max()) if len(y) else 0.0
+    return y * (0.95 / peak) if peak > 0.95 else y
+
+
+def pluck(freq, seconds, rng):
+    """A plucked string (Karplus-Strong), so the tune is our own and needs no licence."""
+    import numpy as np
+    n = int(vs.SAMPLE_RATE / freq)
+    ring = rng.uniform(-1, 1, n)
+    out = np.zeros(int(vs.SAMPLE_RATE * seconds))
+    for i in range(len(out)):
+        out[i] = ring[i % n]
+        ring[i % n] = 0.4975 * (ring[i % n] + ring[(i + 1) % n])
+    return out
+
+
+def tune(notes, step=0.24, tail=1.6):
+    import numpy as np
+    rng = np.random.default_rng(55)
+    out = np.zeros(int(vs.SAMPLE_RATE * (step * len(notes) + tail)))
+    for k, f in enumerate(notes):
+        p = pluck(f, tail, rng)
+        at = int(vs.SAMPLE_RATE * step * k)
+        out[at:at + len(p)] += p[:len(out) - at]
+    out *= np.minimum(1, np.linspace(6, 0, len(out)))
+    return (0.16 * out / np.abs(out).max()).astype(np.float32)
+
+
+def silence(seconds):
+    import numpy as np
+    return np.zeros(int(vs.SAMPLE_RATE * seconds), dtype=np.float32)
+
+
+def talk(pipeline, lines, names):
+    """One part of the conversation, each line in its host's voice."""
+    import numpy as np
+    out = []
+    for i, x in enumerate(lines):
+        if i:
+            out.append(silence(0.22))
+        said = vs.synthesise(pipeline, HOSTS[x['who']], PACE, [vs.say_names(vs.say_money(x['say']), names)])
+        if said is None or len(said) < vs.SAMPLE_RATE / 4:
+            raise RuntimeError('no sound for: ' + x['say'][:60])
+        out.append(level(said[:-int(vs.SAMPLE_RATE * 0.45)]))   # synthesise ends on a pause of its own
+    return np.concatenate(out)
+
+
+def show_for(lang, rows):
+    """The day as a conversation, or None: only in English, and only when it passes its checks."""
+    key = os.environ.get('OPENROUTER_API_KEY')
+    if lang != 'en' or not key:
+        return None
+    try:
+        with open(os.path.join(vs.ROOT, 'data', 'sources.json'), encoding='utf-8') as f:
+            countries = json.load(f)
+        here = {(cc, s['slug']): s for cc, many in va.stories_in(lang).items() for s in many or []}
+        stories = []
+        for r in rows:
+            said = vs.story_parts(here[(r['cc'], r['slug'])])
+            stories.append({'country': str((countries.get(r['cc']) or {}).get('name') or ''), 'headline': said[0], 'dek': '', 'paragraphs': said[1:]})
+        teaser, parts, _ = show.write_script(stories, key)
+        return teaser, parts
+    except Exception as x:  # the joined recording goes out instead
+        print('[daily] no conversation today, the stories are joined: %s' % x)
+        return None
+
+
+def show_lines(script, day, w):
+    """The whole conversation: the opening, a part for each story, and the goodbye."""
+    teaser, parts = script
+    s = w['show']
+    length = sum(show.words(x['say']) for p in parts for x in p)
+    hello = [{'who': 'A', 'say': s['hello'].format(date=spoken_date(day, dict(w, date=s['date'])))},
+             {'who': 'B', 'say': (s['count'].format(n=s['numbers'][len(parts) - 1], min=max(3, int(round(length / 160.0)))) + ' ' + teaser).strip()}]
+    return hello, parts, [{'who': 'AB'[i % 2], 'say': t} for i, t in enumerate(s['bye'])]
+
+
 def make_one(lang, day, rows, release, folder):
     import numpy as np
     from kokoro import KPipeline
     w = words_for(lang)
+    script = show_for(lang, rows)
     pipeline = KPipeline(lang_code=va.VOICES[lang][0], repo_id='hexgrad/Kokoro-82M')
     with tempfile.TemporaryDirectory() as tmp:
         def say(text, name):
@@ -153,15 +245,33 @@ def make_one(lang, day, rows, release, folder):
             return path
         quiet = os.path.join(tmp, 'quiet.mp3')
         vs.encode_mp3(np.zeros(int(vs.SAMPLE_RATE * GAP), dtype=np.float32), quiet, 'quiet')
-        parts = [(say(w['intro'].format(date=spoken_date(day, w)), 'intro.mp3'), None), (quiet, None)]
-        for i, r in enumerate(rows):
-            path = r.get('file')
-            if not path:
-                name = va.file_name(lang, r['cc'], r['slug'])
-                va.gh('release', 'download', 'audio-' + r['release'], '-R', va.REPO, '-p', name, '-D', tmp, '--clobber')
-                path = os.path.join(tmp, name)
-            parts += [(path, r), (quiet, None)]
-        parts.append((say(w['outro'], 'outro.mp3'), None))
+        def joined():
+            parts = [(say(w['intro'].format(date=spoken_date(day, w)), 'intro.mp3'), None), (quiet, None)]
+            for i, r in enumerate(rows):
+                path = r.get('file')
+                if not path:
+                    name = va.file_name(lang, r['cc'], r['slug'])
+                    va.gh('release', 'download', 'audio-' + r['release'], '-R', va.REPO, '-p', name, '-D', tmp, '--clobber')
+                    path = os.path.join(tmp, name)
+                parts += [(path, r), (quiet, None)]
+            parts.append((say(w['outro'], 'outro.mp3'), None))
+            return parts
+
+        def scene(samples, name):
+            path = os.path.join(tmp, name)
+            vs.encode_mp3(samples, path, name)
+            return path
+        if script:
+            names = vs.load_pronunciations()
+            hello, told, bye = show_lines(script, day, w)
+            parts = [(scene(np.concatenate([tune([293.66, 440.0, 392.0, 493.88, 587.33]), silence(0.2), talk(pipeline, hello, names)]), 'hello.mp3'), None), (quiet, None)]
+            for i, (r, lines) in enumerate(zip(rows, told)):
+                parts += [(scene(talk(pipeline, lines, names), 'part-%d.mp3' % i), r), (quiet, None)]
+            parts.append((scene(np.concatenate([talk(pipeline, bye, names), silence(0.5), tune([587.33, 493.88, 392.0, 440.0, 293.66])]), 'bye.mp3'), None))
+            with open(os.path.join(folder, '%s-show-%s.txt' % (lang, day)), 'w', encoding='utf-8') as f:
+                f.write('\n-\n'.join('\n'.join(x['who'] + ': ' + x['say'] for x in p) for p in [hello] + told + [bye]) + '\n')
+        else:
+            parts = joined()
         out = os.path.join(folder, '%s-daily-%s.mp3' % (lang, day))
         starts = join(parts, out, w['title'] + ', ' + spoken_date(day, w, False), tmp)
     seconds, bytes_ = length_of(out), os.path.getsize(out)
@@ -169,8 +279,11 @@ def make_one(lang, day, rows, release, folder):
         raise RuntimeError('%d seconds is not a day\'s edition' % seconds)
     if release:
         va.upload(release, out)
-    return {'day': day, 'url': va.BASE + '%s/%s' % (release or 'trial', os.path.basename(out)), 's': int(round(seconds)), 'bytes': bytes_,
+    entry = {'day': day, 'url': va.BASE + '%s/%s' % (release or 'trial', os.path.basename(out)), 's': int(round(seconds)), 'bytes': bytes_,
             'stories': [{'cc': r['cc'], 'slug': r['slug'], 'h': r['h'], 'at': a} for r, a in zip(rows, starts)]}
+    if script:
+        entry['show'] = True
+    return entry
 
 
 def clock(s):
@@ -228,7 +341,7 @@ def need(args):
 
 def make(args):
     done, made, failed = load_list(), 0, 0
-    todo = {x: wanted(x, done) for x in args.langs.split(',') if x in va.VOICES}
+    todo = {x: wanted(x, done, args.trial) for x in args.langs.split(',') if x in va.VOICES}
     todo = {x: v for x, v in todo.items() if v[0]}
     if not todo:
         print('[daily] nothing to record')
@@ -271,6 +384,10 @@ def check():
            ('and every story is linked in its language', '/fr/ke/a-b-123456/' in item.find('description').text and '&lt;up&gt;' in item.find('description').text),
            ('the pubDate is a real one', item.find('pubDate').text == 'Sun, 27 Dec 2026 05:00:00 +0000'),
            ('the address is one the audio Worker serves', bool(re.fullmatch(r'/audio/(\d{4}-\d{2}-\d{2}/[a-z]{2}-[a-z0-9-]{1,140}\.mp3)', e['url'].replace('https://ask.africanstreetjournal.com', ''))))]
+    script = ('Today: rice.', [[{'who': 'A', 'say': 'word ' * 200}], [{'who': 'B', 'say': 'word ' * 280}]])
+    hello, told, bye = show_lines(script, '2026-12-27', en)
+    ok.append(('the conversation opens with the day, how many stories and how long', hello[0]['say'].startswith("Hello. It's Sunday the 27th of December") and hello[1]['say'] == 'Two stories in about 3 minutes. Today: rice.' and len(told) == 2))
+    ok.append(('and ends by saying what made it', any('computer' in x['say'] for x in bye) and bye[0]['who'] == 'A' and len(en['show']['numbers']) >= STORIES))
     done = load_list()
     ok.append(('the list has the site\'s own addresses, and no day twice', all(x['url'].startswith(va.BASE) for v in done.values() for x in v) and all(len({x['day'] for x in v}) == len(v) for v in done.values())))
     for name, passed in ok:
