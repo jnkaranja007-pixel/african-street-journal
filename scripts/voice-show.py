@@ -42,11 +42,13 @@ FACTS
 
 TALK
 - For each story one host leads and the other asks one or two short questions a listener would ask. The hosts take turns leading.
-- Ask only what the story answers. If the story says nobody knows, a host may say that.
+- Ask only what the story answers: never a question whose answer is that nobody said. When the story itself says something is unknown or unsettled, say who disagrees and that it is not settled.
+- The hosts report the news; they never talk about "the story", "the article" or "the text". Name the people and papers it names.
+- Give each account to the one who gave it. If local sources described the attack, do not let the army describe it.
 - Begin each story by naming the country or city, so the listener knows where we are. Vary the way in.
-- Short sentences, plain words. Under 22 words each.
+- Short sentences, plain words, the way people speak: it's, that's, didn't. Under 22 words each.
 - No greeting, no goodbye, no thanks, no names for the hosts: those lines are added later.
-- Never say: great question, exactly, absolutely, wow, indeed, let's dive in, stay tuned, that's right.
+- No filler and no agreeing noises: great question, exactly, absolutely, wow, indeed, let's dive in, stay tuned, that's right.
 - No exclamation marks, no lists, no headings, no brackets.
 - 80 to 130 words for each story, up to 160 for the first.
 
@@ -69,7 +71,9 @@ Do not list a line for being short, for leaving things out, for wording, for wha
 
 For each line you list, first write why, quoting the story's words. Then give the verdict: "fault" when a listener would come away believing something the story does not say, or "holds" when, having written it out, you see the line is right after all."""
 
-BANNED = ('great question', 'exactly', 'absolutely', 'wow', 'indeed', 'dive in', 'stay tuned', "that's right", 'shocking', 'exciting', 'welcome back')
+BANNED = ('great question', 'absolutely', 'wow', 'dive in', 'stay tuned', "that's right", 'shocking', 'exciting', 'welcome back',
+          'the story says', 'the story does', "the story doesn't", 'the article', 'the text')
+NODS = r'(?:^|[.?!] )(exactly|indeed|right|correct|of course)[.,]'   # as an answer; "where exactly" is a question
 SMALL = {w: str(i) for i, w in enumerate('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
 SMALL.update({'thirty': '30', 'forty': '40', 'fifty': '50', 'sixty': '60', 'seventy': '70', 'eighty': '80', 'ninety': '90'})
 ALWAYS = {'Africa', 'African', 'Africans', 'I', 'OK', 'The', 'A'}
@@ -127,6 +131,7 @@ def faults(lines, story_text, country=''):
         out.append('it has a web address or a mark that cannot be read aloud')
     low = ' ' + re.sub(r"[^a-z' ]+", ' ', said.lower().replace('\u2019', "'")) + ' '
     filler = [b for b in BANNED if ' ' + b + ' ' in re.sub(r' +', ' ', low)]
+    filler += [w for x in lines for w in re.findall(NODS, x['say'].lower())]
     if filler:
         out.append('it says: ' + ', '.join(filler))
     n = words(said)
