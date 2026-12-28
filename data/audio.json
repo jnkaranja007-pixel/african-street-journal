@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-27T10:45:42Z",
+ "updated": "2026-12-28T03:20:02Z",
  "items": {
   "bw/stanbic-bank-botswana-lists-after-ipo-draws-2-7-times-demand-1a984a": {
    "s": 104,
@@ -12,9 +12,9 @@
    "s": 79,
    "on": "2026-12-20"
   },
-  "cd/congo-s-government-reports-progress-on-us-strategic-d1e14f": {
-   "s": 54,
-   "on": "2026-12-19"
+  "cd/dr-congo-records-7-025-ebola-deaths-as-active-transmission-37ede9": {
+   "s": 88,
+   "on": "2026-12-28"
   },
   "cd/dr-congo-s-finance-ministry-details-use-of-771-million-imf-b85b3a": {
    "s": 104,
@@ -36,10 +36,6 @@
    "s": 63,
    "on": "2026-12-27"
   },
-  "ci/abidjan-court-annuls-resolutions-re-electing-pdci-rda-c60932": {
-   "s": 61,
-   "on": "2026-12-19"
-  },
   "ci/ivory-coast-court-suspends-pdci-rda-leadership-s-political-277060": {
    "s": 103,
    "on": "2026-12-26"
@@ -52,10 +48,6 @@
    "s": 89,
    "on": "2026-12-20"
   },
-  "cm/cameroon-s-constitutional-court-bars-kamto-s-opposition-01d8d4": {
-   "s": 99,
-   "on": "2026-12-19"
-  },
   "cv/cape-verde-credit-line-sends-first-project-to-banco-de-2ced6e": {
    "s": 74,
    "on": "2026-12-27"
@@ -64,13 +56,13 @@
    "s": 88,
    "on": "2026-12-27"
   },
-  "eg/egypt-s-central-bank-holds-key-rates-as-inflation-reaches-b6d36c": {
-   "s": 75,
-   "on": "2026-12-19"
-  },
   "eg/egypt-s-poverty-rate-reaches-36-6-as-household-costs-strain-13b354": {
    "s": 109,
    "on": "2026-12-26"
+  },
+  "eg/egypt-s-tax-revenue-up-le1-1-trillion-in-two-years-minister-bc1176": {
+   "s": 76,
+   "on": "2026-12-28"
   },
   "eg/ethiopia-seeks-22-5-billion-from-egypt-over-nile-projects-3ab88a": {
    "s": 82,
@@ -80,9 +72,9 @@
    "s": 84,
    "on": "2026-12-21"
   },
-  "et/afreximbank-unveils-10-billion-fuel-facility-with-local-f4f30a": {
-   "s": 107,
-   "on": "2026-12-19"
+  "et/addis-ababa-suspends-land-transfers-as-audit-finds-112-000-3d9725": {
+   "s": 91,
+   "on": "2026-12-28"
   },
   "et/ethiopia-awaits-imf-vote-on-combined-804-million-financing-d35f01": {
    "s": 131,
@@ -119,6 +111,10 @@
   "ga/gabon-notifies-18-missions-of-plan-to-remove-foreign-7c4e56": {
    "s": 74,
    "on": "2026-12-22"
+  },
+  "gh/fidelity-bank-raises-137-35-million-usd-in-ghana-s-largest-d5bac9": {
+   "s": 109,
+   "on": "2026-12-28"
   },
   "gh/ghana-s-narcotics-agency-seeks-court-order-to-destroy-7-2-a1eaff": {
    "s": 69,
@@ -172,13 +168,13 @@
    "s": 109,
    "on": "2026-12-25"
   },
+  "ke/ruto-tells-politicians-to-leave-kenya-s-election-commission-4b9c4e": {
+   "s": 87,
+   "on": "2026-12-28"
+  },
   "ke/ruto-warns-opposition-against-january-demonstrations-53eaf6": {
    "s": 79,
    "on": "2026-12-22"
-  },
-  "lr/stand-threatens-nationwide-protest-against-5-7-billion-bea-14c3c7": {
-   "s": 126,
-   "on": "2026-12-19"
   },
   "ly/air-algerie-plans-56-plane-tender-as-libya-weighs-new-634f69": {
    "s": 77,
@@ -199,6 +195,10 @@
   "ly/libyan-lawmakers-appoint-saddam-haftar-as-army-commander-3d086c": {
    "s": 48,
    "on": "2026-12-23"
+  },
+  "ly/libyan-rivals-agree-framework-for-unified-state-institutions-116eb4": {
+   "s": 76,
+   "on": "2026-12-28"
   },
   "ly/saddam-haftar-assumes-command-of-libya-s-armed-forces-299394": {
    "s": 64,
@@ -223,10 +223,6 @@
   "mw/wfp-warns-35-8-million-gap-threatens-malawi-food-aid-6e1ffb": {
    "s": 107,
    "on": "2026-12-21"
-  },
-  "mz/mozambique-and-imf-edge-toward-wage-and-currency-compromise-102536": {
-   "s": 86,
-   "on": "2026-12-19"
   },
   "na/moody-s-shifts-namibia-outlook-to-stable-as-diamond-revenue-52fde6": {
    "s": 86,
@@ -256,10 +252,6 @@
    "s": 88,
    "on": "2026-12-21"
   },
-  "ng/nigeria-trims-2026-budget-to-just-under-48-billion-c6e888": {
-   "s": 70,
-   "on": "2026-12-19"
-  },
   "ng/tinubu-closes-selected-niger-border-corridors-after-20-000-ad1c70": {
    "s": 125,
    "on": "2026-12-22"
@@ -288,10 +280,6 @@
    "s": 126,
    "on": "2026-12-27"
   },
-  "sl/imf-releases-us-76-9-million-to-sierra-leone-after-two-74fa61": {
-   "s": 93,
-   "on": "2026-12-19"
-  },
   "sl/sierra-leone-finance-minister-faces-calls-for-dismissal-c955ed": {
    "s": 74,
    "on": "2026-12-21"
@@ -299,6 +287,10 @@
   "sn/african-development-bank-approves-300-million-loan-for-227f95": {
    "s": 86,
    "on": "2026-12-26"
+  },
+  "sn/imf-approves-senegal-s-2-billion-36-month-loan-1731b0": {
+   "s": 98,
+   "on": "2026-12-28"
   },
   "sn/official-creditors-back-senegal-s-2-2-billion-imf-programme-e0ce20": {
    "s": 74,
@@ -316,6 +308,10 @@
    "s": 73,
    "on": "2026-12-25"
   },
+  "sn/senegal-s-imf-accord-puts-state-payments-to-businesses-on-f51dd4": {
+   "s": 106,
+   "on": "2026-12-28"
+  },
   "sn/sonko-criticises-faye-over-senegal-s-2-billion-imf-agreement-0626ad": {
    "s": 77,
    "on": "2026-12-24"
@@ -331,6 +327,10 @@
   "so/somalia-s-parliament-speaker-accuses-kenya-of-planning-addea6": {
    "s": 81,
    "on": "2026-12-27"
+  },
+  "so/trump-plans-to-ban-us-remittances-to-somalia-putting-215-bd5292": {
+   "s": 75,
+   "on": "2026-12-28"
   },
   "so/u-s-senate-confirms-devin-kennington-as-ambassador-to-300eb4": {
    "s": 106,
@@ -356,6 +356,10 @@
    "s": 88,
    "on": "2026-12-21"
   },
+  "td/boko-haram-attack-kills-56-chadian-soldiers-and-wounds-145-f0e509": {
+   "s": 61,
+   "on": "2026-12-28"
+  },
   "td/chad-says-56-soldiers-killed-in-boko-haram-attack-near-6e2073": {
    "s": 78,
    "on": "2026-12-26"
@@ -372,10 +376,6 @@
    "s": 86,
    "on": "2026-12-20"
   },
-  "tz/tanzania-court-sets-december-21-deadline-to-correct-lissu-s-ff82a4": {
-   "s": 71,
-   "on": "2026-12-19"
-  },
   "ug/uganda-breaks-ground-on-vaccine-plant-to-yield-45-million-580193": {
    "s": 105,
    "on": "2026-12-23"
@@ -387,6 +387,10 @@
   "za/acsa-wins-approval-to-acquire-or-tambo-jet-fuel-69802d": {
    "s": 77,
    "on": "2026-12-24"
+  },
+  "za/south-africa-s-petrol-levy-relief-ends-pushing-january-pump-9c14fc": {
+   "s": 85,
+   "on": "2026-12-28"
   },
   "zm/opposition-voices-challenge-zambia-motion-to-remove-f8a8eb": {
    "s": 65,
@@ -403,10 +407,6 @@
   "zm/zipar-says-zambia-enters-2027-with-inflation-at-6-4-b9afbf": {
    "s": 69,
    "on": "2026-12-24"
-  },
-  "zw/implats-agrees-to-buy-sibanye-stillwater-s-50-mimosa-stake-09a9ac": {
-   "s": 54,
-   "on": "2026-12-19"
   },
   "zw/implats-agrees-to-pay-us-220-million-for-full-mimosa-09a9ac": {
    "s": 64,
