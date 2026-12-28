@@ -22,6 +22,13 @@ function Get-ShortLinks([string]$Html) { return $script:PAGE_WHOLE.Replace($Html
 function Get-WholeLinks([string]$Html) { return $script:PAGE_SHORT.Replace($Html, '$1https://africanstreetjournal.com') }
 
 function Read-PageHtml([string]$Path) { return (Get-WholeLinks ([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8))) }
+# $PAGE_SAME: the pages written this run that read as they did before, the version stamp of
+# the styles and scripts aside. The sitemap keeps their date.
+$script:PAGE_SAME = @{}
+$script:PAGE_STAMP = [regex]'\?v=\d+'
 function Write-PageHtml([string]$Path, [string]$Html) {
-  [IO.File]::WriteAllText($Path, (Get-ShortLinks $Html), (New-Object Text.UTF8Encoding($false)))
+  $new = Get-ShortLinks $Html
+  $old = if (Test-Path -LiteralPath $Path) { [IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) } else { '' }
+  $script:PAGE_SAME[$Path.Replace('\', '/').ToLowerInvariant()] = ($script:PAGE_STAMP.Replace($old, '') -ceq $script:PAGE_STAMP.Replace($new, ''))
+  [IO.File]::WriteAllText($Path, $new, (New-Object Text.UTF8Encoding($false)))
 }

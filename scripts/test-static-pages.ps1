@@ -224,6 +224,17 @@ foreach ($l in 'fr', 'pt', 'sw', 'ar') {
   if ($new.Count) { Write-Host "  ::warning::$l has no word for: $($new -join ', ')" }
 }
 
+# The sitemap keeps the date of a page that reads as before (28 Dec 2026).
+Write-Host '[static-pages] a page that did not change is known as such'
+$sameFile = Join-Path ([IO.Path]::GetTempPath()) ("asj-same-" + [Guid]::NewGuid().ToString('N') + '.html')
+$sameKey = $sameFile.Replace('\', '/').ToLowerInvariant()
+$said = @()
+foreach ($text in '<link href="/s.css?v=224">Terms', '<link href="/s.css?v=225">Terms', '<link href="/s.css?v=225">New terms') { Write-PageHtml $sameFile $text; $said += [string]$script:PAGE_SAME[$sameKey] }
+$kept = [IO.File]::ReadAllText($sameFile, [Text.Encoding]::UTF8)
+[IO.File]::Delete($sameFile)
+Check 'new: changed; a new version stamp only: the same; new words: changed' (($said -join ',') -eq 'False,True,False') ($said -join ',')
+Check 'and it is written every time' ($kept -match 'New terms') $kept
+
 Write-Host '[static-pages] pages are saved with short links (page-files.ps1)'
 $plSite = 'https://africanstreetjournal.com'
 $plWhole = "<link rel=""canonical"" href=""$plSite/ke/a/""><link rel=""alternate"" hreflang=""fr"" href=""$plSite/fr/ke/a/""><link rel=""alternate"" type=""application/rss+xml"" href=""$plSite/feed.xml""><meta property=""og:image"" content=""$plSite/og/ke.jpg""><link rel=""stylesheet"" href=""$plSite/static-pages.css?v=1""><link rel=""icon"" href=""$plSite/icon.svg"" type=""image/svg+xml""><script type=""application/ld+json"">{""url"":""$plSite/ke/a/""}</script><script src=""$plSite/share.js"" defer></script><a class=""x"" href=""$plSite/"">Home</a><a href=""$plSite/ke/a/"">$plSite/ke/a/</a><img alt=""A"" src=""$plSite/photos/a.jpg""><a href=""https://example.org/ke/"">Out</a><a href=""https://wa.me/?text=https%3A%2F%2Fafricanstreetjournal.com%2Fke%2Fa%2F"">Send</a><div data-url=""$plSite/ke/a/""></div>"
@@ -476,6 +487,19 @@ if ($UnitOnly) {
   $elPage = if (Test-Path (Join-Path $root 'elections/index.html')) { [IO.File]::ReadAllText((Join-Path $root 'elections/index.html'), [Text.Encoding]::UTF8) } else { '' }
   $elGone = @($el.votes | Where-Object { $_.day -ge (Get-Date).ToUniversalTime().Date -and -not $elPage.Contains([Net.WebUtility]::HtmlEncode($_.url)) } | ForEach-Object { "$($_.cc) $($_.day.ToString('yyyy-MM-dd'))" })
   Check 'every coming vote is on /elections/, with its source, and the page is in the sitemap' ($elPage -and $elGone.Count -eq 0 -and $sm -match '/elections/</loc>') ($elGone -join ', ')
+  # The footer of a country's pages leads to that country's own rate, planting and holiday
+  # pages, on the country page and on its stories (28 Dec 2026).
+  $footBad = New-Object System.Collections.Generic.List[string]
+  foreach ($c in $gcc) {
+    $one = @(Get-ChildItem (Join-Path $root $c) -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'index.html' } | Where-Object { (Test-Path $_) -and [IO.File]::ReadAllText($_, [Text.Encoding]::UTF8) -match 'class="foot-links"' } | Select-Object -First 1)
+    foreach ($pf in @(Join-Path $root "$c/index.html") + $one) {
+      $foot = [regex]::Match([IO.File]::ReadAllText($pf, [Text.Encoding]::UTF8), '<nav class="foot-links".*?</nav>', 'Singleline').Value
+      $to = @([regex]::Matches($foot, 'href="(/(?:rates|farming|holidays)/[^"]*)"') | ForEach-Object { $_.Groups[1].Value })
+      if ($to.Count -ne 3 -or $to -notcontains "/holidays/$c/") { $footBad.Add("$c $($to -join ' ')") }
+      foreach ($t in $to) { if (-not (Test-Path (Join-Path $root ($t.Trim('/') + '/index.html')))) { $footBad.Add("$c dead $t") } }
+    }
+  }
+  Check 'the footer of every country leads to its own pages, and they exist' ($footBad.Count -eq 0) (($footBad | Select-Object -First 5) -join '; ')
   $noFile = @($gcc | Where-Object { $f = Join-Path $root "$_/index.html"; -not (Test-Path $f) -or [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) -notmatch '<section class="cc-file">.*?/rates/[a-z]{3}/' })
   Check 'all 55 country pages carry the country at a glance, with its money' ($noFile.Count -eq 0) ($noFile -join ', ')
 

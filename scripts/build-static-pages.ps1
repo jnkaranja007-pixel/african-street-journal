@@ -922,6 +922,28 @@ try {
   $guide.elections = Read-Elections $root
 } catch { $guide = $null; Write-Host "[static] country files unreadable, left out: $($_.Exception.Message)" -ForegroundColor DarkYellow }
 
+# On a country's pages the footer's rate, planting and holiday links go to that country's own
+# page, which links to all the others. Readers of a Nigerian story want Nigeria's holidays,
+# and until 28 Dec 2026 no story linked to those pages, so search engines met them last.
+$countryFooters = @{}
+function Get-CountryFooter([string]$Code) {
+  if ($countryFooters.ContainsKey($Code)) { return $countryFooters[$Code] }
+  $html = $footerHtml
+  if ($guide -and $info[$Code]) {
+    $place = Get-GuidePlace $info[$Code].name
+    $ccy = [string]$guide.ccy[$Code]
+    if ($ccy -and (Get-GuideRate $guide.fx $ccy)) {
+      $html = $html.Replace("$BaseUrl/rates/"">Exchange rates<", "$BaseUrl/rates/$($ccy.ToLowerInvariant())/"">$(Esc (Format-GuideCap ([string]$guide.money.$ccy.short))) rate<")
+    }
+    $gf = $guide.facts[$Code]
+    $says = if (@(Get-GuideCrops $gf $guide.words).Count) { 'Planting in' } elseif ($gf.food -and @($gf.food.items).Count) { 'Food prices in' } else { '' }
+    if ($says) { $html = $html.Replace("$BaseUrl/farming/"">What to plant<", "$BaseUrl/farming/$Code/"">$says $(Esc $place)<") }
+    if ($guide.holidays -and $guide.holidays.days[$Code]) { $html = $html.Replace("$BaseUrl/holidays/"">Public holidays<", "$BaseUrl/holidays/$Code/"">Holidays in $(Esc $place)<") }
+  }
+  $countryFooters[$Code] = $html
+  return $html
+}
+
 foreach ($prop in $byCountry.PSObject.Properties) {
   $code = $prop.Name
   $stories = @($prop.Value | Where-Object { Test-StoryIsRenderable $_ })
@@ -1085,7 +1107,7 @@ $($body.ToString())</div>
 $glanceHtml
 $earlierHtml
 </main>
-$footerHtml
+$(Get-CountryFooter $code)
 </div>
 </body>
 </html>
@@ -1808,7 +1830,7 @@ $threadHtml
     <p><a class="open" href="$BaseUrl/$($sp.code)/">All $(Esc $sp.country) stories &rarr;</a> &nbsp; <a class="open" href="$appUrl">Open today's edition &rarr;</a></p>
   </nav>
   </main>
-  $footerHtml
+  $(Get-CountryFooter $sp.code)
 </div>
 <script src="$BaseUrl/share.js" defer></script>
 </body>
@@ -2650,10 +2672,20 @@ $sm = New-Object System.Text.StringBuilder
 # find it. The country cards are shared by every story and are left out.
 $pageImage = @{}
 foreach ($fi in $feedItems) { if ($fi.shareImage) { $pageImage[$fi.link] = $fi.shareImage } }
+# A page that reads as it did keeps the date it had. Privacy and Terms used to say "changed
+# today" every day, and a search engine stops believing dates that are not true.
+$smPath = Join-Path $root 'sitemap.xml'
+$datedBefore = @{}
+if (Test-Path $smPath) { foreach ($m in [regex]::Matches([IO.File]::ReadAllText($smPath, [Text.Encoding]::UTF8), '<loc>([^<]+)</loc><lastmod>(\d{4}-\d\d-\d\d)</lastmod>')) { $datedBefore[$m.Groups[1].Value] = $m.Groups[2].Value } }
+$rootKey = ([string](Resolve-Path $root)).Replace('\', '/').TrimEnd('/')
+$sameDate = 0
 foreach ($u in $urls) {
   $im = if ($pageImage.ContainsKey($u)) { "<image:image><image:loc>$($pageImage[$u])</image:loc></image:image>" } else { '' }
-  [void]$sm.AppendLine("  <url><loc>$u</loc><lastmod>$today</lastmod><changefreq>daily</changefreq>$im</url>")
+  $day = $today
+  if ($datedBefore[$u] -and $script:PAGE_SAME["$rootKey$($u.Substring($BaseUrl.Length))index.html".ToLowerInvariant()]) { $day = $datedBefore[$u]; $sameDate++ }
+  [void]$sm.AppendLine("  <url><loc>$u</loc><lastmod>$day</lastmod>$im</url>")
 }
+Write-Host "[static] sitemap: $sameDate of $($urls.Count) of today's pages read as before and keep their date" -ForegroundColor DarkGray
 # Earlier story pages (kept for -StoryDays): they do not change once published.
 foreach ($e in $earlierUrls) {
   $lm = if ($e.lastmod) { "<lastmod>$($e.lastmod)</lastmod>" } else { '' }

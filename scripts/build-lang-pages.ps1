@@ -204,13 +204,23 @@ $rtlCss
 $langEditions = Get-LangEditionList $root
 # The words of the exchange rate and farming pages, in the languages that have them.
 $guideWords = (Read-GuideJson (Join-Path $root 'data/guides.json')).$Lang
+$menuCcy = @{}   # country code -> its currency's folder under rates/
+if ($guideWords) { foreach ($mp in (Read-GuideJson (Join-Path $root 'data/currencies.json')).PSObject.Properties) { foreach ($c in @($mp.Value.cc)) { $menuCcy[[string]$c] = $mp.Name.ToLowerInvariant() } } }
 function Get-Masthead([string]$crumbHtml, [string]$englishUrl, [string]$selfUrl) {
   $selfPath = ''
   if ($selfUrl.StartsWith("$BaseUrl/$seg/")) { $selfPath = $selfUrl.Substring("$BaseUrl/$seg/".Length).Trim('/') }
   $langBtn = Get-LangMenu -Editions $langEditions -Current $Lang -Path $selfPath -SelfUrl $selfUrl -EnglishUrl $englishUrl -BaseUrl $BaseUrl -Label ([string]$i18n.app.Language) -AllLabel ([string]$T.langAll) -RegionalLabel ([string]$T.langRegional) -CountryName { param($c) Get-CountryName $c }
   $read = if ($T.menuRead) { "<p class=""asj-menu-h"">$(Esc $T.menuRead)</p>" } else { '' }
   $paper = if ($T.menuPaper) { "<p class=""asj-menu-h"">$(Esc $T.menuPaper)</p>" } else { '' }
-  $guideMenu = if ($guideWords) { "<a href=""$BaseUrl/$seg/rates/"">$(Esc $guideWords.menurates)</a><a href=""$BaseUrl/$seg/farming/"">$(Esc $guideWords.menufarming)</a><a href=""$BaseUrl/$seg/holidays/"">$(Esc $guideWords.menuholidays)</a><a href=""$BaseUrl/$seg/elections/"">$(Esc $guideWords.menuelections)</a>" } else { '' }
+  # On a country's pages these go to that country's own page (28 Dec 2026).
+  $at = @{ rates = 'rates/'; farming = 'farming/'; holidays = 'holidays/' }
+  if ($guideWords -and $selfPath -match '^([a-z]{2})(/|$)') {
+    $mc = $Matches[1]
+    foreach ($k in 'farming', 'holidays') { if (Test-Path (Join-Path $langRoot "$k/$mc/index.html")) { $at[$k] = "$k/$mc/" } }
+    $mm = $menuCcy[$mc]
+    if ($mm -and (Test-Path (Join-Path $langRoot "rates/$mm/index.html"))) { $at.rates = "rates/$mm/" }
+  }
+  $guideMenu = if ($guideWords) { "<a href=""$BaseUrl/$seg/$($at.rates)"">$(Esc $guideWords.menurates)</a><a href=""$BaseUrl/$seg/$($at.farming)"">$(Esc $guideWords.menufarming)</a><a href=""$BaseUrl/$seg/$($at.holidays)"">$(Esc $guideWords.menuholidays)</a><a href=""$BaseUrl/$seg/elections/"">$(Esc $guideWords.menuelections)</a>" } else { '' }
   $menu = "$read<a href=""$BaseUrl/$seg/"">$(Esc $T.edition)</a><a href=""$BaseUrl/$seg/#all-countries"">$(Esc $T.menuCountries)</a><a href=""$BaseUrl/markets/"">$(Esc $T.menuMarkets)</a>$guideMenu$paper<a href=""$BaseUrl/$seg/about/"">$(Esc $T.menuAbout)</a><a href=""$BaseUrl/contact/"">$(Esc $T.menuContact)</a><a href=""$BaseUrl/corrections/"">$(Esc $T.menuCorrections)</a><a href=""$BaseUrl/privacy/"">$(Esc $T.menuPrivacy)</a><a href=""$BaseUrl/terms/"">$(Esc $T.menuTerms)</a>"
   return "<header class=""masthead""><a class=""brand-lockup"" href=""$BaseUrl/$seg/""><em>The</em> African Street <b>Journal</b></a>$crumbHtml<details class=""asj-info asj-info--right""><summary>$(Esc $T.menu)</summary><div class=""asj-info-menu"">$menu</div></details>$langBtn</header>"
 }
