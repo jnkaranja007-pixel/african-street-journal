@@ -6141,6 +6141,9 @@ function renderGlance(countryId) {
   const cell = (item, mode, target, cls = '') => ({
     when: item.value === '—' ? -1 : Number(item.when) || 0,
     empty: item.value === '—' || item.value === 'Landlocked',
+    // A World Bank figure or a stock market is on file from the start, so a dash is final.
+    // An exchange rate or a forecast may still be on its way.
+    final: item.value === '—' && !!item.onFile,
     html: '<button type="button" class="cv-glance-cell' + cls + (item.value === '—' ? ' is-missing' : '') + '" data-glance-mode="' + mode + '" data-glance-target="' + target + '">' +
       '<span class="cv-glance-key">' + escapeHtml(item.key) + '</span>' +
       '<span class="cv-glance-val">' + escapeHtml(item.value) + '</span>' +
@@ -6186,6 +6189,7 @@ function renderGlance(countryId) {
   const fact = (key, label) => {
     const k = kpiFact(countryId, key, label);
     const f = countryFact(countryId, key);
+    k.onFile = true;
     if (k.value === '—' || !f) return k;
     k.sub = FACT_DEFS[key].sub + ' · ' + String(k.sub).replace(/^World Bank /, '');
     k.when = Date.UTC(f.y, 6, 1);
@@ -6209,7 +6213,7 @@ function renderGlance(countryId) {
       ? { key: 'Stock market', value: Number(idx.level).toLocaleString('en-US', { maximumFractionDigits: idx.level >= 1000 ? 0 : 2 }),
           when: Date.parse(String(idx.date || '').slice(0, 10) + 'T12:00:00Z') || 0,
           sub: idx.name + (pct !== null ? ' · ' + (pct > 0 ? '+' : '') + pct + '% on the day' : '') + ' · ' + (idxStale ? 'stale, ' : '') + formatMarketDate(idx.date) }
-      : { key: 'Stock market', value: '—', sub: 'No index on file' };
+      : { key: 'Stock market', value: '—', sub: 'No index on file', onFile: true };
     cells = [
       cell(fact('growth'), mode, 'cv-econ-wrap'),
       cell(fact('inflation'), mode, 'cv-econ-wrap'),
@@ -6253,17 +6257,21 @@ function renderGlance(countryId) {
   // 2026). Another figure the country does report takes its place, and "Landlocked" gives way
   // the same way. The section behind each box still says what is not reported.
   for (const key of spare) {
-    const gap = cells.findIndex(c => c.empty);
+    const sure = cells.findIndex(c => c.final), gap = sure < 0 ? cells.findIndex(c => c.empty) : sure;
     if (gap < 0) break;
     const c = cell(fact(key), mode, SPARE_AT[mode]);
     if (!c.empty) cells[gap] = c;
   }
+  // Still two dashes: the row goes (28 Dec 2026). Equatorial Guinea said "Remittances, not
+  // reported" twice, side by side. In pairs, so no box is left standing alone.
+  const bare = cells.filter(c => c.final), cut = bare.slice(-Math.min(bare.length - bare.length % 2, cells.length - 2));
+  if (bare.length > 1) cells = cells.filter(c => !cut.includes(c));
   // Newest first: today's exchange rate or stock move before a World Bank figure from two
   // years ago, and anything with no figure last. Ties keep the order above.
   cells = cells.map((c, i) => ({ ...c, i })).sort((a, b) => b.when - a.when || a.i - b.i);
   el.innerHTML =
     '<h4 class="sr-only">At a glance</h4>' +
-    '<div class="cv-glance-grid">' + cells.map(c => c.html).join('') + '</div>' + holidayLineHtml(countryId);
+    '<div class="cv-glance-grid' + (cells.length < 6 ? ' is-short' : '') + '">' + cells.map(c => c.html).join('') + '</div>' + holidayLineHtml(countryId);
   loadHolidays();
 }
 
@@ -6696,7 +6704,17 @@ function factGridHtml(countryId, group) {
     // substituted: that would answer a sovereignty question by spreadsheet.
     return '<div class="cv-empty">The World Bank does not publish figures for Western Sahara.</div>' + factCheckLinksHtml(countryId);
   }
-  return '<div class="cv-facts">' + FACT_GROUPS[group].map(key => factCellHtml(countryId, key)).join('') + '</div>' +
+  // Two or more tiles that say "Not reported" become one line naming them (28 Dec 2026): seven
+  // countries report no remittances at all, and said so in three tiles. The share of GDP goes
+  // without saying once the sum itself is missing.
+  const has = key => !!countryFact(countryId, key);
+  const none = FACT_GROUPS[group].filter(key => !has(key));
+  const listed = none.length < 2 ? [] : none.filter(key => key !== 'remitGdp' || has('remitUsd'));
+  return '<div class="cv-facts">' + FACT_GROUPS[group].filter(key => has(key) || !listed.length).map(key => factCellHtml(countryId, key)).join('') + '</div>' +
+    (listed.length
+      ? '<div class="cv-ag-line cv-fact-none"><span class="cv-ag-line-key">No recent figure</span><span class="cv-ag-line-val">' +
+          listed.map(key => { const old = staleFactYear(countryId, key); return '<span>' + escapeHtml(FACT_DEFS[key].label) + '</span>' + (old ? '&nbsp;<small>last reported ' + old + '</small>' : ''); }).join('&nbsp;· ') + '</span></div>'
+      : '') +
     '<div class="cv-fact-source">World Bank, World Development Indicators · latest year reported, none older than ' + (new Date().getFullYear() - FACT_MAX_AGE) + ' (growth, inflation and unemployment: ' + (new Date().getFullYear() - 3) + ')' +
       ' · median of the African countries that report it</div>' + factCheckLinksHtml(countryId);
 }
@@ -8989,14 +9007,17 @@ canvas.addEventListener('click', (e) => {
     out.sort((a, b) => (a.stale - b.stale) || b.score - a.score || a.rank - b.rank || a.country.localeCompare(b.country));
     return out;
   }
+  // Counted for the chosen reader (28 Dec 2026). They counted everyone's stories, so Farmers
+  // was offered "Sport (14)" and picking it led to an empty page.
   function topicCounts(){
-    const c = {}; TOPICS.forEach(t=>c[t]=0); c['All']=INDEX.length;
-    INDEX.forEach(it=>{ if (c[it.type]!==undefined) c[it.type]++; });
+    const c = {}; TOPICS.forEach(t=>c[t]=0);
+    INDEX.forEach(it=>{ if (!lensQualifies(it)) return; c['All']++; if (it.type !== 'All' && c[it.type]!==undefined) c[it.type]++; });
     return c;
   }
   function renderTopics(){
     if (!topicSelect) return;
     const c = topicCounts();
+    if (activeTopic !== 'All' && !(c[activeTopic] > 0)) activeTopic = 'All';
     // Counts stay in the labels: "Agriculture (6)" tells a reader what is in today's
     // paper before they choose, which the old pills did and a bare dropdown would not.
     topicSelect.innerHTML = TOPICS.filter(t => t === 'All' || c[t] > 0).map(t =>
@@ -9004,7 +9025,7 @@ canvas.addEventListener('click', (e) => {
       // stories there are, and on a phone the count pushed the label out of its box.
       '<option value="' + t + '">' + (t === 'All' ? mapLabel('All topics') : (t === 'News' ? pageWord('Other') : (LANG && LANG.topics && LANG.topics[t]) || t) + ' (' + c[t] + ')') + '</option>'
     ).join('');
-    topicSelect.value = TOPICS.includes(activeTopic) && (activeTopic === 'All' || c[activeTopic] > 0) ? activeTopic : 'All';
+    topicSelect.value = activeTopic;
   }
   // The relevance floor a lens has to clear before it may claim a story.
   //
@@ -9117,6 +9138,11 @@ canvas.addEventListener('click', (e) => {
       text = !n ? 'Nothing in ' + (editionDate ? 'this' : 'today\u2019s') + ' edition matches ' + said
         : searchLoose ? 'No story has all of ' + said + '. The closest ' + n + ':'
         : n + ' ' + noun + ' matching ' + said;
+    } else if (LANG && (lens || activeTopic !== 'All')) {
+      // The English sentences below are not in any word file: the filters' own names are, in
+      // every language, so the line says those (28 Dec 2026).
+      const pick = sel => (document.getElementById(sel)?.selectedOptions[0]?.textContent || '').replace(/\s*\(\d+\)$/, '').trim();
+      text = n + ' ' + noun + ' matching ' + [lens && pick('wire-lens-select'), activeTopic !== 'All' && pick('wire-topic-select')].filter(Boolean).join(' \u00b7 ');
     } else if (lens) {
       text = n + ' of ' + s.stories + ' stories affect ' + lensWho +
         (activeTopic !== 'All' ? ' in ' + activeTopic : '') + ' today';
@@ -9257,7 +9283,10 @@ canvas.addEventListener('click', (e) => {
     }
     if (key === 'gdp') {
       const wb = WORLD_BANK_ECONOMY[code];
-      return Number.isFinite(wb?.gdp) ? { v: wb.gdp, text: formatBillions(wb.gdp), note: String(wb.gdpYear || '') } : { v: null, text: 'Not reported', note: '' };
+      // A figure too old for our own fact tiles is shown with its year but gets no bar:
+      // Eritrea's is from 2011, and the bar set it beside the others' 2025.
+      const dated = wb?.gdpYear && new Date().getFullYear() - wb.gdpYear > FACT_MAX_AGE;
+      return Number.isFinite(wb?.gdp) ? { v: dated ? null : wb.gdp, text: formatBillions(wb.gdp), note: String(wb.gdpYear || '') } : { v: null, text: 'Not reported', note: '' };
     }
     if (key === 'fx') {
       const ccy = investorForCountry(code, info).currency;

@@ -517,6 +517,54 @@ for (const mode of ['save-data', 'prose-fails']) {
   if (!once.asked.length || once.asked.some(p => !/^9\.\d*,7\.\d*$/.test(p))) fail('Nigeria\'s weather is asked for ' + (once.asked.join(' and ') || 'nowhere') + ', not for Abuja');
   if (once.cards < 6) fail('only ' + once.cards + ' of the six figures show without scrolling at 1280x550');
   if (!/Weather/.test(once.facts) || !/Stock market/.test(once.facts)) fail('Quick facts lost the weather or the stock market: ' + once.facts.replace(/\s+/g, ' ').slice(0, 120));
+  // The two filters over the stories, in every language: they were cut off in seven of nine on
+  // a phone, and English, where we look first, was not one of them (28 Dec 2026).
+  // Measured from data/i18n, where the words are written: data/lang-*.js is rebuilt from it at night.
+  await pg.setViewportSize({ width: 360, height: 740 });
+  await pg.goto(BASE + '?filters=1#/wire', { waitUntil: 'load' }); await pg.waitForTimeout(1500);
+  const filters = await pg.evaluate(async langs => {
+    const c = document.createElement('canvas').getContext('2d'), out = [];
+    const picks = [...document.querySelectorAll('#wire-view .wire-pick select')].filter(s => s.getClientRects().length);
+    for (const l of ['en', ...langs]) {
+      const words = l === 'en' ? {} : JSON.stringify(await (await fetch('/data/i18n/' + l + '.json')).json());
+      const say = en => l === 'en' ? en : (words.match(new RegExp('"' + en + '":"([^"]+)"')) || [])[1];
+      picks.forEach((s, i) => { const cs = getComputedStyle(s); c.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; const t = say(['All readers', 'All topics'][i]);
+        out.push({ l, t, over: t ? Math.round(c.measureText(t).width - (s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))) : 999 }); });
+    }
+    return out;
+  }, ['fr', 'pt', 'sw', 'ar', 'am', 'ha', 'so', 'zu']);
+  if (filters.length !== 18) fail('the stories page shows ' + filters.length / 9 + ' filters, not two');
+  // CI's stand-in fonts run wider than a phone's.
+  for (const x of filters) if (x.over > 14) fail('filter "' + x.t + '" is cut off by ' + x.over + ' px on a phone (' + x.l + ')');
+  // Every topic a reader is offered has stories, as many as it says (28 Dec 2026: Farmers was
+  // offered "Sport (14)", which was everyone's count, and it led to an empty page).
+  const topics = await pg.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), bad = [];
+    const L = document.getElementById('wire-lens-select'), T = document.getElementById('wire-topic-select');
+    const set = async (s, v) => { s.value = v; s.dispatchEvent(new Event('change', { bubbles: true })); await wait(60); };
+    let tried = 0;
+    for (const lens of ['farmers', 'investors', 'diaspora', 'general']) {
+      await set(L, lens);
+      for (const [v, said] of [...T.options].map(o => [o.value, +(o.textContent.match(/\((\d+)\)/) || [])[1] || 0])) {
+        await set(T, v); tried++;
+        const n = document.querySelectorAll('#wire-results .wire-item,#wire-results .wire-hero').length;
+        if (!n || (said && said <= 60 && n !== said)) bad.push(lens + ' ' + v + ' says ' + said + ', shows ' + n);
+      }
+      await set(T, 'All');
+    }
+    return { tried, bad };
+  });
+  if (topics.tried < 12) fail('only ' + topics.tried + ' reader and topic pairs could be tried');
+  if (topics.bad.length) fail('topics that lead nowhere or count wrong: ' + topics.bad.slice(0, 6).join('; '));
+  await pg.setViewportSize({ width: 1280, height: 550 });
+  // Two boxes that both say "Not reported" tell the reader nothing (28 Dec 2026).
+  for (const [id, lens] of [['gq', 'diaspora'], ['er', 'investors'], ['ke', 'diaspora']]) {
+    await pg.goto(BASE + '?boxes=' + id + '#/' + id + '/' + lens, { waitUntil: 'load' }); await pg.waitForTimeout(2500);
+    const box = await pg.evaluate(() => { const all = [...document.querySelectorAll('#cv-glance .cv-glance-cell')]; return { n: all.length, none: all.filter(e => /Not reported|Last reported/.test(e.textContent)).length }; });
+    if (box.n < 2 || box.n % 2 || box.none > 1) fail(id + ' ' + lens + ': ' + box.n + ' overview boxes, ' + box.none + ' of them with nothing reported');
+  }
+  const tiles = await pg.evaluate(() => Object.keys(COUNTRY_INFO).flatMap(id => ['farmers', 'investors', 'diaspora'].filter(g => { const d = document.createElement('div'); d.innerHTML = factGridHtml(id, g); return d.querySelectorAll('.cv-fact.is-missing').length > 1; }).map(g => id + ' ' + g)));
+  if (tiles.length) fail('sections with more than one tile that says nothing: ' + tiles.join(', '));
   const late = await ctx.newPage(); await late.setViewportSize({ width: 390, height: 844 });
   // Seven days of weather for a town the reader picks (27 Dec 2026), from a stand-in forecast:
   // the farther south, the wetter.
