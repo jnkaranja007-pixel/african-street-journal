@@ -24,11 +24,13 @@ story that was taken down leaves the list.
 
   need   which languages have a new day to record (so that a run without one stays short)
   make   record, join, upload, and write the list and the feeds
+  post   send a new day's English show to the paper's Telegram channel, once
   check  the parts that need neither a voice nor GitHub
 """
 
 import argparse
 import datetime
+import email
 import importlib.util
 import json
 import os
@@ -36,6 +38,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import urllib.request
+import uuid
 import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape, quoteattr
 
@@ -403,6 +407,7 @@ def make(args):
     if not todo:
         print('[daily] nothing to record')
         return
+    before = {(lang, x['day']) for lang, days in done.items() for x in days}
     release = ''
     if not args.trial:
         today = datetime.datetime.utcnow().date()
@@ -423,8 +428,78 @@ def make(args):
         made += 1
         print('[daily] %s %s: %d stories, %s, %.1f MB' % (lang, day, len(e['stories']), clock(e['s']), e['bytes'] / 1e6))
     write(done)
+    if not args.trial:
+        with open(os.path.join(args.folder, NEW_DAYS), 'w', encoding='utf-8') as f:
+            json.dump(first_time(before, done), f)
     if failed and not made:
         sys.exit(1)
+
+
+NEW_DAYS = 'new-days.json'
+CAPTION = 1024   # Telegram's limit for the words under a recording
+
+
+def first_time(before, done):
+    """The recordings of a day the list did not have. A day made again after a correction is
+    not one of them, so the channel hears each day once."""
+    return [{'lang': lang, 'entry': x} for lang, days in done.items() for x in days if (lang, x['day']) not in before]
+
+
+def caption(entry, w):
+    """What the channel reads under the show. Telegram turns the times into buttons."""
+    day = spoken_date(entry['day'], w, False)
+    minutes = max(1, int(round(entry['s'] / 60.0)))
+    made_by = 'read by two computer-made voices' if entry.get('show') else 'read by a computer-made voice'
+    top = '%s, %s\n%d minutes on the day\'s top stories, %s.\n' % (w['title'], day, minutes, made_by)
+    end = '\n%s/listen/' % SITE
+    lines, room = [], CAPTION - len(top) - len(end)
+    for s in entry['stories']:
+        line = '\n%d:%02d %s' % (s['at'] // 60, s['at'] % 60, s['h'])
+        if len(line) > room - 1:
+            break
+        lines.append(line)
+        room -= len(line)
+    return top + ''.join(lines) + '\n' + end
+
+
+def form(fields, name, filename, data):
+    """The body of a web form with one file in it, and its content type."""
+    mark = 'asj' + uuid.uuid4().hex
+    out = b''
+    for k, v in fields.items():
+        out += ('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (mark, k, v)).encode('utf-8')
+    out += ('--%s\r\nContent-Disposition: form-data; name="%s"; filename="%s"\r\nContent-Type: audio/mpeg\r\n\r\n' % (mark, name, filename)).encode('utf-8')
+    return out + data + ('\r\n--%s--\r\n' % mark).encode('utf-8'), 'multipart/form-data; boundary=' + mark
+
+
+def post(args):
+    """Never fails the job: the show is on the site and in the feeds whatever happens here."""
+    try:
+        with open(os.path.join(args.folder, NEW_DAYS), encoding='utf-8') as f:
+            new = [x['entry'] for x in json.load(f) if x['lang'] == 'en']
+    except (OSError, ValueError):
+        new = []
+    if not new:
+        print('[daily] no new English day for the channel')
+        return
+    entry, w = max(new, key=lambda x: x['day']), words_for('en')
+    text = caption(entry, w)
+    print(text)
+    # Trimmed: a pasted secret can end in a line break (scripts/post-social.ps1).
+    token, chat = (os.environ.get(k, '').strip() for k in ('TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'))
+    if args.trial or not token or not chat:
+        print('[daily] not sent: ' + ('a trial' if args.trial else 'no Telegram secrets'))
+        return
+    name = os.path.basename(entry['url'])
+    try:
+        with open(os.path.join(args.folder, name), 'rb') as f:
+            body, kind = form({'chat_id': chat, 'caption': text, 'title': spoken_date(entry['day'], w, False), 'performer': w['title'],
+                               'duration': entry['s']}, 'audio', name, f.read())
+        req = urllib.request.Request('https://api.telegram.org/bot%s/sendAudio' % token, data=body, headers={'Content-Type': kind})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            print('[daily] Telegram: ' + ('sent' if json.load(r).get('ok') else 'refused'))
+    except Exception as x:  # its text can hold the address, and the address holds the token
+        print('[daily] Telegram: failed (%s %s)' % (type(x).__name__, getattr(x, 'code', '')))
 
 
 def check():
@@ -456,6 +531,16 @@ def check():
             name_for('en', '2026-12-28', {'url': 'x/en-daily-2026-12-28-2.mp3'}) == 'en-daily-2026-12-28-3.mp3'),
            ('which the audio Worker serves too', bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}/[a-z]{2}-[a-z0-9-]{1,140}\.mp3', '2026-12-28/' + name_for('en', '2026-12-28', was)))),
            ('a day with a story taken down leaves the list', still_fit([was], {('ng', '222222')}) == [] and still_fit([was], {('ke', '222222')}) == [was])]
+    # The show on the paper's Telegram channel (28 Dec 2026).
+    long_day = {'day': '2026-12-28', 'url': was['url'], 's': 541, 'bytes': 1, 'show': True, 'stories': [{'cc': 'ke', 'slug': 'a-1', 'h': 'Rice & "beans" ' + 'x' * 60, 'at': 23 + 70 * i} for i in range(8)]}
+    words = caption(long_day, en)
+    ok += [('the channel gets the date, the length and what made the voices', '28 December 2026' in words and '9 minutes' in words and 'computer-made voices' in words),
+           ('and each story at its time', '\n0:23 Rice & "beans"' in words and '\n1:33 ' in words and words.endswith(SITE + '/listen/')),
+           ('within what Telegram allows, whatever the headlines', len(words) <= CAPTION and len(caption({**long_day, 'stories': [{**s, 'h': 'y' * 200} for s in long_day['stories']]}, en)) <= CAPTION),
+           ('a new day is sent, a day made again is not', [x['entry']['day'] for x in first_time({('en', '2026-12-27'), ('en', '2026-12-28')}, {'en': [{'day': '2026-12-28'}, {'day': '2026-12-29'}]})] == ['2026-12-29'])]
+    body, kind = form({'chat_id': '@x', 'caption': 'd\u00e9j\u00e0'}, 'audio', 'a.mp3', b'\x00\xff\r\n--')
+    sent = email.message_from_bytes(b'Content-Type: ' + kind.encode() + b'\r\n\r\n' + body).get_payload()
+    ok.append(('the recording leaves as it is, beside its words', len(sent) == 3 and sent[1].get_payload(decode=True).decode('utf-8') == 'd\u00e9j\u00e0' and sent[2].get_payload(decode=True) == b'\x00\xff\r\n--' and sent[2].get_filename() == 'a.mp3'))
     done = load_list()
     ok.append(('the list has the site\'s own addresses, and no day twice', all(x['url'].startswith(va.BASE) for v in done.values() for x in v) and all(len({x['day'] for x in v}) == len(v) for v in done.values())))
     for name, passed in ok:
@@ -465,12 +550,12 @@ def check():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('step', choices=['need', 'make', 'check'])
+    ap.add_argument('step', choices=['need', 'make', 'post', 'check'])
     ap.add_argument('--langs', default='en,fr,pt')
     ap.add_argument('--folder', default='daily-made')
     ap.add_argument('--trial', action='store_true', help='make the files, upload nothing')
     args = ap.parse_args()
-    {'need': need, 'make': make, 'check': lambda a: check()}[args.step](args)
+    {'need': need, 'make': make, 'post': post, 'check': lambda a: check()}[args.step](args)
 
 
 if __name__ == '__main__':

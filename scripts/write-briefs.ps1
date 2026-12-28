@@ -72,6 +72,13 @@ param(
   # editor off. It fails open: an editor that errors, runs past its time budget or its
   # call cap leaves the story as the checks passed it.
   [string]$EditorModel = '',
+  # The same writer's model on its half-price tier (28 Dec 2026). Timed on GitHub's
+  # machines that day (probe-model.ps1 -Tiers standard,flex): 8 good answers of 8 on both,
+  # median 2.8 seconds against 2.0, exactly half the cost, the cached price halved too.
+  # Every call that fails there is made again at the standard price, and a tier that keeps
+  # failing, or that has cost the run ten minutes, is left alone until the next night.
+  # 'standard' turns it off (ASJ_WRITER_TIER).
+  [string]$WriterTier = '',
   [int]$EditorBudgetMinutes = 30,
   [int]$EditorMaxCalls = 700,
   # Abort the whole run after this many API errors in a row, instead of grinding
@@ -200,6 +207,7 @@ $DEFAULT_REWRITE_MODEL = 'anthropic/claude-haiku-5.5'
 if (-not $RewriteModel) { $RewriteModel = if ($env:ASJ_REWRITE_MODEL) { $env:ASJ_REWRITE_MODEL.Trim() } else { $DEFAULT_REWRITE_MODEL } }
 if ($RewriteModel -eq 'none' -or $RewriteModel -eq $Model -or $Provider -ne 'openrouter') { $RewriteModel = '' }
 # Claude Haiku 5.5 grades; it already writes the rewrites and the weekly review.
+if (-not $WriterTier) { $WriterTier = if ($env:ASJ_WRITER_TIER) { $env:ASJ_WRITER_TIER.Trim() } elseif ($Model -like 'openai/*') { 'flex' } else { 'standard' } }
 if (-not $EditorModel) { $EditorModel = if ($env:ASJ_EDITOR_MODEL) { $env:ASJ_EDITOR_MODEL.Trim() } else { 'anthropic/claude-haiku-5.5' } }
 if ($EditorModel -eq 'none' -or $Provider -ne 'openrouter') { $EditorModel = '' }
 $consecutiveApiErrors = 0
@@ -1477,7 +1485,7 @@ function Add-CachedTokens($Usage) {
   }
 }
 
-function Invoke-ModelOnce([string]$prompt, [int]$ExpectedStories, [int]$ExpectedItem, [string]$Provider, [string]$Model, [string]$ApiUrl, [string]$apiKey, [switch]$RewriteRoute) {
+function Invoke-ModelOnce([string]$prompt, [int]$ExpectedStories, [int]$ExpectedItem, [string]$Provider, [string]$Model, [string]$ApiUrl, [string]$apiKey, [switch]$RewriteRoute, [string]$Tier = '') {
   if (-not $apiKey) {
     throw "API key for provider '$Provider' is not set (OPENROUTER_API_KEY or GEMINI_API_KEY)"
   }
@@ -1503,6 +1511,7 @@ function Invoke-ModelOnce([string]$prompt, [int]$ExpectedStories, [int]$Expected
     $body['max_tokens'] = [Math]::Max([int]$MaxOutputTokens, 2400)
   }
     if ($Provider -eq 'openrouter') { $body['usage'] = @{ include = $true } }
+  if ($Tier) { $body['service_tier'] = $Tier }
   if ($JsonMode) {
     # "why" before "score": a model that has to state the connection first scores the
     # connection it stated, instead of a number it then has to justify.
@@ -1592,7 +1601,7 @@ function Invoke-ModelOnce([string]$prompt, [int]$ExpectedStories, [int]$Expected
   # by the response charset header and mangles accented names into mojibake.
   try {
     $resp = Invoke-WebRequest -Uri $ApiUrl `
-              -Method Post -Headers $headers -Body $bytes -TimeoutSec 120 `
+              -Method Post -Headers $headers -Body $bytes -TimeoutSec $(if ($Tier) { 45 } else { 120 }) `
               -UseBasicParsing -ErrorAction Stop
   } catch {
     # Without this the caller sees only "The remote server returned an error: (400)"
@@ -1675,6 +1684,9 @@ $OpenRouterUrl = 'https://openrouter.ai/api/v1/chat/completions'
 if ($env:ASJ_OPENROUTER_URL) { $OpenRouterUrl = $env:ASJ_OPENROUTER_URL }
 if ($Provider -eq 'openrouter' -and $env:OPENROUTER_API_KEY) {
   $script:routes.Add(@{ provider='openrouter'; model=$Model; url=$OpenRouterUrl; key=$env:OPENROUTER_API_KEY; dead=$false })
+  # The first call of a run goes at the standard price: it finds out whether the model
+  # takes the writer's parameters (compat, below), which is not the tier's failing.
+  if ($WriterTier -and $WriterTier -ne 'standard') { $script:routes[0].tier = $WriterTier; $script:routes[0].tierOff = $false; $script:routes[0].shapeUnknown = $true }
   foreach ($fm in $FallbackModels) { $script:routes.Add(@{ provider='openrouter'; model=$fm; url=$OpenRouterUrl; key=$env:OPENROUTER_API_KEY; dead=$false }) }
 }
 if ($env:GEMINI_API_KEY) {
@@ -1682,6 +1694,10 @@ if ($env:GEMINI_API_KEY) {
   $script:routes.Add(@{ provider='gemini'; model=($gm -replace '^google/',''); url='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'; key=$env:GEMINI_API_KEY; dead=$false })
 }
 $script:routeCalls = @{}
+$script:tierCalls = 0
+$script:tierErrors = 0
+$script:tierErrorStreak = 0
+$script:tierLostSeconds = 0.0
 # Style rewrites only (see RewriteModel). Tried first for a rewrite; the routes above
 # take the call if it fails.
 $script:rewriteRoute = $null
@@ -1763,6 +1779,28 @@ function Invoke-OpenRouter([string]$prompt, [int]$ExpectedStories = 1, [int]$Exp
   }
   foreach ($r in $script:routes) {
     if ($r.dead) { continue }
+    # The half-price tier first: one try. Whatever goes wrong there, the call is made as
+    # it always was, below, which also learns the request shape the model takes.
+    if ($r.tier -and -not $r.tierOff -and $r.provider -eq 'openrouter' -and ($r.compat -or -not $r.shapeUnknown)) {
+      $tierClock = [Diagnostics.Stopwatch]::StartNew()
+      try {
+        $out = Invoke-ModelOnce $prompt $ExpectedStories $ExpectedItem $r.provider $r.model $r.url $r.key -RewriteRoute:([bool]$r.compat) -Tier $r.tier
+        $k = "$($r.provider):$($r.model)"
+        $script:routeCalls[$k] = 1 + [int]$script:routeCalls[$k]
+        $script:tierCalls++
+        $script:tierErrorStreak = 0
+        return $out
+      } catch {
+        $script:tierErrors++
+        $script:tierErrorStreak++
+        $script:tierLostSeconds += $tierClock.Elapsed.TotalSeconds
+        Write-Host ("      [route] {0} tier of {1} failed ({2}); asked again at the standard price" -f $r.tier, $r.model, $_.Exception.Message.Split("`n")[0]) -ForegroundColor DarkYellow
+        if ($script:tierErrorStreak -ge 5 -or $script:tierLostSeconds -ge 600) {
+          $r.tierOff = $true
+          Write-Host "      [route] $($r.tier) tier left alone for the rest of this run" -ForegroundColor DarkYellow
+        }
+      }
+    }
     for ($try = 1; $try -le 3; $try++) {
       try {
         if ($r.provider -eq 'gemini' -and $script:lastGeminiCall) {
@@ -1773,6 +1811,7 @@ function Invoke-OpenRouter([string]$prompt, [int]$ExpectedStories = 1, [int]$Exp
         $out = Invoke-ModelOnce $prompt $ExpectedStories $ExpectedItem $r.provider $r.model $r.url $r.key -RewriteRoute:([bool]$r.compat)
         $k = "$($r.provider):$($r.model)"
         $script:routeCalls[$k] = 1 + [int]$script:routeCalls[$k]
+        $r.shapeUnknown = $false
         return $out
       } catch {
         $last = $_.Exception.Message.Split("`n")[0]
@@ -2102,6 +2141,12 @@ function Get-EditorGradeAverages([string]$Stage) {
 # The editor's rewrite goes through every check a first draft does, in the same order,
 # so an edit can never publish what the desk would have refused. Returns the reason it
 # fails, or '' when it passes.
+# How many different outlets carried the report behind an assignment.
+function Get-ItemOutletCount($Item) {
+  $names = @(@([string]$Item.source) + @($Item.alsoSources | ForEach-Object { [string]$_.name }) | Where-Object { $_ } | Select-Object -Unique)
+  return $names.Count
+}
+
 function Get-EditedDraftIssue($Candidate, $Item, [int]$Index, $PlaceTerms) {
   if (-not $Candidate) { return 'no story in the answer' }
   $ci = -1
@@ -2886,6 +2931,11 @@ weekday, write that instead of a month. Do not add facts while repairing.
       Write-Host ("      {0}#{1}: dropped, {2}: {3}" -f $code, $i, $wsjBar.Reason, ([string]$oneBrief.headline)) -ForegroundColor DarkYellow
       continue
     }
+    if (Test-WsjOnlineRumour $oneBrief (Get-ItemOutletCount $it)) {
+      $wsjBarDropped++
+      Write-Host ("      {0}#{1}: dropped, online talk nobody has confirmed, from one outlet: {2}" -f $code, $i, ([string]$oneBrief.headline)) -ForegroundColor DarkYellow
+      continue
+    }
     # The standards editor (scripts/editor-desk.ps1): the last gate, on a story that has
     # passed every fact, place, style and WSJ check. Drop, revise once, or pass.
     if ($script:editorRoute -and -not $script:editorRoute.dead) {
@@ -3412,6 +3462,10 @@ $metrics = [ordered]@{
   cacheHits = $cacheHits
   promptTokens = $usagePrompt
   cachedPromptTokens = $script:usageCached
+  # The writer's calls answered at the half-price tier, and the ones it failed.
+  writerTier = $WriterTier
+  tierCalls = $script:tierCalls
+  tierErrors = $script:tierErrors
   completionTokens = $usageCompletion
   totalTokens = $usageTotal
   reportedCostUsd = [Math]::Round($usageCost, 6)
@@ -3476,6 +3530,7 @@ if ($RewriteModel) { Write-Host "[write] style rewrites: $RewriteModel ($($scrip
 foreach ($k in $script:routeCalls.Keys) { Write-Host "[write] calls served via ${k}: $($script:routeCalls[$k])" -ForegroundColor DarkGray }
 Write-Host ("[write] usage: {0} input + {1} output = {2} tokens; {3} API calls; {4} cache hits; {6} input tokens at the cached price; reported cost `${5}" -f `
            $usagePrompt, $usageCompletion, $usageTotal, $apiCalls, $cacheHits, ([Math]::Round($usageCost, 4)), $script:usageCached) -ForegroundColor DarkGray
+if ($WriterTier -ne 'standard') { Write-Host "[write] $WriterTier tier: $($script:tierCalls) of the writer's calls at half price, $($script:tierErrors) asked again at the standard price" -ForegroundColor DarkGray }
 Write-Host ("[write] style: {0} rewrite(s), {1} fixed, {2} kept with notes; {3} off-country story(ies) dropped; {4} speculative lens score(s) capped; {5} headline(s) recased" -f `
            $styleRepairs, $styleFixed, $styleAccepted, $offCountryDropped, $lensCapped, $caseRepaired) -ForegroundColor DarkGray
 Write-Host "[write] depth: $deepAssigned long-packet assignment(s) offered 4-5 paragraphs; $deepWritten published over $baseMaxStoryWords words" -ForegroundColor DarkGray

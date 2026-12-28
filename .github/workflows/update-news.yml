@@ -255,6 +255,10 @@ jobs:
           # (scripts/editor-desk.ps1); empty means the default, 'none' turns it off:
           #   gh variable set ASJ_EDITOR_MODEL --body anthropic/claude-haiku-5.5
           ASJ_EDITOR_MODEL: ${{ vars.ASJ_EDITOR_MODEL }}
+          # The writer's half-price tier (28 Dec 2026). Empty means flex for an OpenAI
+          # model; 'standard' turns it off without a code change.
+          #   gh variable set ASJ_WRITER_TIER --body standard
+          ASJ_WRITER_TIER: ${{ vars.ASJ_WRITER_TIER }}
           # Free alternative: create a key at https://aistudio.google.com/apikey, then
           #   gh secret set GEMINI_API_KEY ; gh variable set ASJ_PROVIDER --body gemini
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

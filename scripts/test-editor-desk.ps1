@@ -36,6 +36,7 @@ Assert-Editor 'with rewrites on, the desk rubric asks for fixes from the packet'
 Assert-Editor 'soft news is named in the standards grade' ($desk -match 'courtesy' -and $desk -match 'anniversary')
 Assert-Editor 'the paper''s daily business is named as not soft' ($desk -match 'market moves' -and $desk -match 'international body')
 Assert-Editor 'a why line may reuse a fact; it may not retell the event' ($desk -match 'may\s+use a fact the story already gives' -and $desk -match 'tell the event again')
+Assert-Editor 'an unconfirmed accusation nobody is acting on is named as not printable' ($desk -match 'rumour or accusation about a\s+named person' -and $desk -match 'court, police\s+or public body')
 Assert-Editor 'the African lens is in the rubric' ($desk -match 'African lens')
 Assert-Editor 'the rubric is ASCII' (-not ($desk -match '[^\x09\x0A\x0D\x20-\x7E]'))
 

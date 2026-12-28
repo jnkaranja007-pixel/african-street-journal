@@ -258,6 +258,7 @@ $server = [PowerShell]::Create()
       # rewrite model (Claude on OpenRouter) takes no temperature and no length limits.
       [void]$Log.requests.Add([pscustomobject]@{
         model = [string]$req.model
+        tier = [string]$req.service_tier
         temperature = [bool]$req.PSObject.Properties['temperature']
         limits = ($raw -match '"(?:minLength|maxLength|minItems|maxItems|minimum|maximum|const)"')
         style = ($prompt -match 'REPAIR: Your previous draft')
@@ -275,6 +276,13 @@ $server = [PowerShell]::Create()
       if ($marked -and [string]$req.model -eq 'anthropic/unmarked') {
         $ctx.Response.StatusCode = 400
         $err = [Text.Encoding]::UTF8.GetBytes('{"error":{"message":"cache_control: Extra inputs are not permitted","code":400}}')
+        $ctx.Response.OutputStream.Write($err, 0, $err.Length)
+        continue
+      }
+      # A half-price tier with no room, as OpenRouter passes it on.
+      if ([string]$req.model -eq 'stand-in/crowded' -and [string]$req.service_tier -eq 'flex') {
+        $ctx.Response.StatusCode = 429
+        $err = [Text.Encoding]::UTF8.GetBytes('{"error":{"message":"Resource unavailable for the flex tier","code":429}}')
         $ctx.Response.OutputStream.Write($err, 0, $err.Length)
         continue
       }
@@ -336,6 +344,12 @@ $dupLogPath = Join-Path $tmp 'writer-dup.log'
 $deepOutPath = Join-Path $tmp 'out-deep.json'
 $deepMetricsPath = Join-Path $tmp 'metrics-deep.json'
 $deepLogPath = Join-Path $tmp 'writer-deep.log'
+$tierOutPath = Join-Path $tmp 'out-tier.json'
+$tierMetricsPath = Join-Path $tmp 'metrics-tier.json'
+$tierLogPath = Join-Path $tmp 'writer-tier.log'
+$crowdOutPath = Join-Path $tmp 'out-crowd.json'
+$crowdMetricsPath = Join-Path $tmp 'metrics-crowd.json'
+$crowdLogPath = Join-Path $tmp 'writer-crowd.log'
 $stopFeedPath = Join-Path $tmp 'feed-stop.json'
 $stopOutPath = Join-Path $tmp 'out-stop.json'
 $stopMetricsPath = Join-Path $tmp 'metrics-stop.json'
@@ -349,7 +363,7 @@ $stopFeed = [ordered]@{ fetched = '2026-10-22T06:30:00Z'; byCountry = [ordered]@
 } }
 [IO.File]::WriteAllText($stopFeedPath, ($stopFeed | ConvertTo-Json -Depth 10), $utf8)
 $saved = @{}
-foreach ($k in 'ASJ_OPENROUTER_URL','OPENROUTER_API_KEY','GEMINI_API_KEY','ASJ_PROVIDER','ASJ_MODEL','ASJ_FALLBACK_MODELS','ASJ_REWRITE_MODEL','ASJ_EDITOR_MODEL','ASJ_EDITOR_REVISE','ASJ_HARNESS_DUP') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
+foreach ($k in 'ASJ_OPENROUTER_URL','OPENROUTER_API_KEY','GEMINI_API_KEY','ASJ_PROVIDER','ASJ_MODEL','ASJ_FALLBACK_MODELS','ASJ_REWRITE_MODEL','ASJ_EDITOR_MODEL','ASJ_EDITOR_REVISE','ASJ_HARNESS_DUP','ASJ_WRITER_TIER') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
 try {
   $env:ASJ_OPENROUTER_URL = "http://127.0.0.1:$port/"
   $env:OPENROUTER_API_KEY = 'stand-in-key'
@@ -427,6 +441,21 @@ try {
   $noMarkRequests = @($log.requests)[$beforeNoMark..($log.requests.Count - 1)]
   $env:ASJ_REWRITE_MODEL = 'stand-in/rewriter'
   $env:ASJ_EDITOR_MODEL = 'none'
+  # And with the writer on its half-price tier (28 Dec 2026): once with room there, once
+  # with none.
+  $env:ASJ_WRITER_TIER = 'flex'
+  $beforeTier = $log.requests.Count
+  & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $tierOutPath `
+    -MetricsFile $tierMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $tierLogPath
+  $tierExit = $LASTEXITCODE
+  $tierRequests = @($log.requests)[$beforeTier..($log.requests.Count - 1)]
+  $beforeCrowd = $log.requests.Count
+  $env:ASJ_MODEL = 'stand-in/crowded'
+  & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $crowdOutPath `
+    -MetricsFile $crowdMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $crowdLogPath
+  $crowdExit = $LASTEXITCODE
+  $crowdRequests = @($log.requests)[$beforeCrowd..($log.requests.Count - 1)]
+  $env:ASJ_WRITER_TIER = $null
   # And with an API that stops answering after the first country (24 Dec 2026): once
   # with enough countries finished to publish, once without.
   $env:ASJ_MODEL = 'stand-in/quota'
@@ -450,6 +479,19 @@ try {
   if ($writerExit -ne 0) { Get-Content $logPath | Select-Object -Last 30 | ForEach-Object { Write-Host "    $_" } }
   Assert-Harness 'writer exits cleanly' ($writerExit -eq 0) "exit $writerExit"
   Assert-Harness 'every request sends text messages (the system prompt survives a style check)' (@($log.prompts | Where-Object { $_ -eq 'INVALID-CONTENT' }).Count -eq 0)
+  Write-Host '[harness] the writer''s half-price tier' -ForegroundColor Cyan
+  $plainIds = @(([IO.File]::ReadAllText($outPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx | ForEach-Object { [string]$_.articleId }) -join ','
+  $tierIds = @(([IO.File]::ReadAllText($tierOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx | ForEach-Object { [string]$_.articleId }) -join ','
+  $crowdIds = @(([IO.File]::ReadAllText($crowdOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx | ForEach-Object { [string]$_.articleId }) -join ','
+  $tierMetrics = [IO.File]::ReadAllText($tierMetricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $crowdMetrics = [IO.File]::ReadAllText($crowdMetricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  $tierWriter = @($tierRequests | Where-Object { $_.model -eq 'stand-in/model' })
+  Assert-Harness 'both runs exit cleanly, with the same stories as ever' ($tierExit -eq 0 -and $crowdExit -eq 0 -and $tierIds -eq $plainIds -and $crowdIds -eq $plainIds) "exits $tierExit and $crowdExit; $tierIds | $crowdIds | $plainIds"
+  Assert-Harness 'without the setting nothing asks for a tier' (@($mainRequests | Where-Object { $_.tier }).Count -eq 0)
+  Assert-Harness 'every call of the writer after its first goes there' ($tierWriter.Count -gt 2 -and -not $tierWriter[0].tier -and @($tierWriter | Select-Object -Skip 1 | Where-Object { $_.tier -ne 'flex' }).Count -eq 0) "$(@($tierWriter | ForEach-Object { $_.tier }) -join ',')"
+  Assert-Harness 'only the writer''s: rewrites and the editor stay where they are' (@($tierRequests | Where-Object { $_.tier -and $_.model -ne 'stand-in/model' }).Count -eq 0)
+  Assert-Harness 'the run says how many' ([int]$tierMetrics.tierCalls -eq $tierWriter.Count - 1 -and [int]$tierMetrics.tierErrors -eq 0) "$($tierMetrics.tierCalls) of $($tierWriter.Count)"
+  Assert-Harness 'a tier with no room is asked five times, then left alone' (@($crowdRequests | Where-Object { $_.tier }).Count -eq 5 -and [int]$crowdMetrics.tierErrors -eq 5 -and [int]$crowdMetrics.tierCalls -eq 0) "$(@($crowdRequests | Where-Object { $_.tier }).Count)"
   Write-Host '[harness] instructions Claude has just read are marked for the cheaper price' -ForegroundColor Cyan
   $markStories = @(([IO.File]::ReadAllText($markOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx)
   $noMarkStories = @(([IO.File]::ReadAllText($noMarkOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx)

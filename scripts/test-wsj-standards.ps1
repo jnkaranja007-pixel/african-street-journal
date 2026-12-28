@@ -63,6 +63,20 @@ $cases += @(
   @{ n = 'a stabbing in Roche-Bois is still crime'; s = (New-Story 'Man stabbed in Roche-Bois' 'Police are looking for two suspects.' 0); pass = $false }
 )
 foreach ($c in $cases) { Assert-Wsj $c.n ((Test-WsjBar $c.s).Pass -eq $c.pass) }
+# Online talk nobody has confirmed (28 Dec 2026: "Uganda MP's mansion claims remain unverified").
+$mansion = New-Story 'Uganda MP''s mansion claims remain unverified' 'Photographs and videos of a residence in Bushenyi prompted online debate, while reports linked it to a friend hosting a celebration.' 2 `
+  @('Photographs of a mansion have prompted online debate over whether it belongs to the district''s woman member of Parliament. The claims have not been independently verified.', 'Reports circulating with the images say the property belongs to a friend.') 'Politics'
+Assert-Wsj 'online talk about a named person that nobody has confirmed is not a story' (Test-WsjOnlineRumour $mansion 1)
+Assert-Wsj 'the same report from two outlets is left to the editor' (-not (Test-WsjOnlineRumour $mansion 2))
+$keep = @(
+  @{ n = 'a police inquiry into an online video is news'; s = (New-Story 'Mauritius police probe report of officer injured near Port-Louis station' 'A viral video showed officers at the scene.' 2 @('Ion News said a viral video showed police at the scene, but it could not confirm whether the officer was injured.')) }
+  @{ n = 'a war report that says it could not be verified is honest reporting'; s = (New-Story 'Eritrean, Ethiopian forces build up along border as strikes reported near Badme' 'Accounts on social media posts claimed strikes on arms stocks.' 2 @('Those claims, circulating online, could not be independently verified.') 'Security') }
+  @{ n = 'a government denying a report is news'; s = (New-Story 'Somalia rejects 172-death report and denies Turkish role in Baidoa attack' 'The government called the toll fabricated.' 2 @('The report circulating online remains unverified.')) }
+  @{ n = 'an arrest over online videos is news'; s = (New-Story 'Algerian judge detains 10 over videos of discarded food' 'The court cited speculation in food markets.' 2 @('The viral videos have not been authenticated.')) }
+  @{ n = 'a health campaign against rumours is news'; s = (New-Story 'Niger vaccination video counters rumours with 14 protective vaccines' 'The campaign answers claims spread by phone.' 2 @('The health ministry says the vaccines are free.')) }
+  @{ n = 'a budget dispute with an unverified figure is news'; s = (New-Story 'Liberia officials question Bea Mountain deal''s effect on 2027 budget' 'They called the revenue estimate unverified.' 2 @('The finance committee asked for the contract.')) }
+)
+foreach ($c in $keep) { Assert-Wsj $c.n (-not (Test-WsjOnlineRumour $c.s 1)) }
 Assert-Wsj 'an age is not a death toll' ((Get-NewsMassToll 'The 86-year-old woman died of stab wounds') -eq 0)
 $museum = [pscustomobject]@{ headline = 'Equatorial Guinea plans museums for archaeological finds'; dek = 'Sites will house artifacts dating from 50 BC.'; paragraphs = @('x'); reach = 0 }
 Assert-Wsj '"artifacts dating from" is not a dating story' ((Test-WsjArchiveKeep $museum).Keep)
