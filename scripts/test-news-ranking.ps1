@@ -452,6 +452,17 @@ foreach ($case in $paidCases) {
   Assert-Desk "paid section handled: $($case.url)" (([bool]$reason) -eq $case.reject)
 }
 
+# The section names in the feeds of 29 Dec 2026.
+foreach ($s in @(
+    @{ c = @('Opinion'); own = $true }, @{ c = @('Actualites', 'Libre Expression'); own = $true }, @{ c = @(('Opini' + [char]0xE3 + 'o')); own = $true },
+    @{ c = @('OPINIONS & ANALYSES'); own = $true }, @{ c = @('Opinion and analysis', 'News'); own = $true }, @{ c = @('Articles and Opinions'); own = $true },
+    @{ c = @('[Tribune]'); own = $true }, @{ c = @('Op-ed'); own = $true }, @{ c = @('Publi-Reportage'); own = $true }, @{ c = @('Columns'); own = $true },
+    @{ c = @((-join @(0x627, 0x644, 0x631, 0x623, 0x64A | ForEach-Object { [char]$_ }))); own = $true },
+    @{ c = @('Editorial'); own = $false }, @{ c = @('Religion'); own = $false }, @{ c = @('Press Release'); own = $false }, @{ c = @('Tribunal constitucional'); own = $false },
+    @{ c = @('Public opinion poll'); own = $false }, @{ c = @('Economie', 'burkina'); own = $false }, @{ c = @(); own = $false }, @{ c = @(''); own = $false })) {
+  Assert-Desk "section '$(@($s.c) -join ', ')' opinion: $($s.own)" ((Test-NewsOpinionSection $s.c) -eq $s.own)
+}
+
 # A cluster's extra outlets are cited under the story and read by the writer, so each
 # must report the lead's event. Pairs from the 5 Nov 2026 feed.
 Write-Host 'Corroborating sources'

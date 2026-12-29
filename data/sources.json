@@ -502,6 +502,27 @@
         "state": "ok"
       },
       {
+        "name": "Wakat Sera",
+        "home": "https://www.wakatsera.com/",
+        "feed": "https://www.wakatsera.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "L'Economiste du Faso",
+        "home": "https://www.leconomistedufaso.com/",
+        "feed": "https://www.leconomistedufaso.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Libreinfo",
+        "home": "https://libreinfo.net/",
+        "feed": "https://libreinfo.net/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
         "name": "RFI Afrique",
         "home": "https://www.rfi.fr/fr/afrique/",
         "feed": "https://www.rfi.fr/fr/afrique/rss",
@@ -3428,6 +3449,13 @@
         "feed": "https://insidenews.mu/feed/",
         "tier": 3,
         "state": "error"
+      },
+      {
+        "name": "Sunday Times Mauritius",
+        "home": "https://sundaytimesmauritius.com/",
+        "feed": "https://sundaytimesmauritius.com/feed/",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "Farmers Review Africa",

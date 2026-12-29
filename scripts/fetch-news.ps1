@@ -597,6 +597,8 @@ function Read-FeedUncached([string]$url) {
     if (-not $n) { continue }
     $title = Clear-Html (Get-NodeText $n.title)
     if (-not $title) { continue }
+    $sections = @(foreach ($c in @($n.category)) { if ($null -ne $c) { if ($isAtom -and $c -isnot [string]) { [string]$c.term } else { Clear-Html (Get-NodeText $c) } } })
+    if (Test-NewsOpinionSection $sections) { $script:opinionSectionTotal++; continue }
 
     $link = ''
     if ($isAtom) {
@@ -704,6 +706,7 @@ foreach ($c in $registry.PSObject.Properties) {
   foreach ($x in @($c.Value.sources)) { if ($x.pause) { $hostPause[([Uri]$x.home).DnsSafeHost.ToLowerInvariant()] = [Math]::Min(10, [int]$x.pause) } }
 }
 $editorialRejectedTotal = 0
+$script:opinionSectionTotal = 0
 $countryLinkRejectedTotal = 0
 $placeRejectedTotal = 0
 $splitFromClusters = 0
@@ -1171,6 +1174,7 @@ if (-not $SkipArticleEnrichment) {
 }
 Write-Host "[fetch] continent-wide newsrooms: $($wires.Count) read, $wireStories country stories offered" -ForegroundColor DarkGray
 Write-Host "[fetch] editorial gate rejected $editorialRejectedTotal low-value item(s); runtime $([Math]::Round($runTimer.Elapsed.TotalSeconds, 1))s" -ForegroundColor DarkGray
+Write-Host "[fetch] $($script:opinionSectionTotal) item(s) left out: their paper files them under opinion or bought pages" -ForegroundColor DarkGray
 if ($countryLinkRejectedTotal) {
   Write-Host "[fetch] country-link gate rejected $countryLinkRejectedTotal single-source foreign item(s)" -ForegroundColor DarkGray
 }
