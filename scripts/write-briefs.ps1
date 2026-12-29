@@ -120,7 +120,11 @@ param(
   # "LENGTH FOR THIS ASSIGNMENT" in the writing loop.
   [int]$DeepEvidenceWords = 450,
   [int]$DeepStoryWords = 380,
-  [int]$DeepMax = 40,
+  [int]$DeepMax = 120,
+  # Every other assignment with a packet of -MidEvidenceWords or more: 4 paragraphs, up to
+  # -MidStoryWords.
+  [int]$MidEvidenceWords = 380,
+  [int]$MidStoryWords = 260,
   [int]$MinEvidenceWords = 45,
   # A low-scored report from a single outlet is written only while the country has
   # fewer stories than this.
@@ -150,6 +154,7 @@ $baseMaxStoryWords = $MaxStoryWords
 $baseMaxOutputTokens = $MaxOutputTokens
 $itemParagraphMax = 3
 $deepAssigned = 0
+$midAssigned = 0
 $deepWritten = 0
 
 $root    = Split-Path $PSScriptRoot -Parent
@@ -2711,18 +2716,30 @@ if ($script:editorRoute -and [string]$env:ASJ_NOTEBOOK -ne 'none') {
     # more, may now run 4 or 5 paragraphs, up to about 60% of the packet and
     # -DeepStoryWords at most. A thin packet keeps the short form: depth is never
     # padding, and every figure is still checked against the packet.
+    # Since 29 Dec 2026 the lower stories get a middle length (-MidStoryWords): 71 that
+    # morning ran a median of 140 words from reports of 400 or more. And -DeepMax no longer
+    # bites: at 40 a run it was used up around Togo in the alphabet, so on 28 Dec the lead
+    # stories of Togo, Tunisia, Uganda and South Africa kept the short form.
     $MaxStoryWords = $baseMaxStoryWords
     $MaxOutputTokens = $baseMaxOutputTokens
     $itemParagraphMax = 3
     $deepNote = ''
-    if ($i -lt 2 -and $deepAssigned -lt $DeepMax) {
+    if ($DeepMax -gt 0) {
       $evidenceWords = Get-PacketWordCount $it
-      if ($evidenceWords -ge $DeepEvidenceWords) {
-        $MaxStoryWords = [int][Math]::Min($DeepStoryWords, [Math]::Max($baseMaxStoryWords + 60, [Math]::Floor($evidenceWords * 0.6)))
+      $isDeep = $i -lt 2 -and $deepAssigned -lt $DeepMax -and $evidenceWords -ge $DeepEvidenceWords
+      if ($isDeep -or $evidenceWords -ge $MidEvidenceWords) {
+        if ($isDeep) {
+          $MaxStoryWords = [int][Math]::Min($DeepStoryWords, [Math]::Max($baseMaxStoryWords + 60, [Math]::Floor($evidenceWords * 0.6)))
+          $MaxOutputTokens = $baseMaxOutputTokens + 800
+          $deepAssigned++
+          $deepAim = [int]($MaxStoryWords - 40)
+        } else {
+          $MaxStoryWords = $MidStoryWords
+          $MaxOutputTokens = $baseMaxOutputTokens + 500
+          $midAssigned++
+          $deepAim = [int]($MaxStoryWords - 60)
+        }
         $itemParagraphMax = if ($MaxStoryWords -ge 320) { 5 } else { 4 }
-        $MaxOutputTokens = $baseMaxOutputTokens + 800
-        $deepAssigned++
-        $deepAim = [int]($MaxStoryWords - 40)
         $deepCount = if ($itemParagraphMax -ge 5) { '4 or 5 paragraphs ("paragraphs" has 4 or 5 strings)' } else { '4 paragraphs ("paragraphs" has 4 strings)' }
         $deepFifth = if ($itemParagraphMax -ge 5) { ' Paragraph 5, only if the packet has more: further facts.' } else { '' }
         $deepNote = @"
@@ -3528,6 +3545,7 @@ $metrics = [ordered]@{
   weakAssignmentsSkipped = $weakAssignmentsSkipped
   # Long-packet assignments offered the deeper form, and how many stories used it.
   deepAssigned = $deepAssigned
+  midAssigned = $midAssigned
   deepWritten = $deepWritten
   deksRepaired = $deksRepaired
   rewriteModel = $RewriteModel
@@ -3654,7 +3672,7 @@ Write-Host ("[write] usage: {0} input + {1} output = {2} tokens; {3} API calls; 
 if ($WriterTier -ne 'standard') { Write-Host "[write] $WriterTier tier: $($script:tierCalls) of the writer's calls at half price, $($script:tierErrors) asked again at the standard price" -ForegroundColor DarkGray }
 Write-Host ("[write] style: {0} rewrite(s), {1} fixed, {2} kept with notes; {3} off-country story(ies) dropped; {4} speculative lens score(s) capped; {5} headline(s) recased" -f `
            $styleRepairs, $styleFixed, $styleAccepted, $offCountryDropped, $lensCapped, $caseRepaired) -ForegroundColor DarkGray
-Write-Host "[write] depth: $deepAssigned long-packet assignment(s) offered 4-5 paragraphs; $deepWritten published over $baseMaxStoryWords words" -ForegroundColor DarkGray
+Write-Host "[write] depth: $deepAssigned long-packet assignment(s) offered 4-5 paragraphs, $midAssigned more offered 4; $deepWritten published over $baseMaxStoryWords words" -ForegroundColor DarkGray
 if ($skipped.Count) {
   Write-Host "[write] $($skipped.Count) country(ies) skipped: $(($skipped | Select-Object -First 6) -join ', ')" -ForegroundColor DarkYellow
 }
