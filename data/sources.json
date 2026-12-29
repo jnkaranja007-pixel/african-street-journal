@@ -1299,7 +1299,7 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
-        "state": "ok"
+        "state": "missing"
       },
       {
         "name": "Vox.cg",
@@ -3406,7 +3406,7 @@
         "home": "https://ionnews.mu/",
         "feed": "https://ionnews.mu/feed/",
         "tier": 3,
-        "state": "ok"
+        "state": "blocked"
       },
       {
         "name": "Inside News Mauritius",
