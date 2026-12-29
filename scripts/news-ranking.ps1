@@ -236,6 +236,18 @@ function Get-NewsWordCount([string]$Text) {
 # so a column has to be declined rather than laundered.
 $script:NEWS_OPINION_PATHS = '/opinion|/opinions|/ponto-de-vista/|/columnist|/column/|/editorial|/commentary|/analysis/|/blog/|/blogs/|/perspective|/viewpoint|/op-ed'
 
+# The section a paper files a story under, as its feed names it. The address and the headline
+# often say nothing: "[Khutbah - La reflexion du vendredi]", a sermon in Libre Expression,
+# stood ninth among Mauritius's candidates on 29 Dec 2026, and that day 75 of 3,028 items in
+# all the feeds were columns or bought pages by their paper's own label. Only labels that mean
+# one thing: Togolese and other papers file floods and court rulings under Editorial,
+# Religion or Press Release. Read against the plain text (no accents, no punctuation).
+$script:NEWS_OPINION_SECTION = '^(?:op ?ed|opinions?|opiniao|opinioes|opiniones|tribunes?|libres? (?:expression|propos|opinion)|chroniques?|cronicas?|columns?|columnists?|commentary|points? de vue|ponto de vista|viewpoints?|guest columns?|publi ?reportages?|sponsored(?: (?:content|posts?))?|advertorials?|\u0627\u0644\u0631\u0627\u064a|\u0631\u0627\u064a|opinions? (?:(?:and|et|y|e) )?(?:analys[ei]s|leaders|comments?)|(?:articles|features|comment|analysis) (?:(?:and|et) )?opinions?)$'
+function Test-NewsOpinionSection($Names) {
+  foreach ($n in $Names) { if ((ConvertTo-NewsText ([string]$n)) -match $script:NEWS_OPINION_SECTION) { return $true } }
+  return $false
+}
+
 # Photo galleries and picture roundups are not reports: "24 hours in pictures: Diwali,
 # Matlala at the Madlanga commission and more" (The Citizen, 9 Nov 2026) became the
 # continent's lead story, 96 words written from photo captions. A gallery section in the
