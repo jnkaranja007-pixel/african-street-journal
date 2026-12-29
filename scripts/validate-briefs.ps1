@@ -59,6 +59,33 @@ $fullSibling = Join-Path (Split-Path $briefsPath -Parent) 'briefs-full.js'
 $mergedFromFull = Merge-DeferredHalf $obj.byCountry $fullSibling
 if ($mergedFromFull) { Write-Host "[validate] merged prose for $mergedFromFull stories from briefs-full.js" -ForegroundColor DarkGray }
 
+# The desk writes tomorrow's edition from briefs-state.json, and translation reads it too, but
+# nothing here ever opened it: on 29 Dec 2026 a correction by hand left it unreadable, every
+# check was green, and all eight languages stopped. It must parse, and tell each story as the
+# shipped files do. A mismatch fails the pull request; at night it only warns, because no
+# edition should be held back for one.
+$statePath = Join-Path (Split-Path $briefsPath -Parent) 'briefs-state.json'
+if (Test-Path $statePath) {
+  $state = $null
+  try { $state = [IO.File]::ReadAllText($statePath, [Text.Encoding]::UTF8) | ConvertFrom-Json } catch {
+    $problems.Add("briefs-state.json is not valid JSON - $(($_.Exception.Message -split "`r?`n")[0] -replace '^(.{160}).*$', '$1')")
+  }
+  if ($state) {
+    $told = @{}
+    foreach ($c in @($state.byCountry.PSObject.Properties)) { foreach ($s in @($c.Value)) { $told["$($c.Name) $($s.articleId)"] = ([string]$s.headline) + "`n" + (@($s.paragraphs) -join "`n") } }
+    $apart = New-Object System.Collections.Generic.List[string]
+    foreach ($c in @($obj.byCountry.PSObject.Properties)) { foreach ($s in @($c.Value)) {
+      if (-not $s.articleId) { continue }
+      $key = "$($c.Name) $($s.articleId)"
+      if ($told[$key] -cne ((([string]$s.headline) + "`n" + (@($s.paragraphs) -join "`n")))) { $apart.Add($key) }
+    } }
+    if ($apart.Count) {
+      $line = "$($apart.Count) stories differ between briefs-state.json and the shipped files: " + (($apart | Select-Object -First 3) -join '; ')
+      if ($MinFreshCountries -gt 0) { Write-Host "[validate] WARN: $line" -ForegroundColor Yellow } else { $problems.Add($line) }
+    }
+  }
+}
+
 if (-not $obj.generated) { $problems.Add('no generated timestamp') }
 $countries = @()
 if ($obj.byCountry) { $countries = @($obj.byCountry.PSObject.Properties) }
