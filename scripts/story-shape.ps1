@@ -827,6 +827,27 @@ function Get-HeadlineInitials($Story) {
 #   12% (not 12 per cent)        4.6 billion, 2 million (not 4.6bn, 2mn)
 #   CFA550 million               KSh, USh, TSh: the shilling named by country, since a
 #   Afcon 2027 (not CAN 2027)    bare "Sh" is Kenyan, Ugandan, Tanzanian or Somali
+# A headline gives the size of a number and the story gives the number. December 2026 printed
+# 21 headlines like "UNICEF delivers supplies worth CFA299,750,075" and "School sues over
+# K1,018,499.33 Paris trip refund". A million or more is told to three figures: CFA300
+# million, K1.02 million. Sums from a thousand million up are handled by
+# ConvertTo-HouseFigures, everywhere. The summary line follows only when the story itself
+# carries the exact figure ($Body), so that no reader loses it.
+function ConvertTo-HeadlineFigures([string]$Text, [string]$Body = $null) {
+  if (-not $Text) { return $Text }
+  $inv = [Globalization.CultureInfo]::InvariantCulture
+  $check = $PSBoundParameters.ContainsKey('Body')
+  return [regex]::Replace($Text, '(?<![\d.,])\d{1,3}(?:,\d{3}){2}(?:\.\d+)?(?![\d,]*\d)(?!\s(?:million|billion|trillion)\b)', {
+    param($m)
+    if ($check -and -not $Body.Contains($m.Value)) { return $m.Value }
+    $n = [double]::Parse(($m.Value -replace ',', ''), $inv) / 1000000.0
+    $places = if ($n -ge 100.0) { 0 } elseif ($n -ge 10.0) { 1 } else { 2 }
+    $n = [Math]::Round($n, $places, [MidpointRounding]::AwayFromZero)
+    if ($n -ge 1000.0) { return '1 billion' }
+    return $n.ToString('0.##', $inv) + ' million'
+  })
+}
+
 # One name for one country, the name on its own page. In December 2026 82 headlines said Cape
 # Verde and 23 Cabo Verde, which is what the country asks to be called and what its page here
 # says; seven wrote Sao Tome without its accents. What stands inside quotation marks stays, and

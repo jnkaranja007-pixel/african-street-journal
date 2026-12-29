@@ -101,6 +101,16 @@ foreach ($c in @(
   @{ k = 'opinion'; h = 'Writer urges Tinubu to learn from Nigeria''s refinery history'; r = 2 }
   @{ k = 'betting'; h = '1xBet honours two Guinean players after winnings top 18 billion francs'; r = 2 }
   @{ k = 'betting'; h = 'Betika Uganda donates USh15 million in supplies to Nakawa Market'; r = 2 }
+  @{ k = 'advert'; h = 'GETESA rewards loyal customers with holiday appliance and tableware draw'; r = 2 }
+  @{ k = 'advert'; h = 'National Bank of Malawi launches K22.5 million festive promotion to push cashless payments'; r = 3 }
+  @{ k = 'advert'; h = 'Home Corp posts Namibia''s highest Black Friday discount at 19.15%'; r = 2 }
+  @{ k = 'wishes'; h = 'Equatorial Guinea''s Red Cross sends Christmas greetings to presidential family'; r = 1 }
+  @{ k = 'wishes'; h = 'Four foreign leaders congratulate Libya on independence anniversary'; r = 2 }
+  @{ k = ''; h = 'Regulator fines three shops over fake Black Friday discounts'; r = 3 }
+  @{ k = ''; h = 'Kenyan police warn shoppers of Christmas draw scam'; r = 2 }
+  @{ k = ''; h = 'Algeria changes civil-protection rules, allows exceptional promotions'; r = 3 }
+  @{ k = ''; h = 'Trump sends congratulations letter naming new Kenya envoy'; r = 3 }
+  @{ k = ''; h = 'Rwanda cuts international gorilla permit price to $1,050 in low seasons'; r = 3 }
   @{ k = ''; h = 'Savannah Energy wins $231.6 million award over lost pipeline stake'; r = 3 }
   @{ k = ''; h = 'Malawi awards K3.8 billion Valabawo Bridge rebuild to Meshozi Construction'; r = 3 }
   @{ k = ''; h = 'Zambia awards loans to 2,297 first-year university students'; r = 3 }

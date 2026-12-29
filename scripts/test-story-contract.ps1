@@ -740,6 +740,23 @@ foreach ($case in @(
 Write-Host 'PASS money shorthand and figures in full ground the same amount spelled out, and no other'
 Write-Host 'PASS a Portuguese thousand grounds its English figure, never a million'
 
+# A headline gives a million or more to three figures; a summary does when the story has it exact.
+foreach ($n in @(
+    @('UNICEF delivers supplies worth CFA299,750,075 to Bangui', 'UNICEF delivers supplies worth CFA300 million to Bangui'),
+    @('School sues over K1,018,499.33 Paris trip refund', 'School sues over K1.02 million Paris trip refund'),
+    @('Mauritius records 1,328,369 tourist arrivals through November', 'Mauritius records 1.33 million tourist arrivals through November'),
+    @('A fine of 4,000,000 BIF, up from 800,000', 'A fine of 4 million BIF, up from 800,000'),
+    @('Court upholds $175,923,515.72 tax demand.', 'Court upholds $176 million tax demand.'),
+    @('Mill makes 999,999,999 bricks', 'Mill makes 1 billion bricks'),
+    @('Egypt counts 630,698 transactions in 2,026 days', 'Egypt counts 630,698 transactions in 2,026 days'),
+    @('Budget of 3,120,840,000,000 stays for the other rule', 'Budget of 3,120,840,000,000 stays for the other rule'))) {
+  $said = ConvertTo-HeadlineFigures $n[0]
+  if ($said -cne $n[1]) { throw "headline figure: '$($n[0])' became '$said'" }
+}
+if ((ConvertTo-HeadlineFigures 'The court froze 19,755,810.87 euros.' 'It froze 19,755,810.87 euros in May.') -cne 'The court froze 19.8 million euros.') { throw 'a summary kept a figure the story gives in full' }
+if ((ConvertTo-HeadlineFigures 'The court froze 19,755,810.87 euros.' 'It froze the money in May.') -cne 'The court froze 19,755,810.87 euros.') { throw 'a summary lost the only exact figure' }
+Write-Host 'PASS headlines round a million or more, and the exact figure stays in the story'
+
 # An accent written as LaTeX reaches us as a tab and "ext{": the draft goes back.
 foreach ($broken in @("$([char]0x00C3)$([char]0x2013)mer Bolat", "it$([char]0x00E2)$([char]0x20AC)$([char]0x2122)s", "F`text{`n}nifoot", "Antalya, T`text$([char]0xFC) rkiye", 'F\text{e}nifoot', "a$([char]0xFFFD)b", "a$([char]7)b")) {
   if (-not (Test-BrokenCharacters $broken)) { throw "broken characters passed: $broken" }

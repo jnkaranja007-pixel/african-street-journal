@@ -648,6 +648,13 @@
     "name": "Cameroon",
     "sources": [
       {
+        "name": "Investir au Cameroun",
+        "home": "https://www.investiraucameroun.com/",
+        "feed": "https://www.investiraucameroun.com/feed",
+        "tier": 1,
+        "state": "ok"
+      },
+      {
         "name": "Journal du Cameroun",
         "home": "https://www.journalducameroun.com/",
         "feed": "https://www.journalducameroun.com/feed/",

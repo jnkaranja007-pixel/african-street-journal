@@ -736,6 +736,20 @@ Assert-Desk 'a feed that is not packed is left as it came' ((ConvertFrom-FeedByt
 $torn = [byte[]](@($packed[0..19]) + @(1, 2, 3))
 Assert-Desk 'a torn packed page does not stop the desk' ((Expand-PackedBytes $torn).Length -ge 0)
 Assert-Desk 'an article page is unpacked too' ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'fetch-news.ps1')) -match 'StreamReader\(\(New-Object IO\.MemoryStream\(,\[byte\[\]\]\(Expand-PackedBytes')
+# A paper goes off after failing on two different days, never after one bad visit.
+foreach ($v in @(
+    @{ n = 'a first failure leaves a paper on, with the day noted'; was = 'ok'; f = ''; got = 'missing'; want = 'ok 2026-12-29' }
+    @{ n = 'a second failure the same day changes nothing'; was = 'ok'; f = '2026-12-29'; got = 'error'; want = 'ok 2026-12-29' }
+    @{ n = 'a second day of failing switches it off'; was = 'ok'; f = '2026-12-28'; got = 'error'; want = 'error ' }
+    @{ n = 'an answer clears the note'; was = 'ok'; f = '2026-12-28'; got = 'ok'; want = 'ok ' }
+    @{ n = 'a paper that is off comes back on its first answer'; was = 'missing'; f = ''; got = 'ok'; want = 'ok ' }
+    @{ n = 'a paper that is off and still fails stays off'; was = 'missing'; f = ''; got = 'error'; want = 'error ' }
+    @{ n = 'a lapsed domain goes off at once'; was = 'ok'; f = ''; got = 'hijacked'; want = 'hijacked ' }
+    @{ n = 'a new paper with no state is treated as on'; was = ''; f = ''; got = 'blocked'; want = 'ok 2026-12-29' })) {
+  $got = Get-SourceVerdict $v.was $v.f $v.got '2026-12-29'
+  Assert-Desk $v.n (($got.state + ' ' + $got.failedOn) -ceq $v.want)
+}
+
 # The feeds are asked for packed, as a browser asks: a paper's cache can hold a plain copy that is
 # weeks old because no reader ever asks for it (Sada Economic, Libya, 29 Dec 2026).
 foreach ($reader in 'fetch-news.ps1', 'check-sources.ps1') {

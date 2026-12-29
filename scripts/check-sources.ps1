@@ -35,6 +35,10 @@
   powershell -ExecutionPolicy Bypass -File scripts/check-sources.ps1
   powershell -ExecutionPolicy Bypass -File scripts/check-sources.ps1 -Only ng,ke,za
   powershell -ExecutionPolicy Bypass -File scripts/check-sources.ps1 -Fix
+  powershell -ExecutionPolicy Bypass -File scripts/check-sources.ps1 -Fix -Recheck
+      the nightly look, an hour before the desk: only the papers that are off for an error
+      or a missing feed, and those that failed once. One visit each to the feed we know, no
+      search for another. Papers that refuse us (BLOCKED) are left to the weekly check.
 .NOTES
   Hits ~200 hosts spread across ~200 domains, which is why the multi-source design
   survives where a single aggregator did not: nobody sees more than five requests.
@@ -43,6 +47,7 @@
 param(
   [string[]]$Only,
   [switch]$Fix,
+  [switch]$Recheck,
   [int]$TimeoutSec = 12,
   [int]$DelayMs = 200
 )
@@ -146,7 +151,14 @@ function Get-FeedRows($Nodes) {
   }
 }
 
+# A wire registered for thirty countries is visited once a run.
+$script:TESTED = @{}
 function Test-Feed([string]$url, [string]$expectHost) {
+  $key = "$url $expectHost"
+  if (-not $script:TESTED.ContainsKey($key)) { $script:TESTED[$key] = Test-FeedOnce $url $expectHost }
+  return $script:TESTED[$key]
+}
+function Test-FeedOnce([string]$url, [string]$expectHost) {
   # Returns @{ items; state; code } - state ok | blocked | hijacked | notfeed | error
   $r = Get-Url $url
   if ($r.state -eq 'blocked') { return @{ items = 0; state = 'blocked'; code = $r.code } }
@@ -229,9 +241,25 @@ function Find-Feed([string]$homeUrl) {
   return @{ url = $null; state = 'missing' }
 }
 
-function Set-State($src, [string]$state) {
-  if ($src.PSObject.Properties['state']) { $src.state = $state }
-  else { $src | Add-Member -NotePropertyName state -NotePropertyValue $state -Force }
+$script:TODAY = [DateTime]::UtcNow.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
+$firstFailures = New-Object System.Collections.Generic.List[string]
+function Get-FailedOn($src) {
+  # pwsh reads a date out of JSON text as [datetime]; the file holds yyyy-MM-dd.
+  $p = $src.PSObject.Properties['failedOn']
+  if (-not $p -or -not $p.Value) { return '' }
+  if ($p.Value -is [datetime]) { return $p.Value.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) }
+  return [string]$p.Value
+}
+# How the visit went, put through Get-SourceVerdict (news-ranking.ps1): a first failure is
+# noted and the paper stays on.
+function Set-State($src, [string]$got) {
+  $was = if ($src.PSObject.Properties['state']) { [string]$src.state } else { 'ok' }
+  $v = Get-SourceVerdict $was (Get-FailedOn $src) $got $script:TODAY
+  $src | Add-Member -NotePropertyName state -NotePropertyValue $v.state -Force
+  if ($v.failedOn) {
+    $src | Add-Member -NotePropertyName failedOn -NotePropertyValue $v.failedOn -Force
+    $firstFailures.Add([string]$src.name)
+  } elseif ($src.PSObject.Properties['failedOn']) { $src.PSObject.Properties.Remove('failedOn') }
 }
 
 $codes = @($registry.PSObject.Properties.Name | Where-Object { $_ -ne '_comment' })
@@ -256,6 +284,10 @@ foreach ($code in $codes) {
   Write-Host ("{0}  {1}" -f $code, $entry.name) -ForegroundColor Cyan
 
   foreach ($s in @($entry.sources)) {
+    if ($Recheck -and $s.state -notin 'error', 'missing' -and -not (Get-FailedOn $s)) {
+      if (-not $s.state -or $s.state -eq 'ok') { $countryLive++ }
+      continue
+    }
     $t = Test-Feed $s.feed $s.home
 
     if ($t.state -eq 'ok') {
@@ -278,7 +310,7 @@ foreach ($code in $codes) {
       Write-Host ("    HIJACKED  {0,-31} -> {1}" -f $s.name, $t.landed) -ForegroundColor Red
     }
     else {
-      $f = Find-Feed $s.home
+      $f = if ($Recheck) { @{ url = $null; state = $(if ($t.state -eq 'error') { 'error' } else { 'missing' }) } } else { Find-Feed $s.home }
       switch ($f.state) {
         'found' {
           $tally.ok++; $tally.fixed++; $countryLive++
@@ -340,6 +372,9 @@ if ($missingList.Count) {
 }
 if ($errorList.Count) {
   Write-Host "[sources] ERROR: $(($errorList | Select-Object -First 30) -join ', ')" -ForegroundColor DarkRed
+}
+if ($firstFailures.Count) {
+  Write-Host "[sources] FAILED ONCE, still read tonight and visited again tomorrow: $(($firstFailures | Select-Object -Unique) -join ', ')" -ForegroundColor DarkYellow
 }
 if ($thinCountries.Count) {
   Write-Host "[sources] only one usable source: $($thinCountries -join ', ')" -ForegroundColor DarkYellow
