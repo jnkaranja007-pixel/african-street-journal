@@ -24,6 +24,10 @@ on:
         description: 'Only the papers that are off or failed once (the nightly look)'
         type: boolean
         default: false
+      read:
+        description: 'Try the reader instead: what the desk would pick for these codes, e.g. zm,ug. Free, changes nothing.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -33,7 +37,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Papers answer this computer and refuse GitHub's, or the other way round, so a paper can
+  # only be judged from here. The desk's own reader, no model, nothing committed.
+  read:
+    if: github.event_name == 'workflow_dispatch' && inputs.read != ''
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: What the desk would pick
+        shell: pwsh
+        env:
+          CODES: ${{ inputs.read }}
+        run: |
+          if ($env:CODES -notmatch '^[a-z]{2}(,[a-z]{2})*$') { Write-Host 'Give two-letter codes with commas: zm,ug'; exit 1 }
+          ./scripts/fetch-news.ps1 -Only $env:CODES.Split(',')
+          $feed = Get-Content data/feed-items.json -Raw | ConvertFrom-Json
+          foreach ($p in $feed.byCountry.PSObject.Properties) {
+            foreach ($i in @($p.Value.items)) { Write-Host ('{0} {1,5} words  {2,-28} {3}' -f $p.Name, $i.evidenceWords, $i.source, $i.title) }
+          }
   verify:
+    if: github.event_name != 'workflow_dispatch' || inputs.read == ''
     runs-on: windows-latest
     timeout-minutes: 60
     steps:

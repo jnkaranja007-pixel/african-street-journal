@@ -560,6 +560,52 @@ function Get-OverdueFutureDates([string]$Text, [datetime]$Today) {
   return @($hits | Select-Object -Unique)
 }
 
+# An old event told as news. A paper prints a profile, a look back or a report that lay in a
+# drawer, and the story opens on the old event as if it had just happened: "Chad frees former
+# prime minister" on 29 Dec 2026, for a pardon of 14 August. Returns the date when the opening
+# sentence hangs its event on one $Days or more before the edition and nothing in the story is
+# nearer: no weekday, no "this month", no recent or coming date. A date that only explains
+# ("after", "since", "who ... in", "founded on", "as of"), or that a report or record is quoted
+# for, is background. Of the 7,215 stories of October to December 2026 it finds 20.
+function Get-OldNewsDate($Brief, [datetime]$Today, [int]$Days = 28) {
+  $paragraphs = @($Brief.paragraphs | ForEach-Object { [string]$_ } | Where-Object { $_.Trim() })
+  if (-not $paragraphs.Count) { return '' }
+  $all = (@([string]$Brief.headline, [string]$Brief.dek) + $paragraphs) -join "`n"
+  if ($all -match '(?i)\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|\b(?:this|last) (?:week|month)\b|\brecently\b|\bnext (?:week|month|year)\b') { return '' }
+  $months = @{ jan=1; feb=2; mar=3; apr=4; may=5; jun=6; jul=7; aug=8; sep=9; oct=10; nov=11; dec=12 }
+  $mon = '(?<mon>Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?'
+  $date = '(?:' + $mon + '\s+(?<day>\d{1,2})(?:st|nd|rd|th)?\b(?![,.]?\d)|\b(?<day>\d{1,2})(?:st|nd|rd|th)?\s+' + $mon + '(?![a-z]))(?:,?\s+(?<year>20\d{2}))?'
+  # A full stop after an abbreviated month or a title does not end a sentence.
+  $stop = '(?<!\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Dr|Mr|Mrs|Ms|Gen|Col|Lt|Prof|St|No|U\.S|U\.N|U\.K))[.!?](?=\s)|\n'
+  $dated = $false
+  foreach ($sentence in [regex]::Split($all, $stop)) { foreach ($d in [regex]::Matches($sentence, $date)) {
+    $year = if ($d.Groups['year'].Success) { [int]$d.Groups['year'].Value } else { $Today.Year }
+    $when = $null
+    try { $when = New-Object datetime($year, $months[$d.Groups['mon'].Value.Substring(0, 3).ToLowerInvariant()], [int]$d.Groups['day'].Value) } catch { continue }
+    # No year given: the last such date, unless it is more than half a year back and the
+    # sentence looks forward ("opens on 5 May") or the next one is within eleven weeks.
+    if (-not $d.Groups['year'].Success) {
+      if (($when - $Today).TotalDays -gt 183) { $when = $when.AddYears(-1) }
+      if (($Today - $when).TotalDays -gt 183 -and (($when.AddYears(1) - $Today).TotalDays -le 77 -or $sentence -match '(?i)\b(?:will|would|opens|begins|starts|to (?:open|begin|start|be)|scheduled|planned|due|set|expected|deadline|until|before|by)\b')) { $when = $when.AddYears(1) }
+    }
+    if (($Today.Date - $when).TotalDays -lt $Days) { return '' }
+    $dated = $true
+  } }
+  if (-not $dated) { return '' }
+  $first = [regex]::Split($paragraphs[0], $stop)[0]
+  # "Still waiting for aid months after the attack on 30 June" is about now.
+  if ($first -match '(?i)\bstill\b') { return '' }
+  foreach ($m in [regex]::Matches($first, '\b(?:on|from|between|during|dated)\s+(?<when>' + $date + ')')) {
+    $before = $first.Substring(0, $m.Index)
+    $after = $first.Substring($m.Index + $m.Length)
+    if ($before -match '(?i)\b(?:will|would|plans?|scheduled|due|since|until|after|following|who|whose|which|where|when|as|accused|alleged|allegedly)\b[^,]*$') { continue }
+    if ($before -match '(?i),\s+(?:\w+ed|set up|born)\s+(?:\w+\s+){0,3}$|\bdecree\b[^,]*$|\b(?:stood|stands) at\b[^,]*$') { continue }
+    if ($after -match '(?i)\baccording to\b|\b(?:data|figures|records|documents) show') { continue }
+    return $m.Groups['when'].Value.Trim()
+  }
+  return ''
+}
+
 # Test-WhyGeneric (a why line with nothing in it a reader could check) lives in
 # story-shape.ps1, dot-sourced above: the static pages hide the same lines.
 
@@ -646,6 +692,7 @@ function Get-DraftStyleIssues($Brief, [string]$EvidenceText) {
   $deskWords = @(Get-DeskLanguageHits $prose $EvidenceText)
   $editionNow = if ($script:editionDay) { [datetime]$script:editionDay } else { (Get-Date).ToUniversalTime().Date }
   $overdue = @(Get-OverdueFutureDates ((@([string]$Brief.dek) + $paragraphs + @([string]$Brief.why)) -join "`n") $editionNow)
+  $oldNews = Get-OldNewsDate $Brief $editionNow
   $genericWhy = (-not $restatedWhy) -and (Test-WhyGeneric ([string]$Brief.why))
   $figureWhy = (-not $restatedWhy) -and (-not $genericWhy) -and (Test-WhyRepeatsFigureMove $Brief)
   $initials = @(Get-UnexplainedInitials $Brief)
@@ -664,10 +711,11 @@ function Get-DraftStyleIssues($Brief, [string]$EvidenceText) {
   if ($copied.Count) { $issues.Add('copies the source word for word') }
   if ($deskWords.Count) { $issues.Add('desk language: ' + (($deskWords | ForEach-Object { '"' + $_ + '"' }) -join ', ')) }
   if ($overdue.Count) { $issues.Add('future tense for a past date: ' + ($overdue -join ', ')) }
+  if ($oldNews) { $issues.Add('old event told as news: ' + $oldNews) }
   if ($genericWhy) { $issues.Add('why line is generic') }
   if ($figureWhy) { $issues.Add('why line repeats a figure move') }
   if ($initials.Count) { $issues.Add('unexplained initials: ' + ($initials -join ', ')) }
-  return [pscustomobject]@{ Issues = $issues.ToArray(); Initials = $initials; HeadlineInitials = $headInitials; Phrases = $phrases; Repeats = $repeats; SpeculativeWhy = [bool]$speculativeWhy; RestatedWhy = [bool]$restatedWhy; LowerProse = [bool]$lowerProse; RelativeTime = $relativeTime; Copied = $copied; DeskWords = $deskWords; Overdue = $overdue; GenericWhy = [bool]$genericWhy; FigureWhy = [bool]$figureWhy; Wsj = $wsj }
+  return [pscustomobject]@{ Issues = $issues.ToArray(); Initials = $initials; HeadlineInitials = $headInitials; Phrases = $phrases; Repeats = $repeats; SpeculativeWhy = [bool]$speculativeWhy; RestatedWhy = [bool]$restatedWhy; LowerProse = [bool]$lowerProse; RelativeTime = $relativeTime; Copied = $copied; DeskWords = $deskWords; Overdue = $overdue; OldNews = $oldNews; GenericWhy = [bool]$genericWhy; FigureWhy = [bool]$figureWhy; Wsj = $wsj }
 }
 
 function Get-StyleRepairNote($Style, $Candidate) {
@@ -698,6 +746,9 @@ function Get-StyleRepairNote($Style, $Candidate) {
   }
   if (@($Style.Overdue).Count) {
     [void]$lines.Add('- It says something will happen on ' + (@($Style.Overdue) -join ', ') + ', which was already past on the edition date. Write that it "was due to" or "was scheduled to" happen then. Do not say it happened unless the source says so.')
+  }
+  if ($Style.OldNews) {
+    [void]$lines.Add('- It opens on an event of ' + $Style.OldNews + ' as if it had just happened, and nothing in the story is newer. Open on what is new in the packet (a ruling made public, a report published, a step taken since) and say when, by a date or weekday the packet gives or the day the outlet published it. Put the old event after that, in the past tense, with its date. Write the headline about what is new. If the packet reports nothing newer, return the story as it was.')
   }
   if ($Style.GenericWhy) {
     [void]$lines.Add('- The "why" line is generic: it names no figure, date or concrete change. Rewrite it as WHO is affected and HOW, with the figure, deadline or next step from the source that sizes it. No "raises questions", "highlights", "aims to" or "remains a concern".')
@@ -826,6 +877,9 @@ THE STORY
   to the outlet, the official or the document ("the ministry said", "according to the
   court filing"). When the source leaves something out, leave it out too, without
   saying so.
+- News is what is new. When the packet looks back (a year in review, a profile, an
+  anniversary) or tells of an event weeks old, open on what is new in it and when. Never
+  tell an old event as if it had just happened.
 - The assignment gives the edition date, and the packet may have been written a day or
   two before it. If the packet says something "will" happen on a date earlier than the
   edition date, that date has passed: write that it "was due to" or "was scheduled to"
@@ -2530,6 +2584,7 @@ $styleFixedByProblem = [ordered]@{}
 function Get-StyleProblemKinds($Issues) { return @(@($Issues) | ForEach-Object { ([string]$_ -split ":")[0].Trim() } | Select-Object -Unique) }
 $offCountryDropped = 0
 $wsjBarDropped = 0
+$oldNewsDropped = 0
 $lensCapped = 0
 $caseRepaired = 0
 $leadIdsReused = 0
@@ -2966,6 +3021,14 @@ weekday, write that instead of a month. Do not add facts while repairing.
     if (Test-WsjOnlineRumour $oneBrief (Get-ItemOutletCount $it)) {
       $wsjBarDropped++
       Write-Host ("      {0}#{1}: dropped, online talk nobody has confirmed, from one outlet: {2}" -f $code, $i, ([string]$oneBrief.headline)) -ForegroundColor DarkYellow
+      continue
+    }
+    # An old event told as news, still so after its rewrite: the next candidate takes the
+    # slot. A country's only story is kept, as with the editor's drops.
+    $oldDate = Get-OldNewsDate $oneBrief $script:editionDay
+    if ($oldDate -and ((($briefList.Count + $edHeld.Count) -ge 1) -or (($i + 1) -lt $n))) {
+      $oldNewsDropped++
+      Write-Host ("      {0}#{1}: dropped, an event of {2} told as news: {3}" -f $code, $i, $oldDate, ([string]$oneBrief.headline)) -ForegroundColor DarkYellow
       continue
     }
     # The standards editor (scripts/editor-desk.ps1): the last gate, on a story that has
@@ -3475,6 +3538,7 @@ $metrics = [ordered]@{
   # Crime, crash and killing stories below the Wall Street Journal bar, and the shape of
   # the edition against its targets (scripts/wsj-standards.ps1).
   wsjBarDropped = $wsjBarDropped
+  oldNewsDropped = $oldNewsDropped
   editionMix = (Get-WsjEditionMix $result)
   # The standards editor (scripts/editor-desk.ps1). Grades are averages, 1-5: "first"
   # over every story it read, "final" over the stories it let through, after its
@@ -3539,6 +3603,7 @@ if ($EditorModel) {
 $mixOut = $metrics.editionMix
 Write-Host ("[write] Wall Street Journal bar: {0} dropped; edition {1} stories, economy {2:P0}, security {3:P0}, routine harm {4:P0}, standards problems {5:P0}" -f `
   $wsjBarDropped, $mixOut.stories, $mixOut.economyShare, $mixOut.securityShare, $mixOut.routineHarmShare, $mixOut.standardsShare) -ForegroundColor DarkGray
+Write-Host "[write] old events told as news: $oldNewsDropped dropped" -ForegroundColor DarkGray
 foreach ($missedTarget in @($mixOut.targetsMissed)) { Write-Host "::warning::[write] edition mix: $missedTarget" }
 
 if ($result.Count -eq 0 -and $topUp -and -not $stoppedEarly -and -not @($skipped | Where-Object { $_ -match 'credit unavailable' }).Count) {

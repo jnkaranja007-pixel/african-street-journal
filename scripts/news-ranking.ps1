@@ -275,6 +275,36 @@ $script:NEWS_PARTY = '^(?:noel des enfants|arbre de noel|natal das criancas)\b|\
 # A signed column: the label before a colon or bar, or the byline at the end.
 $script:NEWS_COLUMN = '^\W*(?i:tribune|chronique|[e\u00e9]dito(?:rial)?|libre opinion|libre propos|point de vue|r[e\u00e9]flexion|billet d.humeur|lettre ouverte|carta aberta|opini[a\u00e3]o|opini[o\u00f3]n|cr[o\u00f3]nica|\u0645\u0642\u0627\u0644|\u0631\u0623\u064a)\s*(?:[:|/]|[\u2013\u2014-]\s)|[\u2013\u2014-]\s*(?:Par|Por)\s+(?:Dr\.?\s+|Pr\.?\s+)?\p{Lu}[\p{L}''\u2019.-]+\s+\p{Lu}'
 
+# The paper's look back at the year. Every December the papers print it by the dozen, and
+# the writer, asked for news, turned the old events into it: on 29 Dec 2026 "Les Tchadiens
+# qui ont fait 2026" ran as "Chad frees former prime minister" (freed on 14 August) and
+# "How deadly floods tested Kenya in 2026" as "Kenya records 110 flood deaths" (March).
+# A year's official figures ("790,000 criminal cases in 2026") are news and stay. Read
+# against the plain title, and only from 5 December to 20 January.
+$script:NEWS_YEAR_REVIEW = @(
+  '\byear in (?:review|pictures|photos|numbers|political cartoons|quotes)\b|\b20\d\d in (?:review|pictures|photos|numbers)\b|\byear ender\b'
+  '^retrospectiv[ae]\b|\bretrospectiv[ae] (?:(?:of|de|do) )?(?:l annee |ano (?:de )?)?20\d\d\b|\b20\d\d retrospectiv[ae]\b|\blooking back (?:at|on) 20\d\d\b'
+  '\b20\d\d (?:recap|rewind|roundup|wrapped)\b|\b(?:recap|wrap up) 20\d\d\b'
+  '\b(?:person|people|man|woman|newsmakers?) of the year 20\d\d\b'
+  '\bqui (?:ont|a) (?:fait|marque|rythme|faconne) (?:l annee )?20\d\d\b|\bfaits (?:\w+ ){0,2}(?:marquants|majeurs|saillants)\b|\b(?:faits|evenements|moments|visages|hommes|femmes|dates) qui ont marque\b'
+  '\b(?:temps|moments) forts\b.*\b20\d\d\b|\b(?:visages|figures|marqueurs|personnalites|evenements) (?:(?:du|de la|des|d|de) )?(?:\w+ )?(?:de l annee|en 20\d\d|de 20\d\d)\b'
+  '\bune annee (?:20\d\d )?(?:riche|charniere|mouvementee|contrastee|eprouvante)\b|\b20\d\d une annee (?:de|d|sous|marquee)\b'
+  '^20\d\d a year\b|^(?:the |a )?year of\b|\bs year of\b|\b(?:the|a|an) (?:\w+ ){0,3}year that\b|\bdefining year\b|\b(?:turbulent|eventful|tumultuous|rollercoaster|whirlwind) (?:year|20\d\d)\b'
+  '^how\b.*\b(?:shaped|reshaped|tested|steered|changed|defined|marked|transformed)\b.*\b20\d\d\b|\b(?:shaped|defined) 20\d\d\b|\bmade (?:the )?headlines\b.*\b20\d\d\b'
+  '\btop (?:\d+|five|ten|twenty) (?:\w+ ){0,3}(?:stories|moments|photos|headlines)\b|\bstories to remember\b|\b(?:moments|stories|photos|pictures|cartoons|quotes|highlights) (?:of|from) 20\d\d\b'
+  '^20\d\d mwaka\b|\bmwaka 20\d\d wa\b|\b\u062d\u0635\u0627\u062f (?:\u0639\u0627\u0645 |\u0633\u0646\u0629 )?20\d\d\b'
+) -join '|'
+# "2026: Lessons Malawi cannot ignore": the year alone, then a colon or a dash.
+$script:NEWS_YEAR_REVIEW_OPENING = '^\W*20\d\d\s*[:,\u2013\u2014-](?!\s*\d)'
+function Test-NewsYearReview([string]$Title, [datetime]$Now = [datetime]::UtcNow) {
+  $day = $Now.Month * 100 + $Now.Day
+  if ($day -gt 120 -and $day -lt 1205) { return $false }
+  # The year that is ending, not any year: "2027: Atiku ..." is next month's election.
+  $year = [string]$(if ($Now.Month -eq 12) { $Now.Year } else { $Now.Year - 1 })
+  return ($Title -match $script:NEWS_YEAR_REVIEW_OPENING.Replace('20\d\d', $year)) -or
+         ((ConvertTo-NewsText $Title) -match $script:NEWS_YEAR_REVIEW.Replace('20\d\d', $year))
+}
+
 # $Url is optional so every existing caller and test keeps working unchanged.
 function Get-NewsEditorialRejectReason([string]$Title, [string]$Summary, [string]$Url = '') {
   if ($Url -and $Url -match $script:NEWS_OPINION_PATHS) { return 'filed under opinion or analysis' }
@@ -291,6 +321,7 @@ function Get-NewsEditorialRejectReason([string]$Title, [string]$Summary, [string
   if ($plainTitle -match $script:NEWS_NOTICES -or $plainTitle -match $script:NEWS_NOTICES_AR) { return 'a notice (tender, job or death), not a report' }
   if ($plainTitle -match $script:NEWS_WEATHER_NOTE -and $plainTitle -notmatch $script:NEWS_WEATHER_NEWS) { return 'the day''s weather' }
   if ($plainTitle -match $script:NEWS_PARTY) { return 'a party or a gift-giving' }
+  if (Test-NewsYearReview $Title) { return 'a look back at the year' }
   $headlineYears = @([regex]::Matches($headline, '\b20\d{2}\b') | ForEach-Object { [int]$_.Value })
   if ($headlineYears.Count -and
       ($headline -match '\b(?:afcon|can|championship|cup|eliminatoires|games|qualifiers?|tournament)\b') -and
