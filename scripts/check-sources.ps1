@@ -133,6 +133,17 @@ function Get-Url([string]$url) {
   }
 }
 
+# Title and date of each story, for Get-FeedFault (news-ranking.ps1).
+function Get-FeedRows($Nodes) {
+  $text = { param($v) $v = @($v)[0]; if ($v -is [Xml.XmlNode]) { $v.InnerText } else { [string]$v } }
+  foreach ($n in @($Nodes)) {
+    if (-not $n) { continue }
+    $when = ''
+    foreach ($field in 'pubDate', 'published', 'updated', 'date') { if (-not $when) { $when = & $text $n.$field } }
+    [pscustomobject]@{ title = (& $text $n.title); when = (ConvertFrom-FeedDate $when) }
+  }
+}
+
 function Test-Feed([string]$url, [string]$expectHost) {
   # Returns @{ items; state; code } - state ok | blocked | hijacked | notfeed | error
   $r = Get-Url $url
@@ -149,9 +160,10 @@ function Test-Feed([string]$url, [string]$expectHost) {
   if (-not $txt -or $txt.Length -lt 80) { return @{ items = 0; state = 'notfeed'; code = 200 } }
   # "#list": a paper's own page of headlines, for papers with no feed (Get-NewsPageItems).
   if ($url -match '#list$') {
-    $n = @(Get-NewsPageItems $txt ($url -replace '#list$', '')).Count
+    $rows = Get-NewsPageItems $txt ($url -replace '#list$', '')
+    $n = @($rows).Count
     if ($n -eq 0) { return @{ items = 0; state = 'notfeed'; code = 200 } }
-    return @{ items = [int]$n; state = 'ok'; code = 200 }
+    return @{ items = [int]$n; state = 'ok'; code = 200; fault = (Get-FeedFault @(Get-FeedRows $rows) ((Get-Date).ToUniversalTime())) }
   }
   # Strip a BOM or leading whitespace that would make [xml] refuse the document.
   $txt = $txt.TrimStart([char]0xFEFF, ' ', "`t", "`r", "`n")
@@ -160,13 +172,14 @@ function Test-Feed([string]$url, [string]$expectHost) {
     $xml = ConvertTo-FeedXml $txt
     # Where-Object drops the $null a missing element gives: @($null).Count is 1, so until
     # 27 Dec 2026 a feed with no stories in it passed as "OK, 1 item".
-    $n = @($xml.rss.channel.item | Where-Object { $_ }).Count
-    if ($n -eq 0) { $n = @($xml.feed.entry | Where-Object { $_ }).Count }
-    if ($n -eq 0) { $n = @($xml.RDF.item | Where-Object { $_ }).Count }
+    $rows = $xml.rss.channel.item | Where-Object { $_ }
+    if (@($rows | Where-Object { $_ }).Count -eq 0) { $rows = $xml.feed.entry | Where-Object { $_ } }
+    if (@($rows | Where-Object { $_ }).Count -eq 0) { $rows = $xml.RDF.item | Where-Object { $_ } }
     # A news sitemap counts by its dated headlines; a plain one, listing pages, counts none.
-    if ($n -eq 0) { $n = @(Get-NewsListItems $xml).Count }
+    if (@($rows | Where-Object { $_ }).Count -eq 0) { $rows = Get-NewsListItems $xml }
+    $n = @($rows | Where-Object { $_ }).Count
     if ($n -eq 0) { return @{ items = 0; state = 'notfeed'; code = 200 } }
-    return @{ items = [int]$n; state = 'ok'; code = 200 }
+    return @{ items = [int]$n; state = 'ok'; code = 200; fault = (Get-FeedFault @(Get-FeedRows $rows) ((Get-Date).ToUniversalTime())) }
   } catch { return @{ items = 0; state = 'notfeed'; code = 200 } }
 }
 
@@ -233,6 +246,7 @@ $blockedList    = New-Object System.Collections.Generic.List[string]
 $missingList    = New-Object System.Collections.Generic.List[string]
 $hijackedList   = New-Object System.Collections.Generic.List[string]
 $errorList      = New-Object System.Collections.Generic.List[string]
+$faultList      = New-Object System.Collections.Generic.List[string]
 
 foreach ($code in $codes) {
   $entry = $registry.$code
@@ -246,6 +260,10 @@ foreach ($code in $codes) {
       $tally.ok++; $countryLive++
       if ($Fix) { Set-State $s 'ok' }
       Write-Host ("    OK        {0,-31} {1,3} items" -f $s.name, $t.items) -ForegroundColor Green
+      if ($t.fault) {
+        $faultList.Add("$code/$($s.name): $($t.fault)")
+        Write-Host ("              {0}" -f $t.fault) -ForegroundColor DarkYellow
+      }
     }
     elseif ($t.state -eq 'blocked') {
       $tally.blocked++; $blockedList.Add("$code/$($s.name)")
@@ -306,6 +324,10 @@ Write-Host ("[sources] usable {0} ({1} auto-discovered) | blocked {2} | missing 
 if ($hijackedList.Count) {
   Write-Host '[sources] HIJACKED - domain lapsed or parked, REMOVE these:' -ForegroundColor Red
   $hijackedList | ForEach-Object { Write-Host "          $_" -ForegroundColor Red }
+}
+if ($faultList.Count) {
+  Write-Host '[sources] QUIET - these answer but bring nothing new; open the site, its real feed may be elsewhere (or use its page with #list):' -ForegroundColor DarkYellow
+  $faultList | Select-Object -Unique | ForEach-Object { Write-Host "          $_" -ForegroundColor DarkYellow }
 }
 if ($blockedList.Count) {
   Write-Host '[sources] BLOCKED - replace these, CI is blocked harder than you are:' -ForegroundColor Magenta

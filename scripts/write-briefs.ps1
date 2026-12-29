@@ -769,8 +769,9 @@ Before the headline, fill "stake": a note of at most 25 words, never printed. Na
 gains, pays or must now act because of the event, beyond the people who announced it,
 as the packet names them ("maize traders crossing at Busia", "holders of the 2027
 bond"), and what changes for them, with the figure, date or next step from the packet
-that sizes it. When the packet names nobody beyond the people directly involved, those
-people and what comes next for them.
+that sizes it. Only people the packet speaks of: those who would merely watch, await or
+follow the event are not affected by it. When the packet names nobody beyond the people
+directly involved, those people and what comes next for them.
 The "why" line is written from this note, never from the headline.
 
 THE STORY
@@ -856,7 +857,8 @@ HEADLINE, DEK AND WHY
   on, named by what they are, and say what changes for them: what they pay, lose, get,
   wait for or must do, how much, and by when, as the source reports it. Never open with
   the headline's own subject or with the body that acted (a ministry, a court, a
-  commission, the country).
+  commission, the country). Never bring in people the source does not speak of, or people
+  who only watch or await the event; write "must" only where the source reports a duty.
   Good: "Traders crossing at the border post now pay the levy in cash before their
   trucks are cleared, starting on Monday."
   Good: "Passengers on the night train will travel by bus until the whole line has been
@@ -2197,6 +2199,7 @@ function Test-EditorWhyLine($Brief, [string]$Line, $Item, [int]$Index, $PlaceTer
     elseif ((Get-WhyRepeatShare $try) -ge 0.5 -and (Get-WhyRepeatShare $try) -ge (Get-WhyRepeatShare $Brief)) { $issue = 'says the story again' }
     elseif (Test-SpeculativeText $Line) { $issue = 'guesses' }
     elseif (Test-WhyGeneric $Line) { $issue = 'nothing in it a reader could check' }
+    elseif (Test-WhyBystander $Line) { $issue = 'about people who only look on' }
     elseif (Test-WhyRepeatsFigureMove $try) { $issue = 'repeats a figure move' }
     elseif (@((Get-DraftStyleIssues $try $evidence).Issues).Count -gt $before) { $issue = 'more style problems than the line it replaces' }
   }
@@ -2635,7 +2638,7 @@ if ($script:editorRoute -and [string]$env:ASJ_NOTEBOOK -ne 'none') {
     # A report the meter scored low, from one outlet, is the weakest copy in the paper:
     # 37 of the 244 stories on 12 Nov 2026. It still runs where it is all a country has
     # (Mauritania had four that day), but not as a fourth or fifth story.
-    if (($briefList.Count + $haveHere) -ge $WeakStoryFloor -and ([string]$it.confidence) -eq 'low' -and -not @($it.alsoSources | Where-Object { $_ }).Count) {
+    if (-not (Test-WeakReportRoom $it ($briefList.Count + $haveHere) $WeakStoryFloor)) {
       $weakAssignmentsSkipped++
       Write-Host ("      {0}#{1}: skipped, a low-scored single-outlet report and the country has {2} stories" -f $code, $i, $briefList.Count) -ForegroundColor DarkGray
       continue
@@ -3264,7 +3267,7 @@ weekday, write that instead of a month. Do not add facts while repairing.
     $figuresBefore = $headline + $dek + $why + ($paragraphs.ToArray() -join '')
     $headline = ConvertTo-HouseFigures $headline $code
     $dek = ConvertTo-HouseFigures $dek $code
-    $why = ConvertTo-HouseFigures $why $code
+    $why = ConvertTo-HouseFigures (Remove-WhyAbsence $why) $code
     for ($p = 0; $p -lt $paragraphs.Count; $p++) { $paragraphs[$p] = ConvertTo-HouseFigures $paragraphs[$p] $code }
     foreach ($lens in @($lensData.Keys)) { $lensData[$lens]['why'] = ConvertTo-HouseFigures ([string]$lensData[$lens]['why']) $code }
     if ($figuresBefore -cne ($headline + $dek + $why + ($paragraphs.ToArray() -join ''))) { $houseFiguresFixed++ }

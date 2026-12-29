@@ -585,14 +585,15 @@ body[data-audience="farmers"] .audience-mode[data-mode="investors"],body[data-au
 .map-view button{min-width:64px;height:40px;padding:0 12px;border:0;background:transparent;color:var(--text);font:600 13px/1 var(--sans);white-space:nowrap;cursor:pointer}
 .map-view button[aria-pressed="true"]{background:var(--front-green);color:var(--on-green)}
 .map-view button:focus-visible{outline:2px solid var(--front-green);outline-offset:-3px}
-/* On a phone it is quieter (the owner's word: discreet but obvious): a thin outline, a soft
-   tint on the one that is on, and a finger's reach beyond the words. */
+/* On a phone it is small (the owner's word: discreet but obvious), with a finger's reach beyond
+   the words. The one that is on is filled, as on a computer, so the other reads as a button
+   (28 Dec 2026, the owner: make the money view easier). */
 @media (max-width:640px){
   .map-view{left:auto;right:calc((100% - 100vw)/2 + 5px);top:9.5%;flex-direction:column;overflow:visible;border-radius:9px;background:transparent}
   .map-view button{position:relative;min-width:0;height:27px;padding:0 8px;border-radius:8px;font-size:12px;color:var(--text-dim)}
   .map-view button::after{content:"";position:absolute;inset:-16px -6px 0 -10px}
   .map-view button+button::after{inset:0 -6px -16px -10px}
-  .map-view button[aria-pressed="true"]{background:color-mix(in srgb,var(--front-green) 15%,transparent);color:var(--green-ink)}
+  .map-view button[aria-pressed="true"]{background:var(--front-green);color:var(--on-green)}
 }
 
 @media (max-width:720px){
@@ -2587,6 +2588,75 @@ a.ask-story{text-decoration:none}
 @media (max-width:720px){.wire-sumrow{padding-inline-end:16px}}
 @media (prefers-reduced-motion:reduce){.hear-bar{animation:none}}
 @media print{.hear-bar{display:none}}
+
+/* Until app.js has measured the map (layoutPhoneMap), a phone keeps for it exactly the height
+   that is left. The guess of 96% of the width was too tall on short phones, so the card and the
+   strip under it hopped up as the page opened: 5px at 390x664, 22px at 320x568 (28 Dec 2026). */
+@media (max-width:640px){
+  .stage:not(.stage--phone){height:0;aspect-ratio:auto}
+  .stage:not(.stage--phone) .map-view{visibility:hidden}
+}
+/* The country a finger chose, and the currencies that moved most (28 Dec 2026): a panel over the
+   stories in the card under the map, which keeps the card's size. */
+.home-front.is-picked{position:relative}
+.home-front.is-picked>:not(.hf-pick){visibility:hidden}
+.hf-pick{position:absolute;inset:0;box-sizing:border-box;padding:inherit;display:flex;flex-direction:column;justify-content:center;overflow:hidden;border-radius:inherit;animation:pod-in .2s ease-out}
+.hf-pick .home-story{display:block;width:100%;margin:0;padding:0;border:0;background:none;text-align:start;color:inherit;cursor:pointer}
+.hf-pick .home-story-kicker{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;margin-inline-end:var(--open,90px)}
+.hf-pick .home-story-kicker>span{flex:none}
+.hf-pick .home-story-kicker>:is(.home-story-src,:first-child){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hf-pick .home-story-kicker>.home-story-src{flex-shrink:99}
+.hf-pick .home-story-title{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hf-open{position:absolute;top:0;inset-inline-end:4px;display:inline-flex;align-items:center;gap:3px;min-height:36px;padding:0 8px;border:0;background:none;color:var(--front-green);font:650 13px/1 var(--sans);text-decoration:none;white-space:nowrap;cursor:pointer}
+.hf-open::after{content:"";position:absolute;inset:0 0 -8px}
+.hf-open svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+[dir=rtl] .hf-open svg{transform:scaleX(-1)}
+.hf-pick :is(a,button):focus-visible{outline:2px solid var(--front-green);outline-offset:-2px;border-radius:8px}
+.hf-moves{display:grid;gap:2px}
+.hf-moves>span{display:flex;flex-wrap:wrap;column-gap:12px;height:23px;overflow:hidden;font:500 15px/23px var(--sans);color:var(--text)}
+.hf-moves i{font-style:normal;font-size:12px}
+.hf-moves b{font-weight:600}
+.hf-moves em{font-style:normal;font-variant-numeric:tabular-nums}
+.mv-up :is(i,em),.home-story-kicker .mv-up{color:var(--up)}
+.mv-down :is(i,em),.home-story-kicker .mv-down{color:var(--down)}
+@media (min-width:1080px){
+  .hf-pick .home-story{padding-inline-end:var(--open,140px)}
+  .hf-pick .home-story-kicker{margin-inline-end:0}
+  .hf-moves{display:flex;gap:0 28px}
+  .hf-open{top:50%;inset-inline-end:14px;transform:translateY(-50%);min-height:44px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){.hf-pick{animation:none}}
+
+/* The podcast on the front page (28 Dec 2026): a play button in the top bar, and on a computer
+   a card under the date instead. In a narrow bar the word wraps out of sight and the button is
+   the play sign alone. Neither touches the continent or the top stories. */
+.pod-pill{display:inline-flex;align-items:center;flex:0 1 auto;min-width:34px;min-height:44px;padding:0;border:0;background:none;color:var(--on-green);cursor:pointer;animation:pod-in .25s ease-out}
+.pod-face{display:flex;flex:0 1 auto;flex-wrap:wrap;align-content:flex-start;justify-content:center;column-gap:3px;box-sizing:border-box;min-width:0;height:30px;overflow:hidden;padding:0 11px 0 6px;border-radius:15px;background:var(--front-green);font:600 13px/30px system-ui,-apple-system,'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+.pod-face>span{white-space:nowrap}
+.pod-face i{flex:none;height:30px}
+.pod-face svg{display:block;width:20px;height:30px;fill:currentColor}
+.pod-pill:focus-visible{outline:none}
+.pod-pill:focus-visible .pod-face,.pod-card :is(button,a):focus-visible{outline:2px solid var(--front-green);outline-offset:2px}
+.pod-card{display:none}
+@keyframes pod-in{from{opacity:0}}
+@media (min-width:1080px) and (min-height:440px){
+  .masthead .pod-pill{display:none}
+  .pod-card{display:flex;align-items:center;position:relative;z-index:2;grid-column:1;grid-row:2;align-self:start;justify-self:start;box-sizing:border-box;width:max-content;max-width:min(290px,23vw);margin-top:12px;overflow:hidden;border:1px solid rgba(102,187,106,.32);border-radius:12px;background:var(--bg);background-image:linear-gradient(rgba(76,175,80,.06),rgba(76,175,80,.06));animation:pod-in .25s ease-out}
+  .pod-card::after{content:"";position:absolute;inset-inline-start:0;bottom:0;width:var(--at,0);height:3px;background:var(--front-green)}
+  .pod-go{display:flex;align-items:center;gap:11px;flex:0 1 auto;min-width:0;padding:9px 4px 9px 10px;border:0;background:none;color:var(--text);text-align:start;cursor:pointer}
+  .pod-go i{flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--front-green);color:var(--on-green)}
+  .pod-go svg{width:22px;height:22px;fill:currentColor}
+  .pod-text{display:grid;gap:2px;min-width:0}
+  .pod-text b{font:600 15px/1.25 var(--sans);font-variant-numeric:tabular-nums}
+  .pod-text small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px/1.3 var(--sans);color:var(--text-muted)}
+  .pod-more{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:44px;color:var(--text-muted)}
+  .pod-more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  [dir=rtl] .pod-more svg{transform:scaleX(-1)}
+  .pod-card :is(button,a):hover{color:var(--front-green)}
+}
+@media (min-width:1080px) and (min-height:440px) and (max-height:699px){.pod-card{grid-row:1;margin-top:46px}}
+@media (prefers-reduced-motion:reduce){.pod-pill,.pod-card{animation:none}}
+@media print{.pod-pill,.pod-card{display:none!important}}
 
 /* laptop-v1 (25 Dec 2026, the owner's call): a laptop at 150% leaves the page about 1280 by
    550, and the desktop pages were drawn for twice that. A country's name, its line of facts

@@ -655,6 +655,29 @@ Assert-Desk 'a day and month alone in their box are the last such day' ($gz.Coun
 Assert-Desk 'a day still to come this year was last year' ($gz.Count -eq 4 -and [datetime]::Parse($gz[3].pubDate).ToUniversalTime() -lt $gzNow)
 Assert-Desk 'a day and month inside a sentence date nothing' (@(Get-NewsPageItems ($gzPage -replace '</i> \d+ \w+</li>', '</i></li>') 'https://gazette.example/').Count -eq 0)
 
+# Room for a low-scored report from one outlet (Test-WeakReportRoom, 29 Dec 2026).
+$wr = { param($conf, $words, $also) [pscustomobject]@{ confidence = $conf; evidenceWords = $words; alsoSources = @($also | Where-Object { $_ }) } }
+Assert-Desk 'a low-scored report runs where a country has under three' (Test-WeakReportRoom (& $wr 'low' 80) 2)
+Assert-Desk 'with a whole article behind it, it may be the fourth' (Test-WeakReportRoom (& $wr 'low' 649) 3)
+Assert-Desk 'a short one may not, and nothing low-scored is a fifth' (-not (Test-WeakReportRoom (& $wr 'low' 106) 3) -and -not (Test-WeakReportRoom (& $wr 'low' 649) 4))
+Assert-Desk 'a second outlet or a better score is never held to that' ((Test-WeakReportRoom (& $wr 'low' 80 ([pscustomobject]@{ name = 'AFP' })) 4) -and (Test-WeakReportRoom (& $wr 'medium' 80) 4))
+
+# When a feed says a story was published (29 Dec 2026, ConvertFrom-FeedDate).
+$fdSay = { param($t) $d = ConvertFrom-FeedDate $t; if ($d) { $d.ToString('yyyy-MM-dd HH:mm', [Globalization.CultureInfo]::InvariantCulture) } else { '' } }
+foreach ($fd in @(
+    @('28-12-2026 19:00', '2026-12-28 19:00'), @('05/12/2026 08:30', '2026-12-05 08:30'), @('12/27/2026', '2026-12-27 00:00'), @('28.12.2026', '2026-12-28 00:00'),
+    @('Mon, 28 Dec 2026 20:09:49 +0000', '2026-12-28 20:09'), @('2026-12-28T23:30:00+01:00', '2026-12-28 22:30'), @('Saturday, February 8, 2025 - 15:26', '2025-02-08 00:00'),
+    @('Lundi 28 decembre 2026', '2026-12-28 00:00'), @('31-02-2026 10:00', ''), @('soon', ''), @('', ''))) {
+  Assert-Desk "a feed's date reads: $($fd[0])" ((& $fdSay $fd[0]) -ceq $fd[1]) (& $fdSay $fd[0])
+}
+# A feed that answers and brings nothing (Get-FeedFault).
+$ffNow = [datetime]'2026-12-29T04:00:00'
+$ffRow = { param($t, $ago) [pscustomobject]@{ title = $t; when = $ffNow.AddDays(-$ago) } }
+Assert-Desk 'a feed of PDF editions is not a feed of stories' ((Get-FeedFault @((0..9) | ForEach-Object { & $ffRow "edition_brazaville - 202612$(28 - 2 * $_)" (2 * $_) }) $ffNow) -like 'lists issues*')
+Assert-Desk 'a feed whose newest story is three weeks old is quiet' ((Get-FeedFault @((& $ffRow 'Port reopens' 21), (& $ffRow 'Bank cuts rate' 30)) $ffNow) -eq 'newest story is 21 days old')
+Assert-Desk 'a feed with a story from yesterday is well, whatever its other dates' ((Get-FeedFault @((& $ffRow 'Port reopens' 40), (& $ffRow 'Bank cuts rate' 1), (& $ffRow 'Rains return' 90), (& $ffRow 'Schools open' 91)) $ffNow) -eq '')
+Assert-Desk 'a feed without dates is not called quiet' ((Get-FeedFault @([pscustomobject]@{ title = 'Port reopens'; when = $null }) $ffNow) -eq '' -and (Get-FeedFault @() $ffNow) -eq '')
+
 # A paper's own page of headlines, for papers with no feed (27 Dec 2026, Get-NewsPageItems).
 $pageNow = (Get-Date).ToUniversalTime()
 $pd = { param([int]$Ago, [string]$As) $pageNow.AddDays(-$Ago).ToString($As, [Globalization.CultureInfo]::InvariantCulture) }

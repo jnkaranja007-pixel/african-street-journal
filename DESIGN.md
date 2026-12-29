@@ -167,6 +167,18 @@ phone's first screen.
   itself while it reads.
 - **Menus:** one open at a time, whichever way they are opened, and Escape closes the top one.
 
+## A finger on the map, and the podcast (28 Dec 2026)
+
+- **A finger cannot point.** A mouse reads a country's headline by resting on it; on a touch
+  screen the first tap does that job: the country is marked and the card under the map shows
+  its top story (its rate, in the money view), with "8 stories" to open it. The second tap, or
+  the card, opens the country. A tap on the sea brings the top stories back.
+- **The card never changes its size.** Whatever takes the place of the sliding stories lies
+  over them (`.hf-pick`).
+- **The podcast has a button on the front page**, not only a line in the Menu: in the top bar
+  on a phone, in a card under the date on a computer. There the button shows the time; the
+  listening bar appears only over a country, the wire or a story, never over the top stories.
+
 ## Find a country (25 Dec 2026)
 
 The count at the top of a country page (15/55, with a magnifying glass) opens the list of

@@ -147,8 +147,10 @@ reports it: what they pay, lose, get, wait for or must do, how much, and by when
   days longer until June, when the bridge reopens".
 - It tells the reader something the headline, the dek and the first paragraph do not. The
   desk counts: a line that shares half its words with those three is thrown away.
-- When the packet names nobody beyond the people directly involved, open with them and give
-  the next dated step or the sum at stake for them.
+- Only people the packet speaks of. Fans, voters or citizens who would merely watch, await
+  or follow the event are not affected by it. When the packet names nobody beyond the
+  people directly involved, open with them and give the next dated step or the sum at stake
+  for them. "Must" only where the packet reports a duty.
 - In English, whatever the packet's language. Every name, figure and date in it is in the
   packet. Never work out a figure yourself, and never add what you know from elsewhere.
 - It states what the packet reports. No "may", "might" or "could", no "raises

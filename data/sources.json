@@ -1266,16 +1266,10 @@
       {
         "name": "Les Depeches de Brazzaville",
         "home": "https://www.adiac-congo.com/",
-        "feed": "https://www.adiac-congo.com/rss.xml",
+        "feed": "https://www.adiac-congo.com/flux_rss_home",
         "tier": 1,
+        "pause": 10,
         "state": "ok"
-      },
-      {
-        "name": "Vox Congo",
-        "home": "https://www.voxcongo.com/",
-        "feed": "https://www.voxcongo.com/feed/",
-        "tier": 2,
-        "state": "missing"
       },
       {
         "name": "Journal de Brazza",
@@ -3396,7 +3390,7 @@
       {
         "name": "Le Mauricien",
         "home": "https://www.lemauricien.com/",
-        "feed": "https://www.lemauricien.com/feed/",
+        "feed": "https://www.lemauricien.com/#list",
         "tier": 1,
         "state": "ok"
       },

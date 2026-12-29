@@ -26,6 +26,7 @@ Assert-Editor 'the weekly rubric asks for no fixes' ($weekly -notmatch '"fixes"'
 Assert-Editor 'the desk rubric asks for a why line' ($desk -match '"whyline":"\.\.\."')
 Assert-Editor 'a why line may only use packet facts' ($desk -match 'never add what you know from elsewhere')
 Assert-Editor 'a why line opens with the people the event lands on' ($desk -match 'Open with them,\s+named by what they are' -and $desk -match 'Never open with the headline''s own subject')
+Assert-Editor 'a why line brings in no onlookers' ($desk -match 'would merely watch, await\s+or follow the event are not affected by it')
 Assert-Editor 'the desk pays for no fixes and no problems it does not use' ($desk -notmatch '"fixes"' -and $desk -notmatch '"problems"')
 Assert-Editor 'the weekly rubric still asks for problems, and for no why line' ($weekly -match '"problems"' -and $weekly -notmatch 'whyline')
 Assert-Editor 'the desk rubric asks for a clearer headline, the weekly one does not' ($desk -match '"newhead":"\.\.\."' -and $weekly -notmatch 'newhead')

@@ -637,6 +637,42 @@ if (@($styleHead.Issues | Where-Object { $_ -like 'unexplained initials*' }).Cou
 if ((Get-StyleRepairNote $styleHead ([pscustomobject]@{})) -notmatch 'headline leans on initials') { throw 'the repair note does not ask for the headline initials' }
 Write-Host 'PASS headline initials are found even when spelled out below, and only ride along on a repair'
 
+# People who only look on are not the people an event lands on (Test-WhyBystander). The first
+# five lines are from the 29 Dec 2026 trial, where each scored 1 or 2 of 5.
+foreach ($line in @(
+    'Cricket fans in South Africa and England watch a match where the Proteas now hold a 385-run lead, with England needing a large fourth-innings total to win.',
+    'South Africans and Cubans watch whether Pretoria wins a Security Council session over the Havana strike.',
+    'Gabonese voters and opposition figures watch former Bongo-era officials return to posts.',
+    'The 11 people in pretrial detention, including six foreign nationals, await the continuing investigation into alleged network links.',
+    'Residents of Sava and Sofia, where eight suspected cases were notified, are the people living with an outbreak that has now killed 25 nationally.')) {
+  if (-not (Test-WhyBystander $line)) { throw "a why line about onlookers was not caught: $line" }
+}
+foreach ($line in @(
+    'Passport applicants in Malawi wait until December 2027 for documents, after booklet shortages stalled processing nationwide.',
+    'Women and children in cases with forensic results outstanding are waiting for those steps to advance.',
+    'Night watchmen lose their allowance from January.',
+    'Farmers get 50 kg of seed each, and an election watchdog checks the lists.',
+    'Taxpayers who file by 31 December get three months of paused proceedings; the court''s ruling, which exporters await, comes later.')) {
+  if (Test-WhyBystander $line) { throw "a why line about people affected was read as onlookers: $line" }
+}
+Write-Host '  PASS a why line is not about people who only look on'
+
+# The end of a why line that says what the report leaves out (Remove-WhyAbsence, 29 Dec 2026).
+foreach ($case in @(
+    @('Traders face new work on market access to lower meat prices across Mali, with no deadline or cost reported.', 'Traders face new work on market access to lower meat prices across Mali.'),
+    @('The framework agreement covers several sectors, and parliament is ready to keep contact with the embassy, but the report sets no deadline or measurable outcome.', 'The framework agreement covers several sectors, and parliament is ready to keep contact with the embassy.'),
+    @('The ministry is working with universities on a recycling facility along the coastline, with no date or cost given.', 'The ministry is working with universities on a recycling facility along the coastline.'),
+    @('He asked the government to support needy students who won awards, without any sum or deadline set.', ''),
+    @('French firms must prepare bids for the port of Diego-Suarez and the Volobe dam, with no tender date or project value given.', 'French firms must prepare bids for the port of Diego-Suarez and the Volobe dam.'),
+    @('Visitors are barred from the airport and management has announced no date for international services to resume.', ''),
+    @('Residents were promised special attention, while no construction or reopening date was set.', ''),
+    @('Farmers in Kano will pay 12% more for seed from March, with no subsidy to cover it.', ''),
+    @('It opens in May, with no date given.', ''), @('', ''))) {
+  $want = if ($case[1]) { $case[1] } else { $case[0] }
+  $got = Remove-WhyAbsence $case[0]
+  if ($got -cne $want) { throw "a why line was cut wrongly: '$got' should be '$want'" }
+}
+
 # House figures (story-shape.ps1 ConvertTo-HouseFigures): how a value is written, never the value.
 foreach ($case in @(
   @('ao', 'Angola has 370 mil people living with HIV', 'Angola has 370,000 people living with HIV'),

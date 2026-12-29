@@ -650,7 +650,7 @@ function Read-FeedUncached([string]$url) {
     if (-not $when) { $when = Get-NodeText $n.'dc:date' }
     $pub = $null
     $pubEstimated = $false
-    try { if ($when) { $pub = ([datetime]::Parse($when)).ToUniversalTime() } } catch { $pub = $null }
+    $pub = ConvertFrom-FeedDate $when
     if (-not $pub) {
       # Politico SL publishes no date on any item, which produced five stories the
       # validator rejected as "missing published time" and would have blocked the whole
