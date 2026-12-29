@@ -338,6 +338,10 @@ try {
   if ($dangleCheck -contains $twoLast) {
     throw "multi-sentence dek ended on a dangling word: '$trimmedTwo'"
   }
+  # With no sentence end inside the budget, the end of a clause: these ran in December 2026 as
+  # "..., while the regulator."
+  $clauseDek = 'The Cocoa Board says it keeps decision-making responsibility for government-assigned stocks held at the ports of Abidjan and San Pedro, while the regulator says it has no say in how they are sold.'
+  if ((Limit-DeskSentence $clauseDek 180) -notmatch 'Abidjan and San Pedro\.$') { throw "dek not cut at its clause: '$(Limit-DeskSentence $clauseDek 180)'" }
   Write-Host 'PASS long dek is trimmed at a sentence boundary'
   Write-Host 'PASS dek never ends on a dangling word'
 
@@ -488,7 +492,15 @@ foreach ($case in @(
   @('hundreds of people and a hundred cars', 'hundreds of people and a hundred cars'),
   @('in nineteen ninety-four', 'in nineteen ninety-four'),
   @('someone often went to the tent', 'someone often went to the tent'),
-  @('The figure rose to 2,472 from 1,900.', 'The figure rose to 2,472 from 1,900.'))) {
+  @('The figure rose to 2,472 from 1,900.', 'The figure rose to 2,472 from 1,900.'),
+  # A million said in two parts, as printed in December 2026; the last three are lists or spans.
+  @('can cost up to one million 400,000 old ouguiyas for fuel', 'can cost up to 1.4 million old ouguiyas for fuel'),
+  @('(five million, 590,000 new leones).', '(5.59 million new leones).'),
+  @('more than 12 billion 400 million Guinean francs', 'more than 12.4 billion Guinean francs'),
+  @('three million 50,000 seedlings', '3.05 million seedlings'),
+  @('CFA prizes of one million, 700,000 and 300,000 respectively', 'CFA prizes of one million, 700,000 and 300,000 respectively'),
+  @('between 15 million and 60 million francs', 'between 15 million and 60 million francs'),
+  @('spent 2 million, 400 people said', 'spent 2 million, 400 people said'))) {
   $got = ConvertTo-NumeralStyle $case[0]
   if ($got -ne $case[1]) { throw "numeral style: '$($case[0])' became '$got', expected '$($case[1])'" }
 }
@@ -601,6 +613,18 @@ foreach ($fine in @(
   $got = Get-OldNewsDate (New-DatedStory $fine[0] $fine[1]) $edition
   if ($got) { throw "read as an old event ($got): '$($fine[0])'" }
 }
+# The date may stand second, and history may carry no day at all: two drafts of the same day.
+$second = New-DatedStory 'Guinean forces detained 16 Sierra Leonean soldiers near Kalieyereh during a dispute over the border. The personnel were released on 27 February.'
+$second.headline = 'Sierra Leone secures release of 16 personnel held near Guinea border'
+if ((Get-OldNewsDate $second $edition) -ne '27 February') { throw 'the headline''s own event, dated in the second sentence, was not found' }
+$second.dek = 'Guinean forces detained them near Kalieyereh, before their release on 27 February.'
+if ((Get-OldNewsDate $second $edition) -ne '27 February') { throw 'the same date in the dek, after "before", was read as a coming one' }
+$second.headline = 'Sierra Leone reopens a border post near Kalieyereh'
+if (Get-OldNewsDate $second $edition) { throw 'a background date in the second sentence was read as the news' }
+$decade = New-DatedStory 'President Siaka Stevens responded with a joke after Samuel Doe closed the border during a dispute in the mid-1980s.' 'The closure stopped goods, and the border reopened after a few days.'
+if ((Get-OldNewsDate $decade $edition) -ne 'in the mid-1980s') { throw 'a story of the 1980s was not read as old' }
+$decade.paragraphs = @($decade.paragraphs[0], 'A museum in Freetown opened a show about it in 2026.')
+if (Get-OldNewsDate $decade $edition) { throw 'a story of today that recalls the 1980s was read as old' }
 $oldDraft = New-DatedStory 'A court ruled for Libya on 11 November 2026, suspending proceedings to seize its accounts in Rome.'
 $script:editionDay = $edition
 $oldStyle = Get-DraftStyleIssues $oldDraft 'A court ruled for Libya.'

@@ -113,6 +113,7 @@ $responder = {
   }
   # The dek rewrite for a story the editor flagged (Get-RepairedDek).
   if ($PromptText -match 'WRITE THE SUMMARY LINE') {
+    if ($PromptText -match 'Headline: Port Nova opens berth') { return '{"dek":"Shipping lines start using the berth next month, and truck drivers say queues at the gate are already shorter."}' }
     return '{"dek":"Opposition councillors voted against the plan, which gives roads 25 million dollars and water 15 million."}'
   }
   $lens = [ordered]@{
@@ -137,7 +138,9 @@ $responder = {
       $why = 'Shipping lines and truck drivers at Port Nova gain berth space and shorter queues at the gate.'
       # Offered the deeper form (write-briefs -DeepEvidenceWords), the draft takes a fourth
       # paragraph: the third splits in two.
+      # And its dek runs past the page's 180 characters.
       if ($PromptText -match 'LENGTH FOR THIS ASSIGNMENT') {
+        $dek = 'Shipping lines start using the new berth next month, after a project the authority says cost 120 million dollars, financed by a state bank, while truck drivers waiting at the gate say queues have already become shorter'
         $paragraphs = @($paragraphs[0], $paragraphs[1],
           'Truck drivers waiting at the port gate said queues had already become shorter since the berth opened.',
           'The authority did not say whether further expansion is planned at the site.')
@@ -686,6 +689,7 @@ try {
   $deepPort = @($deepPrompts | Where-Object { $_ -match 'LENGTH FOR THIS ASSIGNMENT' -and $_ -match 'ASSIGNED - Port opens new berth' }).Count
   $portDeep = @($deepStories | Where-Object { [string]$_.articleId -eq 'port' }) | Select-Object -First 1
   Assert-Harness 'a four-paragraph story written to the deeper form is published' ($deepPort -ge 1 -and $portDeep -and @($portDeep.paragraphs).Count -eq 4) ("port prompts {0}, paragraphs {1}" -f $deepPort, @($portDeep.paragraphs).Count)
+  Assert-Harness 'a summary line too long for the page is written again whole, not cut' ([string]$portDeep.dek -match '^Shipping lines start using the berth next month, and truck drivers say queues at the gate are already shorter\.$' -and [int]$deepMetrics.deksTooLong -ge 1) ("dek: {0}; too long {1}" -f $portDeep.dek, $deepMetrics.deksTooLong)
   Assert-Harness 'the deep run still publishes every other story' ($deepStories.Count -eq 5) "got $($deepStories.Count)"
   Assert-Harness 'a gift to a hospital is held with no editor to grade it' (@($deepStories | Where-Object { [string]$_.articleId -eq 'amb' }).Count -eq 0 -and [int]$deepMetrics.editorHeldSoft -eq 1 -and (Get-Content $deepLogPath -Raw) -match 'held as soft news \(gift\)' -and (Get-Content $deepLogPath -Raw) -match 'left out as soft news, the page has 5') ((Get-Content $deepLogPath | Where-Object { $_ -match 'soft news' }) -join ' ')
   Assert-Harness 'the plain run offers no deeper form to short packets' (@($mainRequests | Where-Object { $_.deep }).Count -eq 0 -and [int]$metrics.deepAssigned -eq 0 -and [int]$metrics.midAssigned -eq 0)
