@@ -111,6 +111,8 @@ function Get-Url([string]$url) {
   $req.ReadWriteTimeout = $TimeoutSec * 1000
   $req.AllowAutoRedirect = $true
   $req.Accept = 'application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8'
+  # The packed copy, the one the desk reads (Get-Url in fetch-news.ps1 has the reason).
+  $req.AutomaticDecompression = [Net.DecompressionMethods]::GZip -bor [Net.DecompressionMethods]::Deflate
   try {
     $resp = $req.GetResponse()
     try {
