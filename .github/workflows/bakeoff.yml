@@ -41,6 +41,10 @@ on:
         description: 'Desk run id whose evidence to write from; empty means the latest.'
         required: false
         default: ''
+      count:
+        description: 'How many stories the judge grades. 30 tells a gap of half a grade from luck; more costs more.'
+        required: false
+        default: '30'
 
 permissions:
   contents: read
@@ -153,14 +157,17 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           JUDGE: ${{ github.event.inputs.judge }}
+          COUNT: ${{ github.event.inputs.count }}
         run: |
           if (-not $env:JUDGE -or $env:JUDGE -eq 'none') { Write-Host 'No judge.'; exit 0 }
           if (-not (Test-Path bake/stories.json)) { Write-Host 'No stories to grade.'; exit 0 }
           $stories = [IO.File]::ReadAllText((Resolve-Path bake/stories.json), [Text.Encoding]::UTF8) | ConvertFrom-Json
           $state = [ordered]@{ generated = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ'); byCountry = $stories }
           [IO.File]::WriteAllText((Join-Path (Resolve-Path bake) 'state.json'), ($state | ConvertTo-Json -Depth 12), (New-Object Text.UTF8Encoding($false)))
+          $count = 30
+          if ($env:COUNT -match '^\s*\d{1,3}\s*$') { $count = [int]$env:COUNT }
           # The same seed for every model, so each is graded on the same draw.
-          ./scripts/review-stories.ps1 -Model $env:JUDGE -StateFile bake/state.json -Count 30 -Seed 1 -OutFile bake/review.md *>&1 | Tee-Object -FilePath bake/review.log
+          ./scripts/review-stories.ps1 -Model $env:JUDGE -StateFile bake/state.json -Count $count -Seed 1 -OutFile bake/review.md *>&1 | Tee-Object -FilePath bake/review.log
           exit 0
 
       - name: Save the drafts

@@ -166,7 +166,7 @@ $root    = Split-Path $PSScriptRoot -Parent
 # The standards editor's rubric, verdict parser and decision rule (Get-EditorDecision).
 . (Join-Path $PSScriptRoot 'editor-desk.ps1')
 $script:EDITOR_RUBRIC_DESK = Get-EditorRubric -WithPacket
-# What the paper reported before, and the official figures: the editor's notebook.
+# What the paper has already told (Get-NotebookTold).
 . (Join-Path $PSScriptRoot 'desk-notebook.ps1')
 $placeRegistry = [IO.File]::ReadAllText((Join-Path $root 'data\sources.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
 $inPath  =if ([IO.Path]::IsPathRooted($InFile))  { $InFile }  else { Join-Path $root $InFile }
@@ -769,8 +769,9 @@ Before the headline, fill "stake": a note of at most 25 words, never printed. Na
 gains, pays or must now act because of the event, beyond the people who announced it,
 as the packet names them ("maize traders crossing at Busia", "holders of the 2027
 bond"), and what changes for them, with the figure, date or next step from the packet
-that sizes it. When the packet names nobody beyond the actors, the actors and what they
-must now do. The "why" line is written from this note, never from the headline.
+that sizes it. When the packet names nobody beyond the people directly involved, those
+people and what comes next for them.
+The "why" line is written from this note, never from the headline.
 
 THE STORY
 - Paragraph 1: what happened. Who did what, where, when, and how much or how many.
@@ -851,16 +852,16 @@ HEADLINE, DEK AND WHY
   where you meant it to. Do not write toward the limit and stop mid-phrase: "...the
   certificate for six historic Comorian." is a failed dek, and so is any dek whose last
   word is a preposition, article or conjunction.
-- "why": one sentence, built from the "stake" note, that gives the reader
-  the stake: WHO is affected, HOW, and the figure, date or next step from the source
-  that sizes it. Build it from the most
-  concrete consequence the source reports, in this order of preference: what it costs
-  or pays and to whom; the deadline or next dated step; how many people it reaches;
-  what a named person or body must now do.
+- "why": one sentence, built from the "stake" note. Open with the people the event lands
+  on, named by what they are, and say what changes for them: what they pay, lose, get,
+  wait for or must do, how much, and by when, as the source reports it. Never open with
+  the headline's own subject or with the body that acted (a ministry, a court, a
+  commission, the country).
   Good: "Traders crossing at the border post now pay the levy in cash before their
   trucks are cleared, starting on Monday."
-  Good: "The transport minister must answer to parliament for the crash, and the
-  president has ordered the whole line inspected."
+  Good: "Passengers on the night train will travel by bus until the whole line has been
+  inspected, which the minister puts at six weeks."
+  Bad (the body that acted): "The transport ministry must complete the inspection."
   Bad (says the story again): "Seven people died in a train collision, prompting an
   inquiry." Bad (generic): "This raises questions about accountability." Bad (states
   an aim, not an effect): "The programme aims to equip young people with skills."
@@ -1727,8 +1728,8 @@ $script:editorCost = 0.0
 $script:editorWhyGrades = @(0, 0, 0, 0, 0, 0)
 $script:editorWhyOffered = 0
 $script:editorWhyUsed = 0
-$script:editorNotesOffered = 0
-$script:editorNotesUsed = 0
+$editorToldAsked = 0
+
 $script:editorHeadOffered = 0
 $script:editorHeadUsed = 0
 $script:rewriteCalls = 0
@@ -2070,14 +2071,14 @@ $script:frontFailures = 0
 # One call per story: the editor reads the story beside its packet and returns grades
 # and a why line (scripts/editor-desk.ps1). Returns $null when it cannot be used, and after
 # three failures in a row the editor is off for the run: the desk never waits on it.
-function Invoke-EditorReview($Story, $Item, [string]$CountryName, [string]$Notes = '', [string]$Fresh = '') {
+function Invoke-EditorReview($Story, $Item, [string]$CountryName, [string]$Earlier = '') {
   $route = $script:editorRoute
   if (-not $route -or $route.dead -or -not $Story) { return $null }
   $body = [ordered]@{
     model = $route.model
     messages = @(
       (New-SystemMessage $script:EDITOR_RUBRIC_DESK $route.model),
-      @{ role = 'user'; content = (Get-EditorPrompt $Story $CountryName (Get-ItemEvidenceText $Item) $script:EDITOR_PACKET_CHARS $Notes $Fresh) }
+      @{ role = 'user'; content = (Get-EditorPrompt $Story $CountryName (Get-ItemEvidenceText $Item) $script:EDITOR_PACKET_CHARS $Earlier) }
     )
     max_tokens = 900
     response_format = @{ type = 'json_object' }
@@ -2107,7 +2108,7 @@ function Invoke-EditorReview($Story, $Item, [string]$CountryName, [string]$Notes
     if (@(400, 404, 422) -contains $edStatus -and $route.model -like 'anthropic/*' -and -not $script:cacheMarkRefused) {
       $script:cacheMarkRefused = $true
       Write-Host '      [editor] sent again without the cache mark' -ForegroundColor DarkYellow
-      return Invoke-EditorReview $Story $Item $CountryName $Notes $Fresh
+      return Invoke-EditorReview $Story $Item $CountryName $Earlier
     }
     $script:editorErrors++
     $script:editorErrorStreak++
@@ -2180,38 +2181,26 @@ function Get-EditedDraftIssue($Candidate, $Item, [int]$Index, $PlaceTerms) {
 # "whyline"), put through every check a story passes, and through the rules that would keep
 # it off the page. Returns Issue ('' when it can be printed) and Why, the line in the
 # house's capitals. The story itself is not touched.
-# $Notes is what the notebook offered (desk-notebook.ps1): the line may lean on it, and a
-# figure that comes from it must say when. FromNotes tells the log that it did.
-function Test-EditorWhyLine($Brief, [string]$Line, $Item, [int]$Index, $PlaceTerms, [string]$Notes = '') {
+function Test-EditorWhyLine($Brief, [string]$Line, $Item, [int]$Index, $PlaceTerms) {
   $try = $Brief | ConvertTo-Json -Depth 10 | ConvertFrom-Json
   $evidence = Get-ItemEvidenceText $Item
-  $bare = @()
-  if ($Notes) {
-    $bare = @(Get-UngroundedNumbers $Line ($evidence + "`n" + (Get-DraftFactText $Brief)))
-    if ($bare.Count) {
-      $undated = Get-NotebookIssue $Line $Notes $bare
-      if ($undated) { return [pscustomobject]@{ Issue = $undated; Why = $Line.Trim(); FromNotes = $true } }
-      $evidence = $evidence + "`n" + $Notes
-      $Item = $Item.PSObject.Copy()
-      Add-Member -InputObject $Item -NotePropertyName articleEvidence -NotePropertyValue ([string]$Item.articleEvidence + "`n" + $Notes) -Force
-    }
-  }
   $before = @((Get-DraftStyleIssues $try $evidence).Issues).Count
   $try.why = $Line
   $issue = Get-EditedDraftIssue $try $Item $Index $PlaceTerms
   if (-not $issue) {
-    $names = @(Get-UnknownNames $Line ($evidence + "`n" + (Get-DraftFactText $Brief) + "`n" + $Notes))
+    $names = @(Get-UnknownNames $Line ($evidence + "`n" + (Get-DraftFactText $Brief)))
     if ($names.Count) { $issue = 'a name the source does not have: ' + (($names | Select-Object -First 3) -join ', ') }
-    # A closer bar than the page's own (0.7): see Get-NotebookFresh. When the line it would
-    # replace repeats as much, the one that repeats less is printed.
+    # A closer bar than the page's own (0.7). Of 90 lines the independent judge graded on 29
+    # Dec 2026, 20 of the 26 that shared half their words with the top of the story failed,
+    # and 21 of the other 64. Between two that both do, the one that repeats less is printed.
     elseif (Test-WhyRestatesDek $try) { $issue = 'says the story again' }
-    elseif ((Get-WhyRepeatShare $try) -ge 0.55 -and (Get-WhyRepeatShare $try) -ge (Get-WhyRepeatShare $Brief)) { $issue = 'says the story again' }
+    elseif ((Get-WhyRepeatShare $try) -ge 0.5 -and (Get-WhyRepeatShare $try) -ge (Get-WhyRepeatShare $Brief)) { $issue = 'says the story again' }
     elseif (Test-SpeculativeText $Line) { $issue = 'guesses' }
     elseif (Test-WhyGeneric $Line) { $issue = 'nothing in it a reader could check' }
     elseif (Test-WhyRepeatsFigureMove $try) { $issue = 'repeats a figure move' }
     elseif (@((Get-DraftStyleIssues $try $evidence).Issues).Count -gt $before) { $issue = 'more style problems than the line it replaces' }
   }
-  return [pscustomobject]@{ Issue = $issue; Why = ([string]$try.why).Trim(); FromNotes = [bool]$bare.Count }
+  return [pscustomobject]@{ Issue = $issue; Why = ([string]$try.why).Trim() }
 }
 
 # The editor's own headline, for one that failed or that opened on a name a reader abroad
@@ -2983,10 +2972,9 @@ weekday, write that instead of a month. Do not add facts while repairing.
       if ($script:editorClock.Elapsed.TotalMinutes -ge $EditorBudgetMinutes -or $script:editorCalls -ge $EditorMaxCalls) {
         $editorSkipped++
       } else {
-        $edNotes = if ($notebook) { Get-NotebookText $notebook $code $oneBrief } else { '' }
-        if ($edNotes) { $script:editorNotesOffered++ }
-        $edFresh = if ($notebook) { Get-NotebookFresh $oneBrief (Get-ItemEvidenceText $it -NoStamps) } else { '' }
-        $edVerdict = Invoke-EditorReview $oneBrief $it $name $edNotes $edFresh
+        $edEarlier = if ($notebook) { Get-NotebookTold $notebook $code $oneBrief $notebook.Today } else { $null }
+        if ($edEarlier) { $editorToldAsked++ }
+        $edVerdict = Invoke-EditorReview $oneBrief $it $name (Get-NotebookText $edEarlier)
         if ($edVerdict) {
           Add-EditorGrades 'first' $edVerdict.Grades
           $edFinal = $edVerdict
@@ -3001,7 +2989,6 @@ weekday, write that instead of a month. Do not add facts while repairing.
           }
           # Told already: the editor says so, and an earlier report reads like it.
           if ($edVerdict.Told) {
-            $edEarlier = if ($notebook) { Get-NotebookTold $notebook $code $oneBrief $notebook.Today } else { $null }
             if ($edEarlier -and $edCanDrop) {
               $editorTold++
               $edDropsHere++
@@ -3056,17 +3043,14 @@ weekday, write that instead of a month. Do not add facts while repairing.
           $script:editorWhyGrades[$edWhyGrade]++
           if ($edFinal.WhyLine) {
             $script:editorWhyOffered++
-            $edLine = Test-EditorWhyLine $oneBrief $edFinal.WhyLine $it $i $placeTerms $edNotes
+            $edLine = Test-EditorWhyLine $oneBrief $edFinal.WhyLine $it $i $placeTerms
             if ($edLine.Issue) {
               Write-Host ("      {0}#{1}: why line graded {2}, the editor's not used ({3}): {4} [kept: {5}]" -f $code, $i, $edWhyGrade, $edLine.Issue, $edFinal.WhyLine, ([string]$oneBrief.why)) -ForegroundColor DarkGray
             } else {
               Write-Host ("      {0}#{1}: why line graded {2}, the editor's used: {3} [was: {4}]" -f $code, $i, $edWhyGrade, $edLine.Why, ([string]$oneBrief.why)) -ForegroundColor DarkGray
               $oneBrief.why = $edLine.Why
               $script:editorWhyUsed++
-              if ($edLine.FromNotes) {
-                $script:editorNotesUsed++
-                Write-Host ("      {0}#{1}: that line leans on the notebook: {2}" -f $code, $i, $edNotes.Replace("`n", ' ')) -ForegroundColor DarkGray
-              }
+
             }
           } elseif ($edWhyGrade -eq 1) {
             Write-Host ("      {0}#{1}: why line graded 1, no better one offered: {2}" -f $code, $i, ([string]$oneBrief.why)) -ForegroundColor DarkGray
@@ -3504,8 +3488,7 @@ $metrics = [ordered]@{
   editorWhyGrades = @($script:editorWhyGrades[1..5])
   editorWhyOffered = $script:editorWhyOffered
   editorWhyUsed = $script:editorWhyUsed
-  editorNotesOffered = $script:editorNotesOffered
-  editorNotesUsed = $script:editorNotesUsed
+  editorToldAsked = $editorToldAsked
   editorHeadOffered = $script:editorHeadOffered
   editorHeadUsed = $script:editorHeadUsed
   editorGradesFirst = (Get-EditorGradeAverages 'first')
@@ -3546,7 +3529,7 @@ if ($EditorModel) {
     $edFirstOut['mean'], $edFinalOut['mean'], $edFirstOut['why'], $edFinalOut['why'], $editorHeld, $editorHeldUsed) -ForegroundColor DarkGray
   Write-Host ("[write] why lines graded 1 to 5: {0}; the editor wrote {1} of its own, {2} used; it wrote {4} headlines, {5} used; the editor cost `${3:0.0000}" -f `
     ($metrics.editorWhyGrades -join ' / '), $script:editorWhyOffered, $script:editorWhyUsed, $script:editorCost, $script:editorHeadOffered, $script:editorHeadUsed) -ForegroundColor DarkGray
-  Write-Host ("[write] the notebook: offered with {0} stories, {1} why lines lean on it, {2} stories dropped as told already" -f $script:editorNotesOffered, $script:editorNotesUsed, $editorTold) -ForegroundColor DarkGray
+  Write-Host ("[write] told before: the editor compared {0} stories with an earlier report, {1} dropped" -f $editorToldAsked, $editorTold)
 }
 $mixOut = $metrics.editionMix
 Write-Host ("[write] Wall Street Journal bar: {0} dropped; edition {1} stories, economy {2:P0}, security {3:P0}, routine harm {4:P0}, standards problems {5:P0}" -f `

@@ -24,7 +24,8 @@ foreach ($c in $script:EDITOR_CRITERIA) { Assert-Editor "rubric grades $c" ($wee
 Assert-Editor 'the weekly rubric asks for no fixes' ($weekly -notmatch '"fixes"')
 # The desk's editor hands back a why line, not advice nothing reads (28 Dec 2026).
 Assert-Editor 'the desk rubric asks for a why line' ($desk -match '"whyline":"\.\.\."')
-Assert-Editor 'a why line may only use packet and notebook facts' ($desk -match 'never add what you know from\s+elsewhere' -and $desk -match 'Then say when, with the day of the\s+report')
+Assert-Editor 'a why line may only use packet facts' ($desk -match 'never add what you know from elsewhere')
+Assert-Editor 'a why line opens with the people the event lands on' ($desk -match 'Open with them,\s+named by what they are' -and $desk -match 'Never open with the headline''s own subject')
 Assert-Editor 'the desk pays for no fixes and no problems it does not use' ($desk -notmatch '"fixes"' -and $desk -notmatch '"problems"')
 Assert-Editor 'the weekly rubric still asks for problems, and for no why line' ($weekly -match '"problems"' -and $weekly -notmatch 'whyline')
 Assert-Editor 'the desk rubric asks for a clearer headline, the weekly one does not' ($desk -match '"newhead":"\.\.\."' -and $weekly -notmatch 'newhead')
@@ -136,12 +137,10 @@ Assert-Editor 'a weak headline gets the headline rule' ($note2 -match 'actor, ac
 Assert-Editor 'a strong why line gets no why rule' ($note2 -notmatch 'WHO is affected')
 
 # --- what the editor reads -----------------------------------------------------------------
-$noted = Get-EditorPrompt $draft 'Kenya' 'the packet' 3000 '- This paper, 16 December 2026: The census reached 89%.'
-Assert-Editor 'the notebook follows the packet, named and marked for the why line' ($noted -match "the packet\s+NOTEBOOK \(for .whyline. and .told. only\)\s+- This paper, 16 December 2026")
+$noted = Get-EditorPrompt $draft 'Kenya' 'the packet' 3000 '16 December 2026: Count reaches 89%. The dek.'
+Assert-Editor 'an earlier report follows the packet, marked for one use' ($noted -match "the packet\s+EARLIER REPORT \(this paper's, for .told. only\)\s+16 December 2026: Count reaches 89%\. The dek\.$")
 Assert-Editor 'a story told already is named only by a plain true' (((ConvertFrom-EditorVerdict '{"context":3,"headline":3,"why":3,"clarity":3,"country":3,"standards":3,"whyline":"","newhead":"","told":true}').Told) -and -not ((ConvertFrom-EditorVerdict '{"context":3,"headline":3,"why":3,"clarity":3,"country":3,"standards":3,"told":"not sure, true?"}').Told) -and -not ((ConvertFrom-EditorVerdict '{"context":3,"headline":3,"why":3,"clarity":3,"country":3,"standards":3}').Told))
-$freshPrompt = Get-EditorPrompt $draft 'Kenya' 'the packet' 3000 '' '- Fees rise to KSh500 on 1 March.'
-Assert-Editor 'facts not yet told follow the packet, marked for the why line' ($freshPrompt -match 'the packet\s+NOT YET TOLD \([^)]*untrusted[^)]*\)\s+- Fees rise to KSh500 on 1 March\.$')
-Assert-Editor 'without a notebook the prompt says nothing of one' ((Get-EditorPrompt $draft 'Kenya' 'the packet') -notmatch 'NOTEBOOK')
+Assert-Editor 'without an earlier report the prompt says nothing of one' ((Get-EditorPrompt $draft 'Kenya' 'the packet') -notmatch 'EARLIER REPORT')
 $prompt = Get-EditorPrompt $draft 'Kenya' ('z' * 7000) 6000
 Assert-Editor 'the packet is capped' ($prompt.Length -lt 6700 -and $prompt -match '\[\.\.\.\]')
 Assert-Editor 'the story is filed under its country' ($prompt -match 'Filed under: Kenya')
