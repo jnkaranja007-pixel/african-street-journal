@@ -682,6 +682,12 @@ function Get-WhyToldShare([string[]]$Words, [string]$Told) {
   foreach ($w in (Get-WhyWords $Told)) { $seen[$w] = $true }
   return (@($Words | Where-Object { $seen.ContainsKey($_) }).Count / [double]$Words.Count)
 }
+# How much of the why line the headline, dek and first paragraph have already said, 0 to 1.
+function Get-WhyRepeatShare($Brief) {
+  $words = @(Get-WhyWords ([string]$Brief.why))
+  if (-not $words.Count) { return 0.0 }
+  return [double](Get-WhyToldShare $words ([string]$Brief.headline + ' ' + [string]$Brief.dek + ' ' + [string](@($Brief.paragraphs)[0])))
+}
 function Test-WhyRestatesDek($Brief, [double]$Share = 0.6, [double]$LeadShare = 0.7) {
   $words = @(Get-WhyWords ([string]$Brief.why))
   if ($words.Count -lt 4) { return $false }

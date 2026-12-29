@@ -2070,14 +2070,14 @@ $script:frontFailures = 0
 # One call per story: the editor reads the story beside its packet and returns grades
 # and a why line (scripts/editor-desk.ps1). Returns $null when it cannot be used, and after
 # three failures in a row the editor is off for the run: the desk never waits on it.
-function Invoke-EditorReview($Story, $Item, [string]$CountryName, [string]$Notes = '') {
+function Invoke-EditorReview($Story, $Item, [string]$CountryName, [string]$Notes = '', [string]$Fresh = '') {
   $route = $script:editorRoute
   if (-not $route -or $route.dead -or -not $Story) { return $null }
   $body = [ordered]@{
     model = $route.model
     messages = @(
       (New-SystemMessage $script:EDITOR_RUBRIC_DESK $route.model),
-      @{ role = 'user'; content = (Get-EditorPrompt $Story $CountryName (Get-ItemEvidenceText $Item) $script:EDITOR_PACKET_CHARS $Notes) }
+      @{ role = 'user'; content = (Get-EditorPrompt $Story $CountryName (Get-ItemEvidenceText $Item) $script:EDITOR_PACKET_CHARS $Notes $Fresh) }
     )
     max_tokens = 900
     response_format = @{ type = 'json_object' }
@@ -2107,7 +2107,7 @@ function Invoke-EditorReview($Story, $Item, [string]$CountryName, [string]$Notes
     if (@(400, 404, 422) -contains $edStatus -and $route.model -like 'anthropic/*' -and -not $script:cacheMarkRefused) {
       $script:cacheMarkRefused = $true
       Write-Host '      [editor] sent again without the cache mark' -ForegroundColor DarkYellow
-      return Invoke-EditorReview $Story $Item $CountryName $Notes
+      return Invoke-EditorReview $Story $Item $CountryName $Notes $Fresh
     }
     $script:editorErrors++
     $script:editorErrorStreak++
@@ -2202,7 +2202,10 @@ function Test-EditorWhyLine($Brief, [string]$Line, $Item, [int]$Index, $PlaceTer
   if (-not $issue) {
     $names = @(Get-UnknownNames $Line ($evidence + "`n" + (Get-DraftFactText $Brief) + "`n" + $Notes))
     if ($names.Count) { $issue = 'a name the source does not have: ' + (($names | Select-Object -First 3) -join ', ') }
+    # A closer bar than the page's own (0.7): see Get-NotebookFresh. When the line it would
+    # replace repeats as much, the one that repeats less is printed.
     elseif (Test-WhyRestatesDek $try) { $issue = 'says the story again' }
+    elseif ((Get-WhyRepeatShare $try) -ge 0.55 -and (Get-WhyRepeatShare $try) -ge (Get-WhyRepeatShare $Brief)) { $issue = 'says the story again' }
     elseif (Test-SpeculativeText $Line) { $issue = 'guesses' }
     elseif (Test-WhyGeneric $Line) { $issue = 'nothing in it a reader could check' }
     elseif (Test-WhyRepeatsFigureMove $try) { $issue = 'repeats a figure move' }
@@ -2982,7 +2985,8 @@ weekday, write that instead of a month. Do not add facts while repairing.
       } else {
         $edNotes = if ($notebook) { Get-NotebookText $notebook $code $oneBrief } else { '' }
         if ($edNotes) { $script:editorNotesOffered++ }
-        $edVerdict = Invoke-EditorReview $oneBrief $it $name $edNotes
+        $edFresh = if ($notebook) { Get-NotebookFresh $oneBrief (Get-ItemEvidenceText $it -NoStamps) } else { '' }
+        $edVerdict = Invoke-EditorReview $oneBrief $it $name $edNotes $edFresh
         if ($edVerdict) {
           Add-EditorGrades 'first' $edVerdict.Grades
           $edFinal = $edVerdict

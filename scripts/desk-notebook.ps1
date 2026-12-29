@@ -149,6 +149,40 @@ function Get-NotebookText($Book, [string]$Code, $Story) {
   return ($lines.ToArray() -join "`n")
 }
 
+# The packet's facts that the headline, the dek and the first paragraph leave out: up to
+# $Max sentences with a figure or a dated day the reader has not met yet. Of 30 lines the
+# independent judge graded on 29 Dec 2026, the twelve it failed shared 55% or more of their
+# words with those three in eight cases, and the eighteen it passed in one: the stake was
+# further down, or past the part of the packet the editor reads. Figures are compared, not
+# words, so a packet in French or Arabic serves an English story.
+$script:NOTE_FURNITURE = '(?i)\b(?:for more|continue reading|read more|also read|read also|subscribe|sign up|newsletter|click here|follow us|copyright|all rights reserved|lire aussi|leia tamb)\b|:\s*\d{1,2}\s\p{L}{3,9}\s20\d\d\s*:|\bweather (?:tomorrow|today)\b'
+$script:NOTE_LABEL_FIGURES = '\b\d{1,3}[ -]year[ -]olds?\b|\b(?:aged|\u00E2g\u00E9e?s? de)\s\d{1,3}\b|\b(?:n\s?[\u00B0\u00BA]|no\.?|num\u00E9ro|number|act|law|loi|lei|article|articles|artigo|section|decree|d\u00E9cret|decreto)\s?\d[\d./-]*(?:\s(?:et|and|e|of)\s\d+)*|\b\d+\s(?:of|de)\s(?:19|20)\d\d\b'
+function Get-NotebookFresh($Story, [string]$PacketText, [int]$Max = 3) {
+  # "87 951" and "87,951" are one figure.
+  $figures = { param([string]$t) @([regex]::Matches(($t -replace '(?<=\d)\s(?=\d{3}(?!\d))', ''), '\d[\d.,]*\d|\d') | ForEach-Object { $_.Value -replace '[.,]', '' }) }
+  $told = @{}
+  foreach ($f in (& $figures ([string]$Story.headline + ' ' + [string]$Story.dek + ' ' + [string](@($Story.paragraphs)[0])))) { $told[$f] = $true }
+  $out = New-Object System.Collections.Generic.List[string]
+  $seen = @{}
+  $flat = [regex]::Replace($PacketText, '\s+', ' ')
+  foreach ($s in [regex]::Split($flat, '(?<=[.!?\u061F])\s+(?=[\p{Lu}\p{Lo}\d"\u00AB\u201C])')) {
+    $line = $s.Trim()
+    if ($line.Length -lt 40 -or $line.Length -gt 260) { continue }
+    # Page furniture: another headline run together with its date, a call to subscribe.
+    if ($line -match $script:NOTE_FURNITURE) { continue }
+    # A year on its own dates the story, an age describes a person, and a law or an
+    # article has a number, not an amount: none of them is a stake.
+    $plain = [regex]::Replace($line, $script:NOTE_LABEL_FIGURES, ' ', 'IgnoreCase')
+    $new = @(& $figures $plain | Where-Object { -not $told.ContainsKey($_) -and $_ -notmatch '^(?:19|20)\d\d$' -and ($_.Length -ge 2 -or $plain -match ('(?<!\d)' + $_ + '\s?(?:%|\p{L}{3,})')) })
+    if (-not $new.Count -or $seen.ContainsKey($line)) { continue }
+    $seen[$line] = $true
+    foreach ($f in $new) { $told[$f] = $true }
+    $out.Add('- ' + $line)
+    if ($out.Count -ge $Max) { break }
+  }
+  return ($out.ToArray() -join "`n")
+}
+
 # The earlier report that may already have told this very story, or $null. Over 25 November
 # to 29 December 2026 the paper told about 30 stories twice with nothing new in them ("IMF
 # releases $27.6 million to Gambia after six reviews" on the 20th and the 24th): another

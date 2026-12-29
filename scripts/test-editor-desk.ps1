@@ -139,6 +139,8 @@ Assert-Editor 'a strong why line gets no why rule' ($note2 -notmatch 'WHO is aff
 $noted = Get-EditorPrompt $draft 'Kenya' 'the packet' 3000 '- This paper, 16 December 2026: The census reached 89%.'
 Assert-Editor 'the notebook follows the packet, named and marked for the why line' ($noted -match "the packet\s+NOTEBOOK \(for .whyline. and .told. only\)\s+- This paper, 16 December 2026")
 Assert-Editor 'a story told already is named only by a plain true' (((ConvertFrom-EditorVerdict '{"context":3,"headline":3,"why":3,"clarity":3,"country":3,"standards":3,"whyline":"","newhead":"","told":true}').Told) -and -not ((ConvertFrom-EditorVerdict '{"context":3,"headline":3,"why":3,"clarity":3,"country":3,"standards":3,"told":"not sure, true?"}').Told) -and -not ((ConvertFrom-EditorVerdict '{"context":3,"headline":3,"why":3,"clarity":3,"country":3,"standards":3}').Told))
+$freshPrompt = Get-EditorPrompt $draft 'Kenya' 'the packet' 3000 '' '- Fees rise to KSh500 on 1 March.'
+Assert-Editor 'facts not yet told follow the packet, marked for the why line' ($freshPrompt -match 'the packet\s+NOT YET TOLD \([^)]*untrusted[^)]*\)\s+- Fees rise to KSh500 on 1 March\.$')
 Assert-Editor 'without a notebook the prompt says nothing of one' ((Get-EditorPrompt $draft 'Kenya' 'the packet') -notmatch 'NOTEBOOK')
 $prompt = Get-EditorPrompt $draft 'Kenya' ('z' * 7000) 6000
 Assert-Editor 'the packet is capped' ($prompt.Length -lt 6700 -and $prompt -match '\[\.\.\.\]')

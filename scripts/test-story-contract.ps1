@@ -281,6 +281,8 @@ try {
   if (-not (Test-WhyRestatesDek $crash)) { throw 'a why line that repeats the opening paragraph was not caught' }
   $crash.why = 'The national road is the main freight route to Bobo-Dioulasso and stays closed while the inquiry runs.'
   if (Test-WhyRestatesDek $crash) { throw 'a why line with new facts was read as a repeat of the opening paragraph' }
+  $half = [pscustomobject]@{ headline = 'Kenya raises school fees'; dek = 'Parents pay more.'; paragraphs = @('Kenya raises school fees in January.', 'Banks lend.'); why = 'Kenya raises fees; banks lend money' }
+  if ([Math]::Abs((Get-WhyRepeatShare $half) - 0.5) -gt 0.01) { throw "the share of a why line already told is wrong: $(Get-WhyRepeatShare $half)" }
   Write-Host 'PASS a why line that repeats the opening paragraph is caught; one with new facts is not'
 
   $times = @(Get-RelativeTimeWords 'The ministry said on Tuesday that talks resume next week. Yesterday the union walked out.')

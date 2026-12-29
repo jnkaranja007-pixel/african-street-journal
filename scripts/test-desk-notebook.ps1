@@ -52,6 +52,16 @@ window.ASJ_COUNTRY_FACTS = {"generated":"x","countries":{"mw":{"name":"Malawi","
   Assert-Note 'two years are not told as one' ((Get-NotebookText $book 'xx' ([pscustomobject]@{ headline = 'Maize harvest fails'; dek = '' })) -eq '')
   Assert-Note 'at most two figures' (@((& $say 'Malawi budget lifts farm inflation and remittances') -split "`n").Count -eq 2)
 
+  $told = [pscustomobject]@{ headline = 'Egypt faces $5.7 billion in IMF repayments through 2030'; dek = 'The first year carries about $2 billion.'; paragraphs = @('Egypt owes the fund $5.7 billion between 2027 and 2030, starting with $2 billion.', 'x') }
+  $packet = 'Egypt owes the fund $5.7 billion between 2027 and 2030, the ministry said on Monday. Fuel subsidies end for 23 million drivers by 30 June, it added. ' + 'The programme was agreed in 2022 after long talks in Cairo. Bread stays at 20 piastres for 69 million people on ration cards. Bread stays at 20 piastres for 69 million people on ration cards. The minister thanked everyone who came to the event.'
+  Assert-Note 'the facts the top of the story leaves out are listed once each, in order' ((Get-NotebookFresh $told $packet) -ceq "- Fuel subsidies end for 23 million drivers by 30 June, it added.`n- Bread stays at 20 piastres for 69 million people on ration cards.") (Get-NotebookFresh $told $packet)
+  $junk = 'Weather tomorrow: 29 December brings storms and 40 millimetres of rain to three provinces. For more financial news, call 0800 555 123 between 8 and 17 on weekdays. Thandeka Khumalo, a 31-year-old Johannesburg woman, said the question was personal. The minister cited Act 79 of 2016 on the settlement of tax disputes in Egypt.'
+  Assert-Note 'another headline, a call to subscribe, an age and a law number are not facts' ((Get-NotebookFresh $told $junk) -eq '') (Get-NotebookFresh $told $junk)
+  Assert-Note 'a packet that adds no figure offers nothing' ((Get-NotebookFresh $told 'Egypt owes the fund $5.7 billion between 2027 and 2030, the ministry said.') -eq '')
+  $sa = [pscustomobject]@{ headline = 'South Africa identifies 87,951 unresolved cases'; dek = ''; paragraphs = @('Police have 87,951 unresolved cases.') }
+  Assert-Note 'a figure grouped with a space is the same figure' ((Get-NotebookFresh $sa 'Police have yet to finalise 87 951 murder, rape and serious assault cases, the ministry said.') -eq '')
+  Assert-Note 'French figures are compared as figures' ((Get-NotebookFresh $told ('Le pays doit 5,7 milliards de dollars au fonds. Les ' + [char]0x00E9 + 'coles perdent 12% de leur budget des la rentree prochaine.')) -match '^- Les .coles perdent 12%')
+
   $notes = $text + "`n- World Bank, 2025: farming employed 62% of workers and made 31% of GDP."
   Assert-Note 'an earlier figure with its day passes' ((Get-NotebookIssue 'The count had reached 89% of residents by 16 December, and enumerators now stop until 4 January.' $notes @('89', '16')) -eq '')
   Assert-Note 'the day may be told the American way' ((Get-NotebookIssue 'By December 16 the count had reached 89%.' $notes @('89')) -eq '')
