@@ -9,8 +9,9 @@
 #
 # The notebook hands the standards editor up to two of the paper's own earlier reports from
 # the same country, and up to two official figures on the story's subject with their year.
-# It is used for the why line and nothing else, every figure in the line is checked against
-# it, and one that comes from it must carry its date (Get-NotebookIssue). No model call.
+# It is used for the why line, where every figure is checked against it and one that comes
+# from it must carry its date (Get-NotebookIssue), and to see a story the paper has already
+# told (Get-NotebookTold). No model call.
 
 $script:NOTEBOOK_DAYS = 35
 # How rare the shared words must be, and how many: read over the 29 Dec 2026 edition.
@@ -48,7 +49,7 @@ function Get-ArchiveNotes([string]$Raw) {
 # $Today is the day the edition is for: nothing of that day or later is "earlier".
 function Import-DeskNotebook([string]$Root, [datetime]$Today, [int]$Days = $script:NOTEBOOK_DAYS) {
   $inv = [Globalization.CultureInfo]::InvariantCulture
-  $book = @{ Earlier = @{}; Spread = @{}; Facts = $null; Stories = 0 }
+  $book = @{ Earlier = @{}; Spread = @{}; Facts = $null; Stories = 0; Today = $Today.Date }
   $seen = @{}
   for ($back = 1; $back -le $Days; $back++) {
     $day = $Today.Date.AddDays(-$back)
@@ -72,13 +73,16 @@ function Import-DeskNotebook([string]$Root, [datetime]$Today, [int]$Days = $scri
   return $book
 }
 
+# A word in more of the country's stories than this says nothing about the subject.
+function Get-NotebookCommon($Book, [string]$Code) { return 0.08 * [double]$Book.Earlier[$Code].Count + 1.0 }
+
 # The paper's own earlier reports on the subject, closest first: take it as @(...).
 function Get-NotebookEarlier($Book, [string]$Code, $Story, [int]$Max = 2) {
   if (-not $Book -or -not $Book.Earlier.ContainsKey($Code)) { return @() }
   $mine = Get-NotebookWords ([string]$Story.headline + ' ' + [string]$Story.dek)
   $all = $Book.Earlier[$Code]
   $spread = $Book.Spread[$Code]
-  $common = 0.08 * $all.Count + 1
+  $common = Get-NotebookCommon $Book $Code
   $found = foreach ($old in $all) {
     if ([string]$Story.articleId -and $old.Id -eq [string]$Story.articleId) { continue }
     $score = 0.0
@@ -143,6 +147,41 @@ function Get-NotebookText($Book, [string]$Code, $Story) {
   foreach ($n in @(Get-NotebookEarlier $Book $Code $Story)) { $lines.Add('- This paper, ' + $n.Day.ToString('d MMMM yyyy', $inv) + ': ' + $n.Headline.TrimEnd('.') + '. ' + $n.Dek) }
   foreach ($f in @(Get-NotebookFigures $Book $Code $Story)) { $lines.Add('- World Bank, ' + $f.Year + ': ' + $f.Say + '.') }
   return ($lines.ToArray() -join "`n")
+}
+
+# The earlier report that may already have told this very story, or $null. Over 25 November
+# to 29 December 2026 the paper told about 30 stories twice with nothing new in them ("IMF
+# releases $27.6 million to Gambia after six reviews" on the 20th and the 24th): another
+# outlet had it days later, and the desk only knew its own addresses. Words alone cannot
+# tell a repeat from the next step of the same matter, so this only names the candidate:
+# the story goes when the editor, who reads both, says so too.
+$script:NOTEBOOK_TOLD_DAYS = 14
+$script:NOTEBOOK_TOLD_SHARE = 0.5
+# How much of the shorter text the longer one shares, leaving out the words much of the
+# country's page uses (its own name, its capital).
+function Get-NotebookShare($Mine, $Theirs, $Spread, [double]$Common) {
+  $left = @($Mine.Keys | Where-Object { [int]$Spread[$_] -le $Common })
+  $right = @($Theirs.Keys | Where-Object { [int]$Spread[$_] -le $Common })
+  $few = [Math]::Min([int]$left.Count, [int]$right.Count)
+  if ($few -lt 1) { return 0.0 }
+  $shared = @($left | Where-Object { $Theirs.ContainsKey($_) }).Count
+  return [double]$shared / [double]$few
+}
+function Get-NotebookTold($Book, [string]$Code, $Story, [datetime]$Today) {
+  $head = Get-NotebookWords ([string]$Story.headline)
+  $all = Get-NotebookWords ([string]$Story.headline + ' ' + [string]$Story.dek)
+  $best = $null
+  $most = 0.0
+  if (-not $Book -or -not $Book.Earlier.ContainsKey($Code)) { return $null }
+  $spread = $Book.Spread[$Code]
+  $common = Get-NotebookCommon $Book $Code
+  # Only what the editor was shown: it can only confirm a report it has read.
+  foreach ($n in @(Get-NotebookEarlier $Book $Code $Story)) {
+    if (($Today.Date - $n.Day.Date).TotalDays -gt $script:NOTEBOOK_TOLD_DAYS) { continue }
+    $share = ((Get-NotebookShare $head (Get-NotebookWords $n.Headline) $spread $common) + (Get-NotebookShare $all $n.Words $spread $common)) / 2.0
+    if ($share -ge $script:NOTEBOOK_TOLD_SHARE -and $share -gt $most) { $best = $n; $most = $share }
+  }
+  return $best
 }
 
 # '' when a why line that leans on the notebook says when: the day of the earlier report, or

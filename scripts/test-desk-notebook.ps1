@@ -14,7 +14,7 @@ try {
   $utf8 = New-Object Text.UTF8Encoding($false)
   $story = { param($Id, $Headline, $Dek) '{"articleId":"' + $Id + '","headline":"' + $Headline + '","dek":"' + $Dek + '","paragraphs":["x"],"reach":2}' }
   $page = { param($Day, $Countries) [IO.File]::WriteAllText((Join-Path $tmp "data/archive/$Day.js"), ("window.__ASJ_ARCHIVE_DAY = { date: '$Day', byCountry: {`n" + ($Countries -join ",`n") + "`n}, markets: {} };"), $utf8) }
-  $filler = 1..12 | ForEach-Object { & $story ('b' * 18 + '{0:00}' -f $_) ('Filler number ' + ('alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel', 'india', 'juliet', 'kilo', 'lima')[$_ - 1] + ' in Freetown') 'Nothing else.' }
+  $filler = 1..12 | ForEach-Object { & $story ('b' * 18 + '{0:00}' -f $_) ('Filler number ' + ('alpha', 'bravo', 'charlie', 'delta', 'echo', 'foxtrot', 'golf', 'hotel', 'india', 'juliet', 'kilo', 'lima')[$_ - 1] + ' in Sierra Leone') 'Nothing else.' }
   & $page '2026-12-16' @('"sl": [' + ((@(& $story ('a' * 20) 'Sierra Leone census reaches 89% of person enumeration' 'Statistics officials said enumerators had counted most residents by Tuesday.') + $filler) -join ',') + ']')
   & $page '2026-12-20' @('"gh": ' + (& $story ('c' * 20) 'Ghana census enumerators finish the count of residents' 'Statistics officials said enumeration ended.'))
   & $page '2026-12-29' @('"sl": [' + (& $story ('d' * 20) 'Sierra Leone census enumeration pauses again' 'Statistics officials said enumerators stop.') + ']')
@@ -34,6 +34,13 @@ window.ASJ_COUNTRY_FACTS = {"generated":"x","countries":{"mw":{"name":"Malawi","
   Assert-Note 'a story on something else is offered nothing' ((Get-NotebookText $book 'sl' ([pscustomobject]@{ headline = 'Freetown hosts a football final'; dek = 'The cup ends on Friday.' })) -eq '')
   Assert-Note 'a country the paper has not covered is offered nothing' ((Get-NotebookText $book 'zz' $pause) -eq '')
   Assert-Note 'no notebook, no text' ((Get-NotebookText $null 'sl' $pause) -eq '')
+
+  $day = [datetime]'2026-12-29'
+  $again = [pscustomobject]@{ headline = 'Sierra Leone census enumeration reaches 89% of people'; dek = 'Statistics officials said enumerators had counted most residents.'; articleId = '1' * 20 }
+  Assert-Note 'the same story days later finds the first report' ((Get-NotebookTold $book 'sl' $again $day).Id -eq ('a' * 20))
+  Assert-Note 'the next step of the matter shares fewer words' ($null -eq (Get-NotebookTold $book 'sl' ([pscustomobject]@{ headline = 'Bio sacks Sierra Leone statistics chief over census delays and unpaid wages'; dek = 'The president named an acting head; enumerators return to counting residents when arrears are settled.' }) $day))
+  Assert-Note 'a report of a month ago is not a repeat' ($null -eq (Get-NotebookTold $book 'sl' $again ([datetime]'2027-01-10')))
+  Assert-Note 'a story with nothing earlier is not a repeat' ($null -eq (Get-NotebookTold $book 'gh' $pause $day))
 
   $say = { param($H) Get-NotebookText $book 'mw' ([pscustomobject]@{ headline = $H; dek = 'A dek.' }) }
   Assert-Note 'a farm story gets how many live by farming' ((& $say 'Malawi fertiliser subsidy reaches 1 million households') -ceq '- World Bank, 2025: farming employed 62% of workers and made 31% of GDP.') (& $say 'Malawi fertiliser subsidy reaches 1 million households')

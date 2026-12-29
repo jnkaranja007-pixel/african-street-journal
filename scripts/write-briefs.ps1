@@ -2555,6 +2555,7 @@ $editorRevised = 0
 $editorImproved = 0
 $editorSkipped = 0
 $editorHeld = 0
+$editorTold = 0
 $editorHeldUsed = 0
 # The day this edition is dated: what "will happen on 11 November" is judged against.
 $script:editionDay = (Get-Date).ToUniversalTime().Date
@@ -2993,6 +2994,17 @@ weekday, write that instead of a month. Do not add facts while repairing.
             $edDropsHere++
             Write-Host ("      {0}#{1}: dropped by the editor (standards {2}, country {3}): {4}" -f $code, $i, $edVerdict.Grades['standards'], $edVerdict.Grades['country'], ([string]$oneBrief.headline)) -ForegroundColor DarkYellow
             continue
+          }
+          # Told already: the editor says so, and an earlier report reads like it.
+          if ($edVerdict.Told) {
+            $edEarlier = if ($notebook) { Get-NotebookTold $notebook $code $oneBrief $notebook.Today } else { $null }
+            if ($edEarlier -and $edCanDrop) {
+              $editorTold++
+              $edDropsHere++
+              Write-Host ("      {0}#{1}: dropped, told already on {2}: {3} [then: {4}]" -f $code, $i, $edEarlier.Day.ToString('yyyy-MM-dd'), ([string]$oneBrief.headline), $edEarlier.Headline) -ForegroundColor DarkYellow
+              continue
+            }
+            Write-Host ("      {0}#{1}: the editor reads it as told already, {2}: {3}" -f $code, $i, $(if ($edEarlier) { 'the country has no other' } else { 'no earlier report is close enough' }), ([string]$oneBrief.headline)) -ForegroundColor DarkGray
           }
           if ($edDecision -eq 'revise' -and $prompt) {
             $editorRevised++
@@ -3481,6 +3493,7 @@ $metrics = [ordered]@{
   editorRevised = $editorRevised
   editorRewritesKept = $editorImproved
   editorSkippedForBudget = $editorSkipped
+  editorToldBefore = $editorTold
   editorHeldSoft = $editorHeld
   editorHeldSoftUsed = $editorHeldUsed
   editorCostUsd = [Math]::Round($script:editorCost, 6)
@@ -3529,7 +3542,7 @@ if ($EditorModel) {
     $edFirstOut['mean'], $edFinalOut['mean'], $edFirstOut['why'], $edFinalOut['why'], $editorHeld, $editorHeldUsed) -ForegroundColor DarkGray
   Write-Host ("[write] why lines graded 1 to 5: {0}; the editor wrote {1} of its own, {2} used; it wrote {4} headlines, {5} used; the editor cost `${3:0.0000}" -f `
     ($metrics.editorWhyGrades -join ' / '), $script:editorWhyOffered, $script:editorWhyUsed, $script:editorCost, $script:editorHeadOffered, $script:editorHeadUsed) -ForegroundColor DarkGray
-  Write-Host ("[write] the notebook: offered with {0} stories, {1} why lines lean on it" -f $script:editorNotesOffered, $script:editorNotesUsed) -ForegroundColor DarkGray
+  Write-Host ("[write] the notebook: offered with {0} stories, {1} why lines lean on it, {2} stories dropped as told already" -f $script:editorNotesOffered, $script:editorNotesUsed, $editorTold) -ForegroundColor DarkGray
 }
 $mixOut = $metrics.editionMix
 Write-Host ("[write] Wall Street Journal bar: {0} dropped; edition {1} stories, economy {2:P0}, security {3:P0}, routine harm {4:P0}, standards problems {5:P0}" -f `
