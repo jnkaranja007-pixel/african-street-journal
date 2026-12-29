@@ -196,7 +196,27 @@ $script:WSJ_AWARD_SPORT = '\b(?:league|player|goal|coach|football\w*|women''s|cu
 $script:WSJ_AWARD_NEWS = '\b(?:court|tribunal|arbitrat\w*|damages|contracts?|tender|costs|pipeline|loans?|grants?|licen[cs]e)\b'
 $script:WSJ_GIFT = '\b(?:gives?|gave|donat(?:es|ed|e)|hands? out|handed out|brings?|brought|distributes?|presents?|receives?|begins)\b.{0,90}\b(?:gifts?|gift visits|hampers?|toys|food baskets?|foodstuffs?|(?:hot )?meals|toiletries|groceries|supplies|bread|blankets|rice|clothes|uniforms|computers?)\b'
 $script:WSJ_GIFT_NEWS = '\b(?:oil|gas|fuel|power|electricity|water|weapons|arms|military|flood\w*|drought|cyclone|displaced|refugees?|earthquake|famine|hunger|wfp|unicef|billion|tax|import\w*|export\w*|price\w*)\b'
-function Get-WsjSoftKind($Brief) {
+# And an outlet on itself, 31 of 5,974 stories in December 2026: "Radio Dabanga marks 18 years of
+# broadcasting to Sudan", "Watchdog Uganda ranks 100 living people by influence", Garowe
+# Online's own review of 2026. $Outlet is the name the story was read under. What an outlet
+# reports ("..., RFI Afrique reports") and what is done to one (a raid, a ban) are news, and a
+# name that is also a people's or a common word ("The South African", "The Citizen") cannot
+# be told from it.
+$script:WSJ_OUTLET_COMMON = '^(?:south african|namibian|zimbabwean|zambian|nigerian|citizen|herald|standard|star|nation|post|monitor|guardian|punch|voice|brief|point|sun|times|independent|observer|mirror|patriot|reporter|chronicle|economist|east african)$'
+$script:WSJ_OUTLET_NEWS = '\b(?:reports?|reported|says|arrest\w*|kill\w*|detain\w*|jail\w*|charged|sued|sues|court|raid\w*|shut\w*|clos(?:e|es|ed|ure)|suspend\w*|ban|bans|banned|block\w*|attack\w*|journalists?|licen[cs]e)\b'
+$script:WSJ_OUTLET_VIEW = '\b(?:argu(?:es?|ed|ing)|asks|asked|reviews?|commentary|essay|opinion|names|named|ranks|ranked|grad(?:es|ed)|gave|debate|imagin\w+)\b'
+function Test-WsjOutletOnItself($Brief, [string]$Outlet) {
+  $name = (($Outlet -replace '\s*\(.*$', '') -replace '^(?:The|Le|La|Les|El|O)\s+', '').Trim()
+  if ($name.Length -lt 4 -or $name -match $script:WSJ_OUTLET_COMMON) { return $false }
+  $rx = [Text.RegularExpressions.RegexOptions]::IgnoreCase
+  $mark = '(?<![\p{L}\p{N}])' + [regex]::Escape($name) + '(?![\p{L}\p{N}])'
+  $h = [string]$Brief.headline
+  if ([regex]::IsMatch($h, $mark, $rx)) { return (-not [regex]::IsMatch($h, $script:WSJ_OUTLET_NEWS, $rx)) }
+  $first = [string](@($Brief.paragraphs)[0])
+  $m = [regex]::Match($first, '^\W*(?:The\s+)?' + $mark + '(.{0,90})', $rx)
+  return ($m.Success -and [regex]::IsMatch($m.Groups[1].Value, $script:WSJ_OUTLET_VIEW, $rx) -and -not [regex]::IsMatch($h, $script:WSJ_OUTLET_NEWS, $rx))
+}
+function Get-WsjSoftKind($Brief, [string]$Outlet = '') {
   $h = [string]$Brief.headline
   if (-not $h) { return '' }
   $rx = [Text.RegularExpressions.RegexOptions]::IgnoreCase
@@ -209,6 +229,7 @@ function Get-WsjSoftKind($Brief) {
     if ((& $has $script:WSJ_AWARD_WON) -and (& $has $script:WSJ_AWARD_FIRM) -and -not (& $has $script:WSJ_AWARD_SPORT)) { return 'award' }
   }
   if ((Get-WsjReach $Brief) -le 2 -and (& $has $script:WSJ_GIFT) -and -not (& $has $script:WSJ_GIFT_NEWS)) { return 'gift' }
+  if ($Outlet -and (Test-WsjOutletOnItself $Brief $Outlet)) { return 'outlet' }
   return ''
 }
 

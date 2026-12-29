@@ -3084,7 +3084,7 @@ weekday, write that instead of a month. Do not add facts while repairing.
     }
     # Soft news waits for a reserve to take its slot: what the editor graded so, and what the
     # headline alone shows (Get-WsjSoftKind), whether or not the editor was there to read it.
-    $softWhy = Get-WsjSoftKind $oneBrief
+    $softWhy = Get-WsjSoftKind $oneBrief ([string]$it.source)
     if (-not $softWhy -and $edGrades -and (Test-EditorHold $edGrades)) { $softWhy = 'standards ' + $edGrades['standards'] }
     if ($softWhy) {
       $edHeld.Add([pscustomobject]@{ Brief = $oneBrief; Grades = $edGrades; Index = $i; Reach = (Get-WsjReach $oneBrief) })

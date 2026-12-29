@@ -113,6 +113,16 @@ foreach ($c in @(
   @{ k = ''; h = 'Court jails columnist for two years over editorial on president'; r = 3 }
   @{ k = ''; h = 'Mauritania cuts direct-award contracts to 4.6% of tenders'; r = 3 }
 )) { $got = Get-WsjSoftKind (New-Story $c.h 'A dek.' $c.r); Assert-Wsj ("soft news: '" + $c.k + "' for " + $c.h) ($got -ceq $c.k) }
+foreach ($c in @(
+  @{ k = 'outlet'; o = 'Radio Dabanga'; h = 'Radio Dabanga marks 18 years of broadcasting to Sudan'; p = 'The station opened in 2008.' }
+  @{ k = 'outlet'; o = 'Watchdog Uganda'; h = 'Watchdog Uganda ranks 100 living people by influence'; p = 'The list names ministers and singers.' }
+  @{ k = 'outlet'; o = 'Garowe Online (English)'; h = 'Somalia review of 2026 tracks mandate disputes and a contested election law'; p = 'Garowe Online''s review of Somalia in 2026 traced disputes over expired mandates.' }
+  @{ k = ''; o = 'RFI Afrique'; h = 'Mali''s State Security abducts pro-democracy activist, RFI Afrique reports'; p = 'RFI Afrique said the activist was taken on Sunday.' }
+  @{ k = ''; o = 'Daily Monitor'; h = 'Uganda police raid Daily Monitor offices in Kampala'; p = 'Officers entered the building at noon.' }
+  @{ k = ''; o = 'The South African'; h = 'South African cities set different fireworks rules for New Year''s Eve'; p = 'South African cities differ.' }
+  @{ k = ''; o = 'The Brief'; h = 'Windhoek rents run from N$3,500 to N$42,000, survey finds'; p = 'The Brief''s rental market survey puts monthly rents between two figures.' }
+  @{ k = ''; o = 'Garowe Online'; h = 'Somali opposition groups agree to attend mid-January conference'; p = 'Garowe Online reported on Friday that the groups will attend.' }
+)) { $st = New-Story $c.h 'A dek.' 2; $st.paragraphs = @($c.p); $got = Get-WsjSoftKind $st $c.o; Assert-Wsj ("an outlet on itself: '" + $c.k + "' for " + $c.h) ($got -ceq $c.k) $got }
 Assert-Wsj 'an age is not a death toll' ((Get-NewsMassToll 'The 86-year-old woman died of stab wounds') -eq 0)
 $museum = [pscustomobject]@{ headline = 'Equatorial Guinea plans museums for archaeological finds'; dek = 'Sites will house artifacts dating from 50 BC.'; paragraphs = @('x'); reach = 0 }
 Assert-Wsj '"artifacts dating from" is not a dating story' ((Test-WsjArchiveKeep $museum).Keep)
