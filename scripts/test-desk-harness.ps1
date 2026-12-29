@@ -214,6 +214,7 @@ $responder = {
   # Reach: the outbreak matters most, the council budget least; the rest send none, as a
   # cached story from before reach existed would, and count as 3.
   if ($title -like 'Colera*') { $story['reach'] = 5 } elseif ($title -eq 'Council adopts city budget') { $story['reach'] = 1 }
+  if ($env:ASJ_HARNESS_SOFT -and $title -eq 'Hospital receives ambulances') { $story['headline'] = $env:ASJ_HARNESS_SOFT; $story['reach'] = 2 }
   return ([ordered]@{ stories = @($story) } | ConvertTo-Json -Depth 8 -Compress)
 }
 
@@ -417,10 +418,13 @@ try {
   $env:ASJ_HARNESS_DUP = $null
   # And with every packet long enough for the deeper form (15 Dec 2026): the fixture
   # packets are short, so the threshold comes down to reach them.
+  # No editor reads this run, and its hospital story comes back told as a gift.
+  $env:ASJ_HARNESS_SOFT = 'Port Nova hospital receives supplies and 12 ambulances'
   $beforeDeep = $log.requests.Count
   & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $deepOutPath `
     -MetricsFile $deepMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 -DeepEvidenceWords 20 *> $deepLogPath
   $deepExit = $LASTEXITCODE
+  $env:ASJ_HARNESS_SOFT = $null
   $deepRequests = @($log.requests)[$beforeDeep..($log.requests.Count - 1)]
   $deepPrompts = @($log.prompts)[$beforeDeep..($log.prompts.Count - 1)]
   # And with Claude rewriting and editing: its repeated instructions carry the cache mark
@@ -648,7 +652,8 @@ try {
   $deepPort = @($deepPrompts | Where-Object { $_ -match 'LENGTH FOR THIS ASSIGNMENT' -and $_ -match 'ASSIGNED - Port opens new berth' }).Count
   $portDeep = @($deepStories | Where-Object { [string]$_.articleId -eq 'port' }) | Select-Object -First 1
   Assert-Harness 'a four-paragraph story written to the deeper form is published' ($deepPort -ge 1 -and $portDeep -and @($portDeep.paragraphs).Count -eq 4) ("port prompts {0}, paragraphs {1}" -f $deepPort, @($portDeep.paragraphs).Count)
-  Assert-Harness 'the deep run still publishes six stories' ($deepStories.Count -eq 6) "got $($deepStories.Count)"
+  Assert-Harness 'the deep run still publishes every other story' ($deepStories.Count -eq 5) "got $($deepStories.Count)"
+  Assert-Harness 'a gift to a hospital is held with no editor to grade it' (@($deepStories | Where-Object { [string]$_.articleId -eq 'amb' }).Count -eq 0 -and [int]$deepMetrics.editorHeldSoft -eq 1 -and (Get-Content $deepLogPath -Raw) -match 'held as soft news \(gift\)' -and (Get-Content $deepLogPath -Raw) -match 'left out as soft news, the page has 5') ((Get-Content $deepLogPath | Where-Object { $_ -match 'soft news' }) -join ' ')
   Assert-Harness 'the plain run offers no deeper form to short packets' (@($mainRequests | Where-Object { $_.deep }).Count -eq 0 -and [int]$metrics.deepAssigned -eq 0)
 
   # 24 Dec 2026: two runs in one morning wrote 42 and 45 countries and published none.
