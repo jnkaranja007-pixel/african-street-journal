@@ -113,6 +113,7 @@ $responder = {
   }
   # The dek rewrite for a story the editor flagged (Get-RepairedDek).
   if ($PromptText -match 'WRITE THE SUMMARY LINE') {
+    if ($PromptText -match 'Headline: Port Nova opens berth') { return '{"dek":"Shipping lines start using the berth next month, and truck drivers say queues at the gate are already shorter."}' }
     return '{"dek":"Opposition councillors voted against the plan, which gives roads 25 million dollars and water 15 million."}'
   }
   $lens = [ordered]@{
@@ -137,7 +138,9 @@ $responder = {
       $why = 'Shipping lines and truck drivers at Port Nova gain berth space and shorter queues at the gate.'
       # Offered the deeper form (write-briefs -DeepEvidenceWords), the draft takes a fourth
       # paragraph: the third splits in two.
+      # And its dek runs past the page's 180 characters.
       if ($PromptText -match 'LENGTH FOR THIS ASSIGNMENT') {
+        $dek = 'Shipping lines start using the new berth next month, after a project the authority says cost 120 million dollars, financed by a state bank, while truck drivers waiting at the gate say queues have already become shorter'
         $paragraphs = @($paragraphs[0], $paragraphs[1],
           'Truck drivers waiting at the port gate said queues had already become shorter since the berth opened.',
           'The authority did not say whether further expansion is planned at the site.')
@@ -272,6 +275,7 @@ $server = [PowerShell]::Create()
         reasoningOff = ([bool]$req.PSObject.Properties['reasoning'] -and $req.reasoning.enabled -eq $false)
         maxTokens = [int]$req.max_tokens
         deep = ($prompt -match 'LENGTH FOR THIS ASSIGNMENT')
+        mid = ($prompt -match 'LENGTH FOR THIS ASSIGNMENT' -and $prompt -match 'up to 260 words')
         marked = $marked
         systemChars = $(if ($marked) { ([string]@($req.messages[0].content)[0].text).Length } else { ([string]$req.messages[0].content).Length })
       })
@@ -443,7 +447,7 @@ try {
   $env:ASJ_HARNESS_SOFT = 'Port Nova hospital receives supplies and 12 ambulances'
   $beforeDeep = $log.requests.Count
   & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $deepOutPath `
-    -MetricsFile $deepMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 -DeepEvidenceWords 20 *> $deepLogPath
+    -MetricsFile $deepMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 -DeepEvidenceWords 20 -MidEvidenceWords 20 *> $deepLogPath
   $deepExit = $LASTEXITCODE
   $env:ASJ_HARNESS_SOFT = $null
   $deepRequests = @($log.requests)[$beforeDeep..($log.requests.Count - 1)]
@@ -677,15 +681,18 @@ try {
   Assert-Harness 'writer exits cleanly' ($deepExit -eq 0) "exit $deepExit"
   $deepStories = @(([IO.File]::ReadAllText($deepOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx)
   $deepMetrics = [IO.File]::ReadAllText($deepMetricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
-  $deepFirst = @($deepRequests | Where-Object { $_.deep -and -not $_.repair })
+  $deepFirst = @($deepRequests | Where-Object { $_.deep -and -not $_.mid -and -not $_.repair })
+  $midFirst = @($deepRequests | Where-Object { $_.mid -and -not $_.repair })
+  Assert-Harness 'every later assignment with a long packet is offered the middle form' ($midFirst.Count -ge 3 -and [int]$deepMetrics.midAssigned -eq $midFirst.Count -and @($midFirst | Where-Object { $_.maxTokens -ne 1900 }).Count -eq 0) ("first drafts {0}, metric {1}, tokens {2}" -f $midFirst.Count, $deepMetrics.midAssigned, (($midFirst | ForEach-Object { $_.maxTokens }) -join ','))
   Assert-Harness 'only the first two assignments are offered the deeper form' ($deepFirst.Count -eq 2 -and [int]$deepMetrics.deepAssigned -eq 2) ("first drafts {0}, metric {1}" -f $deepFirst.Count, $deepMetrics.deepAssigned)
   Assert-Harness 'a deep first draft gets 800 more output tokens' (@($deepFirst | Where-Object { $_.maxTokens -ne 2200 }).Count -eq 0) (($deepFirst | ForEach-Object { $_.maxTokens }) -join ',')
   $deepPort = @($deepPrompts | Where-Object { $_ -match 'LENGTH FOR THIS ASSIGNMENT' -and $_ -match 'ASSIGNED - Port opens new berth' }).Count
   $portDeep = @($deepStories | Where-Object { [string]$_.articleId -eq 'port' }) | Select-Object -First 1
   Assert-Harness 'a four-paragraph story written to the deeper form is published' ($deepPort -ge 1 -and $portDeep -and @($portDeep.paragraphs).Count -eq 4) ("port prompts {0}, paragraphs {1}" -f $deepPort, @($portDeep.paragraphs).Count)
+  Assert-Harness 'a summary line too long for the page is written again whole, not cut' ([string]$portDeep.dek -match '^Shipping lines start using the berth next month, and truck drivers say queues at the gate are already shorter\.$' -and [int]$deepMetrics.deksTooLong -ge 1) ("dek: {0}; too long {1}" -f $portDeep.dek, $deepMetrics.deksTooLong)
   Assert-Harness 'the deep run still publishes every other story' ($deepStories.Count -eq 5) "got $($deepStories.Count)"
   Assert-Harness 'a gift to a hospital is held with no editor to grade it' (@($deepStories | Where-Object { [string]$_.articleId -eq 'amb' }).Count -eq 0 -and [int]$deepMetrics.editorHeldSoft -eq 1 -and (Get-Content $deepLogPath -Raw) -match 'held as soft news \(gift\)' -and (Get-Content $deepLogPath -Raw) -match 'left out as soft news, the page has 5') ((Get-Content $deepLogPath | Where-Object { $_ -match 'soft news' }) -join ' ')
-  Assert-Harness 'the plain run offers no deeper form to short packets' (@($mainRequests | Where-Object { $_.deep }).Count -eq 0 -and [int]$metrics.deepAssigned -eq 0)
+  Assert-Harness 'the plain run offers no deeper form to short packets' (@($mainRequests | Where-Object { $_.deep }).Count -eq 0 -and [int]$metrics.deepAssigned -eq 0 -and [int]$metrics.midAssigned -eq 0)
 
   # 24 Dec 2026: two runs in one morning wrote 42 and 45 countries and published none.
   Write-Host '[harness] an API that stops answering part-way' -ForegroundColor Cyan

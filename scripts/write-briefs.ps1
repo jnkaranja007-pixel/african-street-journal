@@ -120,7 +120,11 @@ param(
   # "LENGTH FOR THIS ASSIGNMENT" in the writing loop.
   [int]$DeepEvidenceWords = 450,
   [int]$DeepStoryWords = 380,
-  [int]$DeepMax = 40,
+  [int]$DeepMax = 120,
+  # Every other assignment with a packet of -MidEvidenceWords or more: 4 paragraphs, up to
+  # -MidStoryWords.
+  [int]$MidEvidenceWords = 380,
+  [int]$MidStoryWords = 260,
   [int]$MinEvidenceWords = 45,
   # A low-scored report from a single outlet is written only while the country has
   # fewer stories than this.
@@ -150,6 +154,7 @@ $baseMaxStoryWords = $MaxStoryWords
 $baseMaxOutputTokens = $MaxOutputTokens
 $itemParagraphMax = 3
 $deepAssigned = 0
+$midAssigned = 0
 $deepWritten = 0
 
 $root    = Split-Path $PSScriptRoot -Parent
@@ -578,31 +583,46 @@ function Get-OldNewsDate($Brief, [datetime]$Today, [int]$Days = 28) {
   # A full stop after an abbreviated month or a title does not end a sentence.
   $stop = '(?<!\b(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec|Dr|Mr|Mrs|Ms|Gen|Col|Lt|Prof|St|No|U\.S|U\.N|U\.K))[.!?](?=\s)|\n'
   $dated = $false
+  # Days a past verb stands right before, anywhere in the story: "were released on 27 February".
+  $gone = @([regex]::Matches($all, '\b\w{3,}ed (?:on|from) ' + $date) | ForEach-Object { $_.Groups['mon'].Value.Substring(0, 3) + $_.Groups['day'].Value })
   foreach ($sentence in [regex]::Split($all, $stop)) { foreach ($d in [regex]::Matches($sentence, $date)) {
     $year = if ($d.Groups['year'].Success) { [int]$d.Groups['year'].Value } else { $Today.Year }
     $when = $null
     try { $when = New-Object datetime($year, $months[$d.Groups['mon'].Value.Substring(0, 3).ToLowerInvariant()], [int]$d.Groups['day'].Value) } catch { continue }
     # No year given: the last such date, unless it is more than half a year back and the
-    # sentence looks forward ("opens on 5 May") or the next one is within eleven weeks.
+    # sentence looks forward ("opens on 5 May") or the next one is within eleven weeks and
+    # nothing in the story says it is behind us.
     if (-not $d.Groups['year'].Success) {
       if (($when - $Today).TotalDays -gt 183) { $when = $when.AddYears(-1) }
-      if (($Today - $when).TotalDays -gt 183 -and (($when.AddYears(1) - $Today).TotalDays -le 77 -or $sentence -match '(?i)\b(?:will|would|opens|begins|starts|to (?:open|begin|start|be)|scheduled|planned|due|set|expected|deadline|until|before|by)\b')) { $when = $when.AddYears(1) }
+      if (($Today - $when).TotalDays -gt 183 -and $gone -notcontains ($d.Groups['mon'].Value.Substring(0, 3) + $d.Groups['day'].Value) -and (($when.AddYears(1) - $Today).TotalDays -le 77 -or $sentence -match '(?i)\b(?:will|would|opens|begins|starts|to (?:open|begin|start|be)|scheduled|planned|due|set|expected|deadline|until|before|by)\b')) { $when = $when.AddYears(1) }
     }
     if (($Today.Date - $when).TotalDays -lt $Days) { return '' }
     $dated = $true
   } }
+  $opening = @([regex]::Split($paragraphs[0], $stop) | Where-Object { $_.Trim() })
+  $first = $opening[0]
+  # History told as news: "answered with a joke after Liberia shut its border in the mid-1980s",
+  # with no year near ours and no word of today anywhere in the story.
+  $past = [regex]::Match((@($first, [string]$Brief.dek) -join "`n"), '(?i)\b(?:in|during) the (?:early |mid-|mid |late )?(?:19\d|20[01])0s\b')
+  if ($past.Success -and -not $dated -and $all -notmatch ('(?i)\b(?:' + ($Today.Year - 1) + '|' + $Today.Year + '|' + ($Today.Year + 1) + ')\b|\b(?:now|today|currently|this year|still|remains?)\b')) { return $past.Value }
   if (-not $dated) { return '' }
-  $first = [regex]::Split($paragraphs[0], $stop)[0]
   # "Still waiting for aid months after the attack on 30 June" is about now.
   if ($first -match '(?i)\bstill\b') { return '' }
-  foreach ($m in [regex]::Matches($first, '\b(?:on|from|between|during|dated)\s+(?<when>' + $date + ')')) {
-    $before = $first.Substring(0, $m.Index)
-    $after = $first.Substring($m.Index + $m.Length)
+  # The first paragraph's other sentences and the dek count too, when the dated verb is the
+  # headline's own: "secures release of 16", and second "The personnel were released on 27
+  # February". Any other date there is background (34 false hits in 7,215 without this).
+  foreach ($sentence in @($opening + @([string]$Brief.dek))) { foreach ($m in [regex]::Matches($sentence, '\b(?:on|from|between|during|dated)\s+(?<when>' + $date + ')')) {
+    $before = $sentence.Substring(0, $m.Index)
+    $after = $sentence.Substring($m.Index + $m.Length)
+    if ($sentence -ne $first) {
+      $verb = [regex]::Match($before, '(?i)\b(\w{4,})\s*$').Groups[1].Value -replace '(?i)(?:ed|es|s|e)$', ''
+      if ($verb.Length -lt 4 -or [string]$Brief.headline -notmatch ('(?i)\b' + [regex]::Escape($verb))) { continue }
+    }
     if ($before -match '(?i)\b(?:will|would|plans?|scheduled|due|since|until|after|following|who|whose|which|where|when|as|accused|alleged|allegedly)\b[^,]*$') { continue }
     if ($before -match '(?i),\s+(?:\w+ed|set up|born)\s+(?:\w+\s+){0,3}$|\bdecree\b[^,]*$|\b(?:stood|stands) at\b[^,]*$') { continue }
     if ($after -match '(?i)\baccording to\b|\b(?:data|figures|records|documents) show') { continue }
-    return $m.Groups['when'].Value.Trim()
-  }
+    return $m.Groups['when'].Value.Trim().TrimEnd('.')
+  } }
   return ''
 }
 
@@ -1121,6 +1141,14 @@ function Limit-DeskSentence([string]$Text, [int]$MaxChars) {
   $lastStop = [Math]::Max($window.LastIndexOf('. '), [Math]::Max($window.LastIndexOf('! '), $window.LastIndexOf('? ')))
   if ($lastStop -ge [int]($MaxChars * 0.55)) { return $clean.Substring(0, $lastStop + 1).Trim() }
 
+  # Next best, the end of a clause: "..., while the regulator." loses its stump. A comma
+  # between figures is no clause.
+  $clause = [regex]::Matches($window, '[,;](?=\s)') | Where-Object { $_.Index -ge [int]($MaxChars * 0.55) } | Select-Object -Last 1
+  if ($clause) {
+    $whole = $clean.Substring(0, $clause.Index).TrimEnd([char[]]' ,;:.')
+    if ($dangling -notcontains $whole.Substring($whole.LastIndexOf(' ') + 1).ToLowerInvariant()) { return $whole + '.' }
+  }
+
   # Otherwise cut on a word boundary, then walk back off any word a sentence cannot end
   # on. Cutting at the last space and adding a full stop produced deks like "...to the
   # Independent Electoral and Boundaries Commission for." - punctuated, still broken.
@@ -1465,6 +1493,20 @@ function ConvertTo-EnglishFigures([string]$Text) {
 function ConvertTo-NumeralStyle([string]$Text) {
   if (-not $Text) { return $Text }
   $Text = ConvertTo-EnglishFigures $Text
+  # "one million 400,000 old ouguiyas" and "12 billion 400 million francs", as French and Arabic
+  # reports say them, are 1.4 million and 12.4 billion. After a comma it may be a list
+  # ("prizes of one million, 700,000 and 300,000"), so there only when nothing follows.
+  $Text = [regex]::Replace($Text, '(?i)(?<![\w.,-])(?<n>one|two|three|four|five|six|seven|eight|nine|\d{1,3}) (?<u>million|billion)(?:(?<c>,)? )(?<r>\d{1,3})(?<t>,000| million)\b(?!,\d)(?<after>,? (?:and|or) \d)?', {
+    param($m)
+    $big = $m.Groups['u'].Value.ToLowerInvariant()
+    if (($big -eq 'million') -ne ($m.Groups['t'].Value -eq ',000')) { return $m.Value }
+    if ($m.Groups['c'].Success -and $m.Groups['after'].Success) { return $m.Value }
+    $small = @{ one=1; two=2; three=3; four=4; five=5; six=6; seven=7; eight=8; nine=9 }
+    $head = $m.Groups['n'].Value.ToLowerInvariant()
+    $whole = if ($small.ContainsKey($head)) { $small[$head] } else { [int]$head }
+    $part = ([int]$m.Groups['r'].Value).ToString('000').TrimEnd('0')
+    return ([string]$whole + $(if ($part) { '.' + $part } else { '' }) + ' ' + $big + $m.Groups['after'].Value)
+  })
   $word = '(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)'
   $ordinal = '(?:first|second|third|(?:four|fif|six|seven|eigh|nin|ten|eleven|twelf|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)th|(?:twen|thir|for|fif|six|seven|eigh|nine)tieth|hundredth|thousandth)\b'
   $pattern = "(?<![\w-])$word(?:(?:-|\s+(?:and\s+)?)$word)*(?!\w)(?!-$ordinal)"
@@ -1603,8 +1645,10 @@ function Invoke-ModelOnce([string]$prompt, [int]$ExpectedStories, [int]$Expected
         # 170, not 180. At 180 the model wrote to the ceiling and stopped mid-noun-phrase
         # on 51 of 249 deks; the desk then punctuated the fragment and shipped it. The
         # prompt asks for 110-150, so this is a backstop with headroom rather than a
-        # cliff the writer composes up against.
-        dek = @{ type = 'string'; minLength = 20; maxLength = 170 }
+        # cliff the writer composes up against. 250 since 29 Dec 2026: at 170 one dek in 75
+        # still stopped dead ("ahead of the 2027.", "up 10.1."), about three a night. Now the
+        # writer ends its sentence and Get-WholeDek has a long one written again.
+        dek = @{ type = 'string'; minLength = 20; maxLength = 250 }
         paragraphs = @{ type = 'array'; minItems = 3; maxItems = $itemParagraphMax; items = @{ type = 'string'; minLength = 20 } }
         wordCount = @{ type = 'integer'; minimum = $MinStoryWords; maximum = $MaxStoryWords }
         why = @{ type = 'string'; minLength = 20; maxLength = 320 }
@@ -2038,15 +2082,15 @@ Return ONLY a JSON object: {"order":[<the story numbers, most important first>],
 # nothing when there is no better one.
 $script:dekRepairCalls = 0
 $script:dekRepairFallbacks = 0
-function Get-RepairedDek($Story, $Item) {
+function Get-RepairedDek($Story, $Item, [string]$Fallback = '') {
   $paragraphs = @($Story['paragraphs'] | ForEach-Object { [string]$_ } | Where-Object { $_.Trim() })
   if (-not $paragraphs.Count) { return $null }
   $lead = ([regex]::Split($paragraphs[0].Trim(), '(?<=[.!?])\s+(?=[A-Z"\u201C])'))[0].Trim()
-  $fallback = if ($lead.Length -ge 40) { Limit-DeskSentence $lead 180 } else { $null }
+  if (-not $Fallback) { $Fallback = if ($lead.Length -ge 40) { Limit-DeskSentence $lead 180 } else { $null } }
   $route = $null
   if ($script:rewriteRoute -and -not $script:rewriteRoute.dead) { $route = $script:rewriteRoute }
   else { $route = @($script:routes | Where-Object { -not $_.dead }) | Select-Object -First 1 }
-  if (-not $route) { $script:dekRepairFallbacks++; return $fallback }
+  if (-not $route) { $script:dekRepairFallbacks++; return $Fallback }
   $prompt = @"
 WRITE THE SUMMARY LINE. Below is a published story and its headline. Write one sentence,
 110 to 150 characters, that goes under the headline: about the same event the headline
@@ -2089,7 +2133,8 @@ Return ONLY a JSON object: {"dek":"<the sentence>"}
     if (-not $m.Success) { throw 'no JSON in the answer' }
     $dek = ([string]($m.Value | ConvertFrom-Json).dek).Trim()
     if ($dek.Length -lt 40) { throw 'dek too short' }
-    $dek = ConvertTo-NumeralStyle (Limit-DeskSentence $dek 180)
+    if ($dek.Length -gt 180) { throw 'dek over 180 characters again' }
+    $dek = ConvertTo-NumeralStyle $dek
     $evidence = Get-ItemEvidenceText $Item
     if (Test-DeskSentenceEndsBadly $dek) { throw 'dek ends mid-phrase' }
     if (@(Get-UngroundedNumbers $dek $evidence).Count) { throw 'dek has a figure the source does not' }
@@ -2098,9 +2143,19 @@ Return ONLY a JSON object: {"dek":"<the sentence>"}
     return $dek
   } catch {
     $script:dekRepairFallbacks++
-    Write-Host ("      [dek] kept the opening sentence ({0})" -f $_.Exception.Message.Split("`n")[0]) -ForegroundColor DarkYellow
-    return $fallback
+    Write-Host ("      [dek] kept {0} ({1})" -f $(if ($PSBoundParameters.ContainsKey('Fallback')) { 'the line, cut at a clause' } else { 'the opening sentence' }), $_.Exception.Message.Split("`n")[0]) -ForegroundColor DarkYellow
+    return $Fallback
   }
+}
+
+# A dek that runs past the page's 180 characters is written again as one whole sentence, for
+# about $0.0001, not chopped. Only when that fails is it cut, at the end of a clause.
+$script:dekTooLong = 0
+function Get-WholeDek($Candidate, $Item) {
+  $dek = ([string]$Candidate.dek).Trim()
+  if ($dek.Length -le 180) { return $dek }
+  $script:dekTooLong++
+  return (Get-RepairedDek @{ headline = [string]$Candidate.headline; paragraphs = @($Candidate.paragraphs) } $Item (Limit-DeskSentence $dek 180))
 }
 
 # Hours since a story's source published it; 999 when the stamp cannot be read.
@@ -2214,7 +2269,7 @@ function Get-EditedDraftIssue($Candidate, $Item, [int]$Index, $PlaceTerms) {
   if ($null -eq $Candidate.item -or -not [int]::TryParse([string]$Candidate.item, [ref]$ci) -or $ci -ne $Index) { return "assignment item mismatch: expected $Index" }
   $lens = @(Get-LensGroundingIssues $Candidate)
   if ($lens.Count) { return 'lens grounding: ' + $lens[0] }
-  if ($Candidate.dek) { $Candidate.dek = Limit-DeskSentence (([string]$Candidate.dek).Trim()) 180 }
+  if ($Candidate.dek) { $Candidate.dek = Get-WholeDek $Candidate $Item }
   $contract = @(Get-DraftContractIssues $Candidate)
   if ($contract.Count) { return 'story contract: ' + $contract[0] }
   $evidence = Get-ItemEvidenceText $Item
@@ -2711,18 +2766,30 @@ if ($script:editorRoute -and [string]$env:ASJ_NOTEBOOK -ne 'none') {
     # more, may now run 4 or 5 paragraphs, up to about 60% of the packet and
     # -DeepStoryWords at most. A thin packet keeps the short form: depth is never
     # padding, and every figure is still checked against the packet.
+    # Since 29 Dec 2026 the lower stories get a middle length (-MidStoryWords): 71 that
+    # morning ran a median of 140 words from reports of 400 or more. And -DeepMax no longer
+    # bites: at 40 a run it was used up around Togo in the alphabet, so on 28 Dec the lead
+    # stories of Togo, Tunisia, Uganda and South Africa kept the short form.
     $MaxStoryWords = $baseMaxStoryWords
     $MaxOutputTokens = $baseMaxOutputTokens
     $itemParagraphMax = 3
     $deepNote = ''
-    if ($i -lt 2 -and $deepAssigned -lt $DeepMax) {
+    if ($DeepMax -gt 0) {
       $evidenceWords = Get-PacketWordCount $it
-      if ($evidenceWords -ge $DeepEvidenceWords) {
-        $MaxStoryWords = [int][Math]::Min($DeepStoryWords, [Math]::Max($baseMaxStoryWords + 60, [Math]::Floor($evidenceWords * 0.6)))
+      $isDeep = $i -lt 2 -and $deepAssigned -lt $DeepMax -and $evidenceWords -ge $DeepEvidenceWords
+      if ($isDeep -or $evidenceWords -ge $MidEvidenceWords) {
+        if ($isDeep) {
+          $MaxStoryWords = [int][Math]::Min($DeepStoryWords, [Math]::Max($baseMaxStoryWords + 60, [Math]::Floor($evidenceWords * 0.6)))
+          $MaxOutputTokens = $baseMaxOutputTokens + 800
+          $deepAssigned++
+          $deepAim = [int]($MaxStoryWords - 40)
+        } else {
+          $MaxStoryWords = $MidStoryWords
+          $MaxOutputTokens = $baseMaxOutputTokens + 500
+          $midAssigned++
+          $deepAim = [int]($MaxStoryWords - 60)
+        }
         $itemParagraphMax = if ($MaxStoryWords -ge 320) { 5 } else { 4 }
-        $MaxOutputTokens = $baseMaxOutputTokens + 800
-        $deepAssigned++
-        $deepAim = [int]($MaxStoryWords - 40)
         $deepCount = if ($itemParagraphMax -ge 5) { '4 or 5 paragraphs ("paragraphs" has 4 or 5 strings)' } else { '4 paragraphs ("paragraphs" has 4 strings)' }
         $deepFifth = if ($itemParagraphMax -ge 5) { ' Paragraph 5, only if the packet has more: further facts.' } else { '' }
         $deepNote = @"
@@ -2862,7 +2929,7 @@ Keep the canonical story unchanged and repair the three lens scores and reasons.
         # long is a formatting detail the desk can fix silently; it is not a reason to
         # discard reporting.
         if ($candidate -and $candidate.dek) {
-          $candidate.dek = Limit-DeskSentence (([string]$candidate.dek).Trim()) 180
+          $candidate.dek = Get-WholeDek $candidate $it
         }
         $draftIssues = @(Get-DraftContractIssues $candidate)
         if ($draftIssues.Count) {
@@ -3528,8 +3595,10 @@ $metrics = [ordered]@{
   weakAssignmentsSkipped = $weakAssignmentsSkipped
   # Long-packet assignments offered the deeper form, and how many stories used it.
   deepAssigned = $deepAssigned
+  midAssigned = $midAssigned
   deepWritten = $deepWritten
   deksRepaired = $deksRepaired
+  deksTooLong = $script:dekTooLong
   rewriteModel = $RewriteModel
   rewriteCalls = $script:rewriteCalls
   rewriteRouteErrors = $script:rewriteRouteErrors
@@ -3654,7 +3723,7 @@ Write-Host ("[write] usage: {0} input + {1} output = {2} tokens; {3} API calls; 
 if ($WriterTier -ne 'standard') { Write-Host "[write] $WriterTier tier: $($script:tierCalls) of the writer's calls at half price, $($script:tierErrors) asked again at the standard price" -ForegroundColor DarkGray }
 Write-Host ("[write] style: {0} rewrite(s), {1} fixed, {2} kept with notes; {3} off-country story(ies) dropped; {4} speculative lens score(s) capped; {5} headline(s) recased" -f `
            $styleRepairs, $styleFixed, $styleAccepted, $offCountryDropped, $lensCapped, $caseRepaired) -ForegroundColor DarkGray
-Write-Host "[write] depth: $deepAssigned long-packet assignment(s) offered 4-5 paragraphs; $deepWritten published over $baseMaxStoryWords words" -ForegroundColor DarkGray
+Write-Host "[write] depth: $deepAssigned long-packet assignment(s) offered 4-5 paragraphs, $midAssigned more offered 4; $deepWritten published over $baseMaxStoryWords words" -ForegroundColor DarkGray
 if ($skipped.Count) {
   Write-Host "[write] $($skipped.Count) country(ies) skipped: $(($skipped | Select-Object -First 6) -join ', ')" -ForegroundColor DarkYellow
 }
