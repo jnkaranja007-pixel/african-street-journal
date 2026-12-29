@@ -21,7 +21,7 @@ $parseErrors = $null
 $writerAst = [Management.Automation.Language.Parser]::ParseInput($writerSource, [ref]$parseTokens, [ref]$parseErrors)
 if ($parseErrors.Count) { throw 'writer could not be parsed for grounding tests' }
 $groundingDefinitions = New-Object System.Collections.Generic.List[string]
-foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-EnglishFigures','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-WordCount','Remove-SilenceLines','Get-OverdueFutureDates','Test-BrokenCharacters','Test-StreetAddress')) {
+foreach ($functionName in @('Convert-NumberScanText','ConvertTo-NumberKey','Get-NumberReadings','Get-RelativeTimeWords','Get-CopiedRuns','Get-SubstantialCopies','Get-NumberKeys','Get-UngroundedNumbers','Get-UngroundedMonths','Format-PacketStamp','Get-ItemEvidenceText','Get-ItemUngroundedMonths','Get-LensGroundingIssues','Get-LensRelevanceBand','Get-LensBandWhy','Limit-DeskSentence','Test-DeskSentenceEndsBadly','ConvertTo-EnglishFigures','ConvertTo-NumeralStyle','Test-SpeculativeText','Resolve-LensScore','Get-StockPhraseRules','Get-StockPhraseHits','Get-RepeatedSentences','Get-DraftStyleIssues','Get-StyleRepairNote','Get-DeskLanguageHits','Remove-DeskLanguage','Get-WordCount','Remove-SilenceLines','Get-OverdueFutureDates','Get-OldNewsDate','Test-BrokenCharacters','Test-StreetAddress')) {
   $definition = $writerAst.FindAll({
     param($node)
     $node -is [Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq $functionName
@@ -572,6 +572,42 @@ foreach ($fine in @("S$([char]0xC3)O PAULO and Irm$([char]0xE3)$([char]0x201D) s
 }
 if (@(Get-OverdueFutureDates 'The team is set to play on 28 December.' (New-Object datetime(2027, 1, 2))).Count -ne 1) { throw 'a date in the year just ended was not read as past' }
 Write-Host 'PASS a future tense on a date that has passed is caught; coming dates, past tenses and quotations are not'
+
+# An old event told as news. The first five are openings the paper printed in December 2026.
+$edition = New-Object datetime(2026, 12, 29)
+function New-DatedStory([string]$First, [string]$Second = 'The ministry gave no further figures.') {
+  return [pscustomobject]@{ headline = 'A headline'; dek = 'A dek about the event.'; why = 'Shoppers pay more.'; paragraphs = @($First, $Second) }
+}
+foreach ($case in @(
+  @{ d = 'Aug. 14, 2026'; t = 'Chadian President Mahamat Deby pardoned nine political figures on Aug. 14, 2026, freeing former prime minister Succes Masra after 455 days in detention.' },
+  @{ d = '11 November'; t = 'An Italian court ruled in favour of Libya on 11 November, suspending proceedings to seize its accounts in Rome.' },
+  @{ d = '1 September 2026'; t = 'The Peace and Security Council adopted a statement on 1 September 2026 congratulating the government.' },
+  @{ d = 'May 5'; t = 'Sierra Leone presented its open contracting framework at a conference in Rabat, held from May 5 to 7.' },
+  @{ d = '30 October 2025'; t = 'President Julius Maada Bio urged people selling drugs to stop during a visit to Hastings on 30 October 2025.' })) {
+  $got = Get-OldNewsDate (New-DatedStory $case.t) $edition
+  if ($got -ne $case.d) { throw "old event not found ('$got', wanted '$($case.d)'): $($case.t)" }
+}
+foreach ($fine in @(
+  @('Lawmakers adopted the budget on 22 December.', 'It replaces the plan of 3 March 2026.'),
+  @('A court ruled for Libya on 11 November.', 'The litigation department published the ruling on Monday.'),
+  @('Nearly 2,000 people displaced by attacks on 30 June are still living at a camp in Birao.', 'Aid has not come.'),
+  @('The regulator, created on 23 August, is responsible for 62 entities.', 'It has no accounts for most of them.'),
+  @('Guarantees rose to CFA58.37 billion on November 30, according to the bank''s monthly statement.', 'They stood at CFA29.79 billion in January.'),
+  @('Tour guides will need a permit from 15 January 2027, under a decree dated 29 October 2025.', 'The fee is not set.'),
+  @('The minister, who was dismissed on 4 May 2026, has asked the court to reinstate her.', 'The case has no date.'),
+  @('The festival opens on 5 May in Dakar.', 'Tickets go on sale first in Thies.'),
+  @('Cape Verde gave Brava the Super Cup final on 16 January.', 'The island has not hosted it before.'),
+  @('The company has hired 300 people since it opened on 4 June 2026.', 'It plans a second plant.'))) {
+  $got = Get-OldNewsDate (New-DatedStory $fine[0] $fine[1]) $edition
+  if ($got) { throw "read as an old event ($got): '$($fine[0])'" }
+}
+$oldDraft = New-DatedStory 'A court ruled for Libya on 11 November 2026, suspending proceedings to seize its accounts in Rome.'
+$script:editionDay = $edition
+$oldStyle = Get-DraftStyleIssues $oldDraft 'A court ruled for Libya.'
+$script:editionDay = $null
+if (-not $oldStyle.OldNews -or @($oldStyle.Issues | Where-Object { $_ -like 'old event told as news*' }).Count -ne 1) { throw 'an old event is not a style problem' }
+if ((Get-StyleRepairNote $oldStyle $oldDraft) -notmatch '11 November 2026 as if it had just happened') { throw 'the rewrite is not told about the old event' }
+Write-Host 'PASS an old event told as news is found by its own opening; background dates, permits and standing problems are not'
 
 # A why line a reader cannot check. The first three were published on 12 Nov 2026.
 foreach ($generic in @(
