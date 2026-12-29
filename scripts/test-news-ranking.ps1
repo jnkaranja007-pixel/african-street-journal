@@ -272,6 +272,43 @@ foreach ($n in @(
   $n = [regex]::Unescape($n)
   Assert-Desk ("still news: " + $n.Substring(0, [Math]::Min(48, $n.Length))) ((Get-NewsEditorialRejectReason $n '') -eq '')
 }
+# The papers' look back at the year, in their own titles of 22 to 29 December 2026.
+$yearEnd = [datetime]'2026-12-29'
+foreach ($n in @(
+  'Les Tchadiens qui ont fait 2026 : Succ\u00e8s Masra, l\u2019homme que la prison n\u2019a pas effac\u00e9',
+  'How deadly floods, landslides and El Ni\u00f1o warnings tested Kenya''s disaster preparedness in 2026',
+  'Sierra Leone 2026 \u2013 the year that tested the nation',
+  '2026: Lessons Malawi cannot ignore',
+  'Somalia: Year in Review 2026',
+  'Person of the Year 2026: Hassan Sheikh Mohamud',
+  '[R\u00e9trospective 2026] Entre r\u00e9formes, recomposition politique et s\u00e9cheresse',
+  'Burkina Faso : Dix faits qui ont marqu\u00e9 le secteur de la sant\u00e9 en 2026',
+  'Burkina Faso : Les dix visages du sport en 2026',
+  'MADAGASCAR \u2013 2026, une ann\u00e9e de transition sous haute tension politique',
+  'The year of arrests, detention and exile',
+  '2026 mwaka wa misukosuko ya siasa, hukumu, majanga',
+  '\u062d\u0635\u0627\u062f 2026 | \u0643\u0645 \u064a\u0646\u0641\u0642 \u0627\u0644\u0645\u0648\u0631\u064a\u062a\u0627\u0646\u064a\u0648\u0646')) {
+  $n = [regex]::Unescape($n)
+  Assert-Desk ("look back: " + $n.Substring(0, [Math]::Min(48, $n.Length))) (Test-NewsYearReview $n $yearEnd)
+}
+foreach ($n in @(
+  'Morocco''s DGSN process nearly 790,000 criminal cases in 2026 with a 94.5% clearance rate',
+  'Zimbabwe closes 2026 with inflation in single digits',
+  'Truecaller blocks 48.9 billion spam calls in Nigeria in 2026',
+  'Angola registou uma m\u00e9dia de quatro acidentes de trabalho por dia em 2026',
+  'Cruz Vermelha de Cabo Verde faz balan\u00e7o positivo de 2026, apesar dos desafios financeiros e clim\u00e1ticos',
+  'GSPM : 1 377 morts en 11 mois, un bilan en hausse avant les f\u00eates',
+  'Salaam Somali Bank Named 2026 Bank of the Year for Financial Inclusion',
+  '2027: INEC chairman says the election date will not move',
+  '2026-2027 budget: lawmakers cut fuel subsidy',
+  'Centenaire du rappel \u00e0 Dieu Cheikh Ahmadou Bamba (1927-2027) : une ann\u00e9e de comm\u00e9moration',
+  'Aux Comores, la menace d''une ann\u00e9e blanche plane toujours sur l''universit\u00e9 publique',
+  'Man jailed for a year in Lusaka over stolen cable')) {
+  $n = [regex]::Unescape($n)
+  Assert-Desk ("not a look back: " + $n.Substring(0, [Math]::Min(44, $n.Length))) (-not (Test-NewsYearReview $n $yearEnd))
+}
+Assert-Desk 'the look-back rule sleeps from February to November' (-not (Test-NewsYearReview 'Somalia: Year in Review 2026' ([datetime]'2026-07-01')))
+Assert-Desk 'in January it is the year just ended' ((Test-NewsYearReview '2026: Lessons Malawi cannot ignore' ([datetime]'2027-01-05')) -and -not (Test-NewsYearReview '2027: INEC chairman speaks' ([datetime]'2027-01-05')))
 $staleCompetitionYear = (Get-Date).Year - 3
 Assert-Desk 'stale competition year is rejected before scoring' `
   ((Get-NewsEditorialRejectReason "AFCON qualifiers ${staleCompetitionYear}: Senegal learns its opponent" 'The draw was republished.') -ne '')

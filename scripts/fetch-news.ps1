@@ -435,6 +435,18 @@ function Get-ArticleEvidence([string]$Url) {
   } finally { $resp.Close() }
 }
 
+# Why a page could not be read, in two or three words for the log.
+function Get-FetchFault($Exception) {
+  for ($e = $Exception; $e; $e = $e.InnerException) {
+    $answer = $e.PSObject.Properties['Response']
+    if ($answer -and $answer.Value -and $answer.Value.PSObject.Properties['StatusCode']) { return 'HTTP ' + [int]$answer.Value.StatusCode }
+    if ([string]$e.Message -match '(?i)timed out|time-?out') { return 'timed out' }
+    $last = [string]$e.Message
+  }
+  $last = $last.Split("`n")[0].Trim()
+  return $last.Substring(0, [Math]::Min(70, $last.Length))
+}
+
 # One article's text, opened at most once a run: from the cache, else from the site, unless
 # that site has just refused $ArticleHostFailureLimit times running. '' when there is none.
 function Get-ArticleOnce([string]$Url) {
@@ -456,8 +468,13 @@ function Get-ArticleOnce([string]$Url) {
     $hostLast[$hostKey] = Get-Date
   }
   $text = ''
-  try { $text = [string](Get-ArticleEvidence $Url) } catch { $text = '' }
-  if ($text) { $articleCache[$Url] = $text } else { $script:articlePagesFailed++ }
+  $fault = 'no story text on the page'
+  try { $text = [string](Get-ArticleEvidence $Url) } catch { $text = ''; $fault = Get-FetchFault $_.Exception }
+  if ($text) { $articleCache[$Url] = $text } else {
+    $script:articlePagesFailed++
+    if ($null -eq $script:articleFaults) { $script:articleFaults = @{} }
+    $script:articleFaults["$hostKey, $fault"] = 1 + [int]$script:articleFaults["$hostKey, $fault"]
+  }
   if ($hostKey) { $articleHostFailures[$hostKey] = $(if ($text) { 0 } else { $hostFailures + 1 }) }
   Start-Sleep -Milliseconds ([Math]::Min(100, $DelayMs))
   return $text
@@ -1171,6 +1188,11 @@ Write-Host ''
 Write-Host "[fetch] $totalItems stories across $($result.Count) countries -> data/feed-items.json" -ForegroundColor Green
 if (-not $SkipArticleEnrichment) {
   Write-Host "[fetch] article evidence: $articlePagesEnriched enriched, $articlePagesFailed fallback(s), $articlePagesAttempted requested, $articlePagesSuppressed suppressed" -ForegroundColor DarkGray
+  # 55 of the finalists of 29 Dec 2026 reached the writer without their article, and nothing
+  # said whether the papers had refused, timed out or sent a page this reader cannot follow.
+  if ($script:articleFaults) {
+    foreach ($k in @($script:articleFaults.get_Keys() | Sort-Object)) { Write-Host ("[fetch]   article not read: {0}{1}" -f $k, $(if ($script:articleFaults[$k] -gt 1) { ' (' + $script:articleFaults[$k] + ' times)' } else { '' })) -ForegroundColor DarkGray }
+  }
 }
 Write-Host "[fetch] continent-wide newsrooms: $($wires.Count) read, $wireStories country stories offered" -ForegroundColor DarkGray
 Write-Host "[fetch] editorial gate rejected $editorialRejectedTotal low-value item(s); runtime $([Math]::Round($runTimer.Elapsed.TotalSeconds, 1))s" -ForegroundColor DarkGray
