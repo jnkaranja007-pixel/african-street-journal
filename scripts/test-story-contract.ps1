@@ -635,6 +635,22 @@ if (@($styleHead.Issues | Where-Object { $_ -like 'unexplained initials*' }).Cou
 if ((Get-StyleRepairNote $styleHead ([pscustomobject]@{})) -notmatch 'headline leans on initials') { throw 'the repair note does not ask for the headline initials' }
 Write-Host 'PASS headline initials are found even when spelled out below, and only ride along on a repair'
 
+# The end of a why line that says what the report leaves out (Remove-WhyAbsence, 29 Dec 2026).
+foreach ($case in @(
+    @('Traders face new work on market access to lower meat prices across Mali, with no deadline or cost reported.', 'Traders face new work on market access to lower meat prices across Mali.'),
+    @('The framework agreement covers several sectors, and parliament is ready to keep contact with the embassy, but the report sets no deadline or measurable outcome.', 'The framework agreement covers several sectors, and parliament is ready to keep contact with the embassy.'),
+    @('The ministry is working with universities on a recycling facility along the coastline, with no date or cost given.', 'The ministry is working with universities on a recycling facility along the coastline.'),
+    @('He asked the government to support needy students who won awards, without any sum or deadline set.', ''),
+    @('French firms must prepare bids for the port of Diego-Suarez and the Volobe dam, with no tender date or project value given.', 'French firms must prepare bids for the port of Diego-Suarez and the Volobe dam.'),
+    @('Visitors are barred from the airport and management has announced no date for international services to resume.', ''),
+    @('Residents were promised special attention, while no construction or reopening date was set.', ''),
+    @('Farmers in Kano will pay 12% more for seed from March, with no subsidy to cover it.', ''),
+    @('It opens in May, with no date given.', ''), @('', ''))) {
+  $want = if ($case[1]) { $case[1] } else { $case[0] }
+  $got = Remove-WhyAbsence $case[0]
+  if ($got -cne $want) { throw "a why line was cut wrongly: '$got' should be '$want'" }
+}
+
 # House figures (story-shape.ps1 ConvertTo-HouseFigures): how a value is written, never the value.
 foreach ($case in @(
   @('ao', 'Angola has 370 mil people living with HIV', 'Angola has 370,000 people living with HIV'),

@@ -3228,7 +3228,7 @@ weekday, write that instead of a month. Do not add facts while repairing.
     $figuresBefore = $headline + $dek + $why + ($paragraphs.ToArray() -join '')
     $headline = ConvertTo-HouseFigures $headline $code
     $dek = ConvertTo-HouseFigures $dek $code
-    $why = ConvertTo-HouseFigures $why $code
+    $why = ConvertTo-HouseFigures (Remove-WhyAbsence $why) $code
     for ($p = 0; $p -lt $paragraphs.Count; $p++) { $paragraphs[$p] = ConvertTo-HouseFigures $paragraphs[$p] $code }
     foreach ($lens in @($lensData.Keys)) { $lensData[$lens]['why'] = ConvertTo-HouseFigures ([string]$lensData[$lens]['why']) $code }
     if ($figuresBefore -cne ($headline + $dek + $why + ($paragraphs.ToArray() -join ''))) { $houseFiguresFixed++ }

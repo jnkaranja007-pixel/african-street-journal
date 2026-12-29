@@ -1570,6 +1570,44 @@ function Get-NewsPageDate([string]$Text) {
   return $found
 }
 
+# When a feed says a story was published, in UTC, or $null. "28-12-2026 19:00" (Les Depeches
+# de Brazzaville, 29 Dec 2026) is day first, as African papers write it; read the American way
+# it is no date at all, or for twelve days a month the wrong one. A date only in words
+# ("Saturday, February 8, 2025 - 15:26", Politico SL) gives its day: without this the desk
+# took an unreadable date for today's.
+function ConvertFrom-FeedDate([string]$When) {
+  $text = ([string]$When).Trim()
+  if (-not $text) { return $null }
+  $m = [regex]::Match($text, '^(?:\p{L}+,?\s+)?(\d{1,2})[./-](\d{1,2})[./-](20\d{2})(?:\D{1,4}(\d{1,2}):(\d{2}))?')
+  if ($m.Success) {
+    $day = [int]$m.Groups[1].Value; $month = [int]$m.Groups[2].Value
+    if ($month -gt 12 -and $day -le 12) { $day, $month = $month, $day }
+    $hour = 0; $minute = 0
+    if ($m.Groups[4].Success) { $hour = [int]$m.Groups[4].Value; $minute = [int]$m.Groups[5].Value }
+    try { return (New-Object DateTime ([int]$m.Groups[3].Value), $month, $day, $hour, $minute, 0, ([DateTimeKind]::Utc)) } catch { return $null }
+  }
+  try { return ([datetime]::Parse($text, [Globalization.CultureInfo]::InvariantCulture)).ToUniversalTime() } catch { }
+  $worded = @(Get-NewsPageDate $text)
+  if ($worded.Count) { return $worded[0].when }
+  return $null
+}
+
+# What is wrong with a feed that answers and holds items, or ''. The weekly check called Les
+# Depeches de Brazzaville OK for months: its feed listed the paper's PDF editions, one every two
+# days, and not one story, while the site printed fifteen a day. $Rows: title and when (UTC).
+function Get-FeedFault($Rows, [datetime]$Now, [int]$QuietDays = 7) {
+  $all = @($Rows | Where-Object { $_ })
+  if ($all.Count -ge 4) {
+    $shapes = @($all | ForEach-Object { ([string]$_.title).ToLowerInvariant() -replace '\d+', '#' } | Where-Object { $_.Trim() } | Group-Object | Sort-Object Count -Descending)
+    if ($shapes.Count -and $shapes[0].Name -match '#' -and $shapes[0].Count -ge 0.8 * $all.Count) { return 'lists issues, not stories: ' + [string]$all[0].title }
+  }
+  $dated = @($all | Where-Object { $_.when } | ForEach-Object { $_.when } | Sort-Object -Descending)
+  if (-not $dated.Count) { return '' }
+  $age = ($Now - $dated[0]).TotalDays
+  if ($age -gt $QuietDays) { return ('newest story is {0:0} days old' -f $age) }
+  return ''
+}
+
 # The stories on a paper's own page of headlines, for papers with neither a feed nor a news
 # sitemap (27 Dec 2026: Seychelles Nation, the country's daily, was never read, and Seychelles
 # had gone nine days without a story). Only for an outlet whose address in data/sources.json
