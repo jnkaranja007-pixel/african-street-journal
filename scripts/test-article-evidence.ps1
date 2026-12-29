@@ -25,6 +25,7 @@ foreach ($functionName in @(
   'Get-EvidenceFingerprint',
   'Convert-ArticleHtmlToEvidence',
   'Get-ArticleOnce',
+  'Get-FetchFault',
   'Read-NewsBareItems'
 )) {
   $definition = $ast.FindAll({
@@ -176,5 +177,12 @@ foreach ($n in 1..4) { $null = Get-ArticleOnce "https://n.example/gone$n" }
 if ($script:asked -ne 3 -or $articlePagesSuppressed -ne 2) { throw "a site that refuses was asked $($script:asked - 1) times" }
 Write-Host 'PASS an article is opened once, and a site that refuses twice is left alone'
 
-Write-Host '[article-evidence] OK - 15 checks'
+$script:articleFaults = @{}
+function Get-ArticleEvidence([string]$Url) { if ($Url -match 'slow') { throw (New-Object Exception('Exception calling "GetResponse"', (New-Object Net.WebException('The operation has timed out')))) }; if ($Url -match 'odd') { throw (New-Object Exception('outer', (New-Object Exception('The remote name could not be resolved')))) }; return '' }
+foreach ($u in @('https://a.example/slow1', 'https://a.example/slow2', 'https://b.example/odd', 'https://c.example/blank')) { $null = Get-ArticleOnce $u }
+$said = @($script:articleFaults.get_Keys() | Sort-Object | ForEach-Object { "$_ x" + $script:articleFaults[$_] }) -join '; '
+if ($said -cne 'a.example, timed out x2; b.example, The remote name could not be resolved x1; c.example, no story text on the page x1') { throw "the log misnamed why articles failed: $said" }
+Write-Host 'PASS the log says why each paper''s article could not be read'
+
+Write-Host '[article-evidence] OK - 16 checks'
 exit 0
