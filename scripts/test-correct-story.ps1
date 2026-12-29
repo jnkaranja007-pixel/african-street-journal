@@ -8,11 +8,9 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 [void](New-Item -ItemType Directory -Force (Join-Path $root 'data/archive'))
 $names = @('data/briefs.js', 'data/briefs-full.js', 'data/briefs-state.json', 'data/archive/2026-12-29.js')
 function Read-All { return @($names | ForEach-Object { [IO.File]::ReadAllText((Join-Path $root $_), [Text.Encoding]::UTF8) }) }
-function Invoke-Tool([string[]]$Arguments) {
-  # A refusal writes to stderr, which 5.1 turns into an error of its own.
-  $ErrorActionPreference = 'Continue'
-  $null = & powershell -NoProfile -ExecutionPolicy Bypass -File $tool -Root $root @Arguments 2>&1
-  return $LASTEXITCODE
+# Called in this process: 5.1 and 7 pass a quotation mark to another program differently.
+function Invoke-Tool([hashtable]$Arguments) {
+  try { & $tool -Root $root @Arguments *> $null; return 0 } catch { $script:refusal = $_.Exception.Message; return 1 }
 }
 try {
   $id = 'aaaaaaaaaaaaaaaaaaaa'; $other = 'bbbbbbbbbbbbbbbbbbbb'
@@ -30,10 +28,11 @@ try {
 
   $note = 'Correction, 29 December: an earlier headline said "frees".'
   $new = "Chad freed a former minister in August, `"for good`""
-  $ask = @('-Id', $id, '-Headline', $new.Replace('"', '\"'), '-Why', 'Families met again.', '-Find', '14 August', '-Replace', '14 August 2026', '-Note', $note.Replace('"', '\"'))
-  if ((Invoke-Tool $ask) -ne 0) { throw 'the dry run failed' }
+  $ask = @{ Id = $id; Headline = $new; Why = 'Families met again.'; Find = '14 August'; Replace = '14 August 2026'; Note = $note }
+  if ((Invoke-Tool $ask) -ne 0) { throw "the dry run failed: $script:refusal" }
   if (((Read-All) -join '|') -cne ($before -join '|')) { throw 'a dry run wrote a file' }
-  if ((Invoke-Tool ($ask + '-Apply')) -ne 0) { throw 'the correction failed' }
+  $ask.Apply = $true
+  if ((Invoke-Tool $ask) -ne 0) { throw "the correction failed: $script:refusal" }
   $after = Read-All
 
   $s = @(($after[2] | ConvertFrom-Json).byCountry.td)[0]
@@ -46,8 +45,8 @@ try {
   foreach ($i in 1, 3) { if ($after[$i] -notmatch '14 August 2026\."' -or $after[$i] -notmatch 'Correction, 29 December' -or ([regex]::Matches($after[$i], 'Families met again\.')).Count -ne 2) { throw "$($names[$i]) was not corrected" } }
   if (-not $after[0].Contains($two) -or -not $after[1].Contains($twoFull)) { throw 'another story was touched' }
 
-  if ((Invoke-Tool @('-Id', $id, '-Find', 'words that are not there', '-Replace', 'x', '-Dek', 'New.', '-Apply')) -eq 0) { throw 'a correction that could not be made was reported as done' }
-  if ((Invoke-Tool @('-Id', 'cccccccccccccccccccc', '-Dek', 'New.', '-Apply')) -eq 0) { throw 'a story no file holds was reported as corrected' }
+  if ((Invoke-Tool @{ Id = $id; Find = 'words that are not there'; Replace = 'x'; Dek = 'New.'; Apply = $true }) -eq 0) { throw 'a correction that could not be made was reported as done' }
+  if ((Invoke-Tool @{ Id = 'cccccccccccccccccccc'; Dek = 'New.'; Apply = $true }) -eq 0) { throw 'a story no file holds was reported as corrected' }
   if (((Read-All) -join '|') -cne ($after -join '|')) { throw 'a refused correction wrote a file' }
   Write-Host '[correct-test] OK - all four files change together, nothing else moves, and a refused correction writes nothing' -ForegroundColor Green
 } finally { Remove-Item -LiteralPath $root -Recurse -Force -ErrorAction SilentlyContinue }
