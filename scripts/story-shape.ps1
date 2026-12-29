@@ -889,6 +889,24 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
   $amount = '(\d[\d.,]*(?:\s(?:million|billion|trillion))?)'
   $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])(?:CFAF|FCFA|F\s?CFA|CFA)\s?(?=\d)', 'CFA')
   $out = [regex]::Replace($out, $amount + '\s?(?:FCFA|F\s?CFA|CFAF|CFA\s+francs?|CFA)(?![\p{L}\p{N}])', 'CFA${1}')
+  # "3,120,840,000,000 francs CFA" (28 Dec 2026), "one million FCFA" beside "CFA700,000" in one
+  # story, "CFA18,380,826,460" in a headline: the sign in front, sums of money in figures, and
+  # a thousand million or more told in billions, to two places.
+  $out = [regex]::Replace($out, $amount + '\s+francs?\s+CFA(?![\p{L}\p{N}])', 'CFA${1}')
+  $coin = '(?:FCFA|F\s?CFA|CFAF|CFA(?:\s+francs?)?|francs?(?:\s+CFA)?|naira|shillings|dinars|dirhams|dollars|euros|birr|rand|kwacha|cedis|pula|ariary|meticais)(?![\p{L}\p{N}])'
+  $out = [regex]::Replace($out, '(?i)(?<![\p{L}\p{N}-])(?<!\b(?:to|and|or|point|hundred)\s)(one|two|three|four|five|six|seven|eight|nine|ten)(\s(?:million|billion|trillion)\s)(?=' + $coin + ')', {
+    param($m) [string](1 + [Array]::IndexOf(@('one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'), $m.Groups[1].Value.ToLowerInvariant())) + $m.Groups[2].Value
+  })
+  $out = [regex]::Replace($out, $amount + '\s?(?:FCFA|F\s?CFA|CFAF|CFA\s+francs?|francs?\s+CFA|CFA)(?![\p{L}\p{N}])', 'CFA${1}')
+  $long = '\d{1,3}(?:,\d{3}){3,4}(?:\.\d+)?(?![\d,]*\d)'
+  $short = {
+    param($v)
+    $n = [double]::Parse(($v -replace ',', ''), $inv)
+    if ($n -ge 1e12) { return [Math]::Round($n / 1e12, 2).ToString('0.##', $inv) + ' trillion' }
+    return [Math]::Round($n / 1e9, 2).ToString('0.##', $inv) + ' billion'
+  }
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])(CFA|KSh|USh|TSh|EGP|LE|MAD|Rs|GH[\u00a2\u20b5]|US\$|N\$|[$\u20a6\u20ac\u00a3])\s?(' + $long + ')(?!\s(?:million|billion|trillion))', { param($m) $m.Groups[1].Value + (& $short $m.Groups[2].Value) })
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}.,$])(' + $long + ')(?=\s(?:' + $coin + '|[A-Z]{3}\b))', { param($m) & $short $m.Groups[1].Value })
   if ($script:SHILLING_PREFIX.ContainsKey($c)) {
     $letters = switch ($c) { 'ke' { 'KES|Kes|KShs?|Kshs?' } 'ug' { 'UGX|Ugx|UShs?|Ushs?' } 'tz' { 'TZS|Tzs|TShs?|Tshs?' } }
     $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])(?:' + $letters + '|Shs?)\.?\s?(?=\d)', $script:SHILLING_PREFIX[$c])
