@@ -898,6 +898,11 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
     param($m) [string](1 + [Array]::IndexOf(@('one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'), $m.Groups[1].Value.ToLowerInvariant())) + $m.Groups[2].Value
   })
   $out = [regex]::Replace($out, $amount + '\s?(?:FCFA|F\s?CFA|CFAF|CFA\s+francs?|francs?\s+CFA|CFA)(?![\p{L}\p{N}])', 'CFA${1}')
+  # "271.6 million US dollars" led the front page on 29 Dec 2026. The dollar is America's
+  # unless the country has one of its own, and there it keeps its US.
+  $us = if ($c -in 'lr', 'na', 'zw') { 'US$$' } else { '$$' }
+  $out = [regex]::Replace($out, $amount + '\s(?:US|U\.S\.|American|United States)\s+dollars?(?![\p{L}\p{N}])', $us + '${1}')
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])US\$\s?(?=\d)', $us)
   $long = '\d{1,3}(?:,\d{3}){3,4}(?:\.\d+)?(?![\d,]*\d)'
   $short = {
     param($v)

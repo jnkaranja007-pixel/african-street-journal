@@ -2339,7 +2339,7 @@ Return ONLY a JSON object: {"order":[<the $want story numbers, most important fi
       if ($order.Count -lt $want -and [int]::TryParse([string]$v, [ref]$idx) -and $idx -ge 0 -and $idx -lt $cands.Count -and -not $order.Contains($idx)) { $order.Add($idx) }
     }
     if ($order.Count -lt 3) { throw "only $($order.Count) usable story numbers" }
-    $harm = @($order.ToArray() | Where-Object { (Get-WsjHarmClass ([string]$cands[$_].story['headline']) ([string]$cands[$_].story['dek'])) -eq 'conflict' })
+    $harm = @($order.ToArray() | Where-Object { Test-WsjFrontHarm ([string]$cands[$_].story['headline']) ([string]$cands[$_].story['dek']) })
     $was = $order.ToArray() -join ','
     $limited = @(Limit-FrontHarm $order.ToArray() $harm)
     $order = New-Object System.Collections.Generic.List[int]

@@ -241,6 +241,15 @@ function Get-WsjSoftKind($Brief, [string]$Outlet = '') {
 # 0.4 such stories a day and never more than two (27 and 28 Dec), so this moves something
 # about one day in ten. $Order: story numbers, most important first. $Harm: the numbers of
 # the stories that count. Take it as @(...).
+#
+# What counts is wider than the publication bar's "conflict", which looks for casualties: on
+# 29 Dec 2026 "Nipepe attack kills 32" and "Sudan says Rapid Support Forces seized Qallabat
+# as fighting spreads" stood side by side, because nobody dies in the second headline.
+$script:WSJ_FRONT_WAR = '(?<!-)\b(?:fighting|warfare|shell(?:ing|ed)|air ?strikes?|drone (?:strikes?|attacks?)|offensive|rebels?|insurgen\w+|jihadis\w*|militants?|clash(?:es)?|rapid support forces|rsf|al-?shabaab|boko haram|iswap|jnim|m23|gunmen|attack(?:s|ers|ed)?|repel(?:s|led)|killed|kills?|dead|deaths|massacre|bomb\w*|ambush\w*|abduct\w*|kidnap\w*|epidemic|outbreak|cholera|ebola)\b'
+function Test-WsjFrontHarm([string]$Headline, [string]$Dek = '') {
+  if ((Get-WsjHarmClass $Headline $Dek) -eq 'conflict') { return $true }
+  return [regex]::IsMatch($Headline, $script:WSJ_FRONT_WAR, [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+}
 function Limit-FrontHarm($Order, $Harm, [int]$Top = 6, [int]$Max = 1) {
   $first = New-Object System.Collections.Generic.List[int]
   $below = New-Object System.Collections.Generic.List[int]

@@ -64,6 +64,8 @@ $cases += @(
 )
 foreach ($c in $cases) { Assert-Wsj $c.n ((Test-WsjBar $c.s).Pass -eq $c.pass) }
 # The first six of the front page (28 Dec 2026).
+foreach ($h in 'Nipepe attack kills 32, archbishop warns of insurgent spread', 'Sudan says Rapid Support Forces seized Qallabat as fighting spreads', 'Ebola deaths in DR Congo pass 7,000 as active transmission continues', 'Christmas crowd crushes at food handouts leave at least 39 dead across Nigeria') { Assert-Wsj ('a hard story on the front page: ' + $h) (Test-WsjFrontHarm $h '') }
+foreach ($h in 'Egypt faces $5.7 billion in IMF repayments through 2030', 'Transnet restores Durban terminal after cyberattack disrupts ports', 'Ivory Coast sends 750 soldiers to Haiti for gang-fighting mission', 'Kiir pledges jobs, infrastructure and food security if re-elected') { Assert-Wsj ('not a hard story: ' + $h) (-not (Test-WsjFrontHarm $h '')) }
 Assert-Wsj 'two attacks in the first six: the second moves to seventh' ((@(Limit-FrontHarm @(9,4,2,7,1,3,5,8) @(9,7)) -join ',') -eq '9,4,2,1,3,5,7,8')
 Assert-Wsj 'one stays where the editor put it' ((@(Limit-FrontHarm @(9,4,2,7,1,3,5,8) @(2)) -join ',') -eq '9,4,2,7,1,3,5,8')
 Assert-Wsj 'none is lost when there is little else' ((@(Limit-FrontHarm @(9,4,2) @(9,4,2)) -join ',') -eq '9,4,2')
