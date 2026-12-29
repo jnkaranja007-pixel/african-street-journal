@@ -1,1362 +1,1362 @@
 {
-  "ng": {
-    "exchange": "NGX",
-    "companies": [
-      {
-        "t": "UNILEVER",
-        "name": "Unilever Nigeria",
-        "cap": 124.3,
-        "change": 10.0
-      },
-      {
-        "t": "DANGCEM",
-        "name": "Dangote Cement",
-        "cap": 1309.7,
-        "change": 9.99
-      },
-      {
-        "t": "REDSTAREX",
-        "name": "Red Star Express",
-        "cap": 9.5,
-        "change": -9.95
-      },
-      {
-        "t": "OANDO",
-        "name": "Oando Plc",
-        "cap": 52.0,
-        "change": 8.79
-      },
-      {
-        "t": "GTCO",
-        "name": "Guaranty Trust Holding Company",
-        "cap": 115.5,
-        "change": 8.65
-      },
-      {
-        "t": "ELLAHLAKES",
-        "name": "Ellah Lakes Plc",
-        "cap": 7.1,
-        "change": 8.4
-      },
-      {
-        "t": "FTNCOCOA",
-        "name": "FTN Cocoa Processors",
-        "cap": 6.68,
-        "change": 7.4
-      },
-      {
-        "t": "LEGENDINT",
-        "name": "Legend Internet",
-        "cap": 3.65,
-        "change": -6.41
-      },
-      {
-        "t": "DANGREF",
-        "name": "Dangote Petroleum Refinery",
-        "cap": 570.0,
-        "change": 6.34
-      },
-      {
-        "t": "ABBEYBANK",
-        "name": "Abbey Bank",
-        "cap": 6.75,
-        "change": 5.47
-      },
-      {
-        "t": "INTBREW",
-        "name": "International Breweries",
-        "cap": 8.75,
-        "change": 5.42
-      },
-      {
-        "t": "OMATEK",
-        "name": "Omatek Ventures",
-        "cap": 1.2,
-        "change": 5.0
-      }
-    ],
-    "name": "Nigerian Exchange Group",
-    "asOf": "2026-12-24",
-    "sourceUrl": "https://ngxgroup.com/exchange/data/equities-price-list/"
-  },
-  "zw": {
-    "exchange": "ZSE",
-    "companies": [
-      {
-        "t": "MEIK",
-        "name": "Meikles Limited",
-        "cap": 2.3,
-        "change": 13.3
-      },
-      {
-        "t": "HIPO",
-        "name": "Hippo Valley Estates Limited",
-        "cap": 9.555253,
-        "change": -10.95
-      },
-      {
-        "t": "ZIMR",
-        "name": "Zimre Holdings Limited",
-        "cap": 0.7,
-        "change": 8.95
-      },
-      {
-        "t": "RTG",
-        "name": "Rainbow Tourism Group Limited",
-        "cap": 1.5,
-        "change": 7.91
-      },
-      {
-        "t": "TIG",
-        "name": "Tigere Property Fund REIT",
-        "cap": 1.1849720000000001,
-        "change": 7.72
-      },
-      {
-        "t": "BAT",
-        "name": "British American Tobacco Limited",
-        "cap": 199.9995,
-        "change": -4.76
-      },
-      {
-        "t": "DLTA",
-        "name": "Delta Corporation Limited",
-        "cap": 32.00498,
-        "change": -2.12
-      },
-      {
-        "t": "PROL",
-        "name": "Proplastics Limited",
-        "cap": 2.2,
-        "change": -1.9
-      },
-      {
-        "t": "CBZ",
-        "name": "CBZ Holdings Limited",
-        "cap": 46.669230999999996,
-        "change": 1.13
-      },
-      {
-        "t": "MASH",
-        "name": "Mashonaland Holdings Limited",
-        "cap": 1.719249,
-        "change": 1.13
-      },
-      {
-        "t": "TNCI",
-        "name": "TN CyberTech Investments Holdings",
-        "cap": 0.803199,
-        "change": 0.4
-      },
-      {
-        "t": "SACL",
-        "name": "Star Africa Corporation Limited",
-        "cap": 0.060043,
-        "change": 0.07
-      }
-    ],
-    "name": "Zimbabwe Stock Exchange",
-    "asOf": "2026-12-28",
-    "sourceUrl": "https://www.zse.co.zw/price-sheet/"
-  },
-  "bw": {
-    "exchange": "BSE",
-    "companies": [
-      {
-        "t": "ABBL",
-        "name": "Absa Bank Botswana",
-        "cap": 7.85,
-        "change": 0.0
-      },
-      {
-        "t": "ACC",
-        "name": "Access Bank Botswana",
-        "cap": 2.04,
-        "change": 0.0
-      },
-      {
-        "t": "BIHL",
-        "name": "Botswana Insurance Holdings",
-        "cap": 23.76,
-        "change": 0.0
-      },
-      {
-        "t": "BTCL",
-        "name": "Botswana Telecommunications Corporation",
-        "cap": 1.46,
-        "change": 0.0
-      },
-      {
-        "t": "CHOB",
-        "name": "Chobe Holdings Limited",
-        "cap": 19.81,
-        "change": 0.0
-      },
-      {
-        "t": "CHOP",
-        "name": "Choppies Enterprises",
-        "cap": 1.49,
-        "change": 0.0
-      },
-      {
-        "t": "CRE",
-        "name": "Cresta Marakanelo",
-        "cap": 1.17,
-        "change": 0.0
-      },
-      {
-        "t": "ENG",
-        "name": "Engen Botswana",
-        "cap": 4.34,
-        "change": 0.0
-      },
-      {
-        "t": "FNBB",
-        "name": "First National Bank of Botswana",
-        "cap": 5.77,
-        "change": 0.0
-      },
-      {
-        "t": "FPC",
-        "name": "The Far Property Company",
-        "cap": 1.8,
-        "change": 0.0
-      },
-      {
-        "t": "G4S",
-        "name": "G4S Botswana",
-        "cap": 0.91,
-        "change": 0.0
-      },
-      {
-        "t": "KNO",
-        "name": "Kwa Nokeng Oil Holdings",
-        "cap": 1.3,
-        "change": 0.0
-      }
-    ],
-    "name": "Botswana Stock Exchange",
-    "asOf": "2026-12-24",
-    "sourceUrl": "https://www.bse.co.bw/"
-  },
-  "ci": {
-    "exchange": "BRVM",
-    "companies": [
-      {
-        "t": "SDSC",
-        "name": "Bollore Transport & Logistics",
-        "cap": 2565.0,
-        "change": 6.88
-      },
-      {
-        "t": "NEIC",
-        "name": "NEI-CEDA Côte d’Ivoire",
-        "cap": 1700.0,
-        "change": 6.25
-      },
-      {
-        "t": "CBIBF",
-        "name": "Coris Bank International",
-        "cap": 26490.0,
-        "change": 5.96
-      },
-      {
-        "t": "ECOC",
-        "name": "Ecobank Côte d’Ivoire",
-        "cap": 14495.0,
-        "change": 5.8
-      },
-      {
-        "t": "SGBC",
-        "name": "Société Générale Côte d’Ivoire",
-        "cap": 37105.0,
-        "change": 4.96
-      },
-      {
-        "t": "TTLC",
-        "name": "Total Côte d’Ivoire",
-        "cap": 2800.0,
-        "change": -4.92
-      },
-      {
-        "t": "BOAN",
-        "name": "Bank of Africa - Niger",
-        "cap": 4700.0,
-        "change": 4.44
-      },
-      {
-        "t": "SMBC",
-        "name": "SMB Côte d’Ivoire",
-        "cap": 17650.0,
-        "change": 3.82
-      },
-      {
-        "t": "CABC",
-        "name": "Sicable Côte d’Ivoire",
-        "cap": 2590.0,
-        "change": 3.81
-      },
-      {
-        "t": "LNBB",
-        "name": "Loterie Nationale du Bénin",
-        "cap": 3750.0,
-        "change": 3.02
-      },
-      {
-        "t": "BOAS",
-        "name": "Bank of Africa - Senegal",
-        "cap": 7650.0,
-        "change": -2.92
-      },
-      {
-        "t": "SHEC",
-        "name": "Vivo Energy Côte d’Ivoire",
-        "cap": 1900.0,
-        "change": 2.7
-      }
-    ],
-    "name": "Bourse Regionale des Valeurs Mobilieres",
-    "asOf": "2026-12-28",
-    "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
-  },
-  "bj": {
-    "exchange": "BRVM",
-    "companies": [
-      {
-        "t": "SDSC",
-        "name": "Bollore Transport & Logistics",
-        "cap": 2565.0,
-        "change": 6.88
-      },
-      {
-        "t": "NEIC",
-        "name": "NEI-CEDA Côte d’Ivoire",
-        "cap": 1700.0,
-        "change": 6.25
-      },
-      {
-        "t": "CBIBF",
-        "name": "Coris Bank International",
-        "cap": 26490.0,
-        "change": 5.96
-      },
-      {
-        "t": "ECOC",
-        "name": "Ecobank Côte d’Ivoire",
-        "cap": 14495.0,
-        "change": 5.8
-      },
-      {
-        "t": "SGBC",
-        "name": "Société Générale Côte d’Ivoire",
-        "cap": 37105.0,
-        "change": 4.96
-      },
-      {
-        "t": "TTLC",
-        "name": "Total Côte d’Ivoire",
-        "cap": 2800.0,
-        "change": -4.92
-      },
-      {
-        "t": "BOAN",
-        "name": "Bank of Africa - Niger",
-        "cap": 4700.0,
-        "change": 4.44
-      },
-      {
-        "t": "SMBC",
-        "name": "SMB Côte d’Ivoire",
-        "cap": 17650.0,
-        "change": 3.82
-      },
-      {
-        "t": "CABC",
-        "name": "Sicable Côte d’Ivoire",
-        "cap": 2590.0,
-        "change": 3.81
-      },
-      {
-        "t": "LNBB",
-        "name": "Loterie Nationale du Bénin",
-        "cap": 3750.0,
-        "change": 3.02
-      },
-      {
-        "t": "BOAS",
-        "name": "Bank of Africa - Senegal",
-        "cap": 7650.0,
-        "change": -2.92
-      },
-      {
-        "t": "SHEC",
-        "name": "Vivo Energy Côte d’Ivoire",
-        "cap": 1900.0,
-        "change": 2.7
-      }
-    ],
-    "name": "Bourse Regionale des Valeurs Mobilieres",
-    "asOf": "2026-12-28",
-    "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
-  },
-  "bf": {
-    "exchange": "BRVM",
-    "companies": [
-      {
-        "t": "SDSC",
-        "name": "Bollore Transport & Logistics",
-        "cap": 2565.0,
-        "change": 6.88
-      },
-      {
-        "t": "NEIC",
-        "name": "NEI-CEDA Côte d’Ivoire",
-        "cap": 1700.0,
-        "change": 6.25
-      },
-      {
-        "t": "CBIBF",
-        "name": "Coris Bank International",
-        "cap": 26490.0,
-        "change": 5.96
-      },
-      {
-        "t": "ECOC",
-        "name": "Ecobank Côte d’Ivoire",
-        "cap": 14495.0,
-        "change": 5.8
-      },
-      {
-        "t": "SGBC",
-        "name": "Société Générale Côte d’Ivoire",
-        "cap": 37105.0,
-        "change": 4.96
-      },
-      {
-        "t": "TTLC",
-        "name": "Total Côte d’Ivoire",
-        "cap": 2800.0,
-        "change": -4.92
-      },
-      {
-        "t": "BOAN",
-        "name": "Bank of Africa - Niger",
-        "cap": 4700.0,
-        "change": 4.44
-      },
-      {
-        "t": "SMBC",
-        "name": "SMB Côte d’Ivoire",
-        "cap": 17650.0,
-        "change": 3.82
-      },
-      {
-        "t": "CABC",
-        "name": "Sicable Côte d’Ivoire",
-        "cap": 2590.0,
-        "change": 3.81
-      },
-      {
-        "t": "LNBB",
-        "name": "Loterie Nationale du Bénin",
-        "cap": 3750.0,
-        "change": 3.02
-      },
-      {
-        "t": "BOAS",
-        "name": "Bank of Africa - Senegal",
-        "cap": 7650.0,
-        "change": -2.92
-      },
-      {
-        "t": "SHEC",
-        "name": "Vivo Energy Côte d’Ivoire",
-        "cap": 1900.0,
-        "change": 2.7
-      }
-    ],
-    "name": "Bourse Regionale des Valeurs Mobilieres",
-    "asOf": "2026-12-28",
-    "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
-  },
-  "ml": {
-    "exchange": "BRVM",
-    "companies": [
-      {
-        "t": "SDSC",
-        "name": "Bollore Transport & Logistics",
-        "cap": 2565.0,
-        "change": 6.88
-      },
-      {
-        "t": "NEIC",
-        "name": "NEI-CEDA Côte d’Ivoire",
-        "cap": 1700.0,
-        "change": 6.25
-      },
-      {
-        "t": "CBIBF",
-        "name": "Coris Bank International",
-        "cap": 26490.0,
-        "change": 5.96
-      },
-      {
-        "t": "ECOC",
-        "name": "Ecobank Côte d’Ivoire",
-        "cap": 14495.0,
-        "change": 5.8
-      },
-      {
-        "t": "SGBC",
-        "name": "Société Générale Côte d’Ivoire",
-        "cap": 37105.0,
-        "change": 4.96
-      },
-      {
-        "t": "TTLC",
-        "name": "Total Côte d’Ivoire",
-        "cap": 2800.0,
-        "change": -4.92
-      },
-      {
-        "t": "BOAN",
-        "name": "Bank of Africa - Niger",
-        "cap": 4700.0,
-        "change": 4.44
-      },
-      {
-        "t": "SMBC",
-        "name": "SMB Côte d’Ivoire",
-        "cap": 17650.0,
-        "change": 3.82
-      },
-      {
-        "t": "CABC",
-        "name": "Sicable Côte d’Ivoire",
-        "cap": 2590.0,
-        "change": 3.81
-      },
-      {
-        "t": "LNBB",
-        "name": "Loterie Nationale du Bénin",
-        "cap": 3750.0,
-        "change": 3.02
-      },
-      {
-        "t": "BOAS",
-        "name": "Bank of Africa - Senegal",
-        "cap": 7650.0,
-        "change": -2.92
-      },
-      {
-        "t": "SHEC",
-        "name": "Vivo Energy Côte d’Ivoire",
-        "cap": 1900.0,
-        "change": 2.7
-      }
-    ],
-    "name": "Bourse Regionale des Valeurs Mobilieres",
-    "asOf": "2026-12-28",
-    "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
-  },
-  "ne": {
-    "exchange": "BRVM",
-    "companies": [
-      {
-        "t": "SDSC",
-        "name": "Bollore Transport & Logistics",
-        "cap": 2565.0,
-        "change": 6.88
-      },
-      {
-        "t": "NEIC",
-        "name": "NEI-CEDA Côte d’Ivoire",
-        "cap": 1700.0,
-        "change": 6.25
-      },
-      {
-        "t": "CBIBF",
-        "name": "Coris Bank International",
-        "cap": 26490.0,
-        "change": 5.96
-      },
-      {
-        "t": "ECOC",
-        "name": "Ecobank Côte d’Ivoire",
-        "cap": 14495.0,
-        "change": 5.8
-      },
-      {
-        "t": "SGBC",
-        "name": "Société Générale Côte d’Ivoire",
-        "cap": 37105.0,
-        "change": 4.96
-      },
-      {
-        "t": "TTLC",
-        "name": "Total Côte d’Ivoire",
-        "cap": 2800.0,
-        "change": -4.92
-      },
-      {
-        "t": "BOAN",
-        "name": "Bank of Africa - Niger",
-        "cap": 4700.0,
-        "change": 4.44
-      },
-      {
-        "t": "SMBC",
-        "name": "SMB Côte d’Ivoire",
-        "cap": 17650.0,
-        "change": 3.82
-      },
-      {
-        "t": "CABC",
-        "name": "Sicable Côte d’Ivoire",
-        "cap": 2590.0,
-        "change": 3.81
-      },
-      {
-        "t": "LNBB",
-        "name": "Loterie Nationale du Bénin",
-        "cap": 3750.0,
-        "change": 3.02
-      },
-      {
-        "t": "BOAS",
-        "name": "Bank of Africa - Senegal",
-        "cap": 7650.0,
-        "change": -2.92
-      },
-      {
-        "t": "SHEC",
-        "name": "Vivo Energy Côte d’Ivoire",
-        "cap": 1900.0,
-        "change": 2.7
-      }
-    ],
-    "name": "Bourse Regionale des Valeurs Mobilieres",
-    "asOf": "2026-12-28",
-    "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
-  },
-  "sn": {
-    "exchange": "BRVM",
-    "companies": [
-      {
-        "t": "SDSC",
-        "name": "Bollore Transport & Logistics",
-        "cap": 2565.0,
-        "change": 6.88
-      },
-      {
-        "t": "NEIC",
-        "name": "NEI-CEDA Côte d’Ivoire",
-        "cap": 1700.0,
-        "change": 6.25
-      },
-      {
-        "t": "CBIBF",
-        "name": "Coris Bank International",
-        "cap": 26490.0,
-        "change": 5.96
-      },
-      {
-        "t": "ECOC",
-        "name": "Ecobank Côte d’Ivoire",
-        "cap": 14495.0,
-        "change": 5.8
-      },
-      {
-        "t": "SGBC",
-        "name": "Société Générale Côte d’Ivoire",
-        "cap": 37105.0,
-        "change": 4.96
-      },
-      {
-        "t": "TTLC",
-        "name": "Total Côte d’Ivoire",
-        "cap": 2800.0,
-        "change": -4.92
-      },
-      {
-        "t": "BOAN",
-        "name": "Bank of Africa - Niger",
-        "cap": 4700.0,
-        "change": 4.44
-      },
-      {
-        "t": "SMBC",
-        "name": "SMB Côte d’Ivoire",
-        "cap": 17650.0,
-        "change": 3.82
-      },
-      {
-        "t": "CABC",
-        "name": "Sicable Côte d’Ivoire",
-        "cap": 2590.0,
-        "change": 3.81
-      },
-      {
-        "t": "LNBB",
-        "name": "Loterie Nationale du Bénin",
-        "cap": 3750.0,
-        "change": 3.02
-      },
-      {
-        "t": "BOAS",
-        "name": "Bank of Africa - Senegal",
-        "cap": 7650.0,
-        "change": -2.92
-      },
-      {
-        "t": "SHEC",
-        "name": "Vivo Energy Côte d’Ivoire",
-        "cap": 1900.0,
-        "change": 2.7
-      }
-    ],
-    "name": "Bourse Regionale des Valeurs Mobilieres",
-    "asOf": "2026-12-28",
-    "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
-  },
-  "tg": {
-    "exchange": "BRVM",
-    "companies": [
-      {
-        "t": "SDSC",
-        "name": "Bollore Transport & Logistics",
-        "cap": 2565.0,
-        "change": 6.88
-      },
-      {
-        "t": "NEIC",
-        "name": "NEI-CEDA Côte d’Ivoire",
-        "cap": 1700.0,
-        "change": 6.25
-      },
-      {
-        "t": "CBIBF",
-        "name": "Coris Bank International",
-        "cap": 26490.0,
-        "change": 5.96
-      },
-      {
-        "t": "ECOC",
-        "name": "Ecobank Côte d’Ivoire",
-        "cap": 14495.0,
-        "change": 5.8
-      },
-      {
-        "t": "SGBC",
-        "name": "Société Générale Côte d’Ivoire",
-        "cap": 37105.0,
-        "change": 4.96
-      },
-      {
-        "t": "TTLC",
-        "name": "Total Côte d’Ivoire",
-        "cap": 2800.0,
-        "change": -4.92
-      },
-      {
-        "t": "BOAN",
-        "name": "Bank of Africa - Niger",
-        "cap": 4700.0,
-        "change": 4.44
-      },
-      {
-        "t": "SMBC",
-        "name": "SMB Côte d’Ivoire",
-        "cap": 17650.0,
-        "change": 3.82
-      },
-      {
-        "t": "CABC",
-        "name": "Sicable Côte d’Ivoire",
-        "cap": 2590.0,
-        "change": 3.81
-      },
-      {
-        "t": "LNBB",
-        "name": "Loterie Nationale du Bénin",
-        "cap": 3750.0,
-        "change": 3.02
-      },
-      {
-        "t": "BOAS",
-        "name": "Bank of Africa - Senegal",
-        "cap": 7650.0,
-        "change": -2.92
-      },
-      {
-        "t": "SHEC",
-        "name": "Vivo Energy Côte d’Ivoire",
-        "cap": 1900.0,
-        "change": 2.7
-      }
-    ],
-    "name": "Bourse Regionale des Valeurs Mobilieres",
-    "asOf": "2026-12-28",
-    "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
-  },
-  "gw": {
-    "exchange": "BRVM",
-    "companies": [
-      {
-        "t": "SDSC",
-        "name": "Bollore Transport & Logistics",
-        "cap": 2565.0,
-        "change": 6.88
-      },
-      {
-        "t": "NEIC",
-        "name": "NEI-CEDA Côte d’Ivoire",
-        "cap": 1700.0,
-        "change": 6.25
-      },
-      {
-        "t": "CBIBF",
-        "name": "Coris Bank International",
-        "cap": 26490.0,
-        "change": 5.96
-      },
-      {
-        "t": "ECOC",
-        "name": "Ecobank Côte d’Ivoire",
-        "cap": 14495.0,
-        "change": 5.8
-      },
-      {
-        "t": "SGBC",
-        "name": "Société Générale Côte d’Ivoire",
-        "cap": 37105.0,
-        "change": 4.96
-      },
-      {
-        "t": "TTLC",
-        "name": "Total Côte d’Ivoire",
-        "cap": 2800.0,
-        "change": -4.92
-      },
-      {
-        "t": "BOAN",
-        "name": "Bank of Africa - Niger",
-        "cap": 4700.0,
-        "change": 4.44
-      },
-      {
-        "t": "SMBC",
-        "name": "SMB Côte d’Ivoire",
-        "cap": 17650.0,
-        "change": 3.82
-      },
-      {
-        "t": "CABC",
-        "name": "Sicable Côte d’Ivoire",
-        "cap": 2590.0,
-        "change": 3.81
-      },
-      {
-        "t": "LNBB",
-        "name": "Loterie Nationale du Bénin",
-        "cap": 3750.0,
-        "change": 3.02
-      },
-      {
-        "t": "BOAS",
-        "name": "Bank of Africa - Senegal",
-        "cap": 7650.0,
-        "change": -2.92
-      },
-      {
-        "t": "SHEC",
-        "name": "Vivo Energy Côte d’Ivoire",
-        "cap": 1900.0,
-        "change": 2.7
-      }
-    ],
-    "name": "Bourse Regionale des Valeurs Mobilieres",
-    "asOf": "2026-12-28",
-    "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
-  },
-  "ke": {
-    "asOf": "2026-12-24",
-    "companies": [
-      {
-        "cap": 6.34,
-        "t": "KPLC-P4",
-        "name": "Kenya Power 4% Preference Shares",
-        "change": 9.69
-      },
-      {
-        "cap": 11.85,
-        "t": "SKL",
-        "name": "Shri Krishana Overseas Ltd",
-        "change": -9.2
-      },
-      {
-        "cap": 12.7,
-        "t": "NMG",
-        "name": "Nation Media Group",
-        "change": -4.51
-      },
-      {
-        "cap": 9.44,
-        "t": "SLAM",
-        "name": "Sanlam Allianz Holdings",
-        "change": 4.42
-      },
-      {
-        "cap": 1.82,
-        "t": "SCAN",
-        "name": "ScanGroup Ltd",
-        "change": -4.21
-      },
-      {
-        "cap": 5.24,
-        "t": "KQ",
-        "name": "Kenya Airways Ltd",
-        "change": 3.56
-      },
-      {
-        "cap": 61,
-        "t": "BKG",
-        "name": "BK Group Plc",
-        "change": -2.79
-      },
-      {
-        "cap": 17,
-        "t": "TPSE",
-        "name": "TPS Eastern Africa Serena Ltd",
-        "change": 2.41
-      },
-      {
-        "cap": 2.49,
-        "t": "LKL",
-        "name": "Longhorn Publishers Ltd",
-        "change": 2.05
-      },
-      {
-        "cap": 28,
-        "t": "EGAD",
-        "name": "Eaagads Ltd",
-        "change": 2
-      },
-      {
-        "cap": 13.85,
-        "t": "WSAB",
-        "name": "WSA Banking Index ETF",
-        "change": -1.77
-      },
-      {
-        "cap": 170.5,
-        "t": "BOC",
-        "name": "BOC Kenya Ltd",
-        "change": -1.73
-      }
-    ],
-    "sourceUrl": "https://afx.kwayisi.org/nse/",
-    "exchange": "NSE",
-    "name": "Nairobi Securities Exchange"
-  },
-  "za": {
-    "asOf": "2026-12-24",
-    "companies": [
-      {
-        "cap": 12.13,
-        "t": "27FGSE",
-        "name": "27four Global Shariah Equity AMETF",
-        "change": -8.31
-      },
-      {
-        "cap": 0.96,
-        "t": "AXX",
-        "name": "Araxi Ltd",
-        "change": 6.67
-      },
-      {
-        "cap": 0.56,
-        "t": "C4A",
-        "name": "Cables 4 Africa Holdings",
-        "change": -6.67
-      },
-      {
-        "cap": 3.9,
-        "t": "AEG",
-        "name": "Aveng Group Limited",
-        "change": 4.84
-      },
-      {
-        "cap": 34.88,
-        "t": "BEL",
-        "name": "Bell Equipment Ltd",
-        "change": 3.96
-      },
-      {
-        "cap": 8.28,
-        "t": "AFH",
-        "name": "Alexander Forbes Grp Hldgs",
-        "change": -3.5
-      },
-      {
-        "cap": 50.55,
-        "t": "AFXBAL",
-        "name": "Alexander Forbes Balanced Growth AMETF",
-        "change": 3.16
-      },
-      {
-        "cap": 52.18,
-        "t": "AFXGLP",
-        "name": "Alexander Forbes Passive Growth AMETF",
-        "change": 3.12
-      },
-      {
-        "cap": 50.05,
-        "t": "AFXFLX",
-        "name": "Alexander Forbes Worldwide Flexible AMETF",
-        "change": -2.89
-      },
-      {
-        "cap": 1379.92,
-        "t": "ANG",
-        "name": "Anglogold Ashanti Ltd",
-        "change": 2.84
-      },
-      {
-        "cap": 13.14,
-        "t": "CAA",
-        "name": "CA Sales Holdings Ltd",
-        "change": 2.66
-      },
-      {
-        "cap": 151.01,
-        "t": "ARI",
-        "name": "African Rainbow Min Ltd",
-        "change": 2.23
-      }
-    ],
-    "sourceUrl": "https://afx.kwayisi.org/jse/",
-    "exchange": "JSE",
-    "name": "Johannesburg Stock Exchange"
-  },
-  "gh": {
-    "asOf": "2026-12-24",
-    "companies": [
-      {
-        "cap": 1.33,
-        "t": "ETI",
-        "name": "Ecobank Transnational Incorporated",
-        "change": 9.02
-      },
-      {
-        "cap": 0.33,
-        "t": "DIGICUT",
-        "name": "Digicut Production & Advertising",
-        "change": -8.33
-      },
-      {
-        "cap": 3,
-        "t": "CLYD",
-        "name": "Clydestone Ghana Limited",
-        "change": -4.76
-      },
-      {
-        "cap": 0.6,
-        "t": "IIL",
-        "name": "Intravenous Infusions Limited",
-        "change": 3.45
-      },
-      {
-        "cap": 6.74,
-        "t": "MTNGH",
-        "name": "MTN Ghana",
-        "change": 3.22
-      },
-      {
-        "cap": 3.92,
-        "t": "SIC",
-        "name": "SIC Insurance Company Limited",
-        "change": 3.16
-      },
-      {
-        "cap": 0.68,
-        "t": "DASPHARMA",
-        "name": "Dannex Ayrton Starwin Plc",
-        "change": 3.03
-      },
-      {
-        "cap": 35,
-        "t": "EGH",
-        "name": "Ecobank Ghana Limited",
-        "change": 2.94
-      },
-      {
-        "cap": 2.16,
-        "t": "CPC",
-        "name": "Cocoa Processing Company Limited",
-        "change": -1.37
-      },
-      {
-        "cap": 0.73,
-        "t": "CAL",
-        "name": "CalBank Plc",
-        "change": -1.35
-      },
-      {
-        "cap": 1.62,
-        "t": "KASA",
-        "name": "Kasapreko Plc",
-        "change": 1.25
-      },
-      {
-        "cap": 10.08,
-        "t": "FBG",
-        "name": "Fidelity Bank Ghana",
-        "change": 0.4
-      }
-    ],
-    "sourceUrl": "https://afx.kwayisi.org/gse/",
-    "exchange": "GSE",
-    "name": "Ghana Stock Exchange"
-  },
-  "ug": {
-    "asOf": "2026-12-24",
-    "companies": [
-      {
-        "cap": 8723.71,
-        "t": "EABL",
-        "name": "East African Breweries Limited",
-        "change": -3.91
-      },
-      {
-        "cap": 13044.1,
-        "t": "JHL",
-        "name": "Jubilee Holdings Limited",
-        "change": -2.25
-      },
-      {
-        "cap": 441.16,
-        "t": "NMG",
-        "name": "Nation Media Group",
-        "change": -1.92
-      },
-      {
-        "cap": 29.64,
-        "t": "NIC",
-        "name": "National Insurance Corporation",
-        "change": -1.2
-      },
-      {
-        "cap": 104.8,
-        "t": "SBU",
-        "name": "Stanbic Bank Uganda",
-        "change": -1.13
-      },
-      {
-        "cap": 563.89,
-        "t": "CENT",
-        "name": "Centum Investment",
-        "change": 1.11
-      },
-      {
-        "cap": 166.51,
-        "t": "KA",
-        "name": "Kenya Airways",
-        "change": 0.93
-      },
-      {
-        "cap": 3117.98,
-        "t": "EBL",
-        "name": "Equity Bank Limited",
-        "change": 0.46
-      },
-      {
-        "cap": 444.94,
-        "t": "MTNU",
-        "name": "MTN Uganda",
-        "change": 0.21
-      },
-      {
-        "cap": 2869.21,
-        "t": "KCB",
-        "name": "KCB Group",
-        "change": -0.08
-      },
-      {
-        "cap": 103,
-        "t": "UMEM",
-        "name": "Umeme Limited",
-        "change": -0.03
-      },
-      {
-        "cap": 180,
-        "t": "AIRTEL",
-        "name": "Airtel Uganda",
-        "change": 0
-      }
-    ],
-    "sourceUrl": "https://afx.kwayisi.org/use/",
-    "exchange": "USE",
-    "name": "Uganda Securities Exchange"
-  },
-  "zm": {
-    "asOf": "2026-12-24",
-    "companies": [
-      {
-        "cap": 59.31,
-        "t": "CHIL",
-        "name": "Chilanga Cement",
-        "change": 2.26
-      },
-      {
-        "cap": 3.26,
-        "t": "CCAF",
-        "name": "CEC Africa (CECA) Investments Ltd",
-        "change": 0.93
-      },
-      {
-        "cap": 27.24,
-        "t": "DCZM",
-        "name": "Dot Com Zambia",
-        "change": -0.69
-      },
-      {
-        "cap": 5.14,
-        "t": "ZFCO",
-        "name": "Zambia Forestry & Forest Industries Corp",
-        "change": 0.39
-      },
-      {
-        "cap": 18.7,
-        "t": "BATA",
-        "name": "Zambia Bata Shoe",
-        "change": -0.21
-      },
-      {
-        "cap": 15.97,
-        "t": "BATZ",
-        "name": "British American Tobacco",
-        "change": -0.06
-      },
-      {
-        "cap": 222,
-        "t": "ATEL",
-        "name": "Airtel Networks",
-        "change": 0.04
-      },
-      {
-        "cap": 99,
-        "t": "AECI",
-        "name": "AECI Mining Explosives",
-        "change": 0
-      },
-      {
-        "cap": 14.01,
-        "t": "CECZ",
-        "name": "Copperbelt Energy Corporation",
-        "change": 0
-      },
-      {
-        "cap": 5.8,
-        "t": "FARM",
-        "name": "REIZ Preference Shares",
-        "change": 0
-      },
-      {
-        "cap": 0.37,
-        "t": "KLRE",
-        "name": "Klapton Reinsurance",
-        "change": 0
-      },
-      {
-        "cap": 1.81,
-        "t": "MAFS",
-        "name": "Madison Financial Services",
-        "change": 0
-      }
-    ],
-    "sourceUrl": "https://afx.kwayisi.org/luse/",
-    "exchange": "LuSE",
-    "name": "Lusaka Securities Exchange"
-  },
-  "mw": {
-    "asOf": "2026-12-24",
-    "companies": [
-      {
-        "cap": 587.72,
-        "t": "NBS",
-        "name": "NBS Bank Limited",
-        "change": -0.51
-      },
-      {
-        "cap": 279.49,
-        "t": "PCL",
-        "name": "Press Corporation Limited",
-        "change": -0.17
-      },
-      {
-        "cap": 17.33,
-        "t": "BHL",
-        "name": "Blantyre Hotels Limited",
-        "change": -0.06
-      },
-      {
-        "cap": 428.85,
-        "t": "FDHB",
-        "name": "FDH Bank Plc",
-        "change": -0.03
-      },
-      {
-        "cap": 99.67,
-        "t": "AIRTEL",
-        "name": "Airtel Malawi Plc",
-        "change": -0.01
-      },
-      {
-        "cap": 192.98,
-        "t": "CHL",
-        "name": "Continental Holdings Plc",
-        "change": -0.01
-      },
-      {
-        "cap": 874.99,
-        "t": "NBM",
-        "name": "National Bank of Malawi",
-        "change": 0.01
-      },
-      {
-        "cap": 1592,
-        "t": "FMBCH",
-        "name": "FMB Capital Holdings Plc",
-        "change": 0
-      },
-      {
-        "cap": 16.92,
-        "t": "ICON",
-        "name": "Icon Properties Plc",
-        "change": 0
-      },
-      {
-        "cap": 3501.69,
-        "t": "ILLOVO",
-        "name": "Illovo Sugar Limited",
-        "change": 0
-      },
-      {
-        "cap": 19.61,
-        "t": "MPICO",
-        "name": "Malawi Property Investment Company",
-        "change": 0
-      },
-      {
-        "cap": 1296.76,
-        "t": "NICO",
-        "name": "National Insurance Company Holdings",
-        "change": 0
-      }
-    ],
-    "sourceUrl": "https://afx.kwayisi.org/mse/",
-    "exchange": "MSE",
-    "name": "Malawi Stock Exchange"
-  }
+    "ke":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  12.55,
+                                     "t":  "SKL",
+                                     "name":  "Shri Krishana Overseas Ltd",
+                                     "change":  5.91
+                                 },
+                                 {
+                                     "cap":  294.25,
+                                     "t":  "AMAC",
+                                     "name":  "Africa Mega Agricorp",
+                                     "change":  5.18
+                                 },
+                                 {
+                                     "cap":  1.42,
+                                     "t":  "UCHM",
+                                     "name":  "Uchumi Supermarket Ltd",
+                                     "change":  -4.7
+                                 },
+                                 {
+                                     "cap":  4.24,
+                                     "t":  "CIC",
+                                     "name":  "CIC Insurance Group Ltd",
+                                     "change":  -4.5
+                                 },
+                                 {
+                                     "cap":  1.9,
+                                     "t":  "SCAN",
+                                     "name":  "ScanGroup Ltd",
+                                     "change":  4.4
+                                 },
+                                 {
+                                     "cap":  44.55,
+                                     "t":  "TOTL",
+                                     "name":  "Total Kenya Ltd",
+                                     "change":  3.97
+                                 },
+                                 {
+                                     "cap":  263.25,
+                                     "t":  "CGEN",
+                                     "name":  "Car and General Kenya Ltd",
+                                     "change":  3.74
+                                 },
+                                 {
+                                     "cap":  2.4,
+                                     "t":  "LKL",
+                                     "name":  "Longhorn Publishers Ltd",
+                                     "change":  -3.61
+                                 },
+                                 {
+                                     "cap":  0.96,
+                                     "t":  "HAFR",
+                                     "name":  "Home Afrika Ltd",
+                                     "change":  -3.03
+                                 },
+                                 {
+                                     "cap":  13.45,
+                                     "t":  "WSAB",
+                                     "name":  "WSA Banking Index ETF",
+                                     "change":  -2.89
+                                 },
+                                 {
+                                     "cap":  102,
+                                     "t":  "PORT",
+                                     "name":  "East African Portland Cement",
+                                     "change":  -2.63
+                                 },
+                                 {
+                                     "cap":  338.25,
+                                     "t":  "SCBK",
+                                     "name":  "Standard Chartered Bank Ltd",
+                                     "change":  2.58
+                                 }
+                             ],
+               "sourceUrl":  "https://afx.kwayisi.org/nse/",
+               "exchange":  "NSE",
+               "name":  "Nairobi Securities Exchange"
+           },
+    "ng":  {
+               "asOf":  "2026-12-24",
+               "companies":  [
+                                 {
+                                     "cap":  124.3,
+                                     "t":  "UNILEVER",
+                                     "name":  "Unilever Nigeria",
+                                     "change":  10
+                                 },
+                                 {
+                                     "cap":  1309.7,
+                                     "t":  "DANGCEM",
+                                     "name":  "Dangote Cement",
+                                     "change":  9.99
+                                 },
+                                 {
+                                     "cap":  9.5,
+                                     "t":  "REDSTAREX",
+                                     "name":  "Red Star Express",
+                                     "change":  -9.95
+                                 },
+                                 {
+                                     "cap":  52,
+                                     "t":  "OANDO",
+                                     "name":  "Oando Plc",
+                                     "change":  8.79
+                                 },
+                                 {
+                                     "cap":  115.5,
+                                     "t":  "GTCO",
+                                     "name":  "Guaranty Trust Holding Company",
+                                     "change":  8.65
+                                 },
+                                 {
+                                     "cap":  7.1,
+                                     "t":  "ELLAHLAKES",
+                                     "name":  "Ellah Lakes Plc",
+                                     "change":  8.4
+                                 },
+                                 {
+                                     "cap":  6.68,
+                                     "t":  "FTNCOCOA",
+                                     "name":  "FTN Cocoa Processors",
+                                     "change":  7.4
+                                 },
+                                 {
+                                     "cap":  3.65,
+                                     "t":  "LEGENDINT",
+                                     "name":  "Legend Internet",
+                                     "change":  -6.41
+                                 },
+                                 {
+                                     "cap":  570,
+                                     "t":  "DANGREF",
+                                     "name":  "Dangote Petroleum Refinery",
+                                     "change":  6.34
+                                 },
+                                 {
+                                     "cap":  6.75,
+                                     "t":  "ABBEYBANK",
+                                     "name":  "Abbey Bank",
+                                     "change":  5.47
+                                 },
+                                 {
+                                     "cap":  8.75,
+                                     "t":  "INTBREW",
+                                     "name":  "International Breweries",
+                                     "change":  5.42
+                                 },
+                                 {
+                                     "cap":  1.2,
+                                     "t":  "OMATEK",
+                                     "name":  "Omatek Ventures",
+                                     "change":  5
+                                 }
+                             ],
+               "sourceUrl":  "https://ngxgroup.com/exchange/data/equities-price-list/",
+               "exchange":  "NGX",
+               "name":  "Nigerian Exchange Group"
+           },
+    "za":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  0.7,
+                                     "t":  "C4A",
+                                     "name":  "Cables 4 Africa Holdings",
+                                     "change":  16.67
+                                 },
+                                 {
+                                     "cap":  15,
+                                     "t":  "ACS",
+                                     "name":  "Acsion Limited",
+                                     "change":  14.77
+                                 },
+                                 {
+                                     "cap":  1,
+                                     "t":  "CCC",
+                                     "name":  "Cilo Cybin Holdings Ltd",
+                                     "change":  11.11
+                                 },
+                                 {
+                                     "cap":  0.5,
+                                     "t":  "ACT",
+                                     "name":  "AfroCentric Inv Corp Ltd",
+                                     "change":  -7.41
+                                 },
+                                 {
+                                     "cap":  0.93,
+                                     "t":  "AXX",
+                                     "name":  "Araxi Ltd",
+                                     "change":  3.33
+                                 },
+                                 {
+                                     "cap":  13.18,
+                                     "t":  "CAA",
+                                     "name":  "CA Sales Holdings Ltd",
+                                     "change":  2.97
+                                 },
+                                 {
+                                     "cap":  0.77,
+                                     "t":  "CHP",
+                                     "name":  "Choppies Enterprises Limited",
+                                     "change":  2.67
+                                 },
+                                 {
+                                     "cap":  1064.96,
+                                     "t":  "CHB",
+                                     "name":  "Coca-Cola HBC",
+                                     "change":  2.17
+                                 },
+                                 {
+                                     "cap":  32.4,
+                                     "t":  "AFT",
+                                     "name":  "Afrimat Limited",
+                                     "change":  -1.88
+                                 },
+                                 {
+                                     "cap":  4.28,
+                                     "t":  "CLH",
+                                     "name":  "City Lodge Hotels Limited",
+                                     "change":  -1.83
+                                 },
+                                 {
+                                     "cap":  25.43,
+                                     "t":  "CCD",
+                                     "name":  "Cell C Holdings Ltd",
+                                     "change":  1.72
+                                 },
+                                 {
+                                     "cap":  11,
+                                     "t":  "CAT",
+                                     "name":  "Caxton \u0026 CTP Publishers Limited",
+                                     "change":  1.57
+                                 }
+                             ],
+               "sourceUrl":  "https://afx.kwayisi.org/jse/",
+               "exchange":  "JSE",
+               "name":  "Johannesburg Stock Exchange"
+           },
+    "gh":  {
+               "asOf":  "2026-12-24",
+               "companies":  [
+                                 {
+                                     "cap":  1.33,
+                                     "t":  "ETI",
+                                     "name":  "Ecobank Transnational Incorporated",
+                                     "change":  9.02
+                                 },
+                                 {
+                                     "cap":  0.33,
+                                     "t":  "DIGICUT",
+                                     "name":  "Digicut Production \u0026 Advertising",
+                                     "change":  -8.33
+                                 },
+                                 {
+                                     "cap":  3,
+                                     "t":  "CLYD",
+                                     "name":  "Clydestone Ghana Limited",
+                                     "change":  -4.76
+                                 },
+                                 {
+                                     "cap":  0.6,
+                                     "t":  "IIL",
+                                     "name":  "Intravenous Infusions Limited",
+                                     "change":  3.45
+                                 },
+                                 {
+                                     "cap":  6.74,
+                                     "t":  "MTNGH",
+                                     "name":  "MTN Ghana",
+                                     "change":  3.22
+                                 },
+                                 {
+                                     "cap":  3.92,
+                                     "t":  "SIC",
+                                     "name":  "SIC Insurance Company Limited",
+                                     "change":  3.16
+                                 },
+                                 {
+                                     "cap":  0.68,
+                                     "t":  "DASPHARMA",
+                                     "name":  "Dannex Ayrton Starwin Plc",
+                                     "change":  3.03
+                                 },
+                                 {
+                                     "cap":  35,
+                                     "t":  "EGH",
+                                     "name":  "Ecobank Ghana Limited",
+                                     "change":  2.94
+                                 },
+                                 {
+                                     "cap":  2.16,
+                                     "t":  "CPC",
+                                     "name":  "Cocoa Processing Company Limited",
+                                     "change":  -1.37
+                                 },
+                                 {
+                                     "cap":  0.73,
+                                     "t":  "CAL",
+                                     "name":  "CalBank Plc",
+                                     "change":  -1.35
+                                 },
+                                 {
+                                     "cap":  1.62,
+                                     "t":  "KASA",
+                                     "name":  "Kasapreko Plc",
+                                     "change":  1.25
+                                 },
+                                 {
+                                     "cap":  10.08,
+                                     "t":  "FBG",
+                                     "name":  "Fidelity Bank Ghana",
+                                     "change":  0.4
+                                 }
+                             ],
+               "sourceUrl":  "https://afx.kwayisi.org/gse/",
+               "exchange":  "GSE",
+               "name":  "Ghana Stock Exchange"
+           },
+    "ug":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  421.58,
+                                     "t":  "NMG",
+                                     "name":  "Nation Media Group",
+                                     "change":  -4.44
+                                 },
+                                 {
+                                     "cap":  9004.14,
+                                     "t":  "EABL",
+                                     "name":  "East African Breweries Limited",
+                                     "change":  3.21
+                                 },
+                                 {
+                                     "cap":  3186.72,
+                                     "t":  "EBL",
+                                     "name":  "Equity Bank Limited",
+                                     "change":  2.2
+                                 },
+                                 {
+                                     "cap":  105,
+                                     "t":  "UMEM",
+                                     "name":  "Umeme Limited",
+                                     "change":  1.94
+                                 },
+                                 {
+                                     "cap":  30,
+                                     "t":  "NIC",
+                                     "name":  "National Insurance Corporation",
+                                     "change":  1.21
+                                 },
+                                 {
+                                     "cap":  106,
+                                     "t":  "SBU",
+                                     "name":  "Stanbic Bank Uganda",
+                                     "change":  1.15
+                                 },
+                                 {
+                                     "cap":  167.97,
+                                     "t":  "KA",
+                                     "name":  "Kenya Airways",
+                                     "change":  0.88
+                                 },
+                                 {
+                                     "cap":  12946.05,
+                                     "t":  "JHL",
+                                     "name":  "Jubilee Holdings Limited",
+                                     "change":  -0.75
+                                 },
+                                 {
+                                     "cap":  567.63,
+                                     "t":  "CENT",
+                                     "name":  "Centum Investment",
+                                     "change":  0.66
+                                 },
+                                 {
+                                     "cap":  2879.67,
+                                     "t":  "KCB",
+                                     "name":  "KCB Group",
+                                     "change":  0.36
+                                 },
+                                 {
+                                     "cap":  444.06,
+                                     "t":  "MTNU",
+                                     "name":  "MTN Uganda",
+                                     "change":  -0.2
+                                 },
+                                 {
+                                     "cap":  180,
+                                     "t":  "AIRTEL",
+                                     "name":  "Airtel Uganda",
+                                     "change":  0
+                                 }
+                             ],
+               "sourceUrl":  "https://afx.kwayisi.org/use/",
+               "exchange":  "USE",
+               "name":  "Uganda Securities Exchange"
+           },
+    "zw":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  2.3,
+                                     "t":  "MEIK",
+                                     "name":  "Meikles Limited",
+                                     "change":  13.3
+                                 },
+                                 {
+                                     "cap":  9.555253,
+                                     "t":  "HIPO",
+                                     "name":  "Hippo Valley Estates Limited",
+                                     "change":  -10.95
+                                 },
+                                 {
+                                     "cap":  0.7,
+                                     "t":  "ZIMR",
+                                     "name":  "Zimre Holdings Limited",
+                                     "change":  8.95
+                                 },
+                                 {
+                                     "cap":  1.5,
+                                     "t":  "RTG",
+                                     "name":  "Rainbow Tourism Group Limited",
+                                     "change":  7.91
+                                 },
+                                 {
+                                     "cap":  1.1849720000000001,
+                                     "t":  "TIG",
+                                     "name":  "Tigere Property Fund REIT",
+                                     "change":  7.72
+                                 },
+                                 {
+                                     "cap":  199.9995,
+                                     "t":  "BAT",
+                                     "name":  "British American Tobacco Limited",
+                                     "change":  -4.76
+                                 },
+                                 {
+                                     "cap":  32.00498,
+                                     "t":  "DLTA",
+                                     "name":  "Delta Corporation Limited",
+                                     "change":  -2.12
+                                 },
+                                 {
+                                     "cap":  2.2,
+                                     "t":  "PROL",
+                                     "name":  "Proplastics Limited",
+                                     "change":  -1.9
+                                 },
+                                 {
+                                     "cap":  46.669230999999996,
+                                     "t":  "CBZ",
+                                     "name":  "CBZ Holdings Limited",
+                                     "change":  1.13
+                                 },
+                                 {
+                                     "cap":  1.719249,
+                                     "t":  "MASH",
+                                     "name":  "Mashonaland Holdings Limited",
+                                     "change":  1.13
+                                 },
+                                 {
+                                     "cap":  0.803199,
+                                     "t":  "TNCI",
+                                     "name":  "TN CyberTech Investments Holdings",
+                                     "change":  0.4
+                                 },
+                                 {
+                                     "cap":  0.060043,
+                                     "t":  "SACL",
+                                     "name":  "Star Africa Corporation Limited",
+                                     "change":  0.07
+                                 }
+                             ],
+               "sourceUrl":  "https://www.zse.co.zw/price-sheet/",
+               "exchange":  "ZSE",
+               "name":  "Zimbabwe Stock Exchange"
+           },
+    "bw":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  7.85,
+                                     "t":  "ABBL",
+                                     "name":  "Absa Bank Botswana",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  2.04,
+                                     "t":  "ACC",
+                                     "name":  "Access Bank Botswana",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  23.76,
+                                     "t":  "BIHL",
+                                     "name":  "Botswana Insurance Holdings",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  1.46,
+                                     "t":  "BTCL",
+                                     "name":  "Botswana Telecommunications Corporation",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  19.81,
+                                     "t":  "CHOB",
+                                     "name":  "Chobe Holdings Limited",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  1.49,
+                                     "t":  "CHOP",
+                                     "name":  "Choppies Enterprises",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  1.17,
+                                     "t":  "CRE",
+                                     "name":  "Cresta Marakanelo",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  4.34,
+                                     "t":  "ENG",
+                                     "name":  "Engen Botswana",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  5.77,
+                                     "t":  "FNBB",
+                                     "name":  "First National Bank of Botswana",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  1.8,
+                                     "t":  "FPC",
+                                     "name":  "The Far Property Company",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  0.91,
+                                     "t":  "G4S",
+                                     "name":  "G4S Botswana",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  1.3,
+                                     "t":  "KNO",
+                                     "name":  "Kwa Nokeng Oil Holdings",
+                                     "change":  0
+                                 }
+                             ],
+               "sourceUrl":  "https://www.bse.co.bw/",
+               "exchange":  "BSE",
+               "name":  "Botswana Stock Exchange"
+           },
+    "zm":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  50,
+                                     "t":  "CHIL",
+                                     "name":  "Chilanga Cement",
+                                     "change":  -15.7
+                                 },
+                                 {
+                                     "cap":  10.1,
+                                     "t":  "ZNCO",
+                                     "name":  "Zambia National Commercial Bank",
+                                     "change":  12.35
+                                 },
+                                 {
+                                     "cap":  15.6,
+                                     "t":  "CECZ",
+                                     "name":  "Copperbelt Energy Corporation",
+                                     "change":  11.35
+                                 },
+                                 {
+                                     "cap":  3.09,
+                                     "t":  "CCAF",
+                                     "name":  "CEC Africa (CECA) Investments Ltd",
+                                     "change":  -5.21
+                                 },
+                                 {
+                                     "cap":  5.17,
+                                     "t":  "ZFCO",
+                                     "name":  "Zambia Forestry \u0026 Forest Industries Corp",
+                                     "change":  0.58
+                                 },
+                                 {
+                                     "cap":  18.74,
+                                     "t":  "BATA",
+                                     "name":  "Zambia Bata Shoe",
+                                     "change":  0.21
+                                 },
+                                 {
+                                     "cap":  99,
+                                     "t":  "AECI",
+                                     "name":  "AECI Mining Explosives",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  222,
+                                     "t":  "ATEL",
+                                     "name":  "Airtel Networks",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  15.97,
+                                     "t":  "BATZ",
+                                     "name":  "British American Tobacco",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  27.24,
+                                     "t":  "DCZM",
+                                     "name":  "Dot Com Zambia",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  5.8,
+                                     "t":  "FARM",
+                                     "name":  "REIZ Preference Shares",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  0.37,
+                                     "t":  "KLRE",
+                                     "name":  "Klapton Reinsurance",
+                                     "change":  0
+                                 }
+                             ],
+               "sourceUrl":  "https://afx.kwayisi.org/luse/",
+               "exchange":  "LuSE",
+               "name":  "Lusaka Securities Exchange"
+           },
+    "mw":  {
+               "asOf":  "2026-12-24",
+               "companies":  [
+                                 {
+                                     "cap":  587.72,
+                                     "t":  "NBS",
+                                     "name":  "NBS Bank Limited",
+                                     "change":  -0.51
+                                 },
+                                 {
+                                     "cap":  279.49,
+                                     "t":  "PCL",
+                                     "name":  "Press Corporation Limited",
+                                     "change":  -0.17
+                                 },
+                                 {
+                                     "cap":  17.33,
+                                     "t":  "BHL",
+                                     "name":  "Blantyre Hotels Limited",
+                                     "change":  -0.06
+                                 },
+                                 {
+                                     "cap":  428.85,
+                                     "t":  "FDHB",
+                                     "name":  "FDH Bank Plc",
+                                     "change":  -0.03
+                                 },
+                                 {
+                                     "cap":  99.67,
+                                     "t":  "AIRTEL",
+                                     "name":  "Airtel Malawi Plc",
+                                     "change":  -0.01
+                                 },
+                                 {
+                                     "cap":  192.98,
+                                     "t":  "CHL",
+                                     "name":  "Continental Holdings Plc",
+                                     "change":  -0.01
+                                 },
+                                 {
+                                     "cap":  874.99,
+                                     "t":  "NBM",
+                                     "name":  "National Bank of Malawi",
+                                     "change":  0.01
+                                 },
+                                 {
+                                     "cap":  1592,
+                                     "t":  "FMBCH",
+                                     "name":  "FMB Capital Holdings Plc",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  16.92,
+                                     "t":  "ICON",
+                                     "name":  "Icon Properties Plc",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  3501.69,
+                                     "t":  "ILLOVO",
+                                     "name":  "Illovo Sugar Limited",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  19.61,
+                                     "t":  "MPICO",
+                                     "name":  "Malawi Property Investment Company",
+                                     "change":  0
+                                 },
+                                 {
+                                     "cap":  1296.76,
+                                     "t":  "NICO",
+                                     "name":  "National Insurance Company Holdings",
+                                     "change":  0
+                                 }
+                             ],
+               "sourceUrl":  "https://afx.kwayisi.org/mse/",
+               "exchange":  "MSE",
+               "name":  "Malawi Stock Exchange"
+           },
+    "ci":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  2565,
+                                     "t":  "SDSC",
+                                     "name":  "Bollore Transport \u0026 Logistics",
+                                     "change":  6.88
+                                 },
+                                 {
+                                     "cap":  1700,
+                                     "t":  "NEIC",
+                                     "name":  "NEI-CEDA Côte d’Ivoire",
+                                     "change":  6.25
+                                 },
+                                 {
+                                     "cap":  26490,
+                                     "t":  "CBIBF",
+                                     "name":  "Coris Bank International",
+                                     "change":  5.96
+                                 },
+                                 {
+                                     "cap":  14495,
+                                     "t":  "ECOC",
+                                     "name":  "Ecobank Côte d’Ivoire",
+                                     "change":  5.8
+                                 },
+                                 {
+                                     "cap":  37105,
+                                     "t":  "SGBC",
+                                     "name":  "Société Générale Côte d’Ivoire",
+                                     "change":  4.96
+                                 },
+                                 {
+                                     "cap":  2800,
+                                     "t":  "TTLC",
+                                     "name":  "Total Côte d’Ivoire",
+                                     "change":  -4.92
+                                 },
+                                 {
+                                     "cap":  4700,
+                                     "t":  "BOAN",
+                                     "name":  "Bank of Africa - Niger",
+                                     "change":  4.44
+                                 },
+                                 {
+                                     "cap":  17650,
+                                     "t":  "SMBC",
+                                     "name":  "SMB Côte d’Ivoire",
+                                     "change":  3.82
+                                 },
+                                 {
+                                     "cap":  2590,
+                                     "t":  "CABC",
+                                     "name":  "Sicable Côte d’Ivoire",
+                                     "change":  3.81
+                                 },
+                                 {
+                                     "cap":  3750,
+                                     "t":  "LNBB",
+                                     "name":  "Loterie Nationale du Bénin",
+                                     "change":  3.02
+                                 },
+                                 {
+                                     "cap":  7650,
+                                     "t":  "BOAS",
+                                     "name":  "Bank of Africa - Senegal",
+                                     "change":  -2.92
+                                 },
+                                 {
+                                     "cap":  1900,
+                                     "t":  "SHEC",
+                                     "name":  "Vivo Energy Côte d’Ivoire",
+                                     "change":  2.7
+                                 }
+                             ],
+               "sourceUrl":  "https://www.brvm.org/fr/cours-actions/0",
+               "exchange":  "BRVM",
+               "name":  "Bourse Regionale des Valeurs Mobilieres"
+           },
+    "bj":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  2565,
+                                     "t":  "SDSC",
+                                     "name":  "Bollore Transport \u0026 Logistics",
+                                     "change":  6.88
+                                 },
+                                 {
+                                     "cap":  1700,
+                                     "t":  "NEIC",
+                                     "name":  "NEI-CEDA Côte d’Ivoire",
+                                     "change":  6.25
+                                 },
+                                 {
+                                     "cap":  26490,
+                                     "t":  "CBIBF",
+                                     "name":  "Coris Bank International",
+                                     "change":  5.96
+                                 },
+                                 {
+                                     "cap":  14495,
+                                     "t":  "ECOC",
+                                     "name":  "Ecobank Côte d’Ivoire",
+                                     "change":  5.8
+                                 },
+                                 {
+                                     "cap":  37105,
+                                     "t":  "SGBC",
+                                     "name":  "Société Générale Côte d’Ivoire",
+                                     "change":  4.96
+                                 },
+                                 {
+                                     "cap":  2800,
+                                     "t":  "TTLC",
+                                     "name":  "Total Côte d’Ivoire",
+                                     "change":  -4.92
+                                 },
+                                 {
+                                     "cap":  4700,
+                                     "t":  "BOAN",
+                                     "name":  "Bank of Africa - Niger",
+                                     "change":  4.44
+                                 },
+                                 {
+                                     "cap":  17650,
+                                     "t":  "SMBC",
+                                     "name":  "SMB Côte d’Ivoire",
+                                     "change":  3.82
+                                 },
+                                 {
+                                     "cap":  2590,
+                                     "t":  "CABC",
+                                     "name":  "Sicable Côte d’Ivoire",
+                                     "change":  3.81
+                                 },
+                                 {
+                                     "cap":  3750,
+                                     "t":  "LNBB",
+                                     "name":  "Loterie Nationale du Bénin",
+                                     "change":  3.02
+                                 },
+                                 {
+                                     "cap":  7650,
+                                     "t":  "BOAS",
+                                     "name":  "Bank of Africa - Senegal",
+                                     "change":  -2.92
+                                 },
+                                 {
+                                     "cap":  1900,
+                                     "t":  "SHEC",
+                                     "name":  "Vivo Energy Côte d’Ivoire",
+                                     "change":  2.7
+                                 }
+                             ],
+               "sourceUrl":  "https://www.brvm.org/fr/cours-actions/0",
+               "exchange":  "BRVM",
+               "name":  "Bourse Regionale des Valeurs Mobilieres"
+           },
+    "bf":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  2565,
+                                     "t":  "SDSC",
+                                     "name":  "Bollore Transport \u0026 Logistics",
+                                     "change":  6.88
+                                 },
+                                 {
+                                     "cap":  1700,
+                                     "t":  "NEIC",
+                                     "name":  "NEI-CEDA Côte d’Ivoire",
+                                     "change":  6.25
+                                 },
+                                 {
+                                     "cap":  26490,
+                                     "t":  "CBIBF",
+                                     "name":  "Coris Bank International",
+                                     "change":  5.96
+                                 },
+                                 {
+                                     "cap":  14495,
+                                     "t":  "ECOC",
+                                     "name":  "Ecobank Côte d’Ivoire",
+                                     "change":  5.8
+                                 },
+                                 {
+                                     "cap":  37105,
+                                     "t":  "SGBC",
+                                     "name":  "Société Générale Côte d’Ivoire",
+                                     "change":  4.96
+                                 },
+                                 {
+                                     "cap":  2800,
+                                     "t":  "TTLC",
+                                     "name":  "Total Côte d’Ivoire",
+                                     "change":  -4.92
+                                 },
+                                 {
+                                     "cap":  4700,
+                                     "t":  "BOAN",
+                                     "name":  "Bank of Africa - Niger",
+                                     "change":  4.44
+                                 },
+                                 {
+                                     "cap":  17650,
+                                     "t":  "SMBC",
+                                     "name":  "SMB Côte d’Ivoire",
+                                     "change":  3.82
+                                 },
+                                 {
+                                     "cap":  2590,
+                                     "t":  "CABC",
+                                     "name":  "Sicable Côte d’Ivoire",
+                                     "change":  3.81
+                                 },
+                                 {
+                                     "cap":  3750,
+                                     "t":  "LNBB",
+                                     "name":  "Loterie Nationale du Bénin",
+                                     "change":  3.02
+                                 },
+                                 {
+                                     "cap":  7650,
+                                     "t":  "BOAS",
+                                     "name":  "Bank of Africa - Senegal",
+                                     "change":  -2.92
+                                 },
+                                 {
+                                     "cap":  1900,
+                                     "t":  "SHEC",
+                                     "name":  "Vivo Energy Côte d’Ivoire",
+                                     "change":  2.7
+                                 }
+                             ],
+               "sourceUrl":  "https://www.brvm.org/fr/cours-actions/0",
+               "exchange":  "BRVM",
+               "name":  "Bourse Regionale des Valeurs Mobilieres"
+           },
+    "ml":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  2565,
+                                     "t":  "SDSC",
+                                     "name":  "Bollore Transport \u0026 Logistics",
+                                     "change":  6.88
+                                 },
+                                 {
+                                     "cap":  1700,
+                                     "t":  "NEIC",
+                                     "name":  "NEI-CEDA Côte d’Ivoire",
+                                     "change":  6.25
+                                 },
+                                 {
+                                     "cap":  26490,
+                                     "t":  "CBIBF",
+                                     "name":  "Coris Bank International",
+                                     "change":  5.96
+                                 },
+                                 {
+                                     "cap":  14495,
+                                     "t":  "ECOC",
+                                     "name":  "Ecobank Côte d’Ivoire",
+                                     "change":  5.8
+                                 },
+                                 {
+                                     "cap":  37105,
+                                     "t":  "SGBC",
+                                     "name":  "Société Générale Côte d’Ivoire",
+                                     "change":  4.96
+                                 },
+                                 {
+                                     "cap":  2800,
+                                     "t":  "TTLC",
+                                     "name":  "Total Côte d’Ivoire",
+                                     "change":  -4.92
+                                 },
+                                 {
+                                     "cap":  4700,
+                                     "t":  "BOAN",
+                                     "name":  "Bank of Africa - Niger",
+                                     "change":  4.44
+                                 },
+                                 {
+                                     "cap":  17650,
+                                     "t":  "SMBC",
+                                     "name":  "SMB Côte d’Ivoire",
+                                     "change":  3.82
+                                 },
+                                 {
+                                     "cap":  2590,
+                                     "t":  "CABC",
+                                     "name":  "Sicable Côte d’Ivoire",
+                                     "change":  3.81
+                                 },
+                                 {
+                                     "cap":  3750,
+                                     "t":  "LNBB",
+                                     "name":  "Loterie Nationale du Bénin",
+                                     "change":  3.02
+                                 },
+                                 {
+                                     "cap":  7650,
+                                     "t":  "BOAS",
+                                     "name":  "Bank of Africa - Senegal",
+                                     "change":  -2.92
+                                 },
+                                 {
+                                     "cap":  1900,
+                                     "t":  "SHEC",
+                                     "name":  "Vivo Energy Côte d’Ivoire",
+                                     "change":  2.7
+                                 }
+                             ],
+               "sourceUrl":  "https://www.brvm.org/fr/cours-actions/0",
+               "exchange":  "BRVM",
+               "name":  "Bourse Regionale des Valeurs Mobilieres"
+           },
+    "ne":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  2565,
+                                     "t":  "SDSC",
+                                     "name":  "Bollore Transport \u0026 Logistics",
+                                     "change":  6.88
+                                 },
+                                 {
+                                     "cap":  1700,
+                                     "t":  "NEIC",
+                                     "name":  "NEI-CEDA Côte d’Ivoire",
+                                     "change":  6.25
+                                 },
+                                 {
+                                     "cap":  26490,
+                                     "t":  "CBIBF",
+                                     "name":  "Coris Bank International",
+                                     "change":  5.96
+                                 },
+                                 {
+                                     "cap":  14495,
+                                     "t":  "ECOC",
+                                     "name":  "Ecobank Côte d’Ivoire",
+                                     "change":  5.8
+                                 },
+                                 {
+                                     "cap":  37105,
+                                     "t":  "SGBC",
+                                     "name":  "Société Générale Côte d’Ivoire",
+                                     "change":  4.96
+                                 },
+                                 {
+                                     "cap":  2800,
+                                     "t":  "TTLC",
+                                     "name":  "Total Côte d’Ivoire",
+                                     "change":  -4.92
+                                 },
+                                 {
+                                     "cap":  4700,
+                                     "t":  "BOAN",
+                                     "name":  "Bank of Africa - Niger",
+                                     "change":  4.44
+                                 },
+                                 {
+                                     "cap":  17650,
+                                     "t":  "SMBC",
+                                     "name":  "SMB Côte d’Ivoire",
+                                     "change":  3.82
+                                 },
+                                 {
+                                     "cap":  2590,
+                                     "t":  "CABC",
+                                     "name":  "Sicable Côte d’Ivoire",
+                                     "change":  3.81
+                                 },
+                                 {
+                                     "cap":  3750,
+                                     "t":  "LNBB",
+                                     "name":  "Loterie Nationale du Bénin",
+                                     "change":  3.02
+                                 },
+                                 {
+                                     "cap":  7650,
+                                     "t":  "BOAS",
+                                     "name":  "Bank of Africa - Senegal",
+                                     "change":  -2.92
+                                 },
+                                 {
+                                     "cap":  1900,
+                                     "t":  "SHEC",
+                                     "name":  "Vivo Energy Côte d’Ivoire",
+                                     "change":  2.7
+                                 }
+                             ],
+               "sourceUrl":  "https://www.brvm.org/fr/cours-actions/0",
+               "exchange":  "BRVM",
+               "name":  "Bourse Regionale des Valeurs Mobilieres"
+           },
+    "sn":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  2565,
+                                     "t":  "SDSC",
+                                     "name":  "Bollore Transport \u0026 Logistics",
+                                     "change":  6.88
+                                 },
+                                 {
+                                     "cap":  1700,
+                                     "t":  "NEIC",
+                                     "name":  "NEI-CEDA Côte d’Ivoire",
+                                     "change":  6.25
+                                 },
+                                 {
+                                     "cap":  26490,
+                                     "t":  "CBIBF",
+                                     "name":  "Coris Bank International",
+                                     "change":  5.96
+                                 },
+                                 {
+                                     "cap":  14495,
+                                     "t":  "ECOC",
+                                     "name":  "Ecobank Côte d’Ivoire",
+                                     "change":  5.8
+                                 },
+                                 {
+                                     "cap":  37105,
+                                     "t":  "SGBC",
+                                     "name":  "Société Générale Côte d’Ivoire",
+                                     "change":  4.96
+                                 },
+                                 {
+                                     "cap":  2800,
+                                     "t":  "TTLC",
+                                     "name":  "Total Côte d’Ivoire",
+                                     "change":  -4.92
+                                 },
+                                 {
+                                     "cap":  4700,
+                                     "t":  "BOAN",
+                                     "name":  "Bank of Africa - Niger",
+                                     "change":  4.44
+                                 },
+                                 {
+                                     "cap":  17650,
+                                     "t":  "SMBC",
+                                     "name":  "SMB Côte d’Ivoire",
+                                     "change":  3.82
+                                 },
+                                 {
+                                     "cap":  2590,
+                                     "t":  "CABC",
+                                     "name":  "Sicable Côte d’Ivoire",
+                                     "change":  3.81
+                                 },
+                                 {
+                                     "cap":  3750,
+                                     "t":  "LNBB",
+                                     "name":  "Loterie Nationale du Bénin",
+                                     "change":  3.02
+                                 },
+                                 {
+                                     "cap":  7650,
+                                     "t":  "BOAS",
+                                     "name":  "Bank of Africa - Senegal",
+                                     "change":  -2.92
+                                 },
+                                 {
+                                     "cap":  1900,
+                                     "t":  "SHEC",
+                                     "name":  "Vivo Energy Côte d’Ivoire",
+                                     "change":  2.7
+                                 }
+                             ],
+               "sourceUrl":  "https://www.brvm.org/fr/cours-actions/0",
+               "exchange":  "BRVM",
+               "name":  "Bourse Regionale des Valeurs Mobilieres"
+           },
+    "tg":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  2565,
+                                     "t":  "SDSC",
+                                     "name":  "Bollore Transport \u0026 Logistics",
+                                     "change":  6.88
+                                 },
+                                 {
+                                     "cap":  1700,
+                                     "t":  "NEIC",
+                                     "name":  "NEI-CEDA Côte d’Ivoire",
+                                     "change":  6.25
+                                 },
+                                 {
+                                     "cap":  26490,
+                                     "t":  "CBIBF",
+                                     "name":  "Coris Bank International",
+                                     "change":  5.96
+                                 },
+                                 {
+                                     "cap":  14495,
+                                     "t":  "ECOC",
+                                     "name":  "Ecobank Côte d’Ivoire",
+                                     "change":  5.8
+                                 },
+                                 {
+                                     "cap":  37105,
+                                     "t":  "SGBC",
+                                     "name":  "Société Générale Côte d’Ivoire",
+                                     "change":  4.96
+                                 },
+                                 {
+                                     "cap":  2800,
+                                     "t":  "TTLC",
+                                     "name":  "Total Côte d’Ivoire",
+                                     "change":  -4.92
+                                 },
+                                 {
+                                     "cap":  4700,
+                                     "t":  "BOAN",
+                                     "name":  "Bank of Africa - Niger",
+                                     "change":  4.44
+                                 },
+                                 {
+                                     "cap":  17650,
+                                     "t":  "SMBC",
+                                     "name":  "SMB Côte d’Ivoire",
+                                     "change":  3.82
+                                 },
+                                 {
+                                     "cap":  2590,
+                                     "t":  "CABC",
+                                     "name":  "Sicable Côte d’Ivoire",
+                                     "change":  3.81
+                                 },
+                                 {
+                                     "cap":  3750,
+                                     "t":  "LNBB",
+                                     "name":  "Loterie Nationale du Bénin",
+                                     "change":  3.02
+                                 },
+                                 {
+                                     "cap":  7650,
+                                     "t":  "BOAS",
+                                     "name":  "Bank of Africa - Senegal",
+                                     "change":  -2.92
+                                 },
+                                 {
+                                     "cap":  1900,
+                                     "t":  "SHEC",
+                                     "name":  "Vivo Energy Côte d’Ivoire",
+                                     "change":  2.7
+                                 }
+                             ],
+               "sourceUrl":  "https://www.brvm.org/fr/cours-actions/0",
+               "exchange":  "BRVM",
+               "name":  "Bourse Regionale des Valeurs Mobilieres"
+           },
+    "gw":  {
+               "asOf":  "2026-12-28",
+               "companies":  [
+                                 {
+                                     "cap":  2565,
+                                     "t":  "SDSC",
+                                     "name":  "Bollore Transport \u0026 Logistics",
+                                     "change":  6.88
+                                 },
+                                 {
+                                     "cap":  1700,
+                                     "t":  "NEIC",
+                                     "name":  "NEI-CEDA Côte d’Ivoire",
+                                     "change":  6.25
+                                 },
+                                 {
+                                     "cap":  26490,
+                                     "t":  "CBIBF",
+                                     "name":  "Coris Bank International",
+                                     "change":  5.96
+                                 },
+                                 {
+                                     "cap":  14495,
+                                     "t":  "ECOC",
+                                     "name":  "Ecobank Côte d’Ivoire",
+                                     "change":  5.8
+                                 },
+                                 {
+                                     "cap":  37105,
+                                     "t":  "SGBC",
+                                     "name":  "Société Générale Côte d’Ivoire",
+                                     "change":  4.96
+                                 },
+                                 {
+                                     "cap":  2800,
+                                     "t":  "TTLC",
+                                     "name":  "Total Côte d’Ivoire",
+                                     "change":  -4.92
+                                 },
+                                 {
+                                     "cap":  4700,
+                                     "t":  "BOAN",
+                                     "name":  "Bank of Africa - Niger",
+                                     "change":  4.44
+                                 },
+                                 {
+                                     "cap":  17650,
+                                     "t":  "SMBC",
+                                     "name":  "SMB Côte d’Ivoire",
+                                     "change":  3.82
+                                 },
+                                 {
+                                     "cap":  2590,
+                                     "t":  "CABC",
+                                     "name":  "Sicable Côte d’Ivoire",
+                                     "change":  3.81
+                                 },
+                                 {
+                                     "cap":  3750,
+                                     "t":  "LNBB",
+                                     "name":  "Loterie Nationale du Bénin",
+                                     "change":  3.02
+                                 },
+                                 {
+                                     "cap":  7650,
+                                     "t":  "BOAS",
+                                     "name":  "Bank of Africa - Senegal",
+                                     "change":  -2.92
+                                 },
+                                 {
+                                     "cap":  1900,
+                                     "t":  "SHEC",
+                                     "name":  "Vivo Energy Côte d’Ivoire",
+                                     "change":  2.7
+                                 }
+                             ],
+               "sourceUrl":  "https://www.brvm.org/fr/cours-actions/0",
+               "exchange":  "BRVM",
+               "name":  "Bourse Regionale des Valeurs Mobilieres"
+           }
 }
