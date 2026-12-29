@@ -111,7 +111,9 @@ its best. Be strict: most overnight copy is a 3, not a 5.
   deadline, a seat won on an international body, a court ruling, a national team's
   result: these are the paper's daily business, however small. 2 for soft news with no
   decision or figure behind it: speeches at a forum, a ceremony, an anniversary, a
-  courtesy visit, an internal dispute of a private body with no wider stake. 1 for a
+  courtesy visit, an internal dispute of a private body with no wider stake, a prize a
+  company, trade body or magazine gives to a company or a leader, gifts or supplies handed
+  to a school or a hospital, another paper's opinion column or essay. 1 for a
   report with nothing to tell (no facts beyond a headline), a rumour or accusation about a
   named person that the report itself says nobody has confirmed and that no court, police
   or public body is acting on, a routine crime, crash or killing, tabloid words ("horrific",

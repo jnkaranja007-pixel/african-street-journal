@@ -1,882 +1,882 @@
 {
   "ng": {
-    "name": "Nigerian Exchange Group",
     "exchange": "NGX",
-    "asOf": "2026-12-24",
     "companies": [
       {
-        "name": "Unilever Nigeria",
         "t": "UNILEVER",
+        "name": "Unilever Nigeria",
         "cap": 124.3,
         "change": 10.0
       },
       {
-        "name": "Dangote Cement",
         "t": "DANGCEM",
+        "name": "Dangote Cement",
         "cap": 1309.7,
         "change": 9.99
       },
       {
-        "name": "Red Star Express",
         "t": "REDSTAREX",
+        "name": "Red Star Express",
         "cap": 9.5,
         "change": -9.95
       },
       {
-        "name": "Oando Plc",
         "t": "OANDO",
+        "name": "Oando Plc",
         "cap": 52.0,
         "change": 8.79
       },
       {
-        "name": "Guaranty Trust Holding Company",
         "t": "GTCO",
+        "name": "Guaranty Trust Holding Company",
         "cap": 115.5,
         "change": 8.65
       },
       {
-        "name": "Ellah Lakes Plc",
         "t": "ELLAHLAKES",
+        "name": "Ellah Lakes Plc",
         "cap": 7.1,
         "change": 8.4
       },
       {
-        "name": "FTN Cocoa Processors",
         "t": "FTNCOCOA",
+        "name": "FTN Cocoa Processors",
         "cap": 6.68,
         "change": 7.4
       },
       {
-        "name": "Legend Internet",
         "t": "LEGENDINT",
+        "name": "Legend Internet",
         "cap": 3.65,
         "change": -6.41
       },
       {
-        "name": "Dangote Petroleum Refinery",
         "t": "DANGREF",
+        "name": "Dangote Petroleum Refinery",
         "cap": 570.0,
         "change": 6.34
       },
       {
-        "name": "Abbey Bank",
         "t": "ABBEYBANK",
+        "name": "Abbey Bank",
         "cap": 6.75,
         "change": 5.47
       },
       {
-        "name": "International Breweries",
         "t": "INTBREW",
+        "name": "International Breweries",
         "cap": 8.75,
         "change": 5.42
       },
       {
-        "name": "Omatek Ventures",
         "t": "OMATEK",
+        "name": "Omatek Ventures",
         "cap": 1.2,
         "change": 5.0
       }
     ],
+    "name": "Nigerian Exchange Group",
+    "asOf": "2026-12-24",
     "sourceUrl": "https://ngxgroup.com/exchange/data/equities-price-list/"
   },
   "zw": {
-    "name": "Zimbabwe Stock Exchange",
     "exchange": "ZSE",
-    "asOf": "2026-12-24",
     "companies": [
       {
-        "name": "Rainbow Tourism Group Limited",
+        "t": "MEIK",
+        "name": "Meikles Limited",
+        "cap": 2.3,
+        "change": 13.3
+      },
+      {
+        "t": "HIPO",
+        "name": "Hippo Valley Estates Limited",
+        "cap": 9.555253,
+        "change": -10.95
+      },
+      {
+        "t": "ZIMR",
+        "name": "Zimre Holdings Limited",
+        "cap": 0.7,
+        "change": 8.95
+      },
+      {
         "t": "RTG",
-        "cap": 1.39,
-        "change": 11.2
+        "name": "Rainbow Tourism Group Limited",
+        "cap": 1.5,
+        "change": 7.91
       },
       {
-        "name": "Ariston Holdings Limited",
-        "t": "ARIS",
-        "cap": 0.17,
-        "change": 9.68
-      },
-      {
-        "name": "Zimbabwe Stock Exchange Holdings",
-        "t": "ZSEH",
-        "cap": 3.748913,
-        "change": -9.66
-      },
-      {
-        "name": "Amalgamated Regional Trading",
-        "t": "ARTD",
-        "cap": 0.195,
-        "change": -7.14
-      },
-      {
-        "name": "CBZ Holdings Limited",
-        "t": "CBZ",
-        "cap": 46.15,
-        "change": -4.85
-      },
-      {
-        "name": "TN CyberTech Investments Holdings",
-        "t": "TNCI",
-        "cap": 0.8,
-        "change": 2.96
-      },
-      {
-        "name": "Tigere Property Fund REIT",
         "t": "TIG",
-        "cap": 1.1,
-        "change": 0.94
+        "name": "Tigere Property Fund REIT",
+        "cap": 1.1849720000000001,
+        "change": 7.72
       },
       {
-        "name": "Seed Co Limited",
-        "t": "SEED",
-        "cap": 4.25,
-        "change": 0.74
+        "t": "BAT",
+        "name": "British American Tobacco Limited",
+        "cap": 199.9995,
+        "change": -4.76
       },
       {
-        "name": "Mashonaland Holdings Limited",
+        "t": "DLTA",
+        "name": "Delta Corporation Limited",
+        "cap": 32.00498,
+        "change": -2.12
+      },
+      {
+        "t": "PROL",
+        "name": "Proplastics Limited",
+        "cap": 2.2,
+        "change": -1.9
+      },
+      {
+        "t": "CBZ",
+        "name": "CBZ Holdings Limited",
+        "cap": 46.669230999999996,
+        "change": 1.13
+      },
+      {
         "t": "MASH",
-        "cap": 1.7,
-        "change": -0.69
+        "name": "Mashonaland Holdings Limited",
+        "cap": 1.719249,
+        "change": 1.13
       },
       {
-        "name": "Datvest Modified Consumer Staples ETF",
-        "t": "DMCS",
-        "cap": 0.08,
-        "change": -0.55
+        "t": "TNCI",
+        "name": "TN CyberTech Investments Holdings",
+        "cap": 0.803199,
+        "change": 0.4
       },
       {
-        "name": "Turnall Holdings Limited",
-        "t": "TURN",
-        "cap": 0.15,
-        "change": -0.33
-      },
-      {
-        "name": "Star Africa Corporation Limited",
         "t": "SACL",
-        "cap": 0.06,
-        "change": -0.06
+        "name": "Star Africa Corporation Limited",
+        "cap": 0.060043,
+        "change": 0.07
       }
     ],
+    "name": "Zimbabwe Stock Exchange",
+    "asOf": "2026-12-28",
     "sourceUrl": "https://www.zse.co.zw/price-sheet/"
   },
   "bw": {
-    "name": "Botswana Stock Exchange",
     "exchange": "BSE",
-    "asOf": "2026-12-24",
     "companies": [
       {
-        "name": "Absa Bank Botswana",
         "t": "ABBL",
+        "name": "Absa Bank Botswana",
         "cap": 7.85,
         "change": 0.0
       },
       {
-        "name": "Access Bank Botswana",
         "t": "ACC",
+        "name": "Access Bank Botswana",
         "cap": 2.04,
         "change": 0.0
       },
       {
-        "name": "Botswana Insurance Holdings",
         "t": "BIHL",
+        "name": "Botswana Insurance Holdings",
         "cap": 23.76,
         "change": 0.0
       },
       {
-        "name": "Botswana Telecommunications Corporation",
         "t": "BTCL",
+        "name": "Botswana Telecommunications Corporation",
         "cap": 1.46,
         "change": 0.0
       },
       {
-        "name": "Chobe Holdings Limited",
         "t": "CHOB",
+        "name": "Chobe Holdings Limited",
         "cap": 19.81,
         "change": 0.0
       },
       {
-        "name": "Choppies Enterprises",
         "t": "CHOP",
+        "name": "Choppies Enterprises",
         "cap": 1.49,
         "change": 0.0
       },
       {
-        "name": "Cresta Marakanelo",
         "t": "CRE",
+        "name": "Cresta Marakanelo",
         "cap": 1.17,
         "change": 0.0
       },
       {
-        "name": "Engen Botswana",
         "t": "ENG",
+        "name": "Engen Botswana",
         "cap": 4.34,
         "change": 0.0
       },
       {
-        "name": "First National Bank of Botswana",
         "t": "FNBB",
+        "name": "First National Bank of Botswana",
         "cap": 5.77,
         "change": 0.0
       },
       {
-        "name": "The Far Property Company",
         "t": "FPC",
+        "name": "The Far Property Company",
         "cap": 1.8,
         "change": 0.0
       },
       {
-        "name": "G4S Botswana",
         "t": "G4S",
+        "name": "G4S Botswana",
         "cap": 0.91,
         "change": 0.0
       },
       {
-        "name": "Kwa Nokeng Oil Holdings",
         "t": "KNO",
+        "name": "Kwa Nokeng Oil Holdings",
         "cap": 1.3,
         "change": 0.0
       }
     ],
+    "name": "Botswana Stock Exchange",
+    "asOf": "2026-12-24",
     "sourceUrl": "https://www.bse.co.bw/"
   },
   "ci": {
-    "name": "Bourse Regionale des Valeurs Mobilieres",
     "exchange": "BRVM",
-    "asOf": "2026-12-25",
     "companies": [
       {
-        "name": "Coris Bank International",
-        "t": "CBIBF",
-        "cap": 25000.0,
-        "change": -7.41
-      },
-      {
-        "name": "Sucrivoire Côte d’Ivoire",
-        "t": "SCRC",
-        "cap": 1205.0,
-        "change": -7.31
-      },
-      {
-        "name": "Bollore Transport & Logistics",
         "t": "SDSC",
-        "cap": 2400.0,
-        "change": 6.9
+        "name": "Bollore Transport & Logistics",
+        "cap": 2565.0,
+        "change": 6.88
       },
       {
-        "name": "NEI-CEDA Côte d’Ivoire",
         "t": "NEIC",
-        "cap": 1600.0,
-        "change": 6.67
+        "name": "NEI-CEDA Côte d’Ivoire",
+        "cap": 1700.0,
+        "change": 6.25
       },
       {
-        "name": "Sode Côte d’Ivoire",
-        "t": "SDCC",
-        "cap": 11000.0,
-        "change": 6.18
+        "t": "CBIBF",
+        "name": "Coris Bank International",
+        "cap": 26490.0,
+        "change": 5.96
       },
       {
-        "name": "Total Côte d’Ivoire",
-        "t": "TTLC",
-        "cap": 2945.0,
-        "change": 6.13
-      },
-      {
-        "name": "Ecobank Côte d’Ivoire",
         "t": "ECOC",
-        "cap": 13700.0,
-        "change": -5.12
+        "name": "Ecobank Côte d’Ivoire",
+        "cap": 14495.0,
+        "change": 5.8
       },
       {
-        "name": "Setao Côte d’Ivoire",
-        "t": "STAC",
-        "cap": 2310.0,
-        "change": 5.0
-      },
-      {
-        "name": "Sicable Côte d’Ivoire",
-        "t": "CABC",
-        "cap": 2495.0,
-        "change": 4.83
-      },
-      {
-        "name": "CIE Côte d’Ivoire",
-        "t": "CIEC",
-        "cap": 4185.0,
-        "change": 4.76
-      },
-      {
-        "name": "Société Générale Côte d’Ivoire",
         "t": "SGBC",
-        "cap": 35350.0,
-        "change": -4.2
+        "name": "Société Générale Côte d’Ivoire",
+        "cap": 37105.0,
+        "change": 4.96
       },
       {
-        "name": "Solibra Côte d’Ivoire",
-        "t": "SLBC",
-        "cap": 37500.0,
-        "change": -3.85
+        "t": "TTLC",
+        "name": "Total Côte d’Ivoire",
+        "cap": 2800.0,
+        "change": -4.92
+      },
+      {
+        "t": "BOAN",
+        "name": "Bank of Africa - Niger",
+        "cap": 4700.0,
+        "change": 4.44
+      },
+      {
+        "t": "SMBC",
+        "name": "SMB Côte d’Ivoire",
+        "cap": 17650.0,
+        "change": 3.82
+      },
+      {
+        "t": "CABC",
+        "name": "Sicable Côte d’Ivoire",
+        "cap": 2590.0,
+        "change": 3.81
+      },
+      {
+        "t": "LNBB",
+        "name": "Loterie Nationale du Bénin",
+        "cap": 3750.0,
+        "change": 3.02
+      },
+      {
+        "t": "BOAS",
+        "name": "Bank of Africa - Senegal",
+        "cap": 7650.0,
+        "change": -2.92
+      },
+      {
+        "t": "SHEC",
+        "name": "Vivo Energy Côte d’Ivoire",
+        "cap": 1900.0,
+        "change": 2.7
       }
     ],
+    "name": "Bourse Regionale des Valeurs Mobilieres",
+    "asOf": "2026-12-28",
     "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
   },
   "bj": {
-    "name": "Bourse Regionale des Valeurs Mobilieres",
     "exchange": "BRVM",
-    "asOf": "2026-12-25",
     "companies": [
       {
-        "name": "Coris Bank International",
-        "t": "CBIBF",
-        "cap": 25000.0,
-        "change": -7.41
-      },
-      {
-        "name": "Sucrivoire Côte d’Ivoire",
-        "t": "SCRC",
-        "cap": 1205.0,
-        "change": -7.31
-      },
-      {
-        "name": "Bollore Transport & Logistics",
         "t": "SDSC",
-        "cap": 2400.0,
-        "change": 6.9
+        "name": "Bollore Transport & Logistics",
+        "cap": 2565.0,
+        "change": 6.88
       },
       {
-        "name": "NEI-CEDA Côte d’Ivoire",
         "t": "NEIC",
-        "cap": 1600.0,
-        "change": 6.67
+        "name": "NEI-CEDA Côte d’Ivoire",
+        "cap": 1700.0,
+        "change": 6.25
       },
       {
-        "name": "Sode Côte d’Ivoire",
-        "t": "SDCC",
-        "cap": 11000.0,
-        "change": 6.18
+        "t": "CBIBF",
+        "name": "Coris Bank International",
+        "cap": 26490.0,
+        "change": 5.96
       },
       {
-        "name": "Total Côte d’Ivoire",
-        "t": "TTLC",
-        "cap": 2945.0,
-        "change": 6.13
-      },
-      {
-        "name": "Ecobank Côte d’Ivoire",
         "t": "ECOC",
-        "cap": 13700.0,
-        "change": -5.12
+        "name": "Ecobank Côte d’Ivoire",
+        "cap": 14495.0,
+        "change": 5.8
       },
       {
-        "name": "Setao Côte d’Ivoire",
-        "t": "STAC",
-        "cap": 2310.0,
-        "change": 5.0
-      },
-      {
-        "name": "Sicable Côte d’Ivoire",
-        "t": "CABC",
-        "cap": 2495.0,
-        "change": 4.83
-      },
-      {
-        "name": "CIE Côte d’Ivoire",
-        "t": "CIEC",
-        "cap": 4185.0,
-        "change": 4.76
-      },
-      {
-        "name": "Société Générale Côte d’Ivoire",
         "t": "SGBC",
-        "cap": 35350.0,
-        "change": -4.2
+        "name": "Société Générale Côte d’Ivoire",
+        "cap": 37105.0,
+        "change": 4.96
       },
       {
-        "name": "Solibra Côte d’Ivoire",
-        "t": "SLBC",
-        "cap": 37500.0,
-        "change": -3.85
+        "t": "TTLC",
+        "name": "Total Côte d’Ivoire",
+        "cap": 2800.0,
+        "change": -4.92
+      },
+      {
+        "t": "BOAN",
+        "name": "Bank of Africa - Niger",
+        "cap": 4700.0,
+        "change": 4.44
+      },
+      {
+        "t": "SMBC",
+        "name": "SMB Côte d’Ivoire",
+        "cap": 17650.0,
+        "change": 3.82
+      },
+      {
+        "t": "CABC",
+        "name": "Sicable Côte d’Ivoire",
+        "cap": 2590.0,
+        "change": 3.81
+      },
+      {
+        "t": "LNBB",
+        "name": "Loterie Nationale du Bénin",
+        "cap": 3750.0,
+        "change": 3.02
+      },
+      {
+        "t": "BOAS",
+        "name": "Bank of Africa - Senegal",
+        "cap": 7650.0,
+        "change": -2.92
+      },
+      {
+        "t": "SHEC",
+        "name": "Vivo Energy Côte d’Ivoire",
+        "cap": 1900.0,
+        "change": 2.7
       }
     ],
+    "name": "Bourse Regionale des Valeurs Mobilieres",
+    "asOf": "2026-12-28",
     "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
   },
   "bf": {
-    "name": "Bourse Regionale des Valeurs Mobilieres",
     "exchange": "BRVM",
-    "asOf": "2026-12-25",
     "companies": [
       {
-        "name": "Coris Bank International",
-        "t": "CBIBF",
-        "cap": 25000.0,
-        "change": -7.41
-      },
-      {
-        "name": "Sucrivoire Côte d’Ivoire",
-        "t": "SCRC",
-        "cap": 1205.0,
-        "change": -7.31
-      },
-      {
-        "name": "Bollore Transport & Logistics",
         "t": "SDSC",
-        "cap": 2400.0,
-        "change": 6.9
+        "name": "Bollore Transport & Logistics",
+        "cap": 2565.0,
+        "change": 6.88
       },
       {
-        "name": "NEI-CEDA Côte d’Ivoire",
         "t": "NEIC",
-        "cap": 1600.0,
-        "change": 6.67
+        "name": "NEI-CEDA Côte d’Ivoire",
+        "cap": 1700.0,
+        "change": 6.25
       },
       {
-        "name": "Sode Côte d’Ivoire",
-        "t": "SDCC",
-        "cap": 11000.0,
-        "change": 6.18
+        "t": "CBIBF",
+        "name": "Coris Bank International",
+        "cap": 26490.0,
+        "change": 5.96
       },
       {
-        "name": "Total Côte d’Ivoire",
-        "t": "TTLC",
-        "cap": 2945.0,
-        "change": 6.13
-      },
-      {
-        "name": "Ecobank Côte d’Ivoire",
         "t": "ECOC",
-        "cap": 13700.0,
-        "change": -5.12
+        "name": "Ecobank Côte d’Ivoire",
+        "cap": 14495.0,
+        "change": 5.8
       },
       {
-        "name": "Setao Côte d’Ivoire",
-        "t": "STAC",
-        "cap": 2310.0,
-        "change": 5.0
-      },
-      {
-        "name": "Sicable Côte d’Ivoire",
-        "t": "CABC",
-        "cap": 2495.0,
-        "change": 4.83
-      },
-      {
-        "name": "CIE Côte d’Ivoire",
-        "t": "CIEC",
-        "cap": 4185.0,
-        "change": 4.76
-      },
-      {
-        "name": "Société Générale Côte d’Ivoire",
         "t": "SGBC",
-        "cap": 35350.0,
-        "change": -4.2
+        "name": "Société Générale Côte d’Ivoire",
+        "cap": 37105.0,
+        "change": 4.96
       },
       {
-        "name": "Solibra Côte d’Ivoire",
-        "t": "SLBC",
-        "cap": 37500.0,
-        "change": -3.85
+        "t": "TTLC",
+        "name": "Total Côte d’Ivoire",
+        "cap": 2800.0,
+        "change": -4.92
+      },
+      {
+        "t": "BOAN",
+        "name": "Bank of Africa - Niger",
+        "cap": 4700.0,
+        "change": 4.44
+      },
+      {
+        "t": "SMBC",
+        "name": "SMB Côte d’Ivoire",
+        "cap": 17650.0,
+        "change": 3.82
+      },
+      {
+        "t": "CABC",
+        "name": "Sicable Côte d’Ivoire",
+        "cap": 2590.0,
+        "change": 3.81
+      },
+      {
+        "t": "LNBB",
+        "name": "Loterie Nationale du Bénin",
+        "cap": 3750.0,
+        "change": 3.02
+      },
+      {
+        "t": "BOAS",
+        "name": "Bank of Africa - Senegal",
+        "cap": 7650.0,
+        "change": -2.92
+      },
+      {
+        "t": "SHEC",
+        "name": "Vivo Energy Côte d’Ivoire",
+        "cap": 1900.0,
+        "change": 2.7
       }
     ],
+    "name": "Bourse Regionale des Valeurs Mobilieres",
+    "asOf": "2026-12-28",
     "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
   },
   "ml": {
-    "name": "Bourse Regionale des Valeurs Mobilieres",
     "exchange": "BRVM",
-    "asOf": "2026-12-25",
     "companies": [
       {
-        "name": "Coris Bank International",
-        "t": "CBIBF",
-        "cap": 25000.0,
-        "change": -7.41
-      },
-      {
-        "name": "Sucrivoire Côte d’Ivoire",
-        "t": "SCRC",
-        "cap": 1205.0,
-        "change": -7.31
-      },
-      {
-        "name": "Bollore Transport & Logistics",
         "t": "SDSC",
-        "cap": 2400.0,
-        "change": 6.9
+        "name": "Bollore Transport & Logistics",
+        "cap": 2565.0,
+        "change": 6.88
       },
       {
-        "name": "NEI-CEDA Côte d’Ivoire",
         "t": "NEIC",
-        "cap": 1600.0,
-        "change": 6.67
+        "name": "NEI-CEDA Côte d’Ivoire",
+        "cap": 1700.0,
+        "change": 6.25
       },
       {
-        "name": "Sode Côte d’Ivoire",
-        "t": "SDCC",
-        "cap": 11000.0,
-        "change": 6.18
+        "t": "CBIBF",
+        "name": "Coris Bank International",
+        "cap": 26490.0,
+        "change": 5.96
       },
       {
-        "name": "Total Côte d’Ivoire",
-        "t": "TTLC",
-        "cap": 2945.0,
-        "change": 6.13
-      },
-      {
-        "name": "Ecobank Côte d’Ivoire",
         "t": "ECOC",
-        "cap": 13700.0,
-        "change": -5.12
+        "name": "Ecobank Côte d’Ivoire",
+        "cap": 14495.0,
+        "change": 5.8
       },
       {
-        "name": "Setao Côte d’Ivoire",
-        "t": "STAC",
-        "cap": 2310.0,
-        "change": 5.0
-      },
-      {
-        "name": "Sicable Côte d’Ivoire",
-        "t": "CABC",
-        "cap": 2495.0,
-        "change": 4.83
-      },
-      {
-        "name": "CIE Côte d’Ivoire",
-        "t": "CIEC",
-        "cap": 4185.0,
-        "change": 4.76
-      },
-      {
-        "name": "Société Générale Côte d’Ivoire",
         "t": "SGBC",
-        "cap": 35350.0,
-        "change": -4.2
+        "name": "Société Générale Côte d’Ivoire",
+        "cap": 37105.0,
+        "change": 4.96
       },
       {
-        "name": "Solibra Côte d’Ivoire",
-        "t": "SLBC",
-        "cap": 37500.0,
-        "change": -3.85
+        "t": "TTLC",
+        "name": "Total Côte d’Ivoire",
+        "cap": 2800.0,
+        "change": -4.92
+      },
+      {
+        "t": "BOAN",
+        "name": "Bank of Africa - Niger",
+        "cap": 4700.0,
+        "change": 4.44
+      },
+      {
+        "t": "SMBC",
+        "name": "SMB Côte d’Ivoire",
+        "cap": 17650.0,
+        "change": 3.82
+      },
+      {
+        "t": "CABC",
+        "name": "Sicable Côte d’Ivoire",
+        "cap": 2590.0,
+        "change": 3.81
+      },
+      {
+        "t": "LNBB",
+        "name": "Loterie Nationale du Bénin",
+        "cap": 3750.0,
+        "change": 3.02
+      },
+      {
+        "t": "BOAS",
+        "name": "Bank of Africa - Senegal",
+        "cap": 7650.0,
+        "change": -2.92
+      },
+      {
+        "t": "SHEC",
+        "name": "Vivo Energy Côte d’Ivoire",
+        "cap": 1900.0,
+        "change": 2.7
       }
     ],
+    "name": "Bourse Regionale des Valeurs Mobilieres",
+    "asOf": "2026-12-28",
     "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
   },
   "ne": {
-    "name": "Bourse Regionale des Valeurs Mobilieres",
     "exchange": "BRVM",
-    "asOf": "2026-12-25",
     "companies": [
       {
-        "name": "Coris Bank International",
-        "t": "CBIBF",
-        "cap": 25000.0,
-        "change": -7.41
-      },
-      {
-        "name": "Sucrivoire Côte d’Ivoire",
-        "t": "SCRC",
-        "cap": 1205.0,
-        "change": -7.31
-      },
-      {
-        "name": "Bollore Transport & Logistics",
         "t": "SDSC",
-        "cap": 2400.0,
-        "change": 6.9
+        "name": "Bollore Transport & Logistics",
+        "cap": 2565.0,
+        "change": 6.88
       },
       {
-        "name": "NEI-CEDA Côte d’Ivoire",
         "t": "NEIC",
-        "cap": 1600.0,
-        "change": 6.67
+        "name": "NEI-CEDA Côte d’Ivoire",
+        "cap": 1700.0,
+        "change": 6.25
       },
       {
-        "name": "Sode Côte d’Ivoire",
-        "t": "SDCC",
-        "cap": 11000.0,
-        "change": 6.18
+        "t": "CBIBF",
+        "name": "Coris Bank International",
+        "cap": 26490.0,
+        "change": 5.96
       },
       {
-        "name": "Total Côte d’Ivoire",
-        "t": "TTLC",
-        "cap": 2945.0,
-        "change": 6.13
-      },
-      {
-        "name": "Ecobank Côte d’Ivoire",
         "t": "ECOC",
-        "cap": 13700.0,
-        "change": -5.12
+        "name": "Ecobank Côte d’Ivoire",
+        "cap": 14495.0,
+        "change": 5.8
       },
       {
-        "name": "Setao Côte d’Ivoire",
-        "t": "STAC",
-        "cap": 2310.0,
-        "change": 5.0
-      },
-      {
-        "name": "Sicable Côte d’Ivoire",
-        "t": "CABC",
-        "cap": 2495.0,
-        "change": 4.83
-      },
-      {
-        "name": "CIE Côte d’Ivoire",
-        "t": "CIEC",
-        "cap": 4185.0,
-        "change": 4.76
-      },
-      {
-        "name": "Société Générale Côte d’Ivoire",
         "t": "SGBC",
-        "cap": 35350.0,
-        "change": -4.2
+        "name": "Société Générale Côte d’Ivoire",
+        "cap": 37105.0,
+        "change": 4.96
       },
       {
-        "name": "Solibra Côte d’Ivoire",
-        "t": "SLBC",
-        "cap": 37500.0,
-        "change": -3.85
+        "t": "TTLC",
+        "name": "Total Côte d’Ivoire",
+        "cap": 2800.0,
+        "change": -4.92
+      },
+      {
+        "t": "BOAN",
+        "name": "Bank of Africa - Niger",
+        "cap": 4700.0,
+        "change": 4.44
+      },
+      {
+        "t": "SMBC",
+        "name": "SMB Côte d’Ivoire",
+        "cap": 17650.0,
+        "change": 3.82
+      },
+      {
+        "t": "CABC",
+        "name": "Sicable Côte d’Ivoire",
+        "cap": 2590.0,
+        "change": 3.81
+      },
+      {
+        "t": "LNBB",
+        "name": "Loterie Nationale du Bénin",
+        "cap": 3750.0,
+        "change": 3.02
+      },
+      {
+        "t": "BOAS",
+        "name": "Bank of Africa - Senegal",
+        "cap": 7650.0,
+        "change": -2.92
+      },
+      {
+        "t": "SHEC",
+        "name": "Vivo Energy Côte d’Ivoire",
+        "cap": 1900.0,
+        "change": 2.7
       }
     ],
+    "name": "Bourse Regionale des Valeurs Mobilieres",
+    "asOf": "2026-12-28",
     "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
   },
   "sn": {
-    "name": "Bourse Regionale des Valeurs Mobilieres",
     "exchange": "BRVM",
-    "asOf": "2026-12-25",
     "companies": [
       {
-        "name": "Coris Bank International",
-        "t": "CBIBF",
-        "cap": 25000.0,
-        "change": -7.41
-      },
-      {
-        "name": "Sucrivoire Côte d’Ivoire",
-        "t": "SCRC",
-        "cap": 1205.0,
-        "change": -7.31
-      },
-      {
-        "name": "Bollore Transport & Logistics",
         "t": "SDSC",
-        "cap": 2400.0,
-        "change": 6.9
+        "name": "Bollore Transport & Logistics",
+        "cap": 2565.0,
+        "change": 6.88
       },
       {
-        "name": "NEI-CEDA Côte d’Ivoire",
         "t": "NEIC",
-        "cap": 1600.0,
-        "change": 6.67
+        "name": "NEI-CEDA Côte d’Ivoire",
+        "cap": 1700.0,
+        "change": 6.25
       },
       {
-        "name": "Sode Côte d’Ivoire",
-        "t": "SDCC",
-        "cap": 11000.0,
-        "change": 6.18
+        "t": "CBIBF",
+        "name": "Coris Bank International",
+        "cap": 26490.0,
+        "change": 5.96
       },
       {
-        "name": "Total Côte d’Ivoire",
-        "t": "TTLC",
-        "cap": 2945.0,
-        "change": 6.13
-      },
-      {
-        "name": "Ecobank Côte d’Ivoire",
         "t": "ECOC",
-        "cap": 13700.0,
-        "change": -5.12
+        "name": "Ecobank Côte d’Ivoire",
+        "cap": 14495.0,
+        "change": 5.8
       },
       {
-        "name": "Setao Côte d’Ivoire",
-        "t": "STAC",
-        "cap": 2310.0,
-        "change": 5.0
-      },
-      {
-        "name": "Sicable Côte d’Ivoire",
-        "t": "CABC",
-        "cap": 2495.0,
-        "change": 4.83
-      },
-      {
-        "name": "CIE Côte d’Ivoire",
-        "t": "CIEC",
-        "cap": 4185.0,
-        "change": 4.76
-      },
-      {
-        "name": "Société Générale Côte d’Ivoire",
         "t": "SGBC",
-        "cap": 35350.0,
-        "change": -4.2
+        "name": "Société Générale Côte d’Ivoire",
+        "cap": 37105.0,
+        "change": 4.96
       },
       {
-        "name": "Solibra Côte d’Ivoire",
-        "t": "SLBC",
-        "cap": 37500.0,
-        "change": -3.85
+        "t": "TTLC",
+        "name": "Total Côte d’Ivoire",
+        "cap": 2800.0,
+        "change": -4.92
+      },
+      {
+        "t": "BOAN",
+        "name": "Bank of Africa - Niger",
+        "cap": 4700.0,
+        "change": 4.44
+      },
+      {
+        "t": "SMBC",
+        "name": "SMB Côte d’Ivoire",
+        "cap": 17650.0,
+        "change": 3.82
+      },
+      {
+        "t": "CABC",
+        "name": "Sicable Côte d’Ivoire",
+        "cap": 2590.0,
+        "change": 3.81
+      },
+      {
+        "t": "LNBB",
+        "name": "Loterie Nationale du Bénin",
+        "cap": 3750.0,
+        "change": 3.02
+      },
+      {
+        "t": "BOAS",
+        "name": "Bank of Africa - Senegal",
+        "cap": 7650.0,
+        "change": -2.92
+      },
+      {
+        "t": "SHEC",
+        "name": "Vivo Energy Côte d’Ivoire",
+        "cap": 1900.0,
+        "change": 2.7
       }
     ],
+    "name": "Bourse Regionale des Valeurs Mobilieres",
+    "asOf": "2026-12-28",
     "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
   },
   "tg": {
-    "name": "Bourse Regionale des Valeurs Mobilieres",
     "exchange": "BRVM",
-    "asOf": "2026-12-25",
     "companies": [
       {
-        "name": "Coris Bank International",
-        "t": "CBIBF",
-        "cap": 25000.0,
-        "change": -7.41
-      },
-      {
-        "name": "Sucrivoire Côte d’Ivoire",
-        "t": "SCRC",
-        "cap": 1205.0,
-        "change": -7.31
-      },
-      {
-        "name": "Bollore Transport & Logistics",
         "t": "SDSC",
-        "cap": 2400.0,
-        "change": 6.9
+        "name": "Bollore Transport & Logistics",
+        "cap": 2565.0,
+        "change": 6.88
       },
       {
-        "name": "NEI-CEDA Côte d’Ivoire",
         "t": "NEIC",
-        "cap": 1600.0,
-        "change": 6.67
+        "name": "NEI-CEDA Côte d’Ivoire",
+        "cap": 1700.0,
+        "change": 6.25
       },
       {
-        "name": "Sode Côte d’Ivoire",
-        "t": "SDCC",
-        "cap": 11000.0,
-        "change": 6.18
+        "t": "CBIBF",
+        "name": "Coris Bank International",
+        "cap": 26490.0,
+        "change": 5.96
       },
       {
-        "name": "Total Côte d’Ivoire",
-        "t": "TTLC",
-        "cap": 2945.0,
-        "change": 6.13
-      },
-      {
-        "name": "Ecobank Côte d’Ivoire",
         "t": "ECOC",
-        "cap": 13700.0,
-        "change": -5.12
+        "name": "Ecobank Côte d’Ivoire",
+        "cap": 14495.0,
+        "change": 5.8
       },
       {
-        "name": "Setao Côte d’Ivoire",
-        "t": "STAC",
-        "cap": 2310.0,
-        "change": 5.0
-      },
-      {
-        "name": "Sicable Côte d’Ivoire",
-        "t": "CABC",
-        "cap": 2495.0,
-        "change": 4.83
-      },
-      {
-        "name": "CIE Côte d’Ivoire",
-        "t": "CIEC",
-        "cap": 4185.0,
-        "change": 4.76
-      },
-      {
-        "name": "Société Générale Côte d’Ivoire",
         "t": "SGBC",
-        "cap": 35350.0,
-        "change": -4.2
+        "name": "Société Générale Côte d’Ivoire",
+        "cap": 37105.0,
+        "change": 4.96
       },
       {
-        "name": "Solibra Côte d’Ivoire",
-        "t": "SLBC",
-        "cap": 37500.0,
-        "change": -3.85
+        "t": "TTLC",
+        "name": "Total Côte d’Ivoire",
+        "cap": 2800.0,
+        "change": -4.92
+      },
+      {
+        "t": "BOAN",
+        "name": "Bank of Africa - Niger",
+        "cap": 4700.0,
+        "change": 4.44
+      },
+      {
+        "t": "SMBC",
+        "name": "SMB Côte d’Ivoire",
+        "cap": 17650.0,
+        "change": 3.82
+      },
+      {
+        "t": "CABC",
+        "name": "Sicable Côte d’Ivoire",
+        "cap": 2590.0,
+        "change": 3.81
+      },
+      {
+        "t": "LNBB",
+        "name": "Loterie Nationale du Bénin",
+        "cap": 3750.0,
+        "change": 3.02
+      },
+      {
+        "t": "BOAS",
+        "name": "Bank of Africa - Senegal",
+        "cap": 7650.0,
+        "change": -2.92
+      },
+      {
+        "t": "SHEC",
+        "name": "Vivo Energy Côte d’Ivoire",
+        "cap": 1900.0,
+        "change": 2.7
       }
     ],
+    "name": "Bourse Regionale des Valeurs Mobilieres",
+    "asOf": "2026-12-28",
     "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
   },
   "gw": {
-    "name": "Bourse Regionale des Valeurs Mobilieres",
     "exchange": "BRVM",
-    "asOf": "2026-12-25",
     "companies": [
       {
-        "name": "Coris Bank International",
-        "t": "CBIBF",
-        "cap": 25000.0,
-        "change": -7.41
-      },
-      {
-        "name": "Sucrivoire Côte d’Ivoire",
-        "t": "SCRC",
-        "cap": 1205.0,
-        "change": -7.31
-      },
-      {
-        "name": "Bollore Transport & Logistics",
         "t": "SDSC",
-        "cap": 2400.0,
-        "change": 6.9
+        "name": "Bollore Transport & Logistics",
+        "cap": 2565.0,
+        "change": 6.88
       },
       {
-        "name": "NEI-CEDA Côte d’Ivoire",
         "t": "NEIC",
-        "cap": 1600.0,
-        "change": 6.67
+        "name": "NEI-CEDA Côte d’Ivoire",
+        "cap": 1700.0,
+        "change": 6.25
       },
       {
-        "name": "Sode Côte d’Ivoire",
-        "t": "SDCC",
-        "cap": 11000.0,
-        "change": 6.18
+        "t": "CBIBF",
+        "name": "Coris Bank International",
+        "cap": 26490.0,
+        "change": 5.96
       },
       {
-        "name": "Total Côte d’Ivoire",
-        "t": "TTLC",
-        "cap": 2945.0,
-        "change": 6.13
-      },
-      {
-        "name": "Ecobank Côte d’Ivoire",
         "t": "ECOC",
-        "cap": 13700.0,
-        "change": -5.12
+        "name": "Ecobank Côte d’Ivoire",
+        "cap": 14495.0,
+        "change": 5.8
       },
       {
-        "name": "Setao Côte d’Ivoire",
-        "t": "STAC",
-        "cap": 2310.0,
-        "change": 5.0
-      },
-      {
-        "name": "Sicable Côte d’Ivoire",
-        "t": "CABC",
-        "cap": 2495.0,
-        "change": 4.83
-      },
-      {
-        "name": "CIE Côte d’Ivoire",
-        "t": "CIEC",
-        "cap": 4185.0,
-        "change": 4.76
-      },
-      {
-        "name": "Société Générale Côte d’Ivoire",
         "t": "SGBC",
-        "cap": 35350.0,
-        "change": -4.2
+        "name": "Société Générale Côte d’Ivoire",
+        "cap": 37105.0,
+        "change": 4.96
       },
       {
-        "name": "Solibra Côte d’Ivoire",
-        "t": "SLBC",
-        "cap": 37500.0,
-        "change": -3.85
+        "t": "TTLC",
+        "name": "Total Côte d’Ivoire",
+        "cap": 2800.0,
+        "change": -4.92
+      },
+      {
+        "t": "BOAN",
+        "name": "Bank of Africa - Niger",
+        "cap": 4700.0,
+        "change": 4.44
+      },
+      {
+        "t": "SMBC",
+        "name": "SMB Côte d’Ivoire",
+        "cap": 17650.0,
+        "change": 3.82
+      },
+      {
+        "t": "CABC",
+        "name": "Sicable Côte d’Ivoire",
+        "cap": 2590.0,
+        "change": 3.81
+      },
+      {
+        "t": "LNBB",
+        "name": "Loterie Nationale du Bénin",
+        "cap": 3750.0,
+        "change": 3.02
+      },
+      {
+        "t": "BOAS",
+        "name": "Bank of Africa - Senegal",
+        "cap": 7650.0,
+        "change": -2.92
+      },
+      {
+        "t": "SHEC",
+        "name": "Vivo Energy Côte d’Ivoire",
+        "cap": 1900.0,
+        "change": 2.7
       }
     ],
+    "name": "Bourse Regionale des Valeurs Mobilieres",
+    "asOf": "2026-12-28",
     "sourceUrl": "https://www.brvm.org/fr/cours-actions/0"
   },
   "ke": {

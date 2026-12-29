@@ -172,6 +172,46 @@ function Test-WsjOnlineRumour($Brief, [int]$Outlets) {
   return ((Get-WsjHarmClass $parts.Headline $parts.Dek) -ne 'conflict')
 }
 
+# News the paper can do without, told from its headline: '' for everything else.
+#   betting - a betting firm's or a lottery's own promotion
+#   opinion - another paper's column, essay or commentary
+#   award   - a prize a company, a trade body or a magazine hands to a company or a leader
+#   gift    - gifts or supplies handed to a school, a hospital or a market
+# The owner, 28 Dec 2026: "like the Wall Street Journal, they only report major news". That
+# day's paper had "Customs commander gives over 1,000 Christmas gifts" and "Magazine names
+# president political leader of 2026", which the editor had passed as acceptable. Such a
+# story is held, not dropped: it runs when its country would otherwise have fewer than four
+# (Select-EditorHeld in editor-desk.ps1). Over the 6,106 stories of 28 Nov to 28 Dec 2026 it
+# holds 73, two or three a day. A court award, a contract, a player's prize, a state honour,
+# food aid and anything of national reach given away stay as they are.
+$script:WSJ_BETTING = '\b(?:1xbet|betika|betpawa|melbet|sportybet|bet9ja|premier ?bet|betway|betwinner|sportpesa|odibets|mozzart(?:bet)?|linebet|22bet)\b'
+$script:WSJ_BETTING_ACT = '\b(?:honou?rs?|honou?red|donat\w*|gives?|rewards?|awards?|celebrat\w*|winners?|jackpot|sponsors?|presents?|hands?)\b'
+$script:WSJ_LOTTERY_WIN = '\b(?:lottery|lotto|jackpot)\b.*\b(?:pays?|wins?|winners?|prize)\b'
+$script:WSJ_OPINION = '\b(?:essay|commentary|op-ed|columnists?|opinion (?:piece|writer|column))\b|\b(?:writer|author|commentator|column)s? (?:urges?|argues?|says?|warns?|questions?|challenges?|recounts?|calls?|links?|faults?|accuses?|defends?)\b'
+$script:WSJ_OPINION_NEWS = '\b(?:arrest\w*|kill\w*|detain\w*|jail\w*|charged|sued|sues|court|dies|died|missing|ban|bans|banned|contest|competition)\b'
+$script:WSJ_AWARD_TITLE = '\b(?:bank|company|brand|ceo|employer|insurer|dealer|leader|personality|person|man|woman|businessman|businesswoman|entrepreneur|airline|hotel|minister|governor|president) of (?:the (?:year|decade)|20\d\d)\b'
+$script:WSJ_AWARD_WON = '\b(?:wins?|won|bags?|scoops?|receives?|named|earns?|takes?|collects?)\b.{0,80}\b(?:awards?|honou?rs|prizes?)\b'
+$script:WSJ_AWARD_FIRM = '\b(?:banks?|credit unions?|bancassurance|insur\w+|telecoms?|motors|dealer|brands?|superbrands?|hr awards|nperf|financial reporting|travel awards|safari destination|fintech|digital finance|econet|infratel|orange|mtn|airtel|vodacom|totalenergies|safaricom|company)\b'
+$script:WSJ_AWARD_SPORT = '\b(?:league|player|goal|coach|football\w*|women''s|cup)\b'
+$script:WSJ_AWARD_NEWS = '\b(?:court|tribunal|arbitrat\w*|damages|contracts?|tender|costs|pipeline|loans?|grants?|licen[cs]e)\b'
+$script:WSJ_GIFT = '\b(?:gives?|gave|donat(?:es|ed|e)|hands? out|handed out|brings?|brought|distributes?|presents?|receives?|begins)\b.{0,90}\b(?:gifts?|gift visits|hampers?|toys|food baskets?|foodstuffs?|(?:hot )?meals|toiletries|groceries|supplies|bread|blankets|rice|clothes|uniforms|computers?)\b'
+$script:WSJ_GIFT_NEWS = '\b(?:oil|gas|fuel|power|electricity|water|weapons|arms|military|flood\w*|drought|cyclone|displaced|refugees?|earthquake|famine|hunger|wfp|unicef|billion|tax|import\w*|export\w*|price\w*)\b'
+function Get-WsjSoftKind($Brief) {
+  $h = [string]$Brief.headline
+  if (-not $h) { return '' }
+  $rx = [Text.RegularExpressions.RegexOptions]::IgnoreCase
+  $has = { param($Pattern) [regex]::IsMatch($h, $Pattern, $rx) }
+  if ((& $has $script:WSJ_BETTING) -and (& $has $script:WSJ_BETTING_ACT)) { return 'betting' }
+  if (& $has $script:WSJ_LOTTERY_WIN) { return 'betting' }
+  if ((& $has $script:WSJ_OPINION) -and -not (& $has $script:WSJ_OPINION_NEWS)) { return 'opinion' }
+  if (-not (& $has $script:WSJ_AWARD_NEWS)) {
+    if (& $has $script:WSJ_AWARD_TITLE) { return 'award' }
+    if ((& $has $script:WSJ_AWARD_WON) -and (& $has $script:WSJ_AWARD_FIRM) -and -not (& $has $script:WSJ_AWARD_SPORT)) { return 'award' }
+  }
+  if ((Get-WsjReach $Brief) -le 2 -and (& $has $script:WSJ_GIFT) -and -not (& $has $script:WSJ_GIFT_NEWS)) { return 'gift' }
+  return ''
+}
+
 # The front page's order with at most $Max stories of war, attack, epidemic or disaster
 # among its first $Top: the rest of them move down, in their own order, to just below. The
 # owner, 28 Dec 2026: "I want to be like the Wall Street Journal, they only report major
