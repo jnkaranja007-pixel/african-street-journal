@@ -106,6 +106,14 @@ function Get-RetiredPage([string]$Target, [string]$Keep) {
   return "<!doctype html>`n<html lang=""en"">`n<head>`n<meta charset=""utf-8"">`n<title>The African Street Journal</title>`n<link rel=""canonical"" href=""$Target"">`n<meta http-equiv=""refresh"" content=""0; url=$Target"">`n$Keep`n<meta name=""viewport"" content=""width=device-width,initial-scale=1"">`n</head>`n<body><p><a href=""$Target"">$Target</a></p></body>`n</html>`n"
 }
 
+# The old address of a story whose page in this language is at a new one.
+function Write-MovedPage([string]$File, [string]$Text, [string]$Target) {
+  $keep = ([regex]::Matches($Text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
+  Write-Page $File "<!doctype html>`n<html lang=""$Lang"" dir=""$($i18n.dir)"">`n<head>`n<meta charset=""utf-8"">`n<title>The African Street Journal</title>`n<link rel=""canonical"" href=""$Target"">`n<meta http-equiv=""refresh"" content=""0; url=$Target"">`n$keep`n<meta name=""viewport"" content=""width=device-width, initial-scale=1"">`n</head>`n<body>`n<p><a href=""$Target"">$Target</a></p>`n</body>`n</html>`n"
+  $share = Join-Path (Split-Path $File) 'share.jpg'
+  if (Test-Path $share) { Remove-Item -LiteralPath $share -Force }
+}
+
 $i18n = Read-Json (Join-Path $root "data\i18n\$Lang.json")
 if ([string]$i18n.status -eq 'review') {
   # A language still being checked by a native speaker (scripts/build-review-sheet.ps1)
@@ -359,12 +367,8 @@ foreach ($cd in @(Get-ChildItem -Path $langRoot -Directory -ErrorAction Silently
     $twin = ''
     if ($dest -and $dest -ne $k) { $twin = Join-Path (Join-Path (Join-Path $langRoot ($dest -split '/')[0]) ($dest -split '/')[1]) 'index.html' }
     if ($twin -and (Test-Path $twin) -and ((Read-PageHtml $twin)).IndexOf('http-equiv="refresh"') -lt 0) {
-      $target = "$BaseUrl/$seg/$dest/"
       $movedTo[$k] = $dest
-      $keep = ([regex]::Matches($text, '<meta name="asj-(story|published)" content="[^"]*">') | ForEach-Object { $_.Value }) -join "`n"
-      Write-Page $file "<!doctype html>`n<html lang=""$Lang"" dir=""$($i18n.dir)"">`n<head>`n<meta charset=""utf-8"">`n<title>The African Street Journal</title>`n<link rel=""canonical"" href=""$target"">`n<meta http-equiv=""refresh"" content=""0; url=$target"">`n$keep`n<meta name=""viewport"" content=""width=device-width, initial-scale=1"">`n</head>`n<body>`n<p><a href=""$target"">$target</a></p>`n</body>`n</html>`n"
-      $share = Join-Path $sd.FullName 'share.jpg'
-      if (Test-Path $share) { Remove-Item -LiteralPath $share -Force }
+      Write-MovedPage $file $text "$BaseUrl/$seg/$dest/"
       if ($listed) { $pages.Remove($k) }
       $redirected++
       continue
@@ -521,6 +525,24 @@ if ($RetireDays -lt $StoryDays -or $holding) {
     if ($hold) { $heldNow++ } else { $retiredNow++ }
   }
 }
+# A story whose page at the new address is written in this very run: its old page goes to it
+# now. Until 29 Dec 2026 that waited for the next run, so a corrected headline stayed up in
+# the languages, beside the right one, for a night.
+$movedNow = 0
+$writing = @{}
+foreach ($f in $fresh) { $writing["$($f.rec.code)/$($f.rec.slug)"] = $true }
+foreach ($k in @($enMoved.Keys)) {
+  $dest = [string]$enMoved[$k]
+  if (-not $writing.ContainsKey($dest) -or $retired.ContainsKey($dest) -or $retired.ContainsKey($k)) { continue }
+  $file = Join-Path (Join-Path $langRoot ($k -replace '/', '\')) 'index.html'
+  if (-not (Test-Path $file)) { continue }
+  Write-MovedPage $file (Read-PageHtml $file) "$BaseUrl/$seg/$dest/"
+  $movedTo[$k] = $dest
+  if ($pages.Contains($k)) { $pages.Remove($k) }
+  $enMoved.Remove($k)
+  $movedNow++
+}
+if ($movedNow) { Write-Host "[$Lang] $movedNow old addresses now redirect to pages written in this run" }
 if ($retiredNow) { Write-Host "[$Lang] $retiredNow pages past $RetireDays days now redirect to the English story" }
 if ($heldNow) { Write-Host "[$Lang] $heldNow pages with letters from another alphabet now redirect to the English story" }
 if ($restored) { Write-Host "[$Lang] $restored such pages replaced with a clean translation" }
