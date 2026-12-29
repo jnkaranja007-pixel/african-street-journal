@@ -736,6 +736,12 @@ Assert-Desk 'a feed that is not packed is left as it came' ((ConvertFrom-FeedByt
 $torn = [byte[]](@($packed[0..19]) + @(1, 2, 3))
 Assert-Desk 'a torn packed page does not stop the desk' ((Expand-PackedBytes $torn).Length -ge 0)
 Assert-Desk 'an article page is unpacked too' ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'fetch-news.ps1')) -match 'StreamReader\(\(New-Object IO\.MemoryStream\(,\[byte\[\]\]\(Expand-PackedBytes')
+# The feeds are asked for packed, as a browser asks: a paper's cache can hold a plain copy that is
+# weeks old because no reader ever asks for it (Sada Economic, Libya, 29 Dec 2026).
+foreach ($reader in 'fetch-news.ps1', 'check-sources.ps1') {
+  $asks = [regex]::Match([IO.File]::ReadAllText((Join-Path $PSScriptRoot $reader)), '(?s)function Get-Url\(.+?GetResponse\(\)').Value
+  Assert-Desk "$reader asks for the copy readers get" ($asks -match 'AutomaticDecompression = .*GZip.*Deflate')
+}
 Assert-Desk 'UTF-8 is read as UTF-8, whatever it declares' ((ConvertFrom-FeedBytes ([Text.Encoding]::UTF8.GetBytes('<?xml encoding="iso-8859-1"?>' + [char]0xE7))).EndsWith([string][char]0xE7))
 
 Write-Host '[ranking-test] words that only look alike' -ForegroundColor Cyan

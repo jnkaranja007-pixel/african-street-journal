@@ -514,6 +514,10 @@ function Get-Url([string]$url) {
   $req.ReadWriteTimeout = $TimeoutSec * 1000
   $req.AllowAutoRedirect = $true
   $req.Accept = if ($url -match '#list$') { 'text/html, application/xhtml+xml' } else { 'application/rss+xml, application/atom+xml, application/xml, text/xml' }
+  # Ask for the packed copy, as every browser does. A paper's cache keeps the plain copy apart,
+  # and with no reader asking for it nothing renews it: on 29 Dec 2026 Sada Economic (Libya)
+  # sent this desk a feed 23 days old while its readers got that evening's stories.
+  $req.AutomaticDecompression = [Net.DecompressionMethods]::GZip -bor [Net.DecompressionMethods]::Deflate
   $resp = $req.GetResponse()
   try {
     $ms = New-Object IO.MemoryStream

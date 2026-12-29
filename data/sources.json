@@ -1019,6 +1019,13 @@
         "state": "ok"
       },
       {
+        "name": "Toumai Web Medias",
+        "home": "https://www.toumaiwebmedias.com/",
+        "feed": "https://toumaiwebmedias.com/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
         "name": "RFI Afrique",
         "home": "https://www.rfi.fr/fr/afrique/",
         "feed": "https://www.rfi.fr/fr/afrique/rss",
@@ -3655,6 +3662,13 @@
         "state": "ok"
       },
       {
+        "name": "NBC News Namibia",
+        "home": "https://nbcnews.na/",
+        "feed": "https://nbcnews.na/rss.xml",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
         "name": "Farmers Review Africa",
         "home": "https://farmersreviewafrica.com/",
         "feed": "https://farmersreviewafrica.com/feed/",
@@ -3947,6 +3961,13 @@
         "name": "Rwanda Dispatch",
         "home": "https://rwandadispatch.com/",
         "feed": "https://rwandadispatch.com/feed/",
+        "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "Top Africa News",
+        "home": "https://www.topafricanews.com/",
+        "feed": "https://www.topafricanews.com/feed/",
         "tier": 3,
         "state": "ok"
       },
@@ -4907,6 +4928,20 @@
         "state": "ok"
       },
       {
+        "name": "TanzaniaInvest",
+        "home": "https://www.tanzaniainvest.com/",
+        "feed": "https://www.tanzaniainvest.com/feed",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Jamhuri",
+        "home": "https://www.jamhurimedia.co.tz/",
+        "feed": "https://www.jamhurimedia.co.tz/feed/",
+        "tier": 2,
+        "state": "ok"
+      },
+      {
         "name": "Africanews",
         "home": "https://www.africanews.com/",
         "feed": "https://www.africanews.com/feed/rss",
@@ -5285,6 +5320,13 @@
         "feed": "https://www.mwebantu.com/feed/",
         "tier": 3,
         "state": "blocked"
+      },
+      {
+        "name": "Zambia Monitor",
+        "home": "https://www.zambiamonitor.com/",
+        "feed": "https://www.zambiamonitor.com/feed/",
+        "tier": 2,
+        "state": "ok"
       },
       {
         "name": "African Arguments",
