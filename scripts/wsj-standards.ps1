@@ -177,6 +177,8 @@ function Test-WsjOnlineRumour($Brief, [int]$Outlets) {
 #   opinion - another paper's column, essay or commentary
 #   award   - a prize a company, a trade body or a magazine hands to a company or a leader
 #   gift    - gifts or supplies handed to a school, a hospital or a market
+#   advert  - a shop's, a bank's or a phone company's own promotion
+#   wishes  - greetings and congratulations sent for a holiday or a national day
 # The owner, 28 Dec 2026: "like the Wall Street Journal, they only report major news". That
 # day's paper had "Customs commander gives over 1,000 Christmas gifts" and "Magazine names
 # president political leader of 2026", which the editor had passed as acceptable. Such a
@@ -195,6 +197,11 @@ $script:WSJ_AWARD_FIRM = '\b(?:banks?|credit unions?|bancassurance|insur\w+|tele
 $script:WSJ_AWARD_SPORT = '\b(?:league|player|goal|coach|football\w*|women''s|cup)\b'
 $script:WSJ_AWARD_NEWS = '\b(?:court|tribunal|arbitrat\w*|damages|contracts?|tender|costs|pipeline|loans?|grants?|licen[cs]e)\b'
 $script:WSJ_GIFT = '\b(?:gives?|gave|donat(?:es|ed|e)|hands? out|handed out|brings?|brought|distributes?|presents?|receives?|begins)\b.{0,90}\b(?:gifts?|gift visits|hampers?|toys|food baskets?|foodstuffs?|(?:hot )?meals|toiletries|groceries|supplies|bread|blankets|rice|clothes|uniforms|computers?)\b'
+# "GETESA rewards loyal customers with holiday appliance and tableware draw" and "Red Cross
+# sends Christmas greetings to presidential family" ran on 29 Dec 2026.
+$script:WSJ_ADVERT = '\bloyal (?:customers|clients|subscribers|shoppers)\b|\b(?:festive|holiday|christmas|new year|easter|black friday|anniversary|cash ?back) (?:promotions?|promos?|discounts?|deals?|draws?|raffles?|giveaways?)\b|\b(?:prize|promotional|cash) draws?\b|\bgiveaways?\b|\b(?:rewards?|raffle) .{0,30}\b(?:customers|cardholders|shoppers|subscribers)\b'
+$script:WSJ_ADVERT_NEWS = '\b(?:courts?|police|fraud\w*|scams?|fake|fin(?:es|ed)|ban|bans|banned|regulators?|watchdog|warns?|tribunal|tax|prices?|inflation)\b'
+$script:WSJ_WISHES = '\b(?:sends?|extends?|conveys?|exchanges?|receives?)\b.{0,50}\b(?:greetings|(?:good|best|warm) wishes|congratulations)\b|\bcongratulat\w*\b.{0,60}\b(?:anniversary|independence|national day|birthday|new year|christmas)\b'
 $script:WSJ_GIFT_NEWS = '\b(?:oil|gas|fuel|power|electricity|water|weapons|arms|military|flood\w*|drought|cyclone|displaced|refugees?|earthquake|famine|hunger|wfp|unicef|billion|tax|import\w*|export\w*|price\w*)\b'
 # And an outlet on itself, 31 of 5,974 stories in December 2026: "Radio Dabanga marks 18 years of
 # broadcasting to Sudan", "Watchdog Uganda ranks 100 living people by influence", Garowe
@@ -228,6 +235,8 @@ function Get-WsjSoftKind($Brief, [string]$Outlet = '') {
     if (& $has $script:WSJ_AWARD_TITLE) { return 'award' }
     if ((& $has $script:WSJ_AWARD_WON) -and (& $has $script:WSJ_AWARD_FIRM) -and -not (& $has $script:WSJ_AWARD_SPORT)) { return 'award' }
   }
+  if ((& $has $script:WSJ_ADVERT) -and -not (& $has $script:WSJ_ADVERT_NEWS)) { return 'advert' }
+  if ((Get-WsjReach $Brief) -le 2 -and (& $has $script:WSJ_WISHES)) { return 'wishes' }
   if ((Get-WsjReach $Brief) -le 2 -and (& $has $script:WSJ_GIFT) -and -not (& $has $script:WSJ_GIFT_NEWS)) { return 'gift' }
   if ($Outlet -and (Test-WsjOutletOnItself $Brief $Outlet)) { return 'outlet' }
   return ''

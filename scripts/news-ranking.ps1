@@ -1603,6 +1603,21 @@ function ConvertFrom-FeedDate([string]$When) {
   return $null
 }
 
+# Whether a paper stays switched on after a visit: its new state, and the day it first failed.
+# The desk reads only papers marked ok, and until 29 Dec 2026 one failed visit on a Sunday
+# switched a paper off until some later Sunday. From 22 Sep to 29 Dec that happened 68 times
+# to papers in 37 countries that then came back by themselves, 1,076 paper-days in all: The
+# Citizen and Daily News Tanzania in the same week, The Namibian, Radio Dabanga, Lesotho
+# Times. A paper now goes off when it fails on two different days, and the nightly look
+# (check-sources.ps1 -Recheck) supplies the second. A lapsed domain goes off at once.
+# $Was: its state. $FailedOn: 'yyyy-MM-dd' or ''. $Got: ok, or how the visit failed.
+function Get-SourceVerdict([string]$Was, [string]$FailedOn, [string]$Got, [string]$Today) {
+  if ($Got -eq 'ok') { return [pscustomobject]@{ state = 'ok'; failedOn = '' } }
+  if ($Got -eq 'hijacked' -or ($Was -and $Was -ne 'ok')) { return [pscustomobject]@{ state = $Got; failedOn = '' } }
+  if ($FailedOn -and $FailedOn -lt $Today) { return [pscustomobject]@{ state = $Got; failedOn = '' } }
+  return [pscustomobject]@{ state = 'ok'; failedOn = $Today }
+}
+
 # What is wrong with a feed that answers and holds items, or ''. The weekly check called Les
 # Depeches de Brazzaville OK for months: its feed listed the paper's PDF editions, one every two
 # days, and not one story, while the site printed fifteen a day. $Rows: title and when (UTC).

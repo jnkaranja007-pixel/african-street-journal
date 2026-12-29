@@ -10,13 +10,20 @@ name: Verify news sources
 
 on:
   schedule:
-    - cron: '0 4 * * 0'   # Sundays 04:00 UTC, an hour before the desk run
+    - cron: '0 4 * * 0'   # Sundays 04:00 UTC: every paper
+    # Every night, ninety minutes before the desk: the papers that are switched off, and those
+    # that failed once. A paper that was down on a Sunday used to stay off for the week.
+    - cron: '10 0 * * *'
   workflow_dispatch:
     inputs:
       only:
         description: 'Limit to these ISO-2 codes, e.g. ng,ke,za. Empty checks all 55.'
         required: false
         default: ''
+      recheck:
+        description: 'Only the papers that are off or failed once (the nightly look)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -42,8 +49,9 @@ jobs:
           # country ends up empty. The job is failed explicitly at the end instead, so
           # the fix is not lost along with the alert.
           $only = '${{ github.event.inputs.only }}'
-          if ($only.Trim()) { ./scripts/check-sources.ps1 -Fix -Only $only.Trim() }
-          else { ./scripts/check-sources.ps1 -Fix }
+          $nightly = '${{ github.event.schedule }}' -eq '10 0 * * *' -or '${{ github.event.inputs.recheck }}' -eq 'true'
+          if ($only.Trim()) { ./scripts/check-sources.ps1 -Fix -Recheck:$nightly -Only $only.Trim() }
+          else { ./scripts/check-sources.ps1 -Fix -Recheck:$nightly }
 
 
       - name: Refuse to commit a catastrophic result
@@ -91,7 +99,7 @@ jobs:
           git diff --staged --quiet
           if ($LASTEXITCODE -eq 0) { Write-Host 'Registry unchanged.'; exit 0 }
           $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')
-          git commit -m "chore(sources): weekly feed verification ($stamp)"
+          git commit -m "chore(sources): feed verification ($stamp)"
           if ($LASTEXITCODE -ne 0) { Write-Host 'Commit failed.'; exit 1 }
           for ($attempt = 1; $attempt -le 3; $attempt++) {
             git push

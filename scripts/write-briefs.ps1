@@ -3280,6 +3280,8 @@ weekday, write that instead of a month. Do not add facts while repairing.
     }
     $body = $paragraphs.ToArray() -join "`n`n"
     $wordCount = Get-WordCount $body
+    $headline = ConvertTo-HeadlineFigures $headline
+    $dek = ConvertTo-HeadlineFigures $dek $body
 
     # Cite every outlet that carried the story, not just the one whose text was used.
     $srcList = New-Object System.Collections.Generic.List[object]
