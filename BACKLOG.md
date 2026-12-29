@@ -27,6 +27,7 @@ The night shift does those requests first. Plain words are fine, for example
 - (none open)
 
 ## Done
+- [x] Topic pages false alarm (29 Dec 2026, 3fddf0e24): weekly live check looked for class="related"; topic lists use "related tp-list". Issue #120 should clear next week.
 
 - [x] Two-hop fix check (22 Dec 2026, checked at 0925b64ad, no change): 15,398 language
       redirects, 0 two-hop, 0 missing.
