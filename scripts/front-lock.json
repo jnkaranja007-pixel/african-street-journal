@@ -1,10 +1,10 @@
 {
-    "why":  "Asked for by the owner: a shade on the map means only day or night; the story in the card is marked by a pin and an outline. Nothing moved or changed size.",
-    "recorded":  "2026-12-27",
+    "why":  "The owner asked for the podcast on the front page, a first tap that shows a country, an easier money view (28 Dec 2026). Same places and sizes; the space for the map no longer hops as the page opens",
+    "recorded":  "2026-12-28",
     "pieces":  {
-                   "styles of the continent and the story card (styles.css)":  "9fe0c5a41f4f4757e1870e13ec551c10ea9e7e0747957363b48286c69ee048cf",
-                   "how the continent is drawn and sized (app.js)":  "6f6363675c770ab00ae152d8bea78364d3b7f2b78b383af7b199c7f4fd562f16",
-                   "how the six stories slide (app.js)":  "68b2cfc94063e27d481e365038b6ecfbd522ece4073953bb59779f359850e0c3",
+                   "styles of the continent and the story card (styles.css)":  "df8114f97b12fd613e357441701efa78556ce959b18cfe960ee9f314829fac5d",
+                   "how the continent is drawn and sized (app.js)":  "be4901d180c7537d35f9b437a9596f9d3bd6d9140db94d16987b00e83b7d525f",
+                   "how the six stories slide (app.js)":  "b71e2ced20e76f70023f79b3fecc2d83811dc0c24889087b39ba4a679182a3a6",
                    "the shapes of the 55 countries (data/app-core.js)":  "12e36bead96d6d4911fa912d26d1a2f64d0e482d9925723d2b9175623d391021",
                    "their place on the page (index.html)":  "cdbb3a3ab9746ffdb54f881cfa70109884e3d8517429a00b1c6e8c1d109700de",
                    "phones: the page ends at the bar, no band (styles.css)":  "e45d7142ac791fd0fe957b2e69568d28977733ee12d8c65ad59825d71b749655",

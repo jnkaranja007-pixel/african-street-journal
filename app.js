@@ -2406,6 +2406,7 @@ function pingCountry(id) {
    headline under its name. */
 let mapStory = -1, mapStoryWas = -1, mapStoryAt = 0, mapStoryRaf = 0, mapToday = false;
 const mapHeadline = {}, pinSpots = {};
+let mapPicked = '', cardStory = '';   // the country a finger chose, and the one the card would show without it
 const STORY_FADE = 450;
 // The most inland point of a country, found once: the middle of its box can lie in the sea
 // (Somalia) or in the neighbour (Senegal).
@@ -2447,7 +2448,7 @@ function drawStoryMark(i, alpha) {
   ctx.restore();
 }
 function drawStory() {
-  if (mapView !== 'news') return;
+  if (mapView !== 'news' && !mapPicked) return;
   const t = mapStoryAt ? Math.min(1, (performance.now() - mapStoryAt) / STORY_FADE) : 1;
   drawStoryMark(mapStoryWas, 1 - t);
   drawStoryMark(mapStory, t);
@@ -2467,7 +2468,10 @@ function setMapStory(code) {
     mapStoryRaf = requestAnimationFrame(step);
   })();
 }
-window.addEventListener('asj:front-story', event => setMapStory(event.detail && event.detail.code));
+window.addEventListener('asj:front-story', event => {
+  cardStory = (event.detail && event.detail.code) || '';
+  if (!mapPicked) setMapStory(cardStory);
+});
 function mapLabel(english) { return (LANG && LANG.app && LANG.app[english]) || english; }
 
 /* Night on the map, and the money view (both chosen by the owner from six drawings, 26 Dec
@@ -2548,10 +2552,12 @@ function moveNight() {
 setInterval(moveNight, 300000);
 document.addEventListener('visibilitychange', moveNight);
 
-const MONEY_SHADES = { up2: '#1f7a33', up1: '#74b95c', flat: '#cfcab9', down1: '#e2a067', down2: '#b9532d' };
+const MONEY_SHADES = { up2: '#1f7a33', up1: '#74b95c', flat: '#cfcab9', down1: '#e2a067', down2: '#b9532d', none: '#a29e91' };
 let moneyMoves = null;   // country code: its currency's trend; pct is how much more the dollar buys
 function moneyShade(id) {
-  const pct = moneyMoves && moneyMoves[id] ? moneyMoves[id].pct : 0;
+  // No rate, or one that jumps about in the source (Sudan's pound): no direction is claimed.
+  if (!moneyMoves || !moneyMoves[id] || moneyMoves[id].wild) return MONEY_SHADES.none;
+  const pct = moneyMoves[id].pct;
   if (!(Math.abs(pct) >= 0.5)) return MONEY_SHADES.flat;
   return pct < 0 ? (pct <= -4 ? MONEY_SHADES.up2 : MONEY_SHADES.up1) : (pct >= 4 ? MONEY_SHADES.down2 : MONEY_SHADES.down1);
 }
@@ -2564,7 +2570,7 @@ function loadMoney() {
     const moves = {};
     for (const p of paths) {
       const trend = kit.trend(history, investorForCountry(p.id).currency);
-      if (trend && trend.then !== undefined) moves[p.id] = trend;
+      if (trend && trend.then !== undefined) { trend.wild = kit.unsteady(trend.points); moves[p.id] = trend; }
     }
     if (Object.keys(moves).length < 40) return false;
     moneyMoves = moves;
@@ -2573,7 +2579,8 @@ function loadMoney() {
 }
 // "$1 buys 129.99 KES today, 129.95 a month ago.", the sentence of the country's own page.
 function moneyLine(id) {
-  const say = moneyMoves && window.ASJ_FX_TREND.sentence(moneyMoves[id]);
+  const tr = moneyMoves && moneyMoves[id];
+  const say = tr && window.ASJ_FX_TREND.sentence(tr.wild ? { ...tr, then: undefined } : tr);
   return !say ? '' : window.ASJ_MAP_NAME ? window.ASJ_MAP_NAME(say.head) : say.head;
 }
 function paintMapKey() {
@@ -2595,6 +2602,7 @@ function setMapView(view) {
   baseLayer = null;
   if (assemblyDone) render(3.5);
   paintMapKey();
+  paintPick();
 }
 document.querySelectorAll('#map-view button').forEach(b => {
   const words = LANG && LANG.app ? LANG.app : {};
@@ -3000,6 +3008,95 @@ function hitTest(x, y) {
   return -1;
 }
 
+/* A finger on the map (28 Dec 2026, the owner: "I don't see the top story, it comes up quick
+   but then enters me into the country"). A mouse reads a country's headline by pointing at it;
+   a finger cannot point, so its tap flashed the headline and left the page. Now the first tap
+   marks the country and puts it in the card under the map: its top story, or in the money view
+   its rate. A second tap on it, or on the card, opens it, and a tap that landed on the wrong
+   small country costs nothing. In the money view with no country chosen the card names the
+   currencies that moved most. The panel lies over the stories, so the card never changes size. */
+let mapFinger = false;
+canvas.addEventListener('pointerdown', event => { mapFinger = event.pointerType === 'touch'; }, { passive: true });
+const storyCards = () => ['home-front-top', 'home-front-side'].map(id => document.getElementById(id)).filter(card => card && !card.hidden);
+// What a currency is worth in dollars now against a month ago, in percent, as on /markets/.
+const worthMoved = tr => (1 / (1 + tr.pct / 100) - 1) * 100;
+const movedText = pct => { const n = Math.abs(pct); return (n < 10 ? n.toFixed(1) : Math.round(n)) + '%'; };
+function moneyMovers(many) {
+  const seen = new Set(), rows = [];
+  for (const id of Object.keys(moneyMoves || {})) {
+    const tr = moneyMoves[id];
+    if (tr.wild || seen.has(tr.ccy)) continue;
+    seen.add(tr.ccy);
+    const pct = worthMoved(tr), shared = Object.values(moneyMoves).filter(other => other.ccy === tr.ccy).length > 1;
+    if (Math.abs(pct) >= 0.5) rows.push({ name: shared ? tr.ccy : COUNTRY_INFO[id]?.name || tr.ccy, pct });
+  }
+  rows.sort((a, b) => b.pct - a.pct);
+  return { up: rows.filter(r => r.pct > 0).slice(0, many), down: rows.filter(r => r.pct < 0).slice(-many).reverse() };
+}
+function pickMarkup() {
+  const more = (text, attrs, tag = 'button') => '<' + tag + (tag === 'button' ? ' type="button"' : '') + ' class="hf-open" ' + attrs + '>' + text +
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></' + tag + '>';
+  const code = mapPicked, name = code ? COUNTRY_INFO[code]?.name || code.toUpperCase() : '';
+  if (mapView === 'money' && !code) {
+    const moves = moneyMovers(4), rates = 'href="/markets/' + (LANG ? '?lang=' + LANG.code : '') + '#currencies"';
+    const line = (rows, mark, cls) => !rows.length ? '' : '<span class="' + cls + '"><i aria-hidden="true">' + mark + '</i>' +
+      rows.map(r => '<span><b>' + escapeHtml(r.name) + '</b> <em>' + movedText(r.pct) + '</em></span>').join('') + '</span>';
+    return '<a class="home-story home-story--lead" ' + rates + '><span class="home-story-kicker"><span>' + escapeHtml(mapLabel('Against the dollar in a month')) + '</span></span>' +
+      '<span class="hf-moves">' + line(moves.up, '\u25b2', 'mv-up') + line(moves.down, '\u25bc', 'mv-down') + '</span></a>' + more(escapeHtml(mapLabel('All rates')), rates, 'a');
+  }
+  if (mapView === 'money') {
+    const tr = moneyMoves && moneyMoves[code], pct = tr && !tr.wild ? worthMoved(tr) : 0, up = pct > 0;
+    return '<button type="button" class="home-story home-story--lead" data-pick-open><span class="home-story-kicker"><span>' + escapeHtml(name) + '</span>' +
+      (Math.abs(pct) >= 0.05 ? '<span class="' + (up ? 'mv-up' : 'mv-down') + '">' + (up ? '\u25b2 ' : '\u25bc ') + movedText(pct) + '</span>' : '') + '</span>' +
+      '<span class="home-story-title">' + escapeHtml(moneyLine(code) || mapLabel('No rate for {s}').replace('{s}', name)) + '</span></button>' +
+      more(escapeHtml(mapLabel('Money')), 'data-pick-open');
+  }
+  const list = (AI_BRIEFS[code] || []).filter(s => s && s.headline), story = list[0];
+  const many = list.length === 1 ? mapLabel('1 story') : mapLabel('{n} stories').replace('{n}', list.length);
+  const link = story && /^[a-z0-9-]+$/.test(String(story.slug || '')) ? 'a href="/' + code + '/' + story.slug + '/"' : 'button type="button"';
+  return '<' + link + ' class="home-story home-story--lead"' + (story ? ' data-home-story="slot:' + code + ':' + AI_BRIEFS[code].indexOf(story) + '"' : ' data-pick-open') + '><span class="home-story-kicker"><span>' + escapeHtml(name) + '</span>' +
+    (story && shownTopic(story.topic || 'News') ? '<span>' + escapeHtml(story.topic || 'News') + '</span>' : '') +
+    (story?.sources?.[0]?.name ? '<span class="home-story-src">' + escapeHtml(story.sources[0].name) + '</span>' : '') + '</span>' +
+    '<span class="home-story-title">' + escapeHtml(story ? story.headline : mapLabel('No stories today')) + '</span></' + link.split(' ')[0] + '>' +
+    more(escapeHtml(list.length ? many : name), 'data-pick-open');
+}
+function paintPick() {
+  const on = !!mapPicked || mapView === 'money', html = on ? pickMarkup() : '';
+  for (const card of storyCards()) {
+    let panel = card.querySelector('.hf-pick');
+    card.classList.toggle('is-picked', on);
+    if (!on) { panel?.remove(); continue; }
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.className = 'hf-pick';
+      panel.setAttribute('aria-live', 'polite');
+      card.appendChild(panel);
+    }
+    if (panel.asjHtml === html) continue;
+    panel.asjHtml = html;
+    panel.innerHTML = html;
+    // The labels stop where the button begins, however long its words are.
+    const button = panel.querySelector('.hf-open');
+    if (button.offsetWidth) panel.style.setProperty('--open', button.offsetWidth + 'px');
+  }
+}
+function pickCountry(code) {
+  if (code === mapPicked) return;
+  mapPicked = code;
+  setMapStory(code || cardStory);
+  render(3.5);
+  if (code) loadCountryData(code);   // on its way before the second tap
+  paintPick();
+}
+function openPicked(code) {
+  // From the money view a country opens at its money: the rate, the month and the converter.
+  openCountry(code, canvas, mapView === 'money' ? { panel: 1, audience: 'diaspora' } : {});
+  pickCountry('');
+}
+document.addEventListener('click', event => {
+  if (mapPicked && event.target.closest('[data-pick-open]')) openPicked(mapPicked);
+});
+
 let pendingPointerEvent = null;
 let pointerFrame = 0;
 
@@ -3026,7 +3123,7 @@ function updateMapPointer(e) {
 }
 
 canvas.addEventListener('mousemove', (e) => {
-  if (!assemblyDone) return;
+  if (!assemblyDone || mapFinger) return;
   pendingPointerEvent = e;
   if (pointerFrame) return;
   pointerFrame = requestAnimationFrame(() => {
@@ -3684,6 +3781,7 @@ async function playAnthemPreview(countryId) {
   // One sound at a time: the anthem turns the reading voice off, and the voice turns the
   // anthem off (asj:sound, sent by story-kit.js when a story starts to play).
   try { window.ASJ_STORY_KIT?.stopListening?.(); } catch {}
+  stopPodcast?.();
   audioChannel = { type: 'anthem', id: countryId };
   button.classList.add('playing');
   try {
@@ -4350,6 +4448,168 @@ function mountWireListen() {
     return row;
   }).filter(row => row.title));
 }
+// The podcast on the front page (28 Dec 2026, the owner: "it shouldn't hide in the drop
+// down"). The day's show (data/podcast.json, scripts/voice-daily.py) behind one play button:
+// in the top bar of a phone, in a card under the date on a computer. It plays where it is
+// pressed and goes on while the reader opens stories, with the bar at the foot of the screen;
+// on the front page the button itself shows the time, so nothing covers the top stories. The
+// place is kept under the key /listen/ uses, so either one carries on from the other. A
+// language without a recording of its own gets the English one, and says so.
+let stopPodcast = null;
+(function frontPodcast() {
+  const row = document.querySelector('.landing-core > .landing-stage-row');
+  if (!row || typeof window.Audio !== 'function') return;
+  const KEY = 'asj:listen';
+  const VIEWS = [countryView, document.getElementById('wire-view'), storyReader].filter(Boolean);
+  const word = t => (LANG && ((LANG.app && LANG.app[t]) || window.ASJ_MAP_NAME?.(t))) || t;
+  const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const face = on => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (on ? 'M7 5h3.6v14H7zM13.4 5H17v14h-3.6z' : 'M8 5.5v13l10.5-6.5z') + '"/></svg>';
+  let show = null, own = true, clip = null, wanted = 0, begun = false, bar = null, drawn = '';
+  const kept = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const keep = at => { try { localStorage.setItem(KEY, JSON.stringify({ url: show.url, at: Math.floor(at) })); } catch {} };
+  const playing = () => !!clip && !clip.paused && !clip.ended;
+  const place = () => (clip && clip.readyState > 0 && !wanted ? clip.currentTime : wanted);
+  const storyNow = () => (show.stories || []).filter(s => place() >= s.at - 0.5).pop() || null;
+
+  const pill = document.createElement('button');
+  pill.type = 'button';
+  pill.className = 'pod-pill';
+  pill.innerHTML = '<span class="pod-face"><i></i><span></span></span>';
+  const wide = pill.cloneNode(true);
+  const card = document.createElement('div');
+  card.className = 'pod-card';
+  card.innerHTML = '<button type="button" class="pod-go"><i></i><span class="pod-text"><b></b><small></small></span></button>' +
+    '<a class="pod-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>';
+  const buttons = [pill, wide, card.querySelector('.pod-go')];
+
+  function paint() {
+    const on = playing(), at = place(), now = begun ? storyNow() : null, more = card.querySelector('.pod-more');
+    const day = show.day === latestBriefDate() ? word('Top stories') : Number(show.day.slice(8)) + ' ' + (LANG?.months?.[Number(show.day.slice(5, 7)) - 1] || new Date(show.day + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', timeZone: 'UTC' }));
+    const line = now ? now.h : [day, word('{n} min').replace('{n}', Math.max(1, Math.round(show.s / 60)))].concat(own ? [] : word('In English')).join(' \u00b7 ');
+    const time = begun ? clock(at) : '';
+    const mark = [on, time, line, word('Podcast'), !!bar].join('|');
+    if (mark === drawn) return;
+    drawn = mark;
+    const says = word(on ? 'Pause the podcast' : 'Play the podcast');
+    for (const b of buttons) {
+      if (b.getAttribute('aria-label') !== says) { b.setAttribute('aria-label', says); b.querySelector('i').innerHTML = face(on); }
+    }
+    for (const p of [pill, wide]) p.querySelector('span > span').textContent = time || word('Podcast');
+    card.querySelector('b').textContent = word('Podcast') + (time ? ' ' + time : '');
+    card.querySelector('small').textContent = line;
+    card.style.setProperty('--at', (begun && show.s ? at / show.s * 100 : 0) + '%');
+    more.href = '/listen/' + (LANG ? '?lang=' + LANG.code : '');
+    more.setAttribute('aria-label', word('Listen to the news'));
+    if (!bar) return;
+    bar.querySelector('.hear-play').innerHTML = face(on);
+    bar.querySelector('.hear-play').setAttribute('aria-label', says);
+    bar.querySelector('small').textContent = word('Podcast') + ' ' + clock(at);
+    bar.querySelector('.hear-now span').textContent = now ? now.h : word('Top stories');
+  }
+  function openNow(event) {
+    const now = storyNow(), rank = now ? (AI_BRIEFS[now.cc] || []).findIndex(s => String(s?.slug || '').slice(-6) === now.slug.slice(-6)) : -1;
+    const from = rank < 0 ? null : findPublishedStory('slot:' + now.cc + ':' + rank);
+    if (from && storyRecordKey(from) !== storyRecordKey(storyReader?.classList.contains('open') ? activeReaderRecord : null)) openStoryReader(from.story, from.context, event.currentTarget);
+  }
+  // The bar at the foot of the screen, off the front page only.
+  function sync() {
+    const away = begun && VIEWS.some(v => v.classList.contains('open'));
+    if (away && !bar) {
+      bar = document.createElement('div');
+      bar.className = 'hear-bar';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', word('Podcast'));
+      bar.innerHTML = '<button type="button" class="hear-play"></button><button type="button" class="hear-now"><small></small><span></span></button>' +
+        '<button type="button" class="hear-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13l9.5-6.5zM16 5.5h3v13h-3z"/></svg></button>' +
+        '<button type="button" class="hear-stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+      bar.querySelector('.hear-play').onclick = toggle;
+      bar.querySelector('.hear-now').onclick = openNow;
+      bar.querySelector('.hear-next').onclick = () => step(1);
+      bar.querySelector('.hear-stop').onclick = halt;
+      bar.querySelector('.hear-next').setAttribute('aria-label', word('Next story'));
+      bar.querySelector('.hear-stop').setAttribute('aria-label', word('Stop'));
+      document.body.appendChild(bar);
+      document.documentElement.classList.add('asj-hearing');
+    } else if (!away && bar) {
+      bar.remove();
+      bar = null;
+      document.documentElement.classList.remove('asj-hearing');
+    }
+    paint();
+  }
+  function move(to) {
+    to = Math.max(0, Math.min(show.s - 1, to));
+    if (clip && clip.readyState > 0) clip.currentTime = to; else wanted = to;
+    paint();
+  }
+  function step(by) {
+    const list = show.stories || [], at = list.indexOf(storyNow()) + by;
+    if (list[at]) { move(list[at].at); if (!playing()) play(); }
+  }
+  // The phone's own controls, on its locked screen or its headphones.
+  function session(on) {
+    try {
+      const m = navigator.mediaSession;
+      if (on) m.metadata = new MediaMetadata({ title: word('Podcast'), artist: 'The African Street Journal', artwork: [{ src: '/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+      for (const [name, job] of [['play', play], ['pause', () => clip.pause()], ['nexttrack', () => step(1)], ['previoustrack', () => step(-1)], ['seekbackward', () => move(place() - 15)], ['seekforward', () => move(place() + 15)]]) {
+        try { m.setActionHandler(name, on ? job : null); } catch {}
+      }
+    } catch {}
+  }
+  function play() {
+    if (!clip) {
+      clip = new Audio();
+      clip.preload = 'none';
+      clip.addEventListener('loadedmetadata', () => { if (wanted) { clip.currentTime = wanted; wanted = 0; } });
+      clip.addEventListener('timeupdate', () => { if (wanted || !begun) return; paint(); if (Math.floor(clip.currentTime) % 5 === 0) keep(clip.currentTime); });
+      clip.addEventListener('play', paint);
+      clip.addEventListener('pause', () => { if (begun && !clip.ended && clip.currentTime) keep(clip.currentTime); paint(); });
+      clip.addEventListener('ended', () => { keep(0); clip.currentTime = 0; halt(); });
+      clip.addEventListener('error', halt);
+      clip.src = show.url;
+    }
+    // One sound at a time: a story being read and an anthem stop.
+    stopAudioChannel();
+    try { window.ASJ_STORY_KIT?.stopListening?.(); } catch {}
+    if (!begun) {
+      const was = kept();
+      if (was.url === show.url && was.at > 5 && was.at < show.s - 10) { if (clip.readyState > 0) clip.currentTime = was.at; else wanted = was.at; }
+      // The time takes the place of the word, and the button keeps its width.
+      for (const p of [pill, wide]) { const f = p.querySelector('.pod-face'); if (f.offsetWidth) f.style.minWidth = f.offsetWidth + 'px'; }
+    }
+    begun = true;
+    session(true);
+    const p = clip.play();
+    if (p && p.catch) p.catch(e => { if (e && e.name !== 'AbortError') halt(); });
+    sync();
+  }
+  function halt() {
+    if (!begun) return;
+    if (clip) { if (clip.currentTime && !clip.ended) keep(clip.currentTime); clip.pause(); }
+    begun = false;
+    wanted = 0;
+    session(false);
+    sync();
+  }
+  function toggle() { if (playing()) clip.pause(); else play(); }
+  stopPodcast = halt;
+  window.addEventListener('asj:sound', halt);
+
+  const load = () => fetch('/data/podcast.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(all => {
+    const mine = LANG && all?.[LANG.code]?.[0];
+    show = mine || all?.en?.[0];
+    if (!show?.url || !/^\d{4}-\d\d-\d\d$/.test(show.day || '')) return;
+    own = !LANG || !!mine;
+    buttons.forEach(b => b.addEventListener('click', toggle));
+    const watch = new MutationObserver(sync);
+    VIEWS.forEach(v => watch.observe(v, { attributes: true, attributeFilter: ['class'] }));
+    paint();
+    document.querySelector('.mobile-masthead .lang-pick--m')?.after(pill);
+    document.querySelector('.masthead-right')?.prepend(wide);
+    row.before(card);
+  }).catch(() => {});
+  (window.requestIdleCallback || (fn => setTimeout(fn, 600)))(load, { timeout: 1500 });
+}());
 document.getElementById('cv-copy-brief')?.addEventListener('click', async event => {
   if (!activeCountryMap) return;
   const ok = await copyPlainText(countryBriefText(activeCountryMap.countryId));
@@ -8955,14 +9215,16 @@ canvas.addEventListener('click', (e) => {
   if (!assemblyDone) return;
   const [x, y] = eventToLocal(e);
   const idx = hitTest(x, y);
+  if (mapFinger) {
+    // Only where the card can be seen: on a phone on its side it may be below the screen.
+    const seen = storyCards().some(card => { const b = card.getBoundingClientRect(); return b.height > 0 && b.top < window.innerHeight - 40; });
+    if (idx < 0 || (seen && paths[idx].id !== mapPicked)) { pickCountry(idx < 0 ? '' : paths[idx].id); return; }
+  }
   if (idx < 0) return;
-  // A tap leaves no mouseleave behind it, so the name tag and the highlight a touch
-  // raised would still be on the map when the reader comes back.
   pendingPointerEvent = null;
   tooltip.classList.remove('show');
   if (hoveredIdx !== -1) { hoveredIdx = -1; afterPaint(() => render(3.5)); }
-  // From the money view a country opens at its money: the rate, the month and the converter.
-  openCountry(paths[idx].id, canvas, mapView === 'money' ? { panel: 1, audience: 'diaspora' } : {});
+  openPicked(paths[idx].id);
 });
 // No touchstart handler. It used to open the country the moment a finger landed and
 // cancelled the touch, so a finger meant to scroll or pinch opened a country. A tap
@@ -10028,7 +10290,7 @@ canvas.addEventListener('click', (e) => {
       el.querySelector('.hf-prev')?.addEventListener('click', () => { const to = (was.idx + n - 1) % n; stop(); go(to); });
       if (!reduce && !stopped) {
         el.hfTimer = setInterval(() => {
-          if (stopped || document.hidden || !track.offsetParent || el.hfHeld) return;
+          if (stopped || document.hidden || !track.offsetParent || el.hfHeld || el.classList.contains('is-picked')) return;
           // Below the fold it waits, so its one round starts when the reader reaches it.
           const at = track.getBoundingClientRect();
           if (at.top > window.innerHeight - 40 || at.bottom < 40) return;
@@ -10058,6 +10320,8 @@ canvas.addEventListener('click', (e) => {
       paint.fitted = true;
       requestAnimationFrame(layoutHomeMap);
     }
+    // A country the reader has chosen on the map stays in the card through a repaint.
+    paintPick();
     // The sign-up form lives inside these blocks and is wiped by the repaint above.
     try { window.dispatchEvent(new CustomEvent('asj:front-painted')); } catch {}
     // The entry button is the other place a returning reader looks. Saying "12 new"
