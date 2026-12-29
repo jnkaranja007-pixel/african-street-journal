@@ -2612,7 +2612,7 @@ function Add-KeptStyleCounts($Brief, $Item, $AskedKinds) {
     # A report the meter scored low, from one outlet, is the weakest copy in the paper:
     # 37 of the 244 stories on 12 Nov 2026. It still runs where it is all a country has
     # (Mauritania had four that day), but not as a fourth or fifth story.
-    if (($briefList.Count + $haveHere) -ge $WeakStoryFloor -and ([string]$it.confidence) -eq 'low' -and -not @($it.alsoSources | Where-Object { $_ }).Count) {
+    if (-not (Test-WeakReportRoom $it ($briefList.Count + $haveHere) $WeakStoryFloor)) {
       $weakAssignmentsSkipped++
       Write-Host ("      {0}#{1}: skipped, a low-scored single-outlet report and the country has {2} stories" -f $code, $i, $briefList.Count) -ForegroundColor DarkGray
       continue

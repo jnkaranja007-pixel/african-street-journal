@@ -1570,6 +1570,17 @@ function Get-NewsPageDate([string]$Text) {
   return $found
 }
 
+# May a report the meter scored low, from one outlet, still be written when the country has
+# $Have stories? Up to $Floor always; one more when a whole article stands behind it. In the
+# week to 29 Dec 2026 the rule turned away Benin's audit of 750 solar installations, Gabon's
+# own chicken going on sale and the Bahani-Shezani road (300 to 650 words each) in countries
+# that ended the day with three stories. The standards editor reads what comes of it.
+function Test-WeakReportRoom($Item, [int]$Have, [int]$Floor = 3, [int]$FullWords = 250) {
+  if (([string]$Item.confidence) -ne 'low' -or @($Item.alsoSources | Where-Object { $_ }).Count) { return $true }
+  if ($Have -lt $Floor) { return $true }
+  return ($Have -eq $Floor -and [int]$Item.evidenceWords -ge $FullWords)
+}
+
 # When a feed says a story was published, in UTC, or $null. "28-12-2026 19:00" (Les Depeches
 # de Brazzaville, 29 Dec 2026) is day first, as African papers write it; read the American way
 # it is no date at all, or for twelve days a month the wrong one. A date only in words

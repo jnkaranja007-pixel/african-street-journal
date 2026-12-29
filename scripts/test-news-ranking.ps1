@@ -655,6 +655,13 @@ Assert-Desk 'a day and month alone in their box are the last such day' ($gz.Coun
 Assert-Desk 'a day still to come this year was last year' ($gz.Count -eq 4 -and [datetime]::Parse($gz[3].pubDate).ToUniversalTime() -lt $gzNow)
 Assert-Desk 'a day and month inside a sentence date nothing' (@(Get-NewsPageItems ($gzPage -replace '</i> \d+ \w+</li>', '</i></li>') 'https://gazette.example/').Count -eq 0)
 
+# Room for a low-scored report from one outlet (Test-WeakReportRoom, 29 Dec 2026).
+$wr = { param($conf, $words, $also) [pscustomobject]@{ confidence = $conf; evidenceWords = $words; alsoSources = @($also | Where-Object { $_ }) } }
+Assert-Desk 'a low-scored report runs where a country has under three' (Test-WeakReportRoom (& $wr 'low' 80) 2)
+Assert-Desk 'with a whole article behind it, it may be the fourth' (Test-WeakReportRoom (& $wr 'low' 649) 3)
+Assert-Desk 'a short one may not, and nothing low-scored is a fifth' (-not (Test-WeakReportRoom (& $wr 'low' 106) 3) -and -not (Test-WeakReportRoom (& $wr 'low' 649) 4))
+Assert-Desk 'a second outlet or a better score is never held to that' ((Test-WeakReportRoom (& $wr 'low' 80 ([pscustomobject]@{ name = 'AFP' })) 4) -and (Test-WeakReportRoom (& $wr 'medium' 80) 4))
+
 # When a feed says a story was published (29 Dec 2026, ConvertFrom-FeedDate).
 $fdSay = { param($t) $d = ConvertFrom-FeedDate $t; if ($d) { $d.ToString('yyyy-MM-dd HH:mm', [Globalization.CultureInfo]::InvariantCulture) } else { '' } }
 foreach ($fd in @(
