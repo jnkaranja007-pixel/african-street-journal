@@ -2612,7 +2612,7 @@ function Add-KeptStyleCounts($Brief, $Item, $AskedKinds) {
     # A report the meter scored low, from one outlet, is the weakest copy in the paper:
     # 37 of the 244 stories on 12 Nov 2026. It still runs where it is all a country has
     # (Mauritania had four that day), but not as a fourth or fifth story.
-    if (($briefList.Count + $haveHere) -ge $WeakStoryFloor -and ([string]$it.confidence) -eq 'low' -and -not @($it.alsoSources | Where-Object { $_ }).Count) {
+    if (-not (Test-WeakReportRoom $it ($briefList.Count + $haveHere) $WeakStoryFloor)) {
       $weakAssignmentsSkipped++
       Write-Host ("      {0}#{1}: skipped, a low-scored single-outlet report and the country has {2} stories" -f $code, $i, $briefList.Count) -ForegroundColor DarkGray
       continue
@@ -3228,7 +3228,7 @@ weekday, write that instead of a month. Do not add facts while repairing.
     $figuresBefore = $headline + $dek + $why + ($paragraphs.ToArray() -join '')
     $headline = ConvertTo-HouseFigures $headline $code
     $dek = ConvertTo-HouseFigures $dek $code
-    $why = ConvertTo-HouseFigures $why $code
+    $why = ConvertTo-HouseFigures (Remove-WhyAbsence $why) $code
     for ($p = 0; $p -lt $paragraphs.Count; $p++) { $paragraphs[$p] = ConvertTo-HouseFigures $paragraphs[$p] $code }
     foreach ($lens in @($lensData.Keys)) { $lensData[$lens]['why'] = ConvertTo-HouseFigures ([string]$lensData[$lens]['why']) $code }
     if ($figuresBefore -cne ($headline + $dek + $why + ($paragraphs.ToArray() -join ''))) { $houseFiguresFixed++ }

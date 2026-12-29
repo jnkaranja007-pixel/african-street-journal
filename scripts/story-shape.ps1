@@ -636,6 +636,27 @@ function Test-WhyNonAnswer([string]$Why) {
   return [regex]::IsMatch($Why, '\b(?:establish(?:es)?|names?|mentions?|cites?|gives?|lists?|identifies|specifies|includes?|provides?|offers?|contains?|says?|shows?|states?) no\b|\b(?:does|do|did)(?: not|n''t) (?:name|say|mention|specify|identify|state|give|include|indicate|list|provide|report|detail|establish|show|link|connect|cite|describe|explain)\b|\bno (?:[\w-]+,? ){0,6}(?:is|are|was|were) (?:named|mentioned|given|reported|provided|cited|identified|specified|stated)\b|\bno (?:[\w''\u2019-]+,? ){1,7}(?:named|mentioned|identified|specified|stated|given|listed) in\b|\bnot (?:specified|mentioned|stated|named|reported|identified|disclosed)\b|\bno (?:direct |clear |stated |reported |obvious )?(?:link|connection|relevance|bearing)\b|\b(?:is|are) not (?:directly )?(?:relevant|linked|connected)\b|\b(?:it is|it''s|remains) unclear\b|\bno (?:further )?(?:information|details?|figures?|data)\b', 'IgnoreCase')
 }
 
+# The end of a why line that tells the reader what the report does not say: "..., with no
+# deadline or cost reported", "..., but the report sets no deadline or measurable outcome".
+# Six lines of the 29 Dec 2026 edition closed that way, because the editor is asked for a
+# figure or a date and says so when the packet has none. The line is printed without it. What
+# somebody has not set ("management has announced no date") is news and stays.
+$script:WHY_ABSENT = '(?:deadline|cost|date|timetable|timeline|figure|sum|amount|value|budget|price|number|detail|target|outcome|tender date|project value|headcount)s?'
+function Remove-WhyAbsence([string]$Why) {
+  $line = ([string]$Why).Trim()
+  if (-not $line) { return $line }
+  $short = $line
+  $tell = '(?:given|reported|stated|named|published|provided|specified|attached|mentioned|cited|yet|so far|in the report)'
+  foreach ($rx in @(
+      ("[,;]?\s+(?:with|without|and|but)\s+(?:no|any|a)\s+(?:[\w-]+\s+){0,2}$($script:WHY_ABSENT)(?:\s+(?:or|and|nor)\s+(?:[\w-]+\s+){0,2}[\w-]+)?(?:\s+$tell)+(?:\s+for\s+[^,.;]+)?\.?$"),
+      ("[,;]\s+(?:but|and|though|although|while)\s+(?:the|this)\s+(?:report|story|article|packet|paper|source)\s+(?:\w+\s+){0,2}no\b[^.;]*\.?$"),
+      ("[,;]\s+with\s+no\s+$($script:WHY_ABSENT)(?:\s+(?:or|and|nor)\s+(?:[\w-]+\s+){0,1}[\w-]+)?\.?$"))) {
+    $short = [regex]::Replace($short, $rx, '', 'IgnoreCase')
+  }
+  if ($short -ceq $line -or @($short -split '\s+').Count -lt 8) { return $line }
+  return $short.TrimEnd(' ', ',', ';', '.') + '.'
+}
+
 # A why line with nothing in it a reader could check: no figure, no date, and a stock
 # verb where the consequence should be ("raises questions about accountability", "aims
 # to equip young people"). The weekly editor review of 10 Nov 2026 failed all 20 sampled
