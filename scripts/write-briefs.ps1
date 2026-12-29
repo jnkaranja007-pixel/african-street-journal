@@ -166,6 +166,8 @@ $root    = Split-Path $PSScriptRoot -Parent
 # The standards editor's rubric, verdict parser and decision rule (Get-EditorDecision).
 . (Join-Path $PSScriptRoot 'editor-desk.ps1')
 $script:EDITOR_RUBRIC_DESK = Get-EditorRubric -WithPacket
+# What the paper reported before, and the official figures: the editor's notebook.
+. (Join-Path $PSScriptRoot 'desk-notebook.ps1')
 $placeRegistry = [IO.File]::ReadAllText((Join-Path $root 'data\sources.json'), [Text.Encoding]::UTF8) | ConvertFrom-Json
 $inPath  =if ([IO.Path]::IsPathRooted($InFile))  { $InFile }  else { Join-Path $root $InFile }
 $outPath = if ([IO.Path]::IsPathRooted($OutFile)) { $OutFile } else { Join-Path $root $OutFile }
@@ -1725,6 +1727,8 @@ $script:editorCost = 0.0
 $script:editorWhyGrades = @(0, 0, 0, 0, 0, 0)
 $script:editorWhyOffered = 0
 $script:editorWhyUsed = 0
+$script:editorNotesOffered = 0
+$script:editorNotesUsed = 0
 $script:editorHeadOffered = 0
 $script:editorHeadUsed = 0
 $script:rewriteCalls = 0
@@ -2066,14 +2070,14 @@ $script:frontFailures = 0
 # One call per story: the editor reads the story beside its packet and returns grades
 # and a why line (scripts/editor-desk.ps1). Returns $null when it cannot be used, and after
 # three failures in a row the editor is off for the run: the desk never waits on it.
-function Invoke-EditorReview($Story, $Item, [string]$CountryName) {
+function Invoke-EditorReview($Story, $Item, [string]$CountryName, [string]$Notes = '') {
   $route = $script:editorRoute
   if (-not $route -or $route.dead -or -not $Story) { return $null }
   $body = [ordered]@{
     model = $route.model
     messages = @(
       (New-SystemMessage $script:EDITOR_RUBRIC_DESK $route.model),
-      @{ role = 'user'; content = (Get-EditorPrompt $Story $CountryName (Get-ItemEvidenceText $Item)) }
+      @{ role = 'user'; content = (Get-EditorPrompt $Story $CountryName (Get-ItemEvidenceText $Item) $script:EDITOR_PACKET_CHARS $Notes) }
     )
     max_tokens = 900
     response_format = @{ type = 'json_object' }
@@ -2103,7 +2107,7 @@ function Invoke-EditorReview($Story, $Item, [string]$CountryName) {
     if (@(400, 404, 422) -contains $edStatus -and $route.model -like 'anthropic/*' -and -not $script:cacheMarkRefused) {
       $script:cacheMarkRefused = $true
       Write-Host '      [editor] sent again without the cache mark' -ForegroundColor DarkYellow
-      return Invoke-EditorReview $Story $Item $CountryName
+      return Invoke-EditorReview $Story $Item $CountryName $Notes
     }
     $script:editorErrors++
     $script:editorErrorStreak++
@@ -2176,14 +2180,27 @@ function Get-EditedDraftIssue($Candidate, $Item, [int]$Index, $PlaceTerms) {
 # "whyline"), put through every check a story passes, and through the rules that would keep
 # it off the page. Returns Issue ('' when it can be printed) and Why, the line in the
 # house's capitals. The story itself is not touched.
-function Test-EditorWhyLine($Brief, [string]$Line, $Item, [int]$Index, $PlaceTerms) {
+# $Notes is what the notebook offered (desk-notebook.ps1): the line may lean on it, and a
+# figure that comes from it must say when. FromNotes tells the log that it did.
+function Test-EditorWhyLine($Brief, [string]$Line, $Item, [int]$Index, $PlaceTerms, [string]$Notes = '') {
   $try = $Brief | ConvertTo-Json -Depth 10 | ConvertFrom-Json
   $evidence = Get-ItemEvidenceText $Item
+  $bare = @()
+  if ($Notes) {
+    $bare = @(Get-UngroundedNumbers $Line ($evidence + "`n" + (Get-DraftFactText $Brief)))
+    if ($bare.Count) {
+      $undated = Get-NotebookIssue $Line $Notes $bare
+      if ($undated) { return [pscustomobject]@{ Issue = $undated; Why = $Line.Trim(); FromNotes = $true } }
+      $evidence = $evidence + "`n" + $Notes
+      $Item = $Item.PSObject.Copy()
+      Add-Member -InputObject $Item -NotePropertyName articleEvidence -NotePropertyValue ([string]$Item.articleEvidence + "`n" + $Notes) -Force
+    }
+  }
   $before = @((Get-DraftStyleIssues $try $evidence).Issues).Count
   $try.why = $Line
   $issue = Get-EditedDraftIssue $try $Item $Index $PlaceTerms
   if (-not $issue) {
-    $names = @(Get-UnknownNames $Line ($evidence + "`n" + (Get-DraftFactText $Brief)))
+    $names = @(Get-UnknownNames $Line ($evidence + "`n" + (Get-DraftFactText $Brief) + "`n" + $Notes))
     if ($names.Count) { $issue = 'a name the source does not have: ' + (($names | Select-Object -First 3) -join ', ') }
     elseif (Test-WhyRestatesDek $try) { $issue = 'says the story again' }
     elseif (Test-SpeculativeText $Line) { $issue = 'guesses' }
@@ -2191,7 +2208,7 @@ function Test-EditorWhyLine($Brief, [string]$Line, $Item, [int]$Index, $PlaceTer
     elseif (Test-WhyRepeatsFigureMove $try) { $issue = 'repeats a figure move' }
     elseif (@((Get-DraftStyleIssues $try $evidence).Issues).Count -gt $before) { $issue = 'more style problems than the line it replaces' }
   }
-  return [pscustomobject]@{ Issue = $issue; Why = ([string]$try.why).Trim() }
+  return [pscustomobject]@{ Issue = $issue; Why = ([string]$try.why).Trim(); FromNotes = [bool]$bare.Count }
 }
 
 # The editor's own headline, for one that failed or that opened on a name a reader abroad
@@ -2553,6 +2570,19 @@ function Add-KeptStyleCounts($Brief, $Item, $AskedKinds) {
   if ($kept.GenericWhy) { $script:keptWhyGeneric++ }
 }
 
+# Loaded once, and only when there is an editor to read it. A desk without it writes the
+# paper it always wrote. ASJ_NOTEBOOK=none leaves it out (for a side-by-side run); a folder
+# there is read instead of the paper's own data (the harness).
+$notebook = $null
+if ($script:editorRoute -and [string]$env:ASJ_NOTEBOOK -ne 'none') {
+  try {
+    $noteDay = [DateTime]::UtcNow.Date
+    if ($feed.fetched) { $noteDay = [DateTime]::ParseExact((Get-IsoDay $feed.fetched), 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) }
+    $noteRoot = if ($env:ASJ_NOTEBOOK) { [string]$env:ASJ_NOTEBOOK } else { $root }
+    $notebook = Import-DeskNotebook $noteRoot $noteDay
+    Write-Host ("[write] the notebook holds {0} earlier stories" -f $notebook.Stories) -ForegroundColor DarkGray
+  } catch { $notebook = $null; Write-Host ('[write] no notebook tonight: ' + $_.Exception.Message.Split("`n")[0]) -ForegroundColor DarkYellow }
+}
 :countries foreach ($code in $codes) {
   $entry = $feed.byCountry.$code
   $rawItems = @($entry.items)
@@ -2949,7 +2979,9 @@ weekday, write that instead of a month. Do not add facts while repairing.
       if ($script:editorClock.Elapsed.TotalMinutes -ge $EditorBudgetMinutes -or $script:editorCalls -ge $EditorMaxCalls) {
         $editorSkipped++
       } else {
-        $edVerdict = Invoke-EditorReview $oneBrief $it $name
+        $edNotes = if ($notebook) { Get-NotebookText $notebook $code $oneBrief } else { '' }
+        if ($edNotes) { $script:editorNotesOffered++ }
+        $edVerdict = Invoke-EditorReview $oneBrief $it $name $edNotes
         if ($edVerdict) {
           Add-EditorGrades 'first' $edVerdict.Grades
           $edFinal = $edVerdict
@@ -3008,13 +3040,17 @@ weekday, write that instead of a month. Do not add facts while repairing.
           $script:editorWhyGrades[$edWhyGrade]++
           if ($edFinal.WhyLine) {
             $script:editorWhyOffered++
-            $edLine = Test-EditorWhyLine $oneBrief $edFinal.WhyLine $it $i $placeTerms
+            $edLine = Test-EditorWhyLine $oneBrief $edFinal.WhyLine $it $i $placeTerms $edNotes
             if ($edLine.Issue) {
               Write-Host ("      {0}#{1}: why line graded {2}, the editor's not used ({3}): {4} [kept: {5}]" -f $code, $i, $edWhyGrade, $edLine.Issue, $edFinal.WhyLine, ([string]$oneBrief.why)) -ForegroundColor DarkGray
             } else {
               Write-Host ("      {0}#{1}: why line graded {2}, the editor's used: {3} [was: {4}]" -f $code, $i, $edWhyGrade, $edLine.Why, ([string]$oneBrief.why)) -ForegroundColor DarkGray
               $oneBrief.why = $edLine.Why
               $script:editorWhyUsed++
+              if ($edLine.FromNotes) {
+                $script:editorNotesUsed++
+                Write-Host ("      {0}#{1}: that line leans on the notebook: {2}" -f $code, $i, $edNotes.Replace("`n", ' ')) -ForegroundColor DarkGray
+              }
             }
           } elseif ($edWhyGrade -eq 1) {
             Write-Host ("      {0}#{1}: why line graded 1, no better one offered: {2}" -f $code, $i, ([string]$oneBrief.why)) -ForegroundColor DarkGray
@@ -3451,6 +3487,8 @@ $metrics = [ordered]@{
   editorWhyGrades = @($script:editorWhyGrades[1..5])
   editorWhyOffered = $script:editorWhyOffered
   editorWhyUsed = $script:editorWhyUsed
+  editorNotesOffered = $script:editorNotesOffered
+  editorNotesUsed = $script:editorNotesUsed
   editorHeadOffered = $script:editorHeadOffered
   editorHeadUsed = $script:editorHeadUsed
   editorGradesFirst = (Get-EditorGradeAverages 'first')
@@ -3491,6 +3529,7 @@ if ($EditorModel) {
     $edFirstOut['mean'], $edFinalOut['mean'], $edFirstOut['why'], $edFinalOut['why'], $editorHeld, $editorHeldUsed) -ForegroundColor DarkGray
   Write-Host ("[write] why lines graded 1 to 5: {0}; the editor wrote {1} of its own, {2} used; it wrote {4} headlines, {5} used; the editor cost `${3:0.0000}" -f `
     ($metrics.editorWhyGrades -join ' / '), $script:editorWhyOffered, $script:editorWhyUsed, $script:editorCost, $script:editorHeadOffered, $script:editorHeadUsed) -ForegroundColor DarkGray
+  Write-Host ("[write] the notebook: offered with {0} stories, {1} why lines lean on it" -f $script:editorNotesOffered, $script:editorNotesUsed) -ForegroundColor DarkGray
 }
 $mixOut = $metrics.editionMix
 Write-Host ("[write] Wall Street Journal bar: {0} dropped; edition {1} stories, economy {2:P0}, security {3:P0}, routine harm {4:P0}, standards problems {5:P0}" -f `

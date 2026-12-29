@@ -24,7 +24,7 @@ foreach ($c in $script:EDITOR_CRITERIA) { Assert-Editor "rubric grades $c" ($wee
 Assert-Editor 'the weekly rubric asks for no fixes' ($weekly -notmatch '"fixes"')
 # The desk's editor hands back a why line, not advice nothing reads (28 Dec 2026).
 Assert-Editor 'the desk rubric asks for a why line' ($desk -match '"whyline":"\.\.\."')
-Assert-Editor 'a why line may only use packet facts' ($desk -match 'never add what you know from elsewhere')
+Assert-Editor 'a why line may only use packet and notebook facts' ($desk -match 'never add what you know from\s+elsewhere' -and $desk -match 'Then say when, with the day of the\s+report')
 Assert-Editor 'the desk pays for no fixes and no problems it does not use' ($desk -notmatch '"fixes"' -and $desk -notmatch '"problems"')
 Assert-Editor 'the weekly rubric still asks for problems, and for no why line' ($weekly -match '"problems"' -and $weekly -notmatch 'whyline')
 Assert-Editor 'the desk rubric asks for a clearer headline, the weekly one does not' ($desk -match '"newhead":"\.\.\."' -and $weekly -notmatch 'newhead')
@@ -136,6 +136,9 @@ Assert-Editor 'a weak headline gets the headline rule' ($note2 -match 'actor, ac
 Assert-Editor 'a strong why line gets no why rule' ($note2 -notmatch 'WHO is affected')
 
 # --- what the editor reads -----------------------------------------------------------------
+$noted = Get-EditorPrompt $draft 'Kenya' 'the packet' 3000 '- This paper, 16 December 2026: The census reached 89%.'
+Assert-Editor 'the notebook follows the packet, named and marked for the why line' ($noted -match "the packet\s+NOTEBOOK \(for .whyline. only\)\s+- This paper, 16 December 2026")
+Assert-Editor 'without a notebook the prompt says nothing of one' ((Get-EditorPrompt $draft 'Kenya' 'the packet') -notmatch 'NOTEBOOK')
 $prompt = Get-EditorPrompt $draft 'Kenya' ('z' * 7000) 6000
 Assert-Editor 'the packet is capped' ($prompt.Length -lt 6700 -and $prompt -match '\[\.\.\.\]')
 Assert-Editor 'the story is filed under its country' ($prompt -match 'Filed under: Kenya')
