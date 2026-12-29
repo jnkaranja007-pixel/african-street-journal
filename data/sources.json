@@ -995,7 +995,7 @@
         "home": "https://tchadinfos.com/",
         "feed": "https://tchadinfos.com/feed/",
         "tier": 1,
-        "state": "missing"
+        "state": "ok"
       },
       {
         "name": "Ialtchad Presse",
@@ -1110,7 +1110,7 @@
         "home": "https://www.lendjampost.com/",
         "feed": "https://www.lendjampost.com/feed/",
         "tier": 2,
-        "state": "ok"
+        "state": "missing"
       }
     ],
     "match": [
@@ -3066,7 +3066,7 @@
         "home": "https://almarsad.co/",
         "feed": "https://almarsad.co/feed/",
         "tier": 3,
-        "state": "ok"
+        "state": "blocked"
       }
     ]
   },
