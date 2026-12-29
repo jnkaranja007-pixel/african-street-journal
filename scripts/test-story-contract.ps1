@@ -281,6 +281,8 @@ try {
   if (-not (Test-WhyRestatesDek $crash)) { throw 'a why line that repeats the opening paragraph was not caught' }
   $crash.why = 'The national road is the main freight route to Bobo-Dioulasso and stays closed while the inquiry runs.'
   if (Test-WhyRestatesDek $crash) { throw 'a why line with new facts was read as a repeat of the opening paragraph' }
+  $half = [pscustomobject]@{ headline = 'Kenya raises school fees'; dek = 'Parents pay more.'; paragraphs = @('Kenya raises school fees in January.', 'Banks lend.'); why = 'Kenya raises fees; banks lend money' }
+  if ([Math]::Abs((Get-WhyRepeatShare $half) - 0.5) -gt 0.01) { throw "the share of a why line already told is wrong: $(Get-WhyRepeatShare $half)" }
   Write-Host 'PASS a why line that repeats the opening paragraph is caught; one with new facts is not'
 
   $times = @(Get-RelativeTimeWords 'The ministry said on Tuesday that talks resume next week. Yesterday the union walked out.')
@@ -635,6 +637,26 @@ if (@($styleHead.Issues | Where-Object { $_ -like 'unexplained initials*' }).Cou
 if ((Get-StyleRepairNote $styleHead ([pscustomobject]@{})) -notmatch 'headline leans on initials') { throw 'the repair note does not ask for the headline initials' }
 Write-Host 'PASS headline initials are found even when spelled out below, and only ride along on a repair'
 
+# People who only look on are not the people an event lands on (Test-WhyBystander). The first
+# five lines are from the 29 Dec 2026 trial, where each scored 1 or 2 of 5.
+foreach ($line in @(
+    'Cricket fans in South Africa and England watch a match where the Proteas now hold a 385-run lead, with England needing a large fourth-innings total to win.',
+    'South Africans and Cubans watch whether Pretoria wins a Security Council session over the Havana strike.',
+    'Gabonese voters and opposition figures watch former Bongo-era officials return to posts.',
+    'The 11 people in pretrial detention, including six foreign nationals, await the continuing investigation into alleged network links.',
+    'Residents of Sava and Sofia, where eight suspected cases were notified, are the people living with an outbreak that has now killed 25 nationally.')) {
+  if (-not (Test-WhyBystander $line)) { throw "a why line about onlookers was not caught: $line" }
+}
+foreach ($line in @(
+    'Passport applicants in Malawi wait until December 2027 for documents, after booklet shortages stalled processing nationwide.',
+    'Women and children in cases with forensic results outstanding are waiting for those steps to advance.',
+    'Night watchmen lose their allowance from January.',
+    'Farmers get 50 kg of seed each, and an election watchdog checks the lists.',
+    'Taxpayers who file by 31 December get three months of paused proceedings; the court''s ruling, which exporters await, comes later.')) {
+  if (Test-WhyBystander $line) { throw "a why line about people affected was read as onlookers: $line" }
+}
+Write-Host '  PASS a why line is not about people who only look on'
+
 # The end of a why line that says what the report leaves out (Remove-WhyAbsence, 29 Dec 2026).
 foreach ($case in @(
     @('Traders face new work on market access to lower meat prices across Mali, with no deadline or cost reported.', 'Traders face new work on market access to lower meat prices across Mali.'),
@@ -669,18 +691,28 @@ foreach ($case in @(
   @('ga', 'setting the budget at 18 CFA466,1 billion; receiving 2 000 CFA000; costs 1 CFA350', 'setting the budget at CFA18,466.1 billion; receiving CFA2,000,000; costs CFA1,350'),
   @('ci', 'on 26 November 2026, 500 CFA francs and grade 5 pupils', 'on 26 November 2026, CFA500 and grade 5 pupils'),
   @('ci', 'a 2027 budget of 18 466,1 milliards FCFA', 'a 2027 budget of CFA18,466.1 billion'),
+  @('cg', 'set at 3,120,840,000,000 francs CFA, against 482,420,000,000 francs CFA', 'set at CFA3.12 trillion, against CFA482.42 billion'),
+  @('cm', 'Council spends CFA18,380,826,460 on roads', 'Council spends CFA18.38 billion on roads'),
+  @('ci', 'One million FCFA for the winner and CFA700,000 for the runner-up', 'CFA1 million for the winner and CFA700,000 for the runner-up'),
+  @('tn', 'a grant of three million dinars', 'a grant of 3 million dinars'),
+  @('sn', 'between one and two billion FCFA', 'between one and two billion FCFA'),
+  @('mr', 'approves 3,000,000,000 MRU loan', 'approves 3 billion MRU loan'),
+  @('et', 'bondholders due 271.6 million US dollars on a US$1 billion bond', 'bondholders due $271.6 million on a $1 billion bond'),
+  @('lr', 'a US$317 million case and 3,000 US dollars in cash', 'a US$317 million case and US$3,000 in cash'),
+  @('ke', 'a KSh1,250,000,000 bond and 1,250,000,000 shares', 'a KSh1.25 billion bond and 1,250,000,000 shares'),
+  @('ng', 'two million people; $5,876,754.47', 'two million people; $5,876,754.47'),
   @('sn', 'flags 21,04 milliards of CFA francs missing', 'flags CFA21.04 billion missing'),
   @('cm', 'after CFA franc 124.5 billion in lost revenue', 'after CFA124.5 billion in lost revenue'),
   @('bi', 'Storms destroy 2 052 homes in 2026 and 96 386 learners; E400 000', 'Storms destroy 2,052 homes in 2026 and 96,386 learners; E400,000'),
   @('sn', 'Senegal hosts 2026 100 delegates', 'Senegal hosts 2026 100 delegates'),
   @('ml', 'spending of 545,208 milliards de FCFA against 107,531 milliards de FCFA', 'spending of CFA545.208 billion against CFA107.531 billion'),
-  @('ao', "imports cost 316,787 milh${oT}es de d$([char]0x00F3)lares and 300,26 milh${oT}es de d$([char]0x00F3)lares", 'imports cost US$316.787 million and US$300.26 million'),
+  @('ao', "imports cost 316,787 milh${oT}es de d$([char]0x00F3)lares and 300,26 milh${oT}es de d$([char]0x00F3)lares", 'imports cost $316.787 million and $300.26 million'),
   @('ao', "1,4 milh${oT}es de toneladas of urea, 4,91 milh${oT}es de quilates at 76,89 dollars per carat", '1.4 million tonnes of urea, 4.91 million carats at 76.89 dollars per carat'),
   @('ao', "trading totalled cerca de 148,4 milh${oT}es de kwanzas; floods took 2 034,4 hectares", 'trading totalled about 148.4 million kwanzas; floods took 2,034.4 hectares'),
   @('ao', 'the tax came to 3.466.515,72 dollars', 'the tax came to 3,466,515.72 dollars'),
   @('ci', 'passengers reached 3,2 millions in 2025; 2,6 tonnes per hectare', 'passengers reached 3.2 million in 2025; 2.6 tonnes per hectare'),
   @('ke', 'pages 12,13 and 14; 1,200 tonnes; millions of people; 5,000 dollars', 'pages 12,13 and 14; 1,200 tonnes; millions of people; 5,000 dollars'),
-  @('ao', 'Angola signs 1.45 billion de dolares in financing; 300 million de dolares norte-americanos', 'Angola signs US$1.45 billion in financing; US$300 million')
+  @('ao', 'Angola signs 1.45 billion de dolares in financing; 300 million de dolares norte-americanos', 'Angola signs $1.45 billion in financing; $300 million')
 )) {
   $got = ConvertTo-HouseFigures $case[1] $case[0]
   if ($got -cne $case[2]) { throw "house figures ($($case[0])): '$($case[1])' became '$got', expected '$($case[2])'" }

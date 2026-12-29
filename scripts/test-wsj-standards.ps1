@@ -64,6 +64,8 @@ $cases += @(
 )
 foreach ($c in $cases) { Assert-Wsj $c.n ((Test-WsjBar $c.s).Pass -eq $c.pass) }
 # The first six of the front page (28 Dec 2026).
+foreach ($h in 'Nipepe attack kills 32, archbishop warns of insurgent spread', 'Sudan says Rapid Support Forces seized Qallabat as fighting spreads', 'Ebola deaths in DR Congo pass 7,000 as active transmission continues', 'Christmas crowd crushes at food handouts leave at least 39 dead across Nigeria') { Assert-Wsj ('a hard story on the front page: ' + $h) (Test-WsjFrontHarm $h '') }
+foreach ($h in 'Egypt faces $5.7 billion in IMF repayments through 2030', 'Transnet restores Durban terminal after cyberattack disrupts ports', 'Ivory Coast sends 750 soldiers to Haiti for gang-fighting mission', 'Kiir pledges jobs, infrastructure and food security if re-elected') { Assert-Wsj ('not a hard story: ' + $h) (-not (Test-WsjFrontHarm $h '')) }
 Assert-Wsj 'two attacks in the first six: the second moves to seventh' ((@(Limit-FrontHarm @(9,4,2,7,1,3,5,8) @(9,7)) -join ',') -eq '9,4,2,1,3,5,7,8')
 Assert-Wsj 'one stays where the editor put it' ((@(Limit-FrontHarm @(9,4,2,7,1,3,5,8) @(2)) -join ',') -eq '9,4,2,7,1,3,5,8')
 Assert-Wsj 'none is lost when there is little else' ((@(Limit-FrontHarm @(9,4,2) @(9,4,2)) -join ',') -eq '9,4,2')
@@ -113,6 +115,16 @@ foreach ($c in @(
   @{ k = ''; h = 'Court jails columnist for two years over editorial on president'; r = 3 }
   @{ k = ''; h = 'Mauritania cuts direct-award contracts to 4.6% of tenders'; r = 3 }
 )) { $got = Get-WsjSoftKind (New-Story $c.h 'A dek.' $c.r); Assert-Wsj ("soft news: '" + $c.k + "' for " + $c.h) ($got -ceq $c.k) }
+foreach ($c in @(
+  @{ k = 'outlet'; o = 'Radio Dabanga'; h = 'Radio Dabanga marks 18 years of broadcasting to Sudan'; p = 'The station opened in 2008.' }
+  @{ k = 'outlet'; o = 'Watchdog Uganda'; h = 'Watchdog Uganda ranks 100 living people by influence'; p = 'The list names ministers and singers.' }
+  @{ k = 'outlet'; o = 'Garowe Online (English)'; h = 'Somalia review of 2026 tracks mandate disputes and a contested election law'; p = 'Garowe Online''s review of Somalia in 2026 traced disputes over expired mandates.' }
+  @{ k = ''; o = 'RFI Afrique'; h = 'Mali''s State Security abducts pro-democracy activist, RFI Afrique reports'; p = 'RFI Afrique said the activist was taken on Sunday.' }
+  @{ k = ''; o = 'Daily Monitor'; h = 'Uganda police raid Daily Monitor offices in Kampala'; p = 'Officers entered the building at noon.' }
+  @{ k = ''; o = 'The South African'; h = 'South African cities set different fireworks rules for New Year''s Eve'; p = 'South African cities differ.' }
+  @{ k = ''; o = 'The Brief'; h = 'Windhoek rents run from N$3,500 to N$42,000, survey finds'; p = 'The Brief''s rental market survey puts monthly rents between two figures.' }
+  @{ k = ''; o = 'Garowe Online'; h = 'Somali opposition groups agree to attend mid-January conference'; p = 'Garowe Online reported on Friday that the groups will attend.' }
+)) { $st = New-Story $c.h 'A dek.' 2; $st.paragraphs = @($c.p); $got = Get-WsjSoftKind $st $c.o; Assert-Wsj ("an outlet on itself: '" + $c.k + "' for " + $c.h) ($got -ceq $c.k) $got }
 Assert-Wsj 'an age is not a death toll' ((Get-NewsMassToll 'The 86-year-old woman died of stab wounds') -eq 0)
 $museum = [pscustomobject]@{ headline = 'Equatorial Guinea plans museums for archaeological finds'; dek = 'Sites will house artifacts dating from 50 BC.'; paragraphs = @('x'); reach = 0 }
 Assert-Wsj '"artifacts dating from" is not a dating story' ((Test-WsjArchiveKeep $museum).Keep)

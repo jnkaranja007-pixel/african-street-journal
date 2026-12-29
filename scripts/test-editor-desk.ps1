@@ -25,6 +25,8 @@ Assert-Editor 'the weekly rubric asks for no fixes' ($weekly -notmatch '"fixes"'
 # The desk's editor hands back a why line, not advice nothing reads (28 Dec 2026).
 Assert-Editor 'the desk rubric asks for a why line' ($desk -match '"whyline":"\.\.\."')
 Assert-Editor 'a why line may only use packet facts' ($desk -match 'never add what you know from elsewhere')
+Assert-Editor 'a why line opens with the people the event lands on' ($desk -match 'Open with them,\s+named by what they are' -and $desk -match 'Never open with the headline''s own subject')
+Assert-Editor 'a why line brings in no onlookers' ($desk -match 'would merely watch, await\s+or follow the event are not affected by it')
 Assert-Editor 'the desk pays for no fixes and no problems it does not use' ($desk -notmatch '"fixes"' -and $desk -notmatch '"problems"')
 Assert-Editor 'the weekly rubric still asks for problems, and for no why line' ($weekly -match '"problems"' -and $weekly -notmatch 'whyline')
 Assert-Editor 'the desk rubric asks for a clearer headline, the weekly one does not' ($desk -match '"newhead":"\.\.\."' -and $weekly -notmatch 'newhead')
@@ -136,6 +138,10 @@ Assert-Editor 'a weak headline gets the headline rule' ($note2 -match 'actor, ac
 Assert-Editor 'a strong why line gets no why rule' ($note2 -notmatch 'WHO is affected')
 
 # --- what the editor reads -----------------------------------------------------------------
+$noted = Get-EditorPrompt $draft 'Kenya' 'the packet' 3000 '16 December 2026: Count reaches 89%. The dek.'
+Assert-Editor 'an earlier report follows the packet, marked for one use' ($noted -match "the packet\s+EARLIER REPORT \(this paper's, for .told. only\)\s+16 December 2026: Count reaches 89%\. The dek\.$")
+Assert-Editor 'a story told already is named only by a plain true' (((ConvertFrom-EditorVerdict '{"context":3,"headline":3,"why":3,"clarity":3,"country":3,"standards":3,"whyline":"","newhead":"","told":true}').Told) -and -not ((ConvertFrom-EditorVerdict '{"context":3,"headline":3,"why":3,"clarity":3,"country":3,"standards":3,"told":"not sure, true?"}').Told) -and -not ((ConvertFrom-EditorVerdict '{"context":3,"headline":3,"why":3,"clarity":3,"country":3,"standards":3}').Told))
+Assert-Editor 'without an earlier report the prompt says nothing of one' ((Get-EditorPrompt $draft 'Kenya' 'the packet') -notmatch 'EARLIER REPORT')
 $prompt = Get-EditorPrompt $draft 'Kenya' ('z' * 7000) 6000
 Assert-Editor 'the packet is capped' ($prompt.Length -lt 6700 -and $prompt -match '\[\.\.\.\]')
 Assert-Editor 'the story is filed under its country' ($prompt -match 'Filed under: Kenya')

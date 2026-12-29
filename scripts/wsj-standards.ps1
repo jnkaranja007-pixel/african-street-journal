@@ -196,7 +196,27 @@ $script:WSJ_AWARD_SPORT = '\b(?:league|player|goal|coach|football\w*|women''s|cu
 $script:WSJ_AWARD_NEWS = '\b(?:court|tribunal|arbitrat\w*|damages|contracts?|tender|costs|pipeline|loans?|grants?|licen[cs]e)\b'
 $script:WSJ_GIFT = '\b(?:gives?|gave|donat(?:es|ed|e)|hands? out|handed out|brings?|brought|distributes?|presents?|receives?|begins)\b.{0,90}\b(?:gifts?|gift visits|hampers?|toys|food baskets?|foodstuffs?|(?:hot )?meals|toiletries|groceries|supplies|bread|blankets|rice|clothes|uniforms|computers?)\b'
 $script:WSJ_GIFT_NEWS = '\b(?:oil|gas|fuel|power|electricity|water|weapons|arms|military|flood\w*|drought|cyclone|displaced|refugees?|earthquake|famine|hunger|wfp|unicef|billion|tax|import\w*|export\w*|price\w*)\b'
-function Get-WsjSoftKind($Brief) {
+# And an outlet on itself, 31 of 5,974 stories in December 2026: "Radio Dabanga marks 18 years of
+# broadcasting to Sudan", "Watchdog Uganda ranks 100 living people by influence", Garowe
+# Online's own review of 2026. $Outlet is the name the story was read under. What an outlet
+# reports ("..., RFI Afrique reports") and what is done to one (a raid, a ban) are news, and a
+# name that is also a people's or a common word ("The South African", "The Citizen") cannot
+# be told from it.
+$script:WSJ_OUTLET_COMMON = '^(?:south african|namibian|zimbabwean|zambian|nigerian|citizen|herald|standard|star|nation|post|monitor|guardian|punch|voice|brief|point|sun|times|independent|observer|mirror|patriot|reporter|chronicle|economist|east african)$'
+$script:WSJ_OUTLET_NEWS = '\b(?:reports?|reported|says|arrest\w*|kill\w*|detain\w*|jail\w*|charged|sued|sues|court|raid\w*|shut\w*|clos(?:e|es|ed|ure)|suspend\w*|ban|bans|banned|block\w*|attack\w*|journalists?|licen[cs]e)\b'
+$script:WSJ_OUTLET_VIEW = '\b(?:argu(?:es?|ed|ing)|asks|asked|reviews?|commentary|essay|opinion|names|named|ranks|ranked|grad(?:es|ed)|gave|debate|imagin\w+)\b'
+function Test-WsjOutletOnItself($Brief, [string]$Outlet) {
+  $name = (($Outlet -replace '\s*\(.*$', '') -replace '^(?:The|Le|La|Les|El|O)\s+', '').Trim()
+  if ($name.Length -lt 4 -or $name -match $script:WSJ_OUTLET_COMMON) { return $false }
+  $rx = [Text.RegularExpressions.RegexOptions]::IgnoreCase
+  $mark = '(?<![\p{L}\p{N}])' + [regex]::Escape($name) + '(?![\p{L}\p{N}])'
+  $h = [string]$Brief.headline
+  if ([regex]::IsMatch($h, $mark, $rx)) { return (-not [regex]::IsMatch($h, $script:WSJ_OUTLET_NEWS, $rx)) }
+  $first = [string](@($Brief.paragraphs)[0])
+  $m = [regex]::Match($first, '^\W*(?:The\s+)?' + $mark + '(.{0,90})', $rx)
+  return ($m.Success -and [regex]::IsMatch($m.Groups[1].Value, $script:WSJ_OUTLET_VIEW, $rx) -and -not [regex]::IsMatch($h, $script:WSJ_OUTLET_NEWS, $rx))
+}
+function Get-WsjSoftKind($Brief, [string]$Outlet = '') {
   $h = [string]$Brief.headline
   if (-not $h) { return '' }
   $rx = [Text.RegularExpressions.RegexOptions]::IgnoreCase
@@ -209,6 +229,7 @@ function Get-WsjSoftKind($Brief) {
     if ((& $has $script:WSJ_AWARD_WON) -and (& $has $script:WSJ_AWARD_FIRM) -and -not (& $has $script:WSJ_AWARD_SPORT)) { return 'award' }
   }
   if ((Get-WsjReach $Brief) -le 2 -and (& $has $script:WSJ_GIFT) -and -not (& $has $script:WSJ_GIFT_NEWS)) { return 'gift' }
+  if ($Outlet -and (Test-WsjOutletOnItself $Brief $Outlet)) { return 'outlet' }
   return ''
 }
 
@@ -220,6 +241,15 @@ function Get-WsjSoftKind($Brief) {
 # 0.4 such stories a day and never more than two (27 and 28 Dec), so this moves something
 # about one day in ten. $Order: story numbers, most important first. $Harm: the numbers of
 # the stories that count. Take it as @(...).
+#
+# What counts is wider than the publication bar's "conflict", which looks for casualties: on
+# 29 Dec 2026 "Nipepe attack kills 32" and "Sudan says Rapid Support Forces seized Qallabat
+# as fighting spreads" stood side by side, because nobody dies in the second headline.
+$script:WSJ_FRONT_WAR = '(?<!-)\b(?:fighting|warfare|shell(?:ing|ed)|air ?strikes?|drone (?:strikes?|attacks?)|offensive|rebels?|insurgen\w+|jihadis\w*|militants?|clash(?:es)?|rapid support forces|rsf|al-?shabaab|boko haram|iswap|jnim|m23|gunmen|attack(?:s|ers|ed)?|repel(?:s|led)|killed|kills?|dead|deaths|massacre|bomb\w*|ambush\w*|abduct\w*|kidnap\w*|epidemic|outbreak|cholera|ebola)\b'
+function Test-WsjFrontHarm([string]$Headline, [string]$Dek = '') {
+  if ((Get-WsjHarmClass $Headline $Dek) -eq 'conflict') { return $true }
+  return [regex]::IsMatch($Headline, $script:WSJ_FRONT_WAR, [Text.RegularExpressions.RegexOptions]::IgnoreCase)
+}
 function Limit-FrontHarm($Order, $Harm, [int]$Top = 6, [int]$Max = 1) {
   $first = New-Object System.Collections.Generic.List[int]
   $below = New-Object System.Collections.Generic.List[int]

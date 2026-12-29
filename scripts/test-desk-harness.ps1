@@ -87,6 +87,8 @@ $responder = {
     $g['fixes'] = $fixes
     if ($PromptText -match 'Headline: Port Nova opens berth') { $g.why = 2; $g['whyline'] = 'Truck drivers at Port Nova already wait in shorter queues at the gate, and the state bank that financed the project carries its cost.'; $g['newhead'] = 'Fixtureland opens a port berth for 400,000 containers a year.' }
     elseif ($PromptText -match 'Headline: Port Nova hospital receives') { $g.why = 1; $g['whyline'] = 'Patients of the 6 rural clinics get 45 trained drivers with the ambulances the health ministry sent on Saturday.'; $g['newhead'] = 'Port Nova hospital receives ambulances for its rural clinics' }
+    # In the told-already run it reads two stories as repeats; the paper has only one of them.
+    if ($env:ASJ_HARNESS_TOLD -and $PromptText -match ('Headline: [^\r\n]*(?:' + $env:ASJ_HARNESS_TOLD + ')')) { $g['told'] = $true }
     return ($g | ConvertTo-Json -Compress)
   }
   # The side-by-side ranking call (Invoke-CountryRanking): the stand-in editor orders by
@@ -342,6 +344,10 @@ $editorLogPath = Join-Path $tmp 'writer-editor.log'
 $dupOutPath = Join-Path $tmp 'out-dup.json'
 $dupMetricsPath = Join-Path $tmp 'metrics-dup.json'
 $dupLogPath = Join-Path $tmp 'writer-dup.log'
+$toldFeedPath = Join-Path $tmp 'feed-told.json'
+$toldOutPath = Join-Path $tmp 'out-told.json'
+$toldMetricsPath = Join-Path $tmp 'metrics-told.json'
+$toldLogPath = Join-Path $tmp 'writer-told.log'
 $deepOutPath = Join-Path $tmp 'out-deep.json'
 $deepMetricsPath = Join-Path $tmp 'metrics-deep.json'
 $deepLogPath = Join-Path $tmp 'writer-deep.log'
@@ -363,12 +369,21 @@ $stopFeed = [ordered]@{ fetched = '2026-10-22T06:30:00Z'; byCountry = [ordered]@
   yy = [ordered]@{ country = 'Quotaland'; items = @($items[1], $items[3], $items[5]) }
 } }
 [IO.File]::WriteAllText($stopFeedPath, ($stopFeed | ConvertTo-Json -Depth 10), $utf8)
+# What the paper reported before (scripts/desk-notebook.ps1), made up like the rest.
+$notePath = Join-Path $tmp 'notebook'
+[void](New-Item -ItemType Directory -Force (Join-Path $notePath 'data/archive'))
+$noteStories = 1..14 | ForEach-Object { '{"articleId":"' + ('b' * 18 + '{0:00}' -f $_) + '","headline":"Other matter ' + ([string][char](96 + $_) * 5) + '","dek":"Nothing."}' }
+[IO.File]::WriteAllText((Join-Path $notePath 'data/archive/2026-10-03.js'), ('window.__ASJ_ARCHIVE_DAY = { byCountry: {' + "`n" + '"xx": [' + ($noteStories -join ',') + "]`n}, markets: {} };"), $utf8)
+[IO.File]::WriteAllText((Join-Path $notePath 'data/archive/2026-10-15.js'), ('window.__ASJ_ARCHIVE_DAY = { byCountry: {' + "`n" + '"xx": [{"articleId":"cccccccccccccccccccc","headline":"Fixtel switches on 300 mobile masts in rural districts","dek":"The telecom company said 2 million people have a signal for the first time."}]' + "`n}, markets: {} };"), $utf8)
+$toldFeed = [ordered]@{ fetched = '2026-10-22T06:30:00Z'; byCountry = [ordered]@{ xx = [ordered]@{ country = 'Fixtureland'; items = @($items[0], $items[4], $items[5]) } } }
+[IO.File]::WriteAllText($toldFeedPath, ($toldFeed | ConvertTo-Json -Depth 10), $utf8)
 $saved = @{}
-foreach ($k in 'ASJ_OPENROUTER_URL','OPENROUTER_API_KEY','GEMINI_API_KEY','ASJ_PROVIDER','ASJ_MODEL','ASJ_FALLBACK_MODELS','ASJ_REWRITE_MODEL','ASJ_EDITOR_MODEL','ASJ_EDITOR_REVISE','ASJ_HARNESS_DUP','ASJ_WRITER_TIER') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
+foreach ($k in 'ASJ_OPENROUTER_URL','OPENROUTER_API_KEY','GEMINI_API_KEY','ASJ_PROVIDER','ASJ_MODEL','ASJ_FALLBACK_MODELS','ASJ_REWRITE_MODEL','ASJ_EDITOR_MODEL','ASJ_EDITOR_REVISE','ASJ_HARNESS_DUP','ASJ_HARNESS_SOFT','ASJ_HARNESS_TOLD','ASJ_NOTEBOOK','ASJ_WRITER_TIER') { $saved[$k] = [Environment]::GetEnvironmentVariable($k) }
 try {
   $env:ASJ_OPENROUTER_URL = "http://127.0.0.1:$port/"
   $env:OPENROUTER_API_KEY = 'stand-in-key'
   $env:GEMINI_API_KEY = $null
+  $env:ASJ_NOTEBOOK = $notePath
   $env:ASJ_PROVIDER = $null
   $env:ASJ_MODEL = 'stand-in/model'
   $env:ASJ_FALLBACK_MODELS = 'stand-in/fallback'
@@ -408,9 +423,15 @@ try {
   $editorExit = $LASTEXITCODE
   $editorRequests = @($log.requests)[$beforeEditor..($log.requests.Count - 1)]
   $editorPrompts = @($log.prompts)[$beforeEditor..($log.prompts.Count - 1)]
+  # And with an editor that has read two of three stories in the paper before.
+  $env:ASJ_EDITOR_REVISE = $null
+  $env:ASJ_HARNESS_TOLD = 'Fixtel|ambulances'
+  & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $toldFeedPath -OutFile $toldOutPath `
+    -MetricsFile $toldMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $toldLogPath
+  $toldExit = $LASTEXITCODE
+  $env:ASJ_HARNESS_TOLD = $null
   # And with the ranking editor reading the ambulance story as a repeat of another.
   $env:ASJ_EDITOR_MODEL = 'none'
-  $env:ASJ_EDITOR_REVISE = $null
   $env:ASJ_HARNESS_DUP = 'ambulances'
   & $exe -NoProfile -ExecutionPolicy Bypass -File $writer -Only xx -InFile $feedPath -OutFile $dupOutPath `
     -MetricsFile $dupMetricsPath -NoCache -JsonMode -DelayMs 0 -MaxBriefs 6 *> $dupLogPath
@@ -623,6 +644,16 @@ try {
   Assert-Harness 'soft news stays out of a page that has four other stories' (-not $edById.ContainsKey('fert') -and [int]$edMetrics.editorHeldSoft -eq 1 -and [int]$edMetrics.editorHeldSoftUsed -eq 0 -and (Get-Content $editorLogPath -Raw) -match 'left out as soft news, the page has 4') ("held {0} used {1}" -f $edMetrics.editorHeldSoft, $edMetrics.editorHeldSoftUsed)
   Assert-Harness 'the final grades are higher than the first' ([double]$edMetrics.editorGradesFinal.context -gt [double]$edMetrics.editorGradesFirst.context) ("context {0} -> {1}" -f $edMetrics.editorGradesFirst.context, $edMetrics.editorGradesFinal.context)
   Assert-Harness 'the editor run spends nothing on the writer that the plain run did not, beyond the two rewrites' ([int]$edMetrics.apiCalls -le [int]$metrics.apiCalls + 2) ("calls {0} against {1}" -f $edMetrics.apiCalls, $metrics.apiCalls)
+
+  # 29 Dec 2026: "IMF releases $27.6 million to Gambia" had run on the 20th and the 24th.
+  Write-Host '[harness] a story the paper has told already' -ForegroundColor Cyan
+  $script:logPath = $toldLogPath
+  if ($toldExit -ne 0) { Get-Content $toldLogPath | Select-Object -Last 30 | ForEach-Object { Write-Host "    $_" } }
+  Assert-Harness 'writer exits cleanly' ($toldExit -eq 0) "exit $toldExit"
+  $toldIds = @(([IO.File]::ReadAllText($toldOutPath, [Text.Encoding]::UTF8) | ConvertFrom-Json).xx | ForEach-Object { [string]$_.articleId })
+  $toldMetrics = [IO.File]::ReadAllText($toldMetricsPath, [Text.Encoding]::UTF8) | ConvertFrom-Json
+  Assert-Harness 'the repeat leaves the page, and the log says when it first ran' ($toldIds -notcontains 'tele' -and [int]$toldMetrics.editorToldBefore -eq 1 -and (Get-Content $toldLogPath -Raw) -match 'dropped, told already on 2026-10-15') ("ids {0}, told {1}" -f ($toldIds -join ','), $toldMetrics.editorToldBefore)
+  Assert-Harness 'the editor''s word alone does not drop a story' ($toldIds -contains 'amb' -and $toldIds -contains 'port' -and (Get-Content $toldLogPath -Raw) -match 'no earlier report is close enough') ($toldIds -join ',')
 
   # 9 Dec 2026: Comoros ran two stories on one airport row.
   Write-Host '[harness] two stories on one event' -ForegroundColor Cyan

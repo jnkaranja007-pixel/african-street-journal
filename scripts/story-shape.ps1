@@ -657,6 +657,17 @@ function Remove-WhyAbsence([string]$Why) {
   return $short.TrimEnd(' ', ',', ';', '.') + '.'
 }
 
+# A why line about people who only look on: "Cricket fans in South Africa and England watch a
+# match where...", "South Africans and Cubans watch whether...", "The 11 people in detention
+# await the continuing investigation". Told to open with the people an event lands on, the
+# models made some up for stories that land on nobody. The six such lines of the 29 Dec 2026
+# trial scored 1 or 2 of 5, and the watchers were not in the source. Waiting for something
+# ("Passport applicants wait until December 2027") is a consequence and passes.
+function Test-WhyBystander([string]$Why) {
+  if (-not $Why) { return $false }
+  return [regex]::IsMatch($Why, '^(?:(?!\b(?:which|that|who|while|as)\b)[^.;])+?\b(?:watch|await|look on|follow closely)\b|^(?:[^.;]+?\s)?are the people (?:living|who|affected)\b', 'IgnoreCase')
+}
+
 # A why line with nothing in it a reader could check: no figure, no date, and a stock
 # verb where the consequence should be ("raises questions about accountability", "aims
 # to equip young people"). The weekly editor review of 10 Nov 2026 failed all 20 sampled
@@ -702,6 +713,12 @@ function Get-WhyToldShare([string[]]$Words, [string]$Told) {
   $seen = @{}
   foreach ($w in (Get-WhyWords $Told)) { $seen[$w] = $true }
   return (@($Words | Where-Object { $seen.ContainsKey($_) }).Count / [double]$Words.Count)
+}
+# How much of the why line the headline, dek and first paragraph have already said, 0 to 1.
+function Get-WhyRepeatShare($Brief) {
+  $words = @(Get-WhyWords ([string]$Brief.why))
+  if (-not $words.Count) { return 0.0 }
+  return [double](Get-WhyToldShare $words ([string]$Brief.headline + ' ' + [string]$Brief.dek + ' ' + [string](@($Brief.paragraphs)[0])))
 }
 function Test-WhyRestatesDek($Brief, [double]$Share = 0.6, [double]$LeadShare = 0.7) {
   $words = @(Get-WhyWords ([string]$Brief.why))
@@ -910,6 +927,29 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
   $amount = '(\d[\d.,]*(?:\s(?:million|billion|trillion))?)'
   $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])(?:CFAF|FCFA|F\s?CFA|CFA)\s?(?=\d)', 'CFA')
   $out = [regex]::Replace($out, $amount + '\s?(?:FCFA|F\s?CFA|CFAF|CFA\s+francs?|CFA)(?![\p{L}\p{N}])', 'CFA${1}')
+  # "3,120,840,000,000 francs CFA" (28 Dec 2026), "one million FCFA" beside "CFA700,000" in one
+  # story, "CFA18,380,826,460" in a headline: the sign in front, sums of money in figures, and
+  # a thousand million or more told in billions, to two places.
+  $out = [regex]::Replace($out, $amount + '\s+francs?\s+CFA(?![\p{L}\p{N}])', 'CFA${1}')
+  $coin = '(?:FCFA|F\s?CFA|CFAF|CFA(?:\s+francs?)?|francs?(?:\s+CFA)?|naira|shillings|dinars|dirhams|dollars|euros|birr|rand|kwacha|cedis|pula|ariary|meticais)(?![\p{L}\p{N}])'
+  $out = [regex]::Replace($out, '(?i)(?<![\p{L}\p{N}-])(?<!\b(?:to|and|or|point|hundred)\s)(one|two|three|four|five|six|seven|eight|nine|ten)(\s(?:million|billion|trillion)\s)(?=' + $coin + ')', {
+    param($m) [string](1 + [Array]::IndexOf(@('one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'), $m.Groups[1].Value.ToLowerInvariant())) + $m.Groups[2].Value
+  })
+  $out = [regex]::Replace($out, $amount + '\s?(?:FCFA|F\s?CFA|CFAF|CFA\s+francs?|francs?\s+CFA|CFA)(?![\p{L}\p{N}])', 'CFA${1}')
+  # "271.6 million US dollars" led the front page on 29 Dec 2026. The dollar is America's
+  # unless the country has one of its own, and there it keeps its US.
+  $us = if ($c -in 'lr', 'na', 'zw') { 'US$$' } else { '$$' }
+  $out = [regex]::Replace($out, $amount + '\s(?:US|U\.S\.|American|United States)\s+dollars?(?![\p{L}\p{N}])', $us + '${1}')
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])US\$\s?(?=\d)', $us)
+  $long = '\d{1,3}(?:,\d{3}){3,4}(?:\.\d+)?(?![\d,]*\d)'
+  $short = {
+    param($v)
+    $n = [double]::Parse(($v -replace ',', ''), $inv)
+    if ($n -ge 1e12) { return [Math]::Round($n / 1e12, 2).ToString('0.##', $inv) + ' trillion' }
+    return [Math]::Round($n / 1e9, 2).ToString('0.##', $inv) + ' billion'
+  }
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])(CFA|KSh|USh|TSh|EGP|LE|MAD|Rs|GH[\u00a2\u20b5]|US\$|N\$|[$\u20a6\u20ac\u00a3])\s?(' + $long + ')(?!\s(?:million|billion|trillion))', { param($m) $m.Groups[1].Value + (& $short $m.Groups[2].Value) })
+  $out = [regex]::Replace($out, '(?<![\p{L}\p{N}.,$])(' + $long + ')(?=\s(?:' + $coin + '|[A-Z]{3}\b))', { param($m) & $short $m.Groups[1].Value })
   if ($script:SHILLING_PREFIX.ContainsKey($c)) {
     $letters = switch ($c) { 'ke' { 'KES|Kes|KShs?|Kshs?' } 'ug' { 'UGX|Ugx|UShs?|Ushs?' } 'tz' { 'TZS|Tzs|TShs?|Tshs?' } }
     $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])(?:' + $letters + '|Shs?)\.?\s?(?=\d)', $script:SHILLING_PREFIX[$c])
