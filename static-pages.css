@@ -79,7 +79,7 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .thread-newer{font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--c-66bb6a);background:var(--c-181818);color:var(--c-b4aea6)}
 .thread-newer a{color:var(--c-ebe8e4);font-weight:600}
 .thread-newer time{margin-left:4px;color:var(--c-948e85)}
-/* File photos (data/photos.json): a freely licensed picture, captioned as a file photo. */
+/* File photos (data/photos.json): a freely licensed picture, captioned with what it shows and the year. */
 .photo{margin:20px 0 24px}
 .photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--c-181818);border-radius:4px}
 .photo figcaption{font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-948e85);margin-top:8px}
