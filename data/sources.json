@@ -517,9 +517,97 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "name": "Daily Maverick",
+        "home": "https://www.dailymaverick.co.za/",
+        "feed": "https://www.dailymaverick.co.za/dmrss/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mail & Guardian",
+        "home": "https://mg.co.za/",
+        "feed": "https://mg.co.za/atom/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "News24",
+        "home": "https://www.news24.com/",
+        "feed": "https://www.news24.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "The Citizen SA",
+        "home": "https://www.citizen.co.za/",
+        "feed": "https://www.citizen.co.za/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "The Namibian",
+        "home": "https://www.namibian.com.na/",
+        "feed": "https://www.namibian.com.na/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "New Era Live",
+        "home": "https://neweralive.na/",
+        "feed": "https://neweralive.na/feed",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "The Windhoek Observer",
+        "home": "https://www.observer24.com.na/",
+        "feed": "https://www.observer24.com.na/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Future Media News",
+        "home": "https://futuremedianews.com.na/",
+        "feed": "https://futuremedianews.com.na/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "NewsDay Zimbabwe",
+        "home": "https://www.newsday.co.zw/",
+        "feed": "https://www.newsday.co.zw/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Zimbabwe Independent",
+        "home": "https://www.theindependent.co.zw/",
+        "feed": "https://www.theindependent.co.zw/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Bulawayo24",
+        "home": "https://bulawayo24.com/",
+        "feed": "https://bulawayo24.com/rss",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "The Standard Zimbabwe",
+        "home": "https://www.thestandard.co.zw/",
+        "feed": "https://www.thestandard.co.zw/feed/",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -821,14 +909,6 @@
         "tier": 1,
         "scope": "regional",
         "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
-        "scope": "regional",
-        "state": "ok"
       }
     ]
   },
@@ -1123,9 +1203,65 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "name": "Investir au Cameroun",
+        "home": "https://www.investiraucameroun.com/",
+        "feed": "https://www.investiraucameroun.com/feed",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Journal du Cameroun",
+        "home": "https://www.journalducameroun.com/",
+        "feed": "https://www.journalducameroun.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Business in Cameroon",
+        "home": "https://www.businessincameroon.com/",
+        "feed": "https://www.businessincameroon.com/index.php/component/obrss/fullrss",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Actu Cameroun",
+        "home": "https://actucameroun.com/",
+        "feed": "https://actucameroun.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Alwihda Info",
+        "home": "https://www.alwihdainfo.com/",
+        "feed": "https://www.alwihdainfo.com/rss/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Tchadinfos",
+        "home": "https://tchadinfos.com/",
+        "feed": "https://tchadinfos.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Ialtchad Presse",
+        "home": "https://www.ialtchad.com/",
+        "feed": "https://www.ialtchad.com/index.php?format=feed&amp;type=rss",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Le Pays Tchad",
+        "home": "https://www.lepaystchad.com/",
+        "feed": "https://www.lepaystchad.com/feed/",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -1432,9 +1568,33 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "name": "L'Express de Madagascar",
+        "home": "https://lexpress.mg/",
+        "feed": "https://www.lexpress.mg/feeds/posts/default",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Madagascar Tribune",
+        "home": "https://www.madagascar-tribune.com/",
+        "feed": "https://www.madagascar-tribune.com/spip.php?page=backend",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Midi Madagasikara",
+        "home": "https://midi-madagasikara.mg/",
+        "feed": "https://midi-madagasikara.mg/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "NewsMada",
+        "home": "https://newsmada.com/",
+        "feed": "https://newsmada.com/feed/",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -1533,9 +1693,33 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "name": "Gabon Review",
+        "home": "https://www.gabonreview.com/",
+        "feed": "https://www.gabonreview.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Gabon Media Time",
+        "home": "https://gabonmediatime.com/",
+        "feed": "https://gabonmediatime.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "L'Union Gabon",
+        "home": "https://www.union.sonapresse.com/",
+        "feed": "https://www.union.sonapresse.com/rss.xml",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Gabon Actu",
+        "home": "https://gabonactu.com/",
+        "feed": "https://gabonactu.com/feed/",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -1958,6 +2142,70 @@
         "tier": 1,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "Addis Fortune",
+        "home": "https://addisfortune.news/",
+        "feed": "https://addisfortune.news/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Ethiopian Monitor",
+        "home": "https://ethiopianmonitor.com/",
+        "feed": "https://ethiopianmonitor.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Capital Ethiopia",
+        "home": "https://capitalethiopia.com/",
+        "feed": "https://capitalethiopia.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Birr Metrics",
+        "home": "https://birrmetrics.com/",
+        "feed": "https://birrmetrics.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Hiiraan Online",
+        "home": "https://www.hiiraan.com/",
+        "feed": "https://www.hiiraan.com/category/news/1#list",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Garowe Online",
+        "home": "https://www.garoweonline.com/",
+        "feed": "https://www.garoweonline.com/feed/en",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Radio Dalsan",
+        "home": "https://www.radiodalsan.com/",
+        "feed": "https://www.radiodalsan.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Somali Guardian",
+        "home": "https://somaliguardian.com/",
+        "feed": "https://somaliguardian.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
       }
     ],
     "match": [
@@ -2113,9 +2361,65 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "name": "Investir au Cameroun",
+        "home": "https://www.investiraucameroun.com/",
+        "feed": "https://www.investiraucameroun.com/feed",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Journal du Cameroun",
+        "home": "https://www.journalducameroun.com/",
+        "feed": "https://www.journalducameroun.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Business in Cameroon",
+        "home": "https://www.businessincameroon.com/",
+        "feed": "https://www.businessincameroon.com/index.php/component/obrss/fullrss",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Actu Cameroun",
+        "home": "https://actucameroun.com/",
+        "feed": "https://actucameroun.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Gabon Review",
+        "home": "https://www.gabonreview.com/",
+        "feed": "https://www.gabonreview.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Gabon Media Time",
+        "home": "https://gabonmediatime.com/",
+        "feed": "https://gabonmediatime.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "L'Union Gabon",
+        "home": "https://www.union.sonapresse.com/",
+        "feed": "https://www.union.sonapresse.com/rss.xml",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Gabon Actu",
+        "home": "https://gabonactu.com/",
+        "feed": "https://gabonactu.com/feed/",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -2278,6 +2582,126 @@
         "tier": 1,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "Addis Fortune",
+        "home": "https://addisfortune.news/",
+        "feed": "https://addisfortune.news/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Ethiopian Monitor",
+        "home": "https://ethiopianmonitor.com/",
+        "feed": "https://ethiopianmonitor.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Capital Ethiopia",
+        "home": "https://capitalethiopia.com/",
+        "feed": "https://capitalethiopia.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Birr Metrics",
+        "home": "https://birrmetrics.com/",
+        "feed": "https://birrmetrics.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Radio Dabanga",
+        "home": "https://www.dabangasudan.org/en",
+        "feed": "https://www.dabangasudan.org/en/feed",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Ayin Network",
+        "home": "https://3ayin.com/en/",
+        "feed": "https://3ayin.com/en/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Altaghyeer",
+        "home": "https://www.altaghyeer.info/",
+        "feed": "https://www.altaghyeer.info/ar/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "La Nation Djibouti",
+        "home": "https://www.lanation.dj/",
+        "feed": "https://www.lanation.dj/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Agence Djiboutienne d'Information",
+        "home": "https://www.adi.dj/",
+        "feed": "https://www.adi.dj/rss",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "RTD",
+        "home": "https://www.rtd.dj/",
+        "feed": "https://rtd.dj/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Human Village",
+        "home": "https://www.human-village.org/",
+        "feed": "https://www.human-village.org/spip.php?page=backend",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Hiiraan Online",
+        "home": "https://www.hiiraan.com/",
+        "feed": "https://www.hiiraan.com/category/news/1#list",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Garowe Online",
+        "home": "https://www.garoweonline.com/",
+        "feed": "https://www.garoweonline.com/feed/en",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Radio Dalsan",
+        "home": "https://www.radiodalsan.com/",
+        "feed": "https://www.radiodalsan.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Somali Guardian",
+        "home": "https://somaliguardian.com/",
+        "feed": "https://somaliguardian.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
       }
     ],
     "match": [
@@ -2357,10 +2781,66 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
+        "name": "Daily Maverick",
+        "home": "https://www.dailymaverick.co.za/",
+        "feed": "https://www.dailymaverick.co.za/dmrss/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mail & Guardian",
+        "home": "https://mg.co.za/",
+        "feed": "https://mg.co.za/atom/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "News24",
+        "home": "https://www.news24.com/",
+        "feed": "https://www.news24.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "The Citizen SA",
+        "home": "https://www.citizen.co.za/",
+        "feed": "https://www.citizen.co.za/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Club of Mozambique",
+        "home": "https://clubofmozambique.com/",
+        "feed": "https://clubofmozambique.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "O Pais",
+        "home": "https://opais.co.mz/",
+        "feed": "https://opais.co.mz/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Agencia de Informacao de Mocambique",
+        "home": "https://aimnews.org/",
+        "feed": "https://aimnews.org/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Jornal Noticias",
+        "home": "https://www.jornalnoticias.co.mz/",
+        "feed": "https://www.jornalnoticias.co.mz/feed/",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -2596,14 +3076,6 @@
         "home": "https://www.aljazeera.com/africa/",
         "feed": "https://www.aljazeera.com/xml/rss/all.xml",
         "tier": 1,
-        "scope": "regional",
-        "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
         "scope": "regional",
         "state": "ok"
       }
@@ -2942,14 +3414,6 @@
         "tier": 1,
         "scope": "regional",
         "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
-        "scope": "regional",
-        "state": "ok"
       }
     ]
   },
@@ -3117,9 +3581,33 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "name": "Agence de Presse Senegalaise",
+        "home": "https://aps.sn/",
+        "feed": "https://aps.sn/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Seneweb",
+        "home": "https://www.seneweb.com/",
+        "feed": "https://www.seneweb.com/feed",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Le Soleil",
+        "home": "https://lesoleil.sn/",
+        "feed": "https://lesoleil.sn/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Dakaractu",
+        "home": "https://www.dakaractu.com/",
+        "feed": "https://www.dakaractu.com/xml/syndication.rss",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -3331,10 +3819,34 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
+        "name": "Daily Maverick",
+        "home": "https://www.dailymaverick.co.za/",
+        "feed": "https://www.dailymaverick.co.za/dmrss/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mail & Guardian",
+        "home": "https://mg.co.za/",
+        "feed": "https://mg.co.za/atom/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "News24",
+        "home": "https://www.news24.com/",
+        "feed": "https://www.news24.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "The Citizen SA",
+        "home": "https://www.citizen.co.za/",
+        "feed": "https://www.citizen.co.za/feed/",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -3442,14 +3954,6 @@
         "home": "https://www.aljazeera.com/africa/",
         "feed": "https://www.aljazeera.com/xml/rss/all.xml",
         "tier": 1,
-        "scope": "regional",
-        "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
         "scope": "regional",
         "state": "ok"
       }
@@ -3624,14 +4128,6 @@
         "tier": 1,
         "scope": "regional",
         "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
-        "scope": "regional",
-        "state": "ok"
       }
     ]
   },
@@ -3695,14 +4191,6 @@
         "home": "https://www.aljazeera.com/africa/",
         "feed": "https://www.aljazeera.com/xml/rss/all.xml",
         "tier": 1,
-        "scope": "regional",
-        "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
         "scope": "regional",
         "state": "ok"
       }
@@ -4239,14 +4727,6 @@
         "tier": 1,
         "scope": "regional",
         "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
-        "scope": "regional",
-        "state": "ok"
       }
     ]
   },
@@ -4338,14 +4818,6 @@
         "home": "https://www.aljazeera.com/africa/",
         "feed": "https://www.aljazeera.com/xml/rss/all.xml",
         "tier": 1,
-        "scope": "regional",
-        "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
         "scope": "regional",
         "state": "ok"
       }
@@ -4822,9 +5294,57 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "name": "Mercado",
+        "home": "https://mercado.co.ao/",
+        "feed": "https://mercado.co.ao/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Novo Jornal",
+        "home": "https://novojornal.co.ao/",
+        "feed": "https://novojornal.co.ao/google_news.ashx",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Folha 8",
+        "home": "https://jornalf8.net/",
+        "feed": "https://jornalf8.net/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Gabon Review",
+        "home": "https://www.gabonreview.com/",
+        "feed": "https://www.gabonreview.com/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Gabon Media Time",
+        "home": "https://gabonmediatime.com/",
+        "feed": "https://gabonmediatime.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "L'Union Gabon",
+        "home": "https://www.union.sonapresse.com/",
+        "feed": "https://www.union.sonapresse.com/rss.xml",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Gabon Actu",
+        "home": "https://gabonactu.com/",
+        "feed": "https://gabonactu.com/feed/",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -5095,9 +5615,25 @@
         "state": "ok"
       },
       {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "name": "Le Mauricien",
+        "home": "https://www.lemauricien.com/",
+        "feed": "https://www.lemauricien.com/#list",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Defi Media",
+        "home": "https://defimedia.info/",
+        "feed": "https://defimedia.info/rss.xml",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Sunday Times Mauritius",
+        "home": "https://sundaytimesmauritius.com/",
+        "feed": "https://sundaytimesmauritius.com/feed/",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -5183,14 +5719,6 @@
         "home": "https://www.aljazeera.com/africa/",
         "feed": "https://www.aljazeera.com/xml/rss/all.xml",
         "tier": 1,
-        "scope": "regional",
-        "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
         "scope": "regional",
         "state": "ok"
       }
@@ -6257,14 +6785,6 @@
         "tier": 1,
         "scope": "regional",
         "state": "ok"
-      },
-      {
-        "name": "Mongabay",
-        "home": "https://news.mongabay.com/",
-        "feed": "https://news.mongabay.com/feed/?location=africa",
-        "tier": 2,
-        "scope": "regional",
-        "state": "ok"
       }
     ],
     "match": [
@@ -6504,6 +7024,94 @@
         "home": "https://www.aljazeera.com/africa/",
         "feed": "https://www.aljazeera.com/xml/rss/all.xml",
         "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Echorouk Online",
+        "home": "https://www.echoroukonline.com/en/",
+        "feed": "https://www.echoroukonline.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Algerie Eco",
+        "home": "https://algerie-eco.com/",
+        "feed": "https://www.algerie-eco.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "TSA Algerie",
+        "home": "https://www.tsa-algerie.com/",
+        "feed": "https://www.tsa-algerie.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Hespress English",
+        "home": "https://en.hespress.com/",
+        "feed": "https://en.hespress.com/feed",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Le360",
+        "home": "https://fr.le360.ma/",
+        "feed": "https://fr.le360.ma/arc/outboundfeeds/sitemap-news/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Les Inspirations ECO",
+        "home": "https://leseco.ma/",
+        "feed": "https://leseco.ma/feed",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Maroc Diplomatique",
+        "home": "https://maroc-diplomatique.net/",
+        "feed": "https://maroc-diplomatique.net/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Sahara Medias",
+        "home": "https://fr.saharamedias.net/",
+        "feed": "https://fr.saharamedias.net/feed/",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Agence Mauritanienne d'Information",
+        "home": "https://www.ami.mr/",
+        "feed": "https://www.ami.mr/rss.xml",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Le Calame",
+        "home": "https://lecalame.info/",
+        "feed": "https://lecalame.info/?q=rss.xml",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Rapide Info",
+        "home": "https://rapideinfo.mr/",
+        "feed": "https://rapideinfo.mr/feed/",
+        "tier": 2,
         "scope": "regional",
         "state": "ok"
       }

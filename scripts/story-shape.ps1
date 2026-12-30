@@ -976,5 +976,27 @@ function ConvertTo-HouseFigures([string]$Text, [string]$Code) {
     $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])(?:' + $letters + '|Shs?)\.?\s?(?=\d)', $script:SHILLING_PREFIX[$c])
   }
   $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])CAN\s(20\d{2})\b', 'Afcon $1')
+  # No African country counts its own trade or budget in thousands of billions of dollars, so
+  # there the comma is a decimal point: "Imports rose 1.2% to US$1,504 billion" (Zimbabwe, 30
+  # Dec 2026) was US$1.504 billion, printed a thousand times too big. Text about the whole
+  # continent, the world or a giant economy keeps its figure.
+  if ($c -and $out -cnotmatch '\b(?:Africa|Africans?|[Cc]ontinent\w*|[Gg]lobal\w*|[Ww]orld\w*|sub-Saharan|China|Chinese|American?|Europe\w*|EU|India\w*|Japan\w*)\b|\bUS\b(?!\$)') {
+    $out = [regex]::Replace($out, '(?<![\p{L}\p{N}])((?:US\$|[$\u20ac\u00a3])\s?\d{1,3}),(\d{3})(?=\sbillion\b)', '$1.$2')
+  }
+  # A thousand million is a billion, and a thousand of anything is written out: "7112 million
+  # dinars", "17,200 billion francs" and "450 thousand hectares" stood about 35 times in the
+  # paper of 30 Dec 2026. Two places, as above. What stands inside quotation marks stays, and
+  # so does a range ("4,805 to 5,000 billion"), whose first number shares the word.
+  $alone = '(?<![\p{N}.,])(?<!\p{N}\s?[-\u2013/]\s?)(?<!\p{N}\s(?:to|and|or)\s)'
+  $out = [regex]::Replace($out, '"[^"]*"|\u201c[^\u201d]*\u201d|' + $alone + '(\d{1,3}(?:,\d{3})+|\d{4,6})(\.\d+)?\s(million|billion)\b|' + $alone + '(\d{1,3}(?:\.\d{1,3})?)\sthousand\b(?!\s(?:million|billion|trillion))', {
+    param($m)
+    if ($m.Groups[1].Success) {
+      $value = [decimal]::Parse(($m.Groups[1].Value -replace ',', '') + $m.Groups[2].Value, $inv) / 1000
+      if ($value -ge 1000) { return $m.Value }
+      return [Math]::Round($value, 2, [MidpointRounding]::AwayFromZero).ToString('0.##', $inv) + $(if ($m.Groups[3].Value -ceq 'million') { ' billion' } else { ' trillion' })
+    }
+    if ($m.Groups[4].Success) { return ([decimal]::Parse($m.Groups[4].Value, $inv) * 1000).ToString('#,##0', $inv) }
+    return $m.Value
+  })
   return $out
 }

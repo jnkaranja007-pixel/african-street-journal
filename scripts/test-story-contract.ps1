@@ -746,11 +746,11 @@ foreach ($case in @(
   @('gh', '3.4 per cent, 10.6 percent, 52%, two percentage points', '3.4%, 10.6%, 52%, two percentage points'),
   @('bf', 'The 500 million FCFA gift, CFAF 550 million, 20 CFA francs, the CFA franc zone', 'The CFA500 million gift, CFA550 million, CFA20, the CFA franc zone'),
   @('dz', 'Togo leads Algeria in CAN 2027 qualifier; CAN officials', 'Togo leads Algeria in Afcon 2027 qualifier; CAN officials'),
-  @('ci', 'a budget of 18 466,1 billion FCFA, up 1 115,9 billion; 25,1 % of credits', 'a budget of CFA18,466.1 billion, up 1,115.9 billion; 25.1% of credits'),
+  @('ci', 'a budget of 18 466,1 billion FCFA, up 1 115,9 billion; 25,1 % of credits', 'a budget of CFA18.47 trillion, up 1.12 trillion; 25.1% of credits'),
   @('bf', 'prizes of 2 000 000 FCFA and FCFA 1 000 000; a chick costs 1 050 F CFA', 'prizes of CFA2,000,000 and CFA1,000,000; a chick costs CFA1,050'),
-  @('ga', 'setting the budget at 18 CFA466,1 billion; receiving 2 000 CFA000; costs 1 CFA350', 'setting the budget at CFA18,466.1 billion; receiving CFA2,000,000; costs CFA1,350'),
+  @('ga', 'setting the budget at 18 CFA466,1 billion; receiving 2 000 CFA000; costs 1 CFA350', 'setting the budget at CFA18.47 trillion; receiving CFA2,000,000; costs CFA1,350'),
   @('ci', 'on 26 November 2026, 500 CFA francs and grade 5 pupils', 'on 26 November 2026, CFA500 and grade 5 pupils'),
-  @('ci', 'a 2027 budget of 18 466,1 milliards FCFA', 'a 2027 budget of CFA18,466.1 billion'),
+  @('ci', 'a 2027 budget of 18 466,1 milliards FCFA', 'a 2027 budget of CFA18.47 trillion'),
   @('cg', 'set at 3,120,840,000,000 francs CFA, against 482,420,000,000 francs CFA', 'set at CFA3.12 trillion, against CFA482.42 billion'),
   @('cm', 'Council spends CFA18,380,826,460 on roads', 'Council spends CFA18.38 billion on roads'),
   @('ci', 'One million FCFA for the winner and CFA700,000 for the runner-up', 'CFA1 million for the winner and CFA700,000 for the runner-up'),
@@ -772,7 +772,14 @@ foreach ($case in @(
   @('ao', 'the tax came to 3.466.515,72 dollars', 'the tax came to 3,466,515.72 dollars'),
   @('ci', 'passengers reached 3,2 millions in 2025; 2,6 tonnes per hectare', 'passengers reached 3.2 million in 2025; 2.6 tonnes per hectare'),
   @('ke', 'pages 12,13 and 14; 1,200 tonnes; millions of people; 5,000 dollars', 'pages 12,13 and 14; 1,200 tonnes; millions of people; 5,000 dollars'),
-  @('ao', 'Angola signs 1.45 billion de dolares in financing; 300 million de dolares norte-americanos', 'Angola signs $1.45 billion in financing; $300 million')
+  @('ao', 'Angola signs 1.45 billion de dolares in financing; 300 million de dolares norte-americanos', 'Angola signs $1.45 billion in financing; $300 million'),
+  @('zw', 'Imports rose 1.2% to US$1,504 billion, up from US$1,486 billion', 'Imports rose 1.2% to US$1.504 billion, up from US$1.486 billion'),
+  @('zw', "Africa's external debt stands at US`$1,152 billion", "Africa's external debt stands at US`$1.15 trillion"),
+  @('tn', 'Tunisia spent 7112 million dinars; 999 million more; 1,000 million in all', 'Tunisia spent 7.11 billion dinars; 999 million more; 1 billion in all'),
+  @('gn', 'a 4,805 billion GNF deficit against 70,735.37 billion GNF in revenue', 'a 4.81 trillion GNF deficit against 70.74 trillion GNF in revenue'),
+  @('ci', 'a budget of 17,200 billion FCFA', 'a budget of CFA17.2 trillion'),
+  @('ao', 'more than 450 thousand hectares and 1.5 thousand jobs in 2027', 'more than 450,000 hectares and 1,500 jobs in 2027'),
+  @('ke', 'from 4,805 to 5,000 billion; 1,200-1,300 million; "7112 million", they said; in 2026, 3 million', 'from 4,805 to 5,000 billion; 1,200-1,300 million; "7112 million", they said; in 2026, 3 million')
 )) {
   $got = ConvertTo-HouseFigures $case[1] $case[0]
   if ($got -cne $case[2]) { throw "house figures ($($case[0])): '$($case[1])' became '$got', expected '$($case[2])'" }
