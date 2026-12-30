@@ -64,6 +64,13 @@ function Set-Field([string]$Story, [string]$Name, [string]$Value) {
 function Get-CorrectedStory([string]$Story) {
   $was = $Story | ConvertFrom-Json
   $now = $Story
+  # The same words can stand in the summary, the why line and the reader views: a wrong figure
+  # put right in the paragraphs alone was still told to investors (Zimbabwe, 30 Dec 2026).
+  if ($Find) {
+    $said = ConvertTo-JsonText $Find; $right = ConvertTo-JsonText $Replace
+    $now = $now.Replace($said.Substring(1, $said.Length - 2), $right.Substring(1, $right.Length - 2))
+    if ([string]($now | ConvertFrom-Json).headline -cne [string]$was.headline -and -not $Headline) { throw 'the headline holds these words too: give the right one with -Headline' }
+  }
   if ($Headline) { $now = Set-Field $now 'headline' $Headline; $now = Set-Field $now 'slug' (Get-StorySlug $Headline $Id) }
   if ($Dek) { $now = Set-Field $now 'dek' $Dek }
   # The reader views repeat the why line where they have none of their own.
