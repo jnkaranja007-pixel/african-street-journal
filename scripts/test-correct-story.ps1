@@ -16,7 +16,7 @@ try {
   $id = 'aaaaaaaaaaaaaaaaaaaa'; $other = 'bbbbbbbbbbbbbbbbbbbb'
   $quote = 'He said \"no {deal}\", twice.'
   $head = '"headline":"Chad frees a former minister","dek":"An old line."'
-  $prose = '"paragraphs":["One was freed on 14 August.","' + $quote + '"],"why":"Families wait.","lenses":{"diaspora":{"score":30,"why":"Families wait."}}'
+  $prose = '"paragraphs":["One was freed on 14 August.","' + $quote + '"],"why":"Families wait.","lenses":{"diaspora":{"score":30,"why":"Families wait."},"investors":{"score":9,"why":"Freed on 14 August."}}'
   $two = '{"articleId":"' + $other + '","headline":"Families wait","dek":"x","slug":"families-wait-bbbbbb"}'
   $twoFull = '{"articleId":"' + $other + '","paragraphs":["One was freed on 14 August."],"why":"Families wait."}'
   [IO.File]::WriteAllText((Join-Path $root $names[0]), "window.B = {byCountry: {`n`"td`": [{`"articleId`":`"$id`",$head,`"slug`":`"chad-frees-a-former-minister-aaaaaa`"},$two]`n}};", $utf8)
@@ -45,6 +45,8 @@ try {
   foreach ($i in 1, 3) { if ($after[$i] -notmatch '14 August 2026\."' -or $after[$i] -notmatch 'Correction, 29 December' -or ([regex]::Matches($after[$i], 'Families met again\.')).Count -ne 2) { throw "$($names[$i]) was not corrected" } }
   if (-not $after[0].Contains($two) -or -not $after[1].Contains($twoFull)) { throw 'another story was touched' }
 
+  foreach ($i in 1, 3) { if (-not $after[$i].Contains('"why":"Freed on 14 August 2026."')) { throw "$($names[$i]): a reader view kept the old words" } }
+  if ((Invoke-Tool @{ Id = $id; Find = 'minister'; Replace = 'official'; Apply = $true }) -eq 0) { throw 'a headline was changed without its address' }
   if ((Invoke-Tool @{ Id = $id; Find = 'words that are not there'; Replace = 'x'; Dek = 'New.'; Apply = $true }) -eq 0) { throw 'a correction that could not be made was reported as done' }
   if ((Invoke-Tool @{ Id = 'cccccccccccccccccccc'; Dek = 'New.'; Apply = $true }) -eq 0) { throw 'a story no file holds was reported as corrected' }
   if (((Read-All) -join '|') -cne ($after -join '|')) { throw 'a refused correction wrote a file' }
