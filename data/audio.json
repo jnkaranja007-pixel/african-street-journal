@@ -2,7 +2,7 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-29T18:50:27Z",
+ "updated": "2026-12-30T03:29:42Z",
  "items": {
   "bw/stanbic-bank-botswana-lists-after-ipo-draws-2-7-times-demand-1a984a": {
    "s": 104,
@@ -12,10 +12,6 @@
    "s": 88,
    "on": "2026-12-28"
   },
-  "cd/dr-congo-s-finance-ministry-details-use-of-771-million-imf-b85b3a": {
-   "s": 104,
-   "on": "2026-12-21"
-  },
   "cd/ebola-deaths-in-dr-congo-pass-7-000-as-active-transmission-37ede9": {
    "s": 95,
    "on": "2026-12-28"
@@ -23,6 +19,10 @@
   "cd/heavy-rains-leave-115-dead-and-12-missing-in-kinshasa-7513d2": {
    "s": 60,
    "on": "2026-12-25"
+  },
+  "cd/kinshasa-steps-up-ebola-surveillance-as-virus-threatens-117a81": {
+   "s": 43,
+   "on": "2026-12-30"
   },
   "cd/un-opens-path-for-monusco-its-peacekeeping-mission-to-10d6ce": {
    "s": 62,
@@ -39,6 +39,10 @@
   "ci/ivory-coast-sends-750-soldiers-to-haiti-for-gang-fighting-58a110": {
    "s": 122,
    "on": "2026-12-27"
+  },
+  "cm/cameroon-earmarks-cfa154-5-billion-for-emergency-solar-1a0496": {
+   "s": 151,
+   "on": "2026-12-30"
   },
   "cv/cape-verde-credit-line-sends-first-project-to-banco-de-2ced6e": {
    "s": 74,
@@ -63,10 +67,6 @@
   "eg/ethiopia-seeks-22-5-billion-from-egypt-over-nile-projects-3ab88a": {
    "s": 82,
    "on": "2026-12-26"
-  },
-  "eg/madbouly-says-115-private-sector-partnerships-will-return-95a066": {
-   "s": 84,
-   "on": "2026-12-21"
   },
   "et/addis-ababa-suspends-land-transfers-as-audit-finds-112-000-3d9725": {
    "s": 91,
@@ -104,6 +104,10 @@
    "s": 76,
    "on": "2026-12-23"
   },
+  "et/sudan-brands-ethiopia-an-aggressor-state-over-reported-rsf-4e8036": {
+   "s": 63,
+   "on": "2026-12-30"
+  },
   "et/sudan-s-army-says-fighters-from-ethiopia-attacked-its-cc05dc": {
    "s": 66,
    "on": "2026-12-26"
@@ -111,6 +115,10 @@
   "ga/gabon-notifies-18-missions-of-plan-to-remove-foreign-7c4e56": {
    "s": 74,
    "on": "2026-12-22"
+  },
+  "ga/gabon-raises-petrol-and-diesel-prices-by-cfa200-a-litre-a11e35": {
+   "s": 104,
+   "on": "2026-12-30"
   },
   "gh/fidelity-bank-raises-137-35-million-usd-in-ghana-s-largest-d5bac9": {
    "s": 109,
@@ -172,13 +180,13 @@
    "s": 79,
    "on": "2026-12-22"
   },
+  "lr/taylor-asks-liberia-court-to-dismiss-us-317-million-cocaine-0902fc": {
+   "s": 130,
+   "on": "2026-12-30"
+  },
   "ly/air-algerie-plans-56-plane-tender-as-libya-weighs-new-634f69": {
    "s": 77,
    "on": "2026-12-25"
-  },
-  "ly/edison-covers-over-80-of-disrupted-2026-gas-shipments-6bfa26": {
-   "s": 54,
-   "on": "2026-12-21"
   },
   "ly/house-speaker-appoints-saddam-haftar-as-libya-army-commander-88280e": {
    "s": 62,
@@ -224,9 +232,9 @@
    "s": 77,
    "on": "2026-12-25"
   },
-  "mw/wfp-warns-35-8-million-gap-threatens-malawi-food-aid-6e1ffb": {
-   "s": 107,
-   "on": "2026-12-21"
+  "mw/malawi-extends-repayment-on-k10-98-trillion-of-domestic-debt-788ea4": {
+   "s": 127,
+   "on": "2026-12-30"
   },
   "mz/nipepe-attack-kills-32-archbishop-warns-of-insurgent-spread-5c8624": {
    "s": 114,
@@ -240,6 +248,10 @@
    "s": 95,
    "on": "2026-12-26"
   },
+  "ne/algeria-hosts-niger-chad-talks-after-deadly-attack-on-b83cff": {
+   "s": 61,
+   "on": "2026-12-30"
+  },
   "ne/niger-approves-agadem-oil-block-2027-budget-under-0d468c": {
    "s": 87,
    "on": "2026-12-29"
@@ -248,37 +260,29 @@
    "s": 73,
    "on": "2026-12-27"
   },
-  "ng/nigeria-cancels-licences-of-nicon-insurance-and-nigeria-7eb316": {
-   "s": 88,
-   "on": "2026-12-21"
+  "ng/coronation-forecasts-4-52-nigerian-growth-in-2027-below-df28ee": {
+   "s": 157,
+   "on": "2026-12-30"
   },
   "ng/nigeria-freezes-accounts-of-seven-people-and-four-companies-2e5386": {
    "s": 71,
    "on": "2026-12-25"
   },
-  "ng/nigeria-regulator-targets-30-billion-for-gas-networks-by-78a18f": {
-   "s": 88,
-   "on": "2026-12-21"
-  },
   "ng/tinubu-closes-selected-niger-border-corridors-after-20-000-ad1c70": {
    "s": 125,
    "on": "2026-12-22"
+  },
+  "ng/tinubu-presents-n69-38-trillion-2027-budget-with-n28-35-f9cc96": {
+   "s": 124,
+   "on": "2026-12-30"
   },
   "ng/utm-flng-and-nnpc-commit-2-5-billion-to-nigeria-s-first-67ebc3": {
    "s": 122,
    "on": "2026-12-23"
   },
-  "rw/rwanda-files-us-386-million-counterclaim-against-south-d3e0a6": {
-   "s": 68,
-   "on": "2026-12-21"
-  },
   "sd/drone-strike-kills-at-least-43-at-nyala-market-and-football-eb2bc5": {
    "s": 113,
    "on": "2026-12-22"
-  },
-  "sd/hamdok-urges-aid-corridors-and-international-action-as-06bbc6": {
-   "s": 69,
-   "on": "2026-12-21"
   },
   "sd/sudan-s-army-says-it-repelled-paramilitary-attack-from-5fb52b": {
    "s": 111,
@@ -291,10 +295,6 @@
   "sd/sudan-says-rapid-support-forces-seized-qallabat-as-fighting-b83375": {
    "s": 85,
    "on": "2026-12-29"
-  },
-  "sl/sierra-leone-finance-minister-faces-calls-for-dismissal-c955ed": {
-   "s": 74,
-   "on": "2026-12-21"
   },
   "sn/african-development-bank-approves-300-million-loan-for-227f95": {
    "s": 86,
@@ -332,10 +332,6 @@
    "s": 121,
    "on": "2026-12-23"
   },
-  "so/laftagaren-s-forces-seize-wajid-cutting-government-access-fc7485": {
-   "s": 66,
-   "on": "2026-12-21"
-  },
   "so/somalia-s-parliament-speaker-accuses-kenya-of-planning-addea6": {
    "s": 81,
    "on": "2026-12-27"
@@ -356,6 +352,10 @@
    "s": 102,
    "on": "2026-12-29"
   },
+  "ss/kiir-pledges-voter-accountable-government-as-south-sudan-7684dd": {
+   "s": 111,
+   "on": "2026-12-30"
+  },
   "ss/south-sudan-supreme-court-clears-election-timetable-d71a90": {
    "s": 86,
    "on": "2026-12-23"
@@ -367,10 +367,6 @@
   "st/sao-tome-parliament-removes-four-constitutional-judges-f3c4b3": {
    "s": 69,
    "on": "2026-12-26"
-  },
-  "sz/eswatini-finance-minister-warns-debt-repayments-squeeze-e2ea71": {
-   "s": 88,
-   "on": "2026-12-21"
   },
   "td/boko-haram-attack-kills-56-chadian-soldiers-and-wounds-145-f0e509": {
    "s": 61,
@@ -392,17 +388,21 @@
    "s": 105,
    "on": "2026-12-23"
   },
-  "ug/uganda-s-parliament-removes-presidential-age-limit-e45ee4": {
-   "s": 54,
-   "on": "2026-12-21"
-  },
   "za/acsa-wins-approval-to-acquire-or-tambo-jet-fuel-69802d": {
    "s": 77,
    "on": "2026-12-24"
   },
+  "za/south-africa-proposes-fuel-reserves-equal-to-60-days-of-net-18e498": {
+   "s": 101,
+   "on": "2026-12-30"
+  },
   "za/south-africa-s-petrol-levy-relief-ends-pushing-january-pump-9c14fc": {
    "s": 85,
    "on": "2026-12-28"
+  },
+  "zm/copper-slides-to-one-year-low-as-new-mines-lag-behind-demand-5bac84": {
+   "s": 51,
+   "on": "2026-12-30"
   },
   "zm/opposition-voices-challenge-zambia-motion-to-remove-f8a8eb": {
    "s": 65,
