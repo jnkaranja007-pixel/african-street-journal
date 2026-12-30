@@ -789,8 +789,11 @@ foreach ($r in $onDisk) {
   }
   $fig = $text.IndexOf('<figure class="photo', $head)
   $lead = $text.IndexOf('</p>', $head)
-  if ($fig -ge 0 -and $lead -ge 0 -and $fig -gt $lead) { continue }
+  # Captions opened with "File photo" until 30 Dec 2026: the figure is made again without it.
+  $labelled = $fig -ge 0 -and $T.photoFile -and $text.IndexOf('<span class="photo-kind">' + (Esc $T.photoFile) + '</span>', $fig) -ge 0
+  if ($fig -ge 0 -and $lead -ge 0 -and $fig -gt $lead -and -not $labelled) { continue }
   $photo = Get-LangPhoto $r
+  if (-not $photo -and $labelled) { $photo = $figRe.Match($text, $fig).Value.Replace('<span class="photo-kind">' + (Esc $T.photoFile) + '</span>', '') }
   if (-not $photo) { continue }
   $listHtml["$($r.code)/$($r.slug)"] = $photo
   $body = $text.Substring($head)

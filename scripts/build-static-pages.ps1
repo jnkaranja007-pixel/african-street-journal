@@ -1549,6 +1549,7 @@ $keptPhotoAdded = 0
 # A kept page that is never rebuilt and has its picture above the opening paragraph (179 on
 # 10 Dec) has it moved below, as on a new page.
 $keptPhotoMoved = 0
+$keptCaption = 0
 $figLine = [regex]'\n?<figure class="photo[^"]*">.*?</figure>'
 foreach ($p in $pagesOnDisk) {
   if (-not $p.dir) { continue }
@@ -1562,6 +1563,9 @@ foreach ($p in $pagesOnDisk) {
   $fig = $html.IndexOf('<figure class="photo')
   if ($fig -ge 0) {
     $lead = $html.IndexOf('</p>', $he)
+    # Captions said "File photo" until 30 Dec 2026; these pages are never remade.
+    $clean = $html.Replace('<figcaption><span class="photo-kind">File photo</span> ', '<figcaption>')
+    if ($clean -cne $html -and ($lead -lt 0 -or $fig -gt $lead)) { Write-PageHtml $pageFile $clean; $keptCaption++; continue }
     if ($lead -lt 0 -or $fig -gt $lead) { continue }
     $fm = $figLine.Match($html, [Math]::Max(0, $fig - 1))
     if (-not $fm.Success) { continue }
@@ -1597,6 +1601,7 @@ foreach ($p in $pagesOnDisk) {
   Write-PageHtml $pageFile $new
   $keptPhotoAdded++
 }
+if ($keptCaption) { Write-Host "[static] kept pages: $keptCaption captions without the old label" -ForegroundColor DarkGray }
 if ($keptPhotoAdded -or $keptPhotoMoved) { Write-Host "[static] kept pages: a picture added to $keptPhotoAdded, moved below the opening paragraph on $keptPhotoMoved" -ForegroundColor DarkGray }
 $threadPages = 0
 $threadInv = [Globalization.CultureInfo]::InvariantCulture
