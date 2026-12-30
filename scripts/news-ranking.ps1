@@ -234,7 +234,7 @@ function Get-NewsWordCount([string]$Text) {
 # electability" was filed with the same voice as a cholera briefing, with nothing to
 # tell a reader it was one person's argument. This paper's whole claim is sourced fact,
 # so a column has to be declined rather than laundered.
-$script:NEWS_OPINION_PATHS = '/opinion|/opinions|/ponto-de-vista/|/columnist|/column/|/editorial|/commentary|/analysis/|/blog/|/blogs/|/perspective|/viewpoint|/op-ed'
+$script:NEWS_OPINION_PATHS = '/opinion|/opinions|/ponto-de-vista/|/columnist|/column/|/editorial|/commentary|/analysis/|/blogs?/(?!20\d\d/\d\d/)|/perspective|/viewpoint|/op-ed'
 
 # The section a paper files a story under, as its feed names it. The address and the headline
 # often say nothing: "[Khutbah - La reflexion du vendredi]", a sermon in Libre Expression,
@@ -1744,36 +1744,46 @@ function Get-NewsPageItems([string]$Html, [string]$BaseUrl) {
       # The same story again, with its headline in full this time.
       $first = $seen[$u.AbsoluteUri]
       if ($first.title -match '(?:\.\.\.|\u2026)$' -and $title -notmatch '(?:\.\.\.|\u2026)$') { $first.title = $title }
+      # "News Four arrested in Nairobi" in the ticker, "Four arrested in Nairobi" in the list.
+      elseif ($first.title.EndsWith(" $title")) { $first.title = $title }
+      $first.again.Add([pscustomobject]@{ url = $u; at = $m.Index; end = $m.Index + $m.Length; inner = $inner })
       continue
     }
     $minutes = 0; if ($clock.Success) { $minutes = 60 * [int]$clock.Groups[1].Value + [int]$clock.Groups[2].Value }
-    $one = [pscustomobject]@{ url = $u; title = $title; at = $m.Index; end = $m.Index + $m.Length; inner = $inner; minutes = $minutes }
+    $one = [pscustomobject]@{ url = $u; title = $title; at = $m.Index; end = $m.Index + $m.Length; inner = $inner; minutes = $minutes; again = (New-Object System.Collections.Generic.List[object]) }
     $seen[$u.AbsoluteUri] = $one
     $links.Add($one)
     if ($links.Count -ge 120) { break }
   }
   # Beside a headline means after it on most pages and before it on some. Whichever the page
   # does more closely is used for the whole page, so a date never slips to its neighbour.
+  # A story can stand in several places: in a "today" ticker or the lead, with no day, and in
+  # the list below with one. Hiiraan Online's four newest stories and half of LANA's were left
+  # out until 29 Dec 2026, because only the first place was looked at.
+  $places = @($links | ForEach-Object { $_; $_.again.ToArray() } | Sort-Object at)
   $after = @{}; $before = @{}; $farAfter = 0.0; $farBefore = 0.0
-  for ($i = 0; $i -lt $links.Count; $i++) {
-    $l = $links[$i]
-    $stop = $page.Length; if ($i + 1 -lt $links.Count) { $stop = $links[$i + 1].at }
+  for ($i = 0; $i -lt $places.Count; $i++) {
+    $l = $places[$i]
+    $n = $i + 1; while ($n -lt $places.Count -and $places[$n].url -eq $l.url) { $n++ }
+    $stop = $page.Length; if ($n -lt $places.Count) { $stop = $places[$n].at }
     $text = & $spread ($l.inner + ' ' + $page.Substring($l.end, [Math]::Min(1500, [Math]::Max(0, $stop - $l.end))))
     $d = @(Get-NewsPageDate $text | Sort-Object at)
-    if ($d.Count) { $after[$i] = $d[0].when; $farAfter += $d[0].at }
-    $start = 0; if ($i -gt 0) { $start = $links[$i - 1].end }
+    $key = $l.url.AbsoluteUri
+    if ($d.Count -and -not $after.ContainsKey($key)) { $after[$key] = $d[0].when; $farAfter += $d[0].at }
+    $n = $i - 1; while ($n -ge 0 -and $places[$n].url -eq $l.url) { $n-- }
+    $start = 0; if ($n -ge 0) { $start = $places[$n].end }
     $from = [Math]::Max($start, $l.at - 1500)
     $text = & $spread ($page.Substring($from, [Math]::Max(0, $l.at - $from)) -replace '^[^<]*>', '')
     $d = @(Get-NewsPageDate $text | Sort-Object at)
-    if ($d.Count) { $before[$i] = $d[-1].when; $farBefore += $text.Length - $d[-1].end }
+    if ($d.Count -and -not $before.ContainsKey($key)) { $before[$key] = $d[-1].when; $farBefore += $text.Length - $d[-1].end }
   }
   $dates = $after
   if ($before.Count -ge 3 -and ($after.Count -lt 3 -or $farBefore / $before.Count -lt $farAfter / $after.Count)) { $dates = $before }
   $latest = (Get-Date).ToUniversalTime().AddHours(14)
-  for ($i = 0; $i -lt $links.Count; $i++) {
-    $l = $links[$i]; $when = $null
+  foreach ($l in $links) {
+    $when = $null
     if ($l.url.AbsolutePath -match '/(20\d{2})/(\d{1,2})/(\d{1,2})/') { $d = @(Get-NewsPageDate "$($Matches[1])-$($Matches[2])-$($Matches[3])"); if ($d.Count) { $when = $d[0].when } }
-    if (-not $when -and $dates.ContainsKey($i)) { $when = $dates[$i] }
+    if (-not $when) { $when = $dates[$l.url.AbsoluteUri] }
     if ($when -and $l.minutes -and $when.TimeOfDay.Ticks -eq 0) { $when = $when.AddMinutes($l.minutes) }
     if (-not $when -or $when -gt $latest) { continue }
     $out.Add([pscustomobject]@{ title = $l.title; link = $l.url.AbsoluteUri; pubDate = $when.ToString('yyyy-MM-ddTHH:mm:ssZ', [Globalization.CultureInfo]::InvariantCulture) })

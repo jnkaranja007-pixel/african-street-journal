@@ -13,7 +13,7 @@ Do not use `--filter=blob:none`: it stopped with "unable to read sha1 file" on 2
 To write, sign in to GitHub on that computer as the repository's owner. Without a command-line
 login, GitHub's own pages do it all: Add file, Upload files, and start a pull request.
 
-**Live:** version 230 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
+**Live:** version 231 (`sw.js`, `const V`): 42 rate pages and 49 farming pages, in English and
 since v188 in French, Portuguese, Swahili and Arabic (written by Language editions, not by
 Rebuild pages), the file on all 55 country pages, and 218 stories with 218 different pictures.
 `git log origin/main` and the Actions page show anything newer.
@@ -40,7 +40,7 @@ branch `claude/night-shift`. Read the newest report first: it says what needs th
 1. Branch from `origin/main`; the desk commits to `main` every night, so fetch first.
 2. Front-end change: raise the version in `sw.js`, `index.html` and the static pages' links
    (`scripts/build-static-pages.ps1`, `scripts/build-lang-pages.ps1`, `guess/`, `markets/`,
-   `share.js`). `grep -rn "v=230"` finds them.
+   `share.js`). `grep -rn "v=231"` finds them.
    Changed `app.js`, `styles.css`, `info-panel.js` or another file with a `.min` copy? Run
    `scripts/shrink-code.ps1` last (2 seconds) and commit the `.min` files too: readers load those.
    After a merge conflict in a `.min` file, run it again.
@@ -83,6 +83,8 @@ Opening the site once with `?notrack=1` takes that browser out of the count.
 
 | Commit | What |
 |---|---|
+| 231 (29 Dec 2026, web) | **No "File photo" on pictures.** The owner found the label too much. A caption now says what the picture shows and its year ("Succes Masra, 2021. Photo: ..."); in the other languages the year stands before the credit. The year keeps it honest: the picture is not from the day. Credits stay, the licences ask for them. |
+| (29 Dec 2026, desk) | **The lead stories of papers read by their own page, and four silent papers.** A story in a paper's "today" ticker and again in the list below was dropped, because only the first place, which has no day, was looked at: LANA 17 to 35 stories, The Star Kenya, The Standard Gambia and Nigerdiaspora six more each. Every Gabon Actu story was refused as opinion because its addresses start `/blog/2026/12/28/`. Graphic Online (Ghana), ActuNiger, Cameroon News Agency and Hiiraan Online had feeds that answer but hold nothing; they now have the right ones. |
 | (29 Dec 2026, languages) | **A corrected headline moves its translated page in one run.** When a story's address changed, the language run wrote the page at the new address but left the old one, wrong headline and all, until the next night. Seen on the four stories corrected on 29 December. `test-lang-moved.ps1` builds a small Swahili edition and checks it. |
 | (29 Dec 2026, desk) | **Longer stories where the report is long, whole summary lines, less old news.** The 40 longer lead stories a run were used up around Togo in the alphabet; every country's two leads may now run long, and any other story with a report of 380 words or more gets four paragraphs, up to 260 words (`-MidEvidenceWords`, `-MidStoryWords`). The writer finishes its summary line instead of stopping dead at 170 characters ("ahead of the 2027."), and a line over 180 is written again whole. The old-news rule reads the whole first paragraph and knows past decades. "One million 400,000" prints as 1.4 million. |
 | (29 Dec 2026, desk) | **Correcting a story is one command.** `scripts/correct-story.ps1 -Id <article id> -Headline ... -Dek ... -Why ... -Find ... -Replace ... -Note 'Correction, <day>: ...'` changes all four files that hold a story, gives a new headline its new address, and writes nothing unless every file reads back as intended. Add `-Apply` to write. Never edit those files by hand: two of four corrections by hand went wrong. |

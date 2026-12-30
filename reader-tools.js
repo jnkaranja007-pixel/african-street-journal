@@ -146,7 +146,7 @@
     if (sheet) paintList();
   });
 
-  // "File photo" is a label of its own in front of the caption.
+  // "Map" is a label of its own in front of the caption.
   function caption(el) {
     var kind = el.querySelector('.photo-kind'), all = clean(el.textContent), k = kind ? clean(kind.textContent) : '';
     return k && all.indexOf(k) === 0 ? k + '. ' + clean(all.slice(k.length)) : all;
