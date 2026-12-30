@@ -1693,30 +1693,6 @@
         "state": "ok"
       },
       {
-        "name": "Radio Okapi",
-        "home": "https://www.radiookapi.net/",
-        "feed": "https://www.radiookapi.net/feed/",
-        "tier": 1,
-        "scope": "regional",
-        "state": "ok"
-      },
-      {
-        "name": "Actualite.cd",
-        "home": "https://actualite.cd/",
-        "feed": "https://actualite.cd/feed",
-        "tier": 1,
-        "scope": "regional",
-        "state": "ok"
-      },
-      {
-        "name": "7sur7.cd",
-        "home": "https://7sur7.cd/",
-        "feed": "https://7sur7.cd/#list",
-        "tier": 2,
-        "scope": "regional",
-        "state": "ok"
-      },
-      {
         "name": "Gabon Review",
         "home": "https://www.gabonreview.com/",
         "feed": "https://www.gabonreview.com/feed/",
