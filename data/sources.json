@@ -60,6 +60,22 @@
         "feed": "https://www.tsa-algerie.com/feed/",
         "tier": 2,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -162,10 +178,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Portugues",
-        "home": "https://www.voaportugues.com/",
-        "feed": "https://www.voaportugues.com/api/epiqq",
-        "tier": 2,
+        "name": "ONU News",
+        "home": "https://news.un.org/pt/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/pt/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -186,10 +202,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -230,6 +246,14 @@
         "home": "https://imparcialpress.net/",
         "feed": "https://imparcialpress.net/feed/",
         "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
         "state": "ok"
       }
     ],
@@ -347,10 +371,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -375,6 +399,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -466,6 +498,30 @@
         "home": "https://news.thevoicebw.com/",
         "feed": "https://news.thevoicebw.com/feed/",
         "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
         "state": "ok"
       }
     ]
@@ -571,10 +627,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -599,6 +655,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -662,6 +726,22 @@
         "feed": "https://lerenouveau.bi/feed/",
         "tier": 2,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -724,6 +804,30 @@
         "home": "https://mimimefoinfos.com/",
         "feed": "https://mimimefoinfos.com/feed/",
         "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
         "state": "ok"
       }
     ]
@@ -821,10 +925,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Portugues",
-        "home": "https://www.voaportugues.com/",
-        "feed": "https://www.voaportugues.com/api/epiqq",
-        "tier": 2,
+        "name": "ONU News",
+        "home": "https://news.un.org/pt/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/pt/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -845,10 +949,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -881,6 +985,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -971,10 +1083,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -998,6 +1110,22 @@
         "name": "Food Business Africa",
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -1102,10 +1230,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -1139,6 +1267,14 @@
         "feed": "https://www.lendjampost.com/feed/",
         "tier": 2,
         "state": "error"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ],
     "match": [
@@ -1256,10 +1392,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -1283,6 +1419,22 @@
         "name": "Food Business Africa",
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -1363,6 +1515,30 @@
         "feed": "https://groupecongomedias.com/feed/",
         "tier": 3,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -1433,6 +1609,22 @@
         "feed": "https://zoom-eco.net/feed/",
         "tier": 3,
         "state": "blocked"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -1538,10 +1730,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -1566,6 +1758,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -1705,10 +1905,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -1749,6 +1949,14 @@
         "home": "https://www.human-village.org/",
         "feed": "https://www.human-village.org/spip.php?page=backend",
         "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
         "state": "ok"
       }
     ],
@@ -1822,6 +2030,22 @@
         "feed": "https://egyptianstreets.com/feed/",
         "tier": 1,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -1870,6 +2094,30 @@
         "home": "https://realequatorialguinea.com/",
         "feed": "https://realequatorialguinea.com/feed/",
         "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
         "state": "ok"
       }
     ]
@@ -1984,10 +2232,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -2020,6 +2268,14 @@
         "home": "https://panafricanvisions.com/",
         "feed": "https://panafricanvisions.com/feed/",
         "tier": 3,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -2082,6 +2338,30 @@
         "home": "https://eswatinipositivenews.online/",
         "feed": "https://eswatinipositivenews.online/feed/",
         "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
         "state": "ok"
       }
     ]
@@ -2189,10 +2469,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -2232,6 +2512,14 @@
         "home": "https://birrmetrics.com/",
         "feed": "https://birrmetrics.com/feed/",
         "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
         "state": "ok"
       }
     ],
@@ -2291,6 +2579,30 @@
         "name": "Food Business Africa",
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -2398,10 +2710,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -2455,6 +2767,14 @@
         "home": "https://panafricanvisions.com/",
         "feed": "https://panafricanvisions.com/feed/",
         "tier": 3,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -2541,6 +2861,22 @@
         "feed": "https://thehighstreetjournal.com/news-sitemap.xml",
         "tier": 3,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -2587,6 +2923,30 @@
         "name": "Food Business Africa",
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -2678,10 +3038,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Portugues",
-        "home": "https://www.voaportugues.com/",
-        "feed": "https://www.voaportugues.com/api/epiqq",
-        "tier": 2,
+        "name": "ONU News",
+        "home": "https://news.un.org/pt/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/pt/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -2702,10 +3062,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -2746,6 +3106,22 @@
         "home": "https://radiobantaba.com/",
         "feed": "https://radiobantaba.com/feed/",
         "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
         "state": "ok"
       }
     ],
@@ -2816,10 +3192,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -2859,6 +3235,14 @@
         "home": "https://eastleighvoice.co.ke/",
         "feed": "https://eastleighvoice.co.ke/feed/",
         "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
         "state": "ok"
       }
     ],
@@ -2928,6 +3312,30 @@
         "home": "https://newsdayonline.co.ls/",
         "feed": "https://newsdayonline.co.ls/feed/",
         "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
         "state": "ok"
       }
     ]
@@ -3020,6 +3428,30 @@
         "feed": "https://newspublictrust.com/feed",
         "tier": 3,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -3104,6 +3536,22 @@
         "feed": "https://almarsad.co/feed/",
         "tier": 3,
         "state": "blocked"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -3160,6 +3608,30 @@
         "feed": "https://www.2424.mg/feed",
         "tier": 2,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -3206,6 +3678,30 @@
         "name": "Food Business Africa",
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -3299,10 +3795,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -3328,6 +3824,21 @@
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
         "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "AMAP",
+        "home": "https://amap.ml/",
+        "feed": "https://amap.ml/feed/",
+        "tier": 1,
         "state": "ok"
       }
     ],
@@ -3418,6 +3929,22 @@
         "feed": "https://mourassiloun.com/rss2.xml",
         "tier": 2,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -3479,6 +4006,22 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -3579,6 +4122,22 @@
         "feed": "https://telquel.ma/feed",
         "tier": 2,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -3664,6 +4223,30 @@
         "tier": 2,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -3740,6 +4323,30 @@
         "home": "https://thebrief.com.na/",
         "feed": "https://thebrief.com.na/feed/",
         "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
         "state": "ok"
       }
     ]
@@ -3831,10 +4438,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -3859,6 +4466,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -3931,10 +4546,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -3967,6 +4582,14 @@
         "home": "https://agronigeria.ng/",
         "feed": "https://agronigeria.ng/feed/",
         "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
         "state": "ok"
       }
     ],
@@ -4035,6 +4658,22 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -4111,10 +4750,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Portugues",
-        "home": "https://www.voaportugues.com/",
-        "feed": "https://www.voaportugues.com/api/epiqq",
-        "tier": 2,
+        "name": "ONU News",
+        "home": "https://news.un.org/pt/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/pt/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -4135,10 +4774,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -4170,6 +4809,22 @@
         "name": "Food Business Africa",
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -4260,10 +4915,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -4288,6 +4943,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -4385,10 +5048,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -4421,6 +5084,22 @@
         "home": "https://www.statehouse.gov.sc/",
         "feed": "https://www.statehouse.gov.sc/rss/news",
         "tier": 2,
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
         "state": "ok"
       }
     ],
@@ -4490,6 +5169,30 @@
         "feed": "https://thecalabashnewspaper.com/feed/",
         "tier": 2,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -4537,6 +5240,22 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -4611,10 +5330,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -4647,6 +5366,14 @@
         "home": "https://www.citizen.co.za/",
         "feed": "https://www.citizen.co.za/feed/",
         "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
         "state": "ok"
       }
     ],
@@ -4746,10 +5473,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -4774,6 +5501,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -4900,10 +5635,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -4928,6 +5663,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -5009,10 +5752,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -5037,6 +5780,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -5156,10 +5907,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -5184,6 +5935,14 @@
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
         "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       }
@@ -5261,6 +6020,22 @@
         "feed": "https://www.leaders.com.tn/rss",
         "tier": 2,
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -5337,6 +6112,22 @@
         "home": "https://www.softpower.ug/",
         "feed": "https://softpower.ug/feed/",
         "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
         "state": "ok"
       }
     ]
@@ -5428,10 +6219,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -5455,6 +6246,22 @@
         "name": "Food Business Africa",
         "home": "https://www.foodbusinessafrica.com/",
         "feed": "https://www.foodbusinessafrica.com/feed/",
+        "tier": 2,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Mongabay",
+        "home": "https://news.mongabay.com/",
+        "feed": "https://news.mongabay.com/feed/?location=africa",
         "tier": 2,
         "scope": "regional",
         "state": "ok"
@@ -5554,6 +6361,22 @@
         "tier": 2,
         "scope": "regional",
         "state": "ok"
+      },
+      {
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
+        "state": "ok"
       }
     ]
   },
@@ -5638,10 +6461,10 @@
         "state": "ok"
       },
       {
-        "name": "VOA Africa",
-        "home": "https://www.voaafrica.com/",
-        "feed": "https://www.voaafrica.com/api/epiqq",
-        "tier": 2,
+        "name": "UN News",
+        "home": "https://news.un.org/en/news/region/africa",
+        "feed": "https://news.un.org/feed/subscribe/en/news/region/africa/feed/rss.xml",
+        "tier": 1,
         "scope": "regional",
         "state": "ok"
       },
@@ -5674,6 +6497,14 @@
         "home": "https://contramutis.com/",
         "feed": "https://contramutis.com/feed/",
         "tier": 3,
+        "state": "ok"
+      },
+      {
+        "name": "Al Jazeera",
+        "home": "https://www.aljazeera.com/africa/",
+        "feed": "https://www.aljazeera.com/xml/rss/all.xml",
+        "tier": 1,
+        "scope": "regional",
         "state": "ok"
       }
     ],

@@ -1157,6 +1157,10 @@ if ($result.Count -eq 0 -and $TopUp) {
   exit 1
 }
 
+$sharedMoves = @(Split-SharedReports $result)
+foreach ($move in $sharedMoves) { Write-Host ("      {0} keeps a report {1} had too: {2}" -f $move.keeper, $move.from, $move.title) -ForegroundColor DarkGray }
+$totalItems -= $sharedMoves.Count
+
 $payload = [ordered]@{
   fetched   = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
   days      = $Days

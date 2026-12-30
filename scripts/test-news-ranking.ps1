@@ -707,6 +707,22 @@ Assert-Desk 'a day and month alone in their box are the last such day' ($gz.Coun
 Assert-Desk 'a day still to come this year was last year' ($gz.Count -eq 4 -and [datetime]::Parse($gz[3].pubDate).ToUniversalTime() -lt $gzNow)
 Assert-Desk 'a day and month inside a sentence date nothing' (@(Get-NewsPageItems ($gzPage -replace '</i> \d+ \w+</li>', '</i></li>') 'https://gazette.example/').Count -eq 0)
 
+# One report, one country (Split-SharedReports, 30 Dec 2026).
+$shItem = { param($id, $title) [pscustomobject]@{ itemId = $id; title = $title } }
+$shAll = [ordered]@{
+  et = @{ country = 'Ethiopia'; items = @((& $shItem 'a' 'Sudan hits out at Ethiopia over RSF attacks'), (& $shItem 'b' 'Guerre au Soudan : derriere le soutien ethiopien'), (& $shItem 'c' 'Ethiopia opens a dam'), (& $shItem 'd' 'Ethiopia raises fuel prices for all'), (& $shItem 'e' 'A coffee record'), (& $shItem 'l' 'A new rail link')) }
+  sd = @{ country = 'Sudan'; items = @((& $shItem 'a' 'Sudan hits out at Ethiopia over RSF attacks'), (& $shItem 'b' 'Guerre au Soudan : derriere le soutien ethiopien'), (& $shItem 'd' 'Ethiopia raises fuel prices for all'), (& $shItem 'f' 'South Sudan asks for oil money')) }
+  ss = @{ country = 'South Sudan'; items = @((& $shItem 'f' 'South Sudan asks for oil money'), (& $shItem 'g' 'x'), (& $shItem 'h' 'y'), (& $shItem 'i' 'z'), (& $shItem 'j' 'w'), (& $shItem 'k' 'v')) }
+}
+$shMoved = @(Split-SharedReports $shAll)
+$shIds = { param($c) (@($shAll[$c].items) | ForEach-Object { $_.itemId }) -join '' }
+Assert-Desk 'a report two countries share goes to the one with fewer' ((& $shIds 'sd') -eq 'ab') (& $shIds 'sd')
+Assert-Desk 'but to the one its headline names, when it names only one' ((& $shIds 'et') -eq 'cdel' -and (& $shIds 'ss') -eq 'fghijk') ((& $shIds 'et') + ' ' + (& $shIds 'ss'))
+Assert-Desk 'and every move is told' ($shMoved.Count -eq 4 -and @(Split-SharedReports $shAll).Count -eq 0) ([string]$shMoved.Count)
+Assert-Desk 'two stories on one event count once towards a full column' ((Get-DistinctStoryCount @([pscustomobject]@{ headline = 'Sudan accuses Ethiopia of hosting RSF base for attacks on army' }, @{ headline = "Sudan's army says Ethiopia backs attacks" }, @{ headline = 'Port Sudan raises customs fees' }) 'Sudan') -eq 2)
+Assert-Desk 'an empty column holds none' ((Get-DistinctStoryCount (New-Object System.Collections.Generic.List[object]) 'Sudan') -eq 0)
+Assert-Desk 'a heart attack is no attack' ((ConvertTo-NewsText 'Heart attack signs in hot weather') -eq 'heart illness signs in hot weather' -and (ConvertTo-NewsText 'An attack on the port') -eq 'an attack on the port')
+
 # Room for a low-scored report from one outlet (Test-WeakReportRoom, 29 Dec 2026).
 $wr = { param($conf, $words, $also) [pscustomobject]@{ confidence = $conf; evidenceWords = $words; alsoSources = @($also | Where-Object { $_ }) } }
 Assert-Desk 'a low-scored report runs where a country has under three' (Test-WeakReportRoom (& $wr 'low' 80) 2)

@@ -353,7 +353,11 @@ function ConvertTo-NewsText([string]$Text) {
   # Accents off (\p{Mn}, the non-spacing marks FormD splits out). One regex, not a loop
   # over characters: this runs on every feed item and every story.
   $plain = [regex]::Replace($Text.Normalize([Text.NormalizationForm]::FormD), '\p{Mn}+', '').Normalize([Text.NormalizationForm]::FormC).ToLowerInvariant()
-  return (($plain -replace '[^\p{L}\p{N}]+', ' ') -replace '\s+', ' ').Trim()
+  $plain = (($plain -replace '[^\p{L}\p{N}]+', ' ') -replace '\s+', ' ').Trim()
+  # A heart attack is an illness, not an attack: "South Sudan urged to watch for heart attack
+  # signs in hot weather" was dropped as a minor conflict report on 30 Dec 2026.
+  if ($plain.Contains(' attack')) { $plain = $plain -replace '\b(?:heart|asthma|panic) attacks?\b', 'heart illness' }
+  return $plain
 }
 
 function ConvertTo-NewsToken([string]$Word) {
@@ -1611,6 +1615,66 @@ function Get-NewsPageDate([string]$Text) {
     & $add $m.Index ($m.Index + $m.Length) ([int]$m.Groups[3].Value) $number[$m.Groups[1].Value.ToLowerInvariant()] ([int]$m.Groups[2].Value) ''
   }
   return $found
+}
+
+# One report, one country (30 Dec 2026). A report two countries can claim used to be written
+# for each, and the second copy was thrown away as a repeat when the edition was put
+# together. The first in the alphabet always won: that night Ethiopia took four of Sudan's
+# best five and Sudan ended with one story. It now goes to the one country its headline
+# names, or else to the country with the fewest reports, before anything is written.
+# Returns what was moved, for the log.
+function Split-SharedReports($ByCountry) {
+  $moved = New-Object System.Collections.Generic.List[object]
+  $codes = @($ByCountry.get_Keys() | ForEach-Object { [string]$_ } | Sort-Object)
+  $names = @{}
+  foreach ($code in $codes) { $names[$code] = (ConvertTo-NewsText ([string]$ByCountry[$code].country)).Trim() }
+  $claims = @{}
+  foreach ($code in $codes) {
+    foreach ($item in @($ByCountry[$code].items)) {
+      $id = [string]$item.itemId
+      if (-not $id) { continue }
+      if (-not $claims.ContainsKey($id)) { $claims[$id] = [pscustomobject]@{ title = [string]$item.title; codes = (New-Object System.Collections.Generic.List[string]) } }
+      if (-not $claims[$id].codes.Contains($code)) { $claims[$id].codes.Add($code) }
+    }
+  }
+  foreach ($id in @($claims.get_Keys() | Sort-Object)) {
+    $claim = $claims[$id]
+    if ($claim.codes.Count -lt 2) { continue }
+    $title = ' ' + (ConvertTo-NewsText $claim.title).Trim() + ' '
+    $named = @($claim.codes.ToArray() | Where-Object {
+      $mine = $names[$_]
+      $plain = $title
+      # "South Sudan" does not name Sudan, nor "Guinea Bissau" Guinea.
+      foreach ($other in @($names.get_Values())) { if ($other -ne $mine -and " $other ".Contains(" $mine ")) { $plain = $plain.Replace(" $other ", ' ') } }
+      $mine -and $plain.Contains(" $mine ")
+    })
+    $keeper = if ($named.Count -eq 1) { $named[0] } else {
+      @($claim.codes.ToArray() | Sort-Object -Property @{ Expression = { @($ByCountry[$_].items).Count } }, @{ Expression = { $_ } })[0]
+    }
+    foreach ($code in $claim.codes.ToArray()) {
+      if ($code -eq $keeper) { continue }
+      $ByCountry[$code].items = @(@($ByCountry[$code].items) | Where-Object { [string]$_.itemId -ne $id })
+      $moved.Add([pscustomobject]@{ keeper = $keeper; from = $code; title = $claim.title })
+    }
+  }
+  return $moved.ToArray()
+}
+
+# How many different stories a column holds: two headlines that share two telling words
+# beyond the country's name count once, because the ranking drops one of them later
+# (Sudan, 30 Dec 2026: written to three, printed one). A lone extra story costs a tenth of
+# a cent; a country with one story looks closed.
+function Get-DistinctStoryCount($Stories, [string]$Country) {
+  $seen = New-Object System.Collections.Generic.List[object]
+  foreach ($story in $Stories) {
+    if ($null -eq $story) { continue }
+    $headline = if ($story -is [Collections.IDictionary]) { [string]$story['headline'] } else { [string]$story.headline }
+    $words = Get-NewsSignature $headline @($Country)
+    $again = $false
+    foreach ($earlier in $seen) { if ((Get-NewsSimilarity $words $earlier).Shared -ge 2) { $again = $true; break } }
+    if (-not $again) { $seen.Add($words) }
+  }
+  return $seen.Count
 }
 
 # May a report the meter scored low, from one outlet, still be written when the country has
