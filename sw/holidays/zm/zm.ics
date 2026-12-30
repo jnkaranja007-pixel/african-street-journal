@@ -4,14 +4,6 @@ PRODID:-//The African Street Journal//Public holidays//EN
 CALSCALE:GREGORIAN
 X-WR-CALNAME:Sikukuu za umma nchini Zambia
 BEGIN:VEVENT
-UID:20261229-zm-national-day-of-prayer@africanstreetjournal.com
-DTSTAMP:20260101T000000Z
-DTSTART;VALUE=DATE:20261229
-DTEND;VALUE=DATE:20261230
-SUMMARY:Siku ya Taifa ya Maombi
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:20270101-zm-new-year-s-day@africanstreetjournal.com
 DTSTAMP:20270101T000000Z
 DTSTART;VALUE=DATE:20270101

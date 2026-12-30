@@ -22,7 +22,7 @@
         "home": "https://elwatan.dz/",
         "feed": "https://elwatan.dz/feed",
         "tier": 2,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Algerie360",
@@ -78,7 +78,7 @@
         "home": "https://www.angop.ao/en/",
         "feed": "https://www.angop.ao/en/rss/",
         "tier": 1,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Jornal de Angola",
@@ -268,7 +268,7 @@
         "home": "https://www.banouto.bj/",
         "feed": "https://www.banouto.bj/feed/",
         "tier": 2,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "24h au Benin",
@@ -408,7 +408,8 @@
         "home": "https://thepatriot.co.bw/",
         "feed": "https://thepatriot.co.bw/#list",
         "tier": 2,
-        "state": "ok"
+        "state": "ok",
+        "failedOn": "2026-12-29"
       },
       {
         "name": "Sunday Standard",
@@ -1138,7 +1139,8 @@
         "home": "https://www.lendjampost.com/",
         "feed": "https://www.lendjampost.com/feed/",
         "tier": 2,
-        "state": "ok"
+        "state": "ok",
+        "failedOn": "2026-12-29"
       }
     ],
     "match": [
@@ -1381,7 +1383,7 @@
         "home": "https://www.congoindependant.com/",
         "feed": "https://www.congoindependant.com/feed/",
         "tier": 3,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Radio Okapi",
@@ -1409,7 +1411,7 @@
         "home": "https://www.mediacongo.net/",
         "feed": "https://www.mediacongo.net/rss.html",
         "tier": 2,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Farmers Review Africa",
@@ -1444,7 +1446,8 @@
         "home": "https://www.aip.ci/",
         "feed": "https://www.aip.ci/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "ok",
+        "failedOn": "2026-12-29"
       },
       {
         "name": "Fraternite Matin",
@@ -1686,7 +1689,7 @@
         "home": "https://www.hch24.com/",
         "feed": "https://www.hch24.com/feed/",
         "tier": 3,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Africanews",
@@ -1896,7 +1899,7 @@
         "home": "https://tesfanews.net/",
         "feed": "https://tesfanews.net/feed/",
         "tier": 3,
-        "state": "hijacked"
+        "state": "missing"
       },
       {
         "name": "Awate",
@@ -2059,7 +2062,7 @@
         "home": "https://www.eswatinipositivenews.com/",
         "feed": "https://www.eswatinipositivenews.com/feed/",
         "tier": 3,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Farmers Review Africa",
@@ -2101,7 +2104,7 @@
         "home": "https://www.thereporterethiopia.com/",
         "feed": "https://www.thereporterethiopia.com/homepage/feed/",
         "tier": 1,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Ethiopian Monitor",
@@ -2333,7 +2336,8 @@
         "home": "https://standard.gm/",
         "feed": "https://standard.gm/#list",
         "tier": 2,
-        "state": "ok"
+        "state": "ok",
+        "failedOn": "2026-12-29"
       },
       {
         "name": "The Chronicle Gambia",
@@ -2790,7 +2794,7 @@
         "home": "https://www.businessdailyafrica.com/",
         "feed": "https://www.businessdailyafrica.com/bd/rss.xml",
         "tier": 1,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Kenyans.co.ke",
@@ -3450,7 +3454,7 @@
         "home": "https://ionnews.mu/",
         "feed": "https://ionnews.mu/feed/",
         "tier": 3,
-        "state": "blocked"
+        "state": "ok"
       },
       {
         "name": "Inside News Mauritius",
@@ -3618,7 +3622,8 @@
         "home": "https://aimnews.org/",
         "feed": "https://aimnews.org/feed/",
         "tier": 1,
-        "state": "ok"
+        "state": "ok",
+        "failedOn": "2026-12-29"
       },
       {
         "name": "Jornal Noticias",
@@ -3689,7 +3694,7 @@
         "home": "https://www.namibiansun.com/",
         "feed": "https://www.namibiansun.com/feed",
         "tier": 2,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "The Windhoek Observer",
@@ -4687,7 +4692,7 @@
         "home": "https://cityreviewss.com/",
         "feed": "https://cityreviewss.com/feed/",
         "tier": 2,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "African Arguments",
@@ -5063,14 +5068,14 @@
         "home": "https://www.togofirst.com/",
         "feed": "https://www.togofirst.com/feed/",
         "tier": 1,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Republic of Togo",
         "home": "https://www.republicoftogo.com/",
         "feed": "https://www.republicoftogo.com/rss",
         "tier": 1,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Icilome",
@@ -5279,7 +5284,7 @@
         "home": "https://www.newvision.co.ug/",
         "feed": "https://www.newvision.co.ug/rss",
         "tier": 1,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "The Independent Uganda",

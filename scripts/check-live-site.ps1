@@ -77,7 +77,7 @@ foreach ($u in $countryUrls) {
 }
 foreach ($u in $topicUrls) {
   $p = Expect-Ok $u 'topic page'
-  if ($p -and $p.Body -notmatch 'class="related"') { $problems.Add("topic page lists no stories: $u") }
+  if ($p -and $p.Body -notmatch 'class="related[^"]*"[^>]*>\s*<ul>\s*<li') { $problems.Add("topic page lists no stories: $u") }
 }
 
 # A random sample of story pages: served, with a headline, the right canonical, and a
