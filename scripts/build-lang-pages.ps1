@@ -155,7 +155,7 @@ if (Get-Social 'instagram') { $follow.Add("<a href=""https://www.instagram.com/$
 if (Get-Social 'youtube') { $follow.Add("<a href=""https://www.youtube.com/@$(Get-Social 'youtube')"" rel=""me noopener"">YouTube</a>") }
 $followHtml = ''
 if ($follow.Count) { $followHtml = '<span class="follow"> &middot; ' + (Esc $T.follow) + ' ' + ($follow -join ' &middot; ') + '</span>' }
-$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.min.js?v=230" defer></script></footer>'
+$footer = '<footer>The African Street Journal &middot; ' + (Esc $T.footer) + $followHtml + '<script src="' + $BaseUrl + '/info-panel.min.js?v=231" defer></script></footer>'
 
 # Right-to-left editions (Arabic): the shared stylesheet is written for left-to-right, so
 # mirror its few one-sided margins, open the menu the other way, and drop letter-spacing,
@@ -199,7 +199,7 @@ $($script:FILE_AGAIN)
 <script src="/data/analytics-config.js" async onload="window.asjAnalytics&&asjAnalytics()"></script>
 <script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))return;var h=document.head,p=document.createElement('link');p.rel='preconnect';p.href='https://fonts.gstatic.com';p.crossOrigin='';h.appendChild(p);var l=document.createElement('link');l.rel='stylesheet';l.media='print';l.onload=function(){this.media='all';this.onload=null};l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap';h.appendChild(l);var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&display=swap&text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94';h.appendChild(f)})()</script>
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,96,700;1,96,400;1,96,700&amp;display=swap&amp;text=%C9%93%C9%97%C6%99%C6%B4%C6%81%C6%8A%C6%98%C6%B3%E2%82%A6%E2%82%B5%C9%9B%C9%94%C6%90%C6%86%C5%8B%C5%8A%E1%BA%B9%E1%BB%8D%E1%B9%A3%E1%BA%B8%E1%BB%8C%E1%B9%A2%C9%B2%C6%9D%C9%A3%C6%94"></noscript>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=230">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=231">
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal ($(Esc $i18n.name))" href="$BaseUrl/$seg/feed.xml">
 $rtlCss
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
@@ -569,7 +569,7 @@ function Add-PhotoAfterLead([string]$Body, [string]$Photo) {
 # stays in the alt text. A map is captioned with the country's name in this language.
 $photoFigure = [regex]::new('<figure class="(photo[^"]*)"><img src="([^"]+)" width="(\d+)" height="(\d+)" alt="([^"]*)"[^>]*><figcaption>(.*?)</figcaption></figure>')
 function Get-LangPhoto($r) {
-  if (-not $T.photoFile) { return '' }
+  if (-not $T.photoMap) { return '' }
   $enPage = Join-Path $root "$($r.code)\$($r.slug)\index.html"
   if (-not (Test-Path $enPage)) { return '' }
   $enHtml = (Read-PageHtml $enPage)
@@ -594,11 +594,15 @@ function Get-LangPhoto($r) {
   $credit = if ($cm.Success) { $cm.Groups[1].Value } else { 'Wikimedia Commons' }
   $who = ''
   if ($cls -match 'photo--person') {
-    $pm = [regex]::Match($cap, '</span> (.*?)\. Photo: ')
-    if ($pm.Success) { $who = ' <bdi>' + $pm.Groups[1].Value + '</bdi>.' }
+    $pm = [regex]::Match($cap, '^(?:<span[^>]*>[^<]*</span>\s*)?(.*?)\. Photo: ')
+    if ($pm.Success) { $who = '<bdi>' + $pm.Groups[1].Value + '</bdi>. ' }
+  } else {
+    # The place's English name stays in the alt text; the year says the picture is not today's.
+    $ym = [regex]::Match($cap, ', ((?:19|20)\d\d)\. Photo: ')
+    if ($ym.Success) { $who = $ym.Groups[1].Value + ' &middot; ' }
   }
   return "<figure class=""$cls"">" + $img.Replace('{ALT}', $m.Groups[5].Value) +
-    "<figcaption><span class=""photo-kind"">$(Esc $T.photoFile)</span>$who <bdi>$credit</bdi> &middot; Wikimedia Commons</figcaption></figure>"
+    "<figcaption>$who<bdi>$credit</bdi> &middot; Wikimedia Commons</figcaption></figure>"
 }
 # Save-Data and 2G/3G readers skip the picture, as on the English pages.
 $photoLite = "<script>(function(){var c=navigator.connection;if(c&&(c.saveData||/^(slow-2g|2g|3g)$/.test(String(c.effectiveType||''))))document.documentElement.className+=' asj-lite'})()</script>"

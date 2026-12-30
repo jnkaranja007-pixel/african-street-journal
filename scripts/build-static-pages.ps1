@@ -207,7 +207,7 @@ footer{margin-top:44px;font:700 10px/1.9 ui-monospace,Consolas,monospace;letter-
 .thread-newer{font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;margin:12px 0 0;padding:10px 12px;border-left:3px solid var(--c-66bb6a);background:var(--c-181818);color:var(--c-b4aea6)}
 .thread-newer a{color:var(--c-ebe8e4);font-weight:600}
 .thread-newer time{margin-left:4px;color:var(--c-948e85)}
-/* File photos (data/photos.json): a freely licensed picture, captioned as a file photo. */
+/* File photos (data/photos.json): a freely licensed picture, captioned with what it shows and the year. */
 .photo{margin:20px 0 24px}
 .photo img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:var(--c-181818);border-radius:4px}
 .photo figcaption{font:13px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--c-948e85);margin-top:8px}
@@ -529,7 +529,7 @@ article.story>figure.photo figcaption{display:-webkit-box;-webkit-box-orient:ver
 }
 '@
 # Trust-page links, appended to every generated footer.
-$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=230" defer></script>'
+$siteLinks = '<script src="'+$BaseUrl+'/info-panel.min.js?v=231" defer></script>'
 $siteScript = $siteLinks
 # The paper's social accounts (data/social-config.js): a Follow line in every footer
 # once a handle is set, and sameAs on the publisher so search engines tie them to it.
@@ -1095,7 +1095,7 @@ $headFont
 <meta name="twitter:image" content="$(if(Test-Path (Join-Path $root "og/$code.jpg")){"$BaseUrl/og/$code.jpg"}else{"$BaseUrl/og-image.png"})">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"$(JsonEsc $name)","item":"$canonical"}]}</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=230">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=231">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -1278,7 +1278,7 @@ $threadIndex = New-StoryThreadIndex $threadRecs $threadWords
 # leaders, ministers), other cities, and the main airports, ports, stock exchanges, dams,
 # mines, universities and hospitals, plus a farm and a fuel station for each country
 # (tools/photos/fetch-photos.ps1 makes the files). Never the outlets' own photos, which are
-# theirs, and never a picture claiming to show the event: the caption says "File photo",
+# theirs, and never a picture claiming to show the event: the caption gives the year,
 # gives a portrait's year and names the author, the licence and the source. A story about
 # deaths, attacks, floods or disease gets none, so a sunny skyline never sits beside a
 # tragedy.
@@ -1528,16 +1528,16 @@ function Get-StoryPhotoHtml($Photo) {
     $cls = if ($Photo.shape -eq 'portrait') { 'photo photo--person' } else { 'photo' }
     $high = [int][Math]::Round(960 * [double]$Photo.h / [Math]::Max(1.0, [double]$Photo.w))
     return "<figure class=""$cls""><img src=""$(Esc $Photo.url)"" width=""960"" height=""$high"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"" $($script:PICTURE_AGAIN)>" +
-      "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject), $($Photo.year). $by</figcaption></figure>"
+      "<figcaption>$(Esc $Photo.subject), $($Photo.year). $by</figcaption></figure>"
   }
   if ($Photo.shape -eq 'portrait') {
     # A head-and-shoulders portrait beside its caption, dated: a leader's picture ages.
     $when = if ($Photo.year) { ", $($Photo.year)" } else { '' }
     return "<figure class=""photo photo--person""><img src=""$BaseUrl/$($Photo.file)"" width=""400"" height=""500"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"">" +
-      "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject)$when. $by</figcaption></figure>"
+      "<figcaption>$(Esc $Photo.subject)$when. $by</figcaption></figure>"
   }
   return "<figure class=""photo""><img src=""$BaseUrl/$($Photo.file)"" width=""720"" height=""405"" alt=""$(Esc $Photo.subject)"" loading=""lazy"" decoding=""async"">" +
-    "<figcaption><span class=""photo-kind"">File photo</span> $(Esc $Photo.subject). $by</figcaption></figure>"
+    "<figcaption>$(Esc $Photo.subject). $by</figcaption></figure>"
 }
 
 # A kept page no archived edition carries is not rebuilt (above), so on 10 Dec 2026 about
@@ -1801,7 +1801,7 @@ $headFont
 <meta name="twitter:image" content="$ogImage">
 <script type="application/ld+json">$($ld.ToString())</script>
 <script type="application/ld+json">$crumbs</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=230">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=231">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2148,7 +2148,7 @@ foreach ($slug in $trustPages.Keys) {
 <link rel="alternate" type="application/rss+xml" title="The African Street Journal" href="$BaseUrl/feed.xml">
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=230">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=231">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2230,7 +2230,7 @@ $photoHeadScript
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"The African Street Journal","item":"$BaseUrl/"},{"@type":"ListItem","position":2,"name":"Topics","item":"$BaseUrl/topics/"},{"@type":"ListItem","position":3,"name":"$(JsonEsc $tName)","item":"$tUrl"}]}</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=230">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=231">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2276,7 +2276,7 @@ $tiHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=230">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=231">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2406,7 +2406,7 @@ $waHtml = @"
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $analytics
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=230">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=231">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 </head>
 <body>
@@ -2508,7 +2508,7 @@ $digestHtml = @"
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
 $headFont
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=230">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=231">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 <style>.dg{margin:0 0 26px}.dg textarea{width:100%;box-sizing:border-box;background:var(--c-181818);color:var(--c-ebe8e4);border:1px solid var(--c-2e2e2e);border-radius:6px;padding:12px;font:15px/1.5 system-ui,sans-serif;resize:vertical}
 .dg-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.dg-actions a,.dg-actions button{font:600 15px system-ui,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--c-2e2e2e);background:var(--c-181818);color:var(--c-ebe8e4);text-decoration:none;cursor:pointer}
@@ -2579,7 +2579,7 @@ $hubHtml = @"
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#131313">
 <script>(function(){var t;try{t=localStorage.getItem('asj:theme')}catch(e){}if(t!=='light'&&t!=='dark')t='light';document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="theme-color"]');if(m&&t==='light')m.setAttribute('content','#f5f2eb')})()</script>
-<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=230">
+<link rel="stylesheet" href="$BaseUrl/static-pages.css?v=231">
 <link rel="icon" href="$BaseUrl/favicon.ico" sizes="32x32"><link rel="icon" href="$BaseUrl/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="$BaseUrl/apple-touch-icon.png">
 $analytics
 </head>

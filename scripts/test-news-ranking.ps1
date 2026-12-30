@@ -463,6 +463,10 @@ $opinionCases = @(
   @{ url = 'https://www.dailymaverick.co.za/article/2026-09-06-sacp-ideology/';      reject = $false },
   @{ url = 'https://example.com/business/company-analysis-tools';                   reject = $false },
   @{ url = 'https://nation.africa/kenya/news/maize-prices-rise-123';                reject = $false },
+  # Gabon Actu's every address starts like this; none of its stories was read until 29 Dec 2026.
+  @{ url = 'https://gabonactu.com/blog/2026/12/28/les-associations-de-consommateurs/'; reject = $false },
+  @{ url = 'https://example.com/blog/why-i-left/';                                  reject = $true  },
+  @{ url = 'https://example.com/blogs/economy/2026-report/';                        reject = $true  },
   @{ url = '';                                                                      reject = $false }
 )
 foreach ($case in $opinionCases) {
@@ -760,6 +764,16 @@ Assert-Desk 'a section name inside the link is left out, and a headline cut shor
 $pageClock = (0..2 | ForEach-Object { '<a href="/en/' + (& $pd ($_ + 1) 'yyyy/MM/dd') + '/19' + $_ + '.html">1' + $_ + ':25 - Health ministry ends its campaign in camp number ' + $_ + '</a>' }) -join ' '
 $pk = @(Get-NewsPageItems $pageClock 'https://b.example/')
 Assert-Desk 'the hour in front of a headline is its time, not its first word' ($pk.Count -eq 3 -and $pk[2].title -eq 'Health ministry ends its campaign in camp number 2' -and $pk[2].pubDate -eq (& $pd 3 'yyyy-MM-ddT12:25:00Z')) "$($pk[2].title) $($pk[2].pubDate)"
+# The newest stories stand twice: in a ticker with no date, and in the list with one (Hiiraan
+# Online, LANA, 29 Dec 2026). A story only in the ticker stays out: no day is guessed.
+$pageTicker = '<ul>' + ((0..1 | ForEach-Object { '<li><a href="/n/' + $_ + '">News The port of Berbera opens berth number ' + $_ + '</a></li>' }) -join '') + '<li><a href="/n/9">A story that no list on this page gives a day</a></li></ul>' +
+  ((0..3 | ForEach-Object { '<div><a href="/n/' + $_ + '">The port of Berbera opens berth number ' + $_ + '</a><i>' + (& $pd $_ 'yyyy-MM-dd') + '</i><p>' + ('Text. ' * 20) + '</p></div>' }) -join '')
+$pt = @(Get-NewsPageItems $pageTicker 'https://b.example/')
+Assert-Desk 'a story in the ticker takes its day from the list below' ($pt.Count -eq 4 -and $pt[0].pubDate -eq (& $pd 0 'yyyy-MM-ddT00:00:00Z') -and $pt[1].pubDate -eq (& $pd 1 'yyyy-MM-ddT00:00:00Z')) "$($pt.Count) $($pt[0].pubDate) $($pt[1].pubDate)"
+Assert-Desk 'and its headline without the section name' ($pt[0].title -eq 'The port of Berbera opens berth number 0') $pt[0].title
+$pageTickerAbove = '<ul><li><a href="/n/1">The port of Berbera opens berth number 1</a></li></ul>' + ((0..3 | ForEach-Object { '<div><i>' + (& $pd $_ 'yyyy-MM-dd') + '</i> <a href="/n/' + $_ + '">The port of Berbera opens berth number ' + $_ + '</a><p>' + ('Text. ' * 20) + '</p></div>' }) -join '')
+$pt = @(Get-NewsPageItems $pageTickerAbove 'https://b.example/')
+Assert-Desk 'also where the day stands above the headline' ($pt.Count -eq 4 -and $pt[0].pubDate -eq (& $pd 1 'yyyy-MM-ddT00:00:00Z')) "$($pt.Count) $($pt[0].pubDate)"
 Assert-Desk 'one or two dated links are not a list of news' (@(Get-NewsPageItems ('<a href="/2026/12/27/a">Only one story with a date on this whole page</a>') 'https://b.example/').Count -eq 0)
 Assert-Desk 'an empty page gives nothing' (@(Get-NewsPageItems '' 'https://b.example/').Count -eq 0)
 $listed = @((ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path (Split-Path $PSScriptRoot -Parent) 'data/sources.json'), [Text.Encoding]::UTF8))).PSObject.Properties | Where-Object { $_.Name -ne '_comment' } | ForEach-Object { $_.Value.sources } | Where-Object { $_.feed -like '*#list*' })

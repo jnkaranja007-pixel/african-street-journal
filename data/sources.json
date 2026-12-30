@@ -700,7 +700,7 @@
       {
         "name": "Cameroon News Agency",
         "home": "https://cameroonnewsagency.com/",
-        "feed": "https://cameroonnewsagency.com/web-stories/feed/",
+        "feed": "https://cameroonnewsagency.com/feed/",
         "tier": 2,
         "state": "ok"
       },
@@ -2475,8 +2475,17 @@
       {
         "name": "Graphic Online",
         "home": "https://www.graphic.com.gh/",
-        "feed": "https://www.graphic.com.gh/?format=feed&amp;type=rss",
+        "feed": "https://www.graphic.com.gh/news/general-news.feed?type=rss",
         "tier": 1,
+        "pause": 8,
+        "state": "ok"
+      },
+      {
+        "name": "Graphic Online",
+        "home": "https://www.graphic.com.gh/",
+        "feed": "https://www.graphic.com.gh/business/business-news.feed?type=rss",
+        "tier": 1,
+        "pause": 8,
         "state": "ok"
       },
       {
@@ -3746,7 +3755,14 @@
       {
         "name": "ActuNiger",
         "home": "https://www.actuniger.com/",
-        "feed": "https://www.actuniger.com/?format=feed&amp;type=rss",
+        "feed": "https://www.actuniger.com/politique.feed?type=rss",
+        "tier": 1,
+        "state": "ok"
+      },
+      {
+        "name": "ActuNiger",
+        "home": "https://www.actuniger.com/",
+        "feed": "https://www.actuniger.com/societe.feed?type=rss",
         "tier": 1,
         "state": "ok"
       },
@@ -4488,7 +4504,7 @@
       {
         "name": "Hiiraan Online",
         "home": "https://www.hiiraan.com/",
-        "feed": "https://www.hiiraan.com/rss.xml",
+        "feed": "https://www.hiiraan.com/category/news/1#list",
         "tier": 1,
         "state": "ok"
       },
