@@ -2070,7 +2070,7 @@
         "home": "https://www.hch24.com/",
         "feed": "https://www.hch24.com/feed/",
         "tier": 3,
-        "state": "error"
+        "state": "ok"
       },
       {
         "name": "Africanews",
@@ -6137,7 +6137,7 @@
         "home": "https://sudanow-magazine.net/",
         "feed": "https://sudanow-magazine.net/feed/",
         "tier": 3,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Altaghyeer",
