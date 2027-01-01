@@ -2,15 +2,11 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2026-12-31T18:48:58Z",
+ "updated": "2027-01-01T03:24:49Z",
  "items": {
   "ao/angola-jails-former-minister-manuel-rabelais-after-083bf2": {
    "s": 134,
    "on": "2026-12-31"
-  },
-  "bw/stanbic-bank-botswana-lists-after-ipo-draws-2-7-times-demand-1a984a": {
-   "s": 104,
-   "on": "2026-12-23"
   },
   "cd/dr-congo-ministers-answer-uranium-exposure-probe-near-eefacc": {
    "s": 66,
@@ -24,9 +20,17 @@
    "s": 95,
    "on": "2026-12-28"
   },
+  "cd/frn-and-dr-congo-agree-to-one-month-humanitarian-pause-b6f0f8": {
+   "s": 50,
+   "on": "2027-01-01"
+  },
   "cd/heavy-rains-leave-115-dead-and-12-missing-in-kinshasa-7513d2": {
    "s": 60,
    "on": "2026-12-25"
+  },
+  "cd/kinshasa-floods-kill-123-as-government-prepares-second-aid-b23f27": {
+   "s": 58,
+   "on": "2027-01-01"
   },
   "cd/kinshasa-steps-up-ebola-surveillance-as-virus-threatens-117a81": {
    "s": 43,
@@ -40,9 +44,17 @@
    "s": 113,
    "on": "2026-12-31"
   },
+  "cg/sassou-pardons-two-opposition-leaders-serving-20-year-0e3cde": {
+   "s": 72,
+   "on": "2027-01-01"
+  },
   "ci/ivory-coast-court-suspends-pdci-rda-leadership-s-political-277060": {
    "s": 103,
    "on": "2026-12-26"
+  },
+  "ci/ivory-coast-s-first-300-troops-arrive-in-haiti-to-fight-d4b60b": {
+   "s": 62,
+   "on": "2027-01-01"
   },
   "ci/ivory-coast-sends-750-soldiers-to-haiti-for-gang-fighting-58a110": {
    "s": 122,
@@ -96,17 +108,9 @@
    "s": 115,
    "on": "2026-12-24"
   },
-  "et/ethiopian-banks-raise-dollar-bids-2-5-in-central-bank-e78910": {
-   "s": 104,
-   "on": "2026-12-23"
-  },
   "et/fitch-lifts-ethiopia-out-of-default-bondholders-due-271-6-1a6d57": {
    "s": 92,
    "on": "2026-12-29"
-  },
-  "et/imf-agrees-to-599-million-climate-financing-package-for-e5e967": {
-   "s": 76,
-   "on": "2026-12-23"
   },
   "et/sudan-brands-ethiopia-an-aggressor-state-over-reported-rsf-4e8036": {
    "s": 63,
@@ -160,10 +164,6 @@
    "s": 74,
    "on": "2026-12-29"
   },
-  "ke/kenya-opens-tender-for-nairobi-mombasa-highway-dualling-29b5d9": {
-   "s": 80,
-   "on": "2026-12-23"
-  },
   "ke/kenya-opposition-coalition-rejects-january-12-talks-with-f41c33": {
    "s": 137,
    "on": "2026-12-26"
@@ -175,6 +175,10 @@
   "ke/kenya-s-appeals-court-refuses-to-restore-1-6-billion-us-9ce4a4": {
    "s": 109,
    "on": "2026-12-25"
+  },
+  "ke/kenya-s-inflation-accelerates-to-7-7-in-december-d0ede3": {
+   "s": 55,
+   "on": "2027-01-01"
   },
   "ke/ruto-tells-politicians-to-leave-kenya-s-election-commission-4b9c4e": {
    "s": 87,
@@ -195,10 +199,6 @@
   "ly/imf-urges-libya-to-unify-2027-budget-and-end-parallel-65cb2b": {
    "s": 87,
    "on": "2026-12-26"
-  },
-  "ly/libyan-lawmakers-appoint-saddam-haftar-as-army-commander-3d086c": {
-   "s": 48,
-   "on": "2026-12-23"
   },
   "ly/libyan-rivals-agree-framework-for-unified-state-institutions-116eb4": {
    "s": 76,
@@ -260,6 +260,10 @@
    "s": 87,
    "on": "2026-12-29"
   },
+  "ng/cbn-gives-banks-until-september-30-to-localise-payment-data-07f0fa": {
+   "s": 127,
+   "on": "2027-01-01"
+  },
   "ng/christmas-crowd-crushes-at-food-handouts-leave-at-least-39-c6cbec": {
    "s": 73,
    "on": "2026-12-27"
@@ -276,9 +280,9 @@
    "s": 124,
    "on": "2026-12-30"
   },
-  "ng/utm-flng-and-nnpc-commit-2-5-billion-to-nigeria-s-first-67ebc3": {
-   "s": 122,
-   "on": "2026-12-23"
+  "rw/trump-removes-rwanda-from-us-trade-preference-programme-e5fcb4": {
+   "s": 76,
+   "on": "2027-01-01"
   },
   "sd/sudan-s-army-says-it-repelled-paramilitary-attack-from-5fb52b": {
    "s": 111,
@@ -296,13 +300,13 @@
    "s": 86,
    "on": "2026-12-26"
   },
+  "sn/faye-defends-imf-programme-and-reports-cfa740-billion-a13cce": {
+   "s": 147,
+   "on": "2027-01-01"
+  },
   "sn/imf-approves-senegal-s-2-billion-36-month-loan-1731b0": {
    "s": 98,
    "on": "2026-12-28"
-  },
-  "sn/senegal-assembly-president-rejects-imf-credit-deal-4ef9d6": {
-   "s": 88,
-   "on": "2026-12-23"
   },
   "sn/senegal-s-anti-corruption-office-opens-probe-into-alleged-f3909a": {
    "s": 73,
@@ -316,13 +320,13 @@
    "s": 77,
    "on": "2026-12-24"
   },
-  "sn/world-bank-approves-400-million-dollars-for-senegal-budget-4877bb": {
-   "s": 121,
-   "on": "2026-12-23"
-  },
   "so/somalia-s-parliament-speaker-accuses-kenya-of-planning-addea6": {
    "s": 81,
    "on": "2026-12-27"
+  },
+  "so/trump-bars-u-s-linked-money-transfers-to-somalia-ee11a8": {
+   "s": 100,
+   "on": "2027-01-01"
   },
   "so/trump-directs-administration-to-ban-u-s-remittances-to-cad5d8": {
    "s": 133,
@@ -348,10 +352,6 @@
    "s": 106,
    "on": "2026-12-31"
   },
-  "ss/south-sudan-supreme-court-clears-election-timetable-d71a90": {
-   "s": 86,
-   "on": "2026-12-23"
-  },
   "st/sao-tome-parliament-removes-four-constitutional-judges-f3c4b3": {
    "s": 69,
    "on": "2026-12-26"
@@ -376,9 +376,9 @@
    "s": 126,
    "on": "2026-12-27"
   },
-  "ug/uganda-breaks-ground-on-vaccine-plant-to-yield-45-million-580193": {
-   "s": 105,
-   "on": "2026-12-23"
+  "ug/uganda-inflation-climbs-to-7-7-as-food-and-transport-costs-553bb8": {
+   "s": 117,
+   "on": "2027-01-01"
   },
   "za/acsa-wins-approval-to-acquire-or-tambo-jet-fuel-69802d": {
    "s": 77,
@@ -396,6 +396,10 @@
    "s": 85,
    "on": "2026-12-28"
   },
+  "za/trump-ends-south-africa-s-agoa-trade-benefits-from-1-january-d88369": {
+   "s": 146,
+   "on": "2027-01-01"
+  },
   "zm/copper-slides-to-one-year-low-as-new-mines-lag-behind-demand-5bac84": {
    "s": 51,
    "on": "2026-12-30"
@@ -412,10 +416,6 @@
    "s": 71,
    "on": "2026-12-29"
   },
-  "zm/zambian-parliament-urges-government-to-amend-presidential-b8ce56": {
-   "s": 55,
-   "on": "2026-12-23"
-  },
   "zm/zipar-says-zambia-enters-2027-with-inflation-at-6-4-b9afbf": {
    "s": 69,
    "on": "2026-12-24"
@@ -427,6 +427,10 @@
   "zw/zimbabwe-orders-freeze-on-iran-north-korea-linked-assets-0675ec": {
    "s": 81,
    "on": "2026-12-24"
+  },
+  "zw/zimbabwe-raises-monthly-tax-free-income-threshold-to-us-150-aad087": {
+   "s": 66,
+   "on": "2027-01-01"
   },
   "zw/zimbabwe-s-state-pension-fund-blocks-varun-beverages-efc5cc": {
    "s": 108,
