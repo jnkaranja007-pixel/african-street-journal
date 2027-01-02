@@ -1,243 +1,243 @@
 {
   "ng": {
+    "name": "Nigerian Exchange Group",
+    "asOf": "2026-12-31",
     "companies": [
       {
         "cap": 4.95,
-        "t": "ACADEMY",
+        "name": "Academy Press",
         "change": 10.0,
-        "name": "Academy Press"
+        "t": "ACADEMY"
       },
       {
         "cap": 187.2,
-        "t": "CONOIL",
+        "name": "Conoil",
         "change": -10.0,
-        "name": "Conoil"
+        "t": "CONOIL"
       },
       {
         "cap": 921.1,
-        "t": "OKOMUOIL",
+        "name": "Okomu Oil Palm",
         "change": -10.0,
-        "name": "Okomu Oil Palm"
+        "t": "OKOMUOIL"
       },
       {
         "cap": 61.5,
-        "t": "OANDO",
+        "name": "Oando Plc",
         "change": 9.92,
-        "name": "Oando Plc"
+        "t": "OANDO"
       },
       {
         "cap": 386.0,
-        "t": "TRANSCOHOT",
+        "name": "Transcorp Hotels",
         "change": 9.85,
-        "name": "Transcorp Hotels"
+        "t": "TRANSCOHOT"
       },
       {
         "cap": 2.68,
-        "t": "LIVINGTRUST",
+        "name": "LivingTrust Mortgage Bank",
         "change": 9.84,
-        "name": "LivingTrust Mortgage Bank"
+        "t": "LIVINGTRUST"
       },
       {
         "cap": 11.3,
-        "t": "MORISON",
+        "name": "Morison Industries",
         "change": 9.71,
-        "name": "Morison Industries"
+        "t": "MORISON"
       },
       {
         "cap": 7.95,
-        "t": "JOHNHOLT",
+        "name": "John Holt Plc",
         "change": 9.66,
-        "name": "John Holt Plc"
+        "t": "JOHNHOLT"
       },
       {
         "cap": 0.91,
-        "t": "GUINEAINS",
+        "name": "Guinea Insurance",
         "change": 9.64,
-        "name": "Guinea Insurance"
+        "t": "GUINEAINS"
       },
       {
         "cap": 2.89,
-        "t": "SOVRENINS",
+        "name": "Sovereign Trust Insurance",
         "change": 9.47,
-        "name": "Sovereign Trust Insurance"
+        "t": "SOVRENINS"
       },
       {
         "cap": 1.9,
-        "t": "LASACO",
+        "name": "Lasaco Assurance",
         "change": 9.2,
-        "name": "Lasaco Assurance"
+        "t": "LASACO"
       },
       {
         "cap": 3.3,
-        "t": "LEGENDINT",
+        "name": "Legend Internet",
         "change": -8.33,
-        "name": "Legend Internet"
+        "t": "LEGENDINT"
       }
     ],
-    "sourceUrl": "https://ngxgroup.com/exchange/data/equities-price-list/",
-    "asOf": "2026-12-31",
-    "name": "Nigerian Exchange Group",
-    "exchange": "NGX"
+    "exchange": "NGX",
+    "sourceUrl": "https://ngxgroup.com/exchange/data/equities-price-list/"
   },
   "zw": {
+    "name": "Zimbabwe Stock Exchange",
+    "asOf": "2026-12-31",
     "companies": [
       {
         "cap": 2.53,
-        "t": "PROL",
+        "name": "Proplastics Limited",
         "change": 15.0,
-        "name": "Proplastics Limited"
+        "t": "PROL"
       },
       {
         "cap": 2.160633,
-        "t": "RTG",
+        "name": "Rainbow Tourism Group Limited",
         "change": 13.99,
-        "name": "Rainbow Tourism Group Limited"
+        "t": "RTG"
       },
       {
         "cap": 0.13,
-        "t": "MIZ",
+        "name": "Morgan & Co Made in Zimbabwe ETF",
         "change": 13.04,
-        "name": "Morgan & Co Made in Zimbabwe ETF"
+        "t": "MIZ"
       },
       {
         "cap": 35.0,
-        "t": "CAFCA",
+        "name": "Cafca Limited",
         "change": 12.9,
-        "name": "Cafca Limited"
+        "t": "CAFCA"
       },
       {
         "cap": 5.5371619999999995,
-        "t": "MSHL",
+        "name": "Masimba Holdings Limited",
         "change": 10.74,
-        "name": "Masimba Holdings Limited"
+        "t": "MSHL"
       },
       {
         "cap": 0.185,
-        "t": "ARIS",
+        "name": "Ariston Holdings Limited",
         "change": 5.98,
-        "name": "Ariston Holdings Limited"
+        "t": "ARIS"
       },
       {
         "cap": 209.906907,
-        "t": "BAT",
+        "name": "British American Tobacco Limited",
         "change": 4.95,
-        "name": "British American Tobacco Limited"
+        "t": "BAT"
       },
       {
         "cap": 1.799956,
-        "t": "MASH",
+        "name": "Mashonaland Holdings Limited",
         "change": 4.65,
-        "name": "Mashonaland Holdings Limited"
+        "t": "MASH"
       },
       {
         "cap": 0.811233,
-        "t": "TNCI",
+        "name": "TN CyberTech Investments Holdings",
         "change": -4.28,
-        "name": "TN CyberTech Investments Holdings"
+        "t": "TNCI"
       },
       {
         "cap": 49.0,
-        "t": "CBZ",
+        "name": "CBZ Holdings Limited",
         "change": 1.38,
-        "name": "CBZ Holdings Limited"
+        "t": "CBZ"
       },
       {
         "cap": 13.533333,
-        "t": "FBC",
+        "name": "FBC Holdings Limited",
         "change": 1.37,
-        "name": "FBC Holdings Limited"
+        "t": "FBC"
       },
       {
         "cap": 4.1976249999999995,
-        "t": "ZSEH",
+        "name": "Zimbabwe Stock Exchange Holdings",
         "change": 1.15,
-        "name": "Zimbabwe Stock Exchange Holdings"
+        "t": "ZSEH"
       }
     ],
-    "sourceUrl": "https://www.zse.co.zw/price-sheet/",
-    "asOf": "2026-12-31",
-    "name": "Zimbabwe Stock Exchange",
-    "exchange": "ZSE"
+    "exchange": "ZSE",
+    "sourceUrl": "https://www.zse.co.zw/price-sheet/"
   },
   "bw": {
+    "name": "Botswana Stock Exchange",
+    "asOf": "2026-12-31",
     "companies": [
       {
         "cap": 7.85,
-        "t": "ABBL",
+        "name": "Absa Bank Botswana",
         "change": 0.0,
-        "name": "Absa Bank Botswana"
+        "t": "ABBL"
       },
       {
         "cap": 2.04,
-        "t": "ACC",
+        "name": "Access Bank Botswana",
         "change": 0.0,
-        "name": "Access Bank Botswana"
+        "t": "ACC"
       },
       {
         "cap": 23.76,
-        "t": "BIHL",
+        "name": "Botswana Insurance Holdings",
         "change": 0.0,
-        "name": "Botswana Insurance Holdings"
+        "t": "BIHL"
       },
       {
         "cap": 1.46,
-        "t": "BTCL",
+        "name": "Botswana Telecommunications Corporation",
         "change": 0.0,
-        "name": "Botswana Telecommunications Corporation"
+        "t": "BTCL"
       },
       {
         "cap": 19.9,
-        "t": "CHOB",
+        "name": "Chobe Holdings Limited",
         "change": 0.0,
-        "name": "Chobe Holdings Limited"
+        "t": "CHOB"
       },
       {
         "cap": 1.49,
-        "t": "CHOP",
+        "name": "Choppies Enterprises",
         "change": 0.0,
-        "name": "Choppies Enterprises"
+        "t": "CHOP"
       },
       {
         "cap": 1.0,
-        "t": "CONTI",
+        "name": "",
         "change": 0.0,
-        "name": ""
+        "t": "CONTI"
       },
       {
         "cap": 1.17,
-        "t": "CRE",
+        "name": "Cresta Marakanelo",
         "change": 0.0,
-        "name": "Cresta Marakanelo"
+        "t": "CRE"
       },
       {
         "cap": 4.34,
-        "t": "ENG",
+        "name": "Engen Botswana",
         "change": 0.0,
-        "name": "Engen Botswana"
+        "t": "ENG"
       },
       {
         "cap": 5.77,
-        "t": "FNBB",
+        "name": "First National Bank of Botswana",
         "change": 0.0,
-        "name": "First National Bank of Botswana"
+        "t": "FNBB"
       },
       {
         "cap": 1.8,
-        "t": "FPC",
+        "name": "The Far Property Company",
         "change": 0.0,
-        "name": "The Far Property Company"
+        "t": "FPC"
       },
       {
         "cap": 0.91,
-        "t": "G4S",
+        "name": "G4S Botswana",
         "change": 0.0,
-        "name": "G4S Botswana"
+        "t": "G4S"
       }
     ],
-    "sourceUrl": "https://www.bse.co.bw/",
-    "asOf": "2026-12-31",
-    "name": "Botswana Stock Exchange",
-    "exchange": "BSE"
+    "exchange": "BSE",
+    "sourceUrl": "https://www.bse.co.bw/"
   },
   "ci": {
     "companies": [
