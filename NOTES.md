@@ -50,6 +50,9 @@ Day sessions keep this file current. Read it at the start of every run.
     control characters with `grep -nP '[^\x09\x0A\x0D\x20-\x7E]'`.
   - Typed backslash-u escapes can land as real characters. Write literal backslashes in
     perl replacements as `\x5c`.
+- **Fixed dates in tests.** Bot refreshes replace data files (data/holidays.json keeps only
+  this year and next). A test that names a fixed day in that data fails the desk's "Test
+  assignment ranking" step and stops the edition (1 Jan 2027). Take test days from the file.
 - **Line endings.** Some scripts are CRLF (`write-briefs.ps1`), others LF. Match the file.
 
 ## Rules for changes
