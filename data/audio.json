@@ -2,11 +2,15 @@
  "_note": "Written by scripts/voice-stories.py. items: \"cc/slug\" -> s (seconds), on (front-page day).",
  "voice": "kokoro af_heart",
  "base": "/audio/",
- "updated": "2027-01-01T08:55:53Z",
+ "updated": "2027-01-02T10:04:45Z",
  "items": {
   "ao/angola-jails-former-minister-manuel-rabelais-after-083bf2": {
    "s": 134,
    "on": "2026-12-31"
+  },
+  "cd/congo-government-and-frn-begin-one-month-humanitarian-truce-154779": {
+   "s": 70,
+   "on": "2027-01-02"
   },
   "cd/dr-congo-ministers-answer-uranium-exposure-probe-near-eefacc": {
    "s": 66,
@@ -52,6 +56,10 @@
    "s": 103,
    "on": "2026-12-26"
   },
+  "ci/ivory-coast-raises-minimum-wage-10-to-cfa82-500-6b7281": {
+   "s": 66,
+   "on": "2027-01-02"
+  },
   "ci/ivory-coast-s-first-300-troops-arrive-in-haiti-to-fight-d4b60b": {
    "s": 62,
    "on": "2027-01-01"
@@ -88,13 +96,13 @@
    "s": 82,
    "on": "2026-12-26"
   },
+  "eg/us-and-israel-strike-iran-hours-before-egypt-s-tehran-talks-22ae07": {
+   "s": 119,
+   "on": "2027-01-02"
+  },
   "et/addis-ababa-suspends-land-transfers-as-audit-finds-112-000-3d9725": {
    "s": 91,
    "on": "2026-12-28"
-  },
-  "et/ethiopia-completes-1-billion-eurobond-exchange-64ae71": {
-   "s": 87,
-   "on": "2026-12-24"
   },
   "et/ethiopia-orders-rsf-fighters-away-from-sudan-border-b8e44f": {
    "s": 126,
@@ -103,10 +111,6 @@
   "et/ethiopia-seeks-22-5-billion-from-egypt-over-nile-projects-d9dc19": {
    "s": 74,
    "on": "2026-12-25"
-  },
-  "et/ethiopia-sells-140-million-at-auction-as-currency-gap-cfd5f1": {
-   "s": 115,
-   "on": "2026-12-24"
   },
   "et/fitch-lifts-ethiopia-out-of-default-bondholders-due-271-6-1a6d57": {
    "s": 92,
@@ -128,21 +132,13 @@
    "s": 109,
    "on": "2026-12-28"
   },
-  "gh/ghana-s-narcotics-agency-seeks-court-order-to-destroy-7-2-a1eaff": {
-   "s": 69,
-   "on": "2026-12-24"
-  },
   "gm/gambia-s-bar-association-threatens-nationwide-court-boycott-4dfc1b": {
    "s": 125,
    "on": "2026-12-29"
   },
-  "gm/imf-releases-27-6-million-to-gambia-after-six-reviews-d27667": {
-   "s": 92,
-   "on": "2026-12-24"
-  },
-  "gm/imf-urges-gambia-to-tighten-bank-oversight-and-speed-reforms-199ead": {
-   "s": 89,
-   "on": "2026-12-24"
+  "gn/doumbouya-enacts-guinea-s-2027-budget-setting-ministry-4f1e78": {
+   "s": 61,
+   "on": "2027-01-02"
   },
   "gw/guinea-bissau-foreign-minister-resigns-as-election-set-for-b76d9c": {
    "s": 61,
@@ -168,10 +164,6 @@
    "s": 137,
    "on": "2026-12-26"
   },
-  "ke/kenya-s-appeals-court-keeps-us-health-agreements-nullified-9ce4a4": {
-   "s": 128,
-   "on": "2026-12-24"
-  },
   "ke/kenya-s-appeals-court-refuses-to-restore-1-6-billion-us-9ce4a4": {
    "s": 109,
    "on": "2026-12-25"
@@ -187,6 +179,10 @@
   "lr/boakai-signs-us-5-7-billion-bea-mountain-infrastructure-28e504": {
    "s": 128,
    "on": "2026-12-31"
+  },
+  "lr/liberia-replaces-13-goods-and-services-tax-with-15-value-1ac038": {
+   "s": 150,
+   "on": "2027-01-02"
   },
   "lr/taylor-asks-liberia-court-to-dismiss-us-317-million-cocaine-0902fc": {
    "s": 130,
@@ -216,10 +212,6 @@
    "s": 95,
    "on": "2026-12-27"
   },
-  "mr/mauritania-approves-somelec-capital-increase-and-3-000-000-4fb8e3": {
-   "s": 76,
-   "on": "2026-12-24"
-  },
   "mr/mauritania-s-parliament-approves-2027-budget-with-6-2-31b3b6": {
    "s": 122,
    "on": "2026-12-29"
@@ -231,6 +223,10 @@
   "mu/mauritius-reports-5-3-unemployment-as-11-100-young-people-5e29e4": {
    "s": 110,
    "on": "2026-12-25"
+  },
+  "mu/mauritius-urges-travellers-to-postpone-trips-to-the-uae-and-a36d47": {
+   "s": 68,
+   "on": "2027-01-02"
   },
   "mw/chithyola-presses-mutharika-for-live-address-as-government-8d9201": {
    "s": 77,
@@ -276,9 +272,17 @@
    "s": 71,
    "on": "2026-12-25"
   },
+  "ng/nigeria-s-government-begins-second-round-of-50-000-relief-97fb88": {
+   "s": 142,
+   "on": "2027-01-02"
+  },
   "ng/tinubu-presents-n69-38-trillion-2027-budget-with-n28-35-f9cc96": {
    "s": 124,
    "on": "2026-12-30"
+  },
+  "rw/rwanda-s-foreign-minister-rejects-roth-s-account-of-kivu-f96633": {
+   "s": 66,
+   "on": "2027-01-02"
   },
   "rw/trump-removes-rwanda-from-us-trade-preference-programme-e5fcb4": {
    "s": 76,
@@ -316,9 +320,9 @@
    "s": 106,
    "on": "2026-12-28"
   },
-  "sn/sonko-criticises-faye-over-senegal-s-2-billion-imf-agreement-0626ad": {
-   "s": 77,
-   "on": "2026-12-24"
+  "so/somalia-ends-un-security-council-term-as-zimbabwe-takes-its-878e5e": {
+   "s": 86,
+   "on": "2027-01-02"
   },
   "so/somalia-s-parliament-speaker-accuses-kenya-of-planning-addea6": {
    "s": 81,
@@ -339,6 +343,10 @@
   "so/trump-proposes-ban-on-us-money-transfers-to-somalia-616ee9": {
    "s": 87,
    "on": "2026-12-31"
+  },
+  "so/us-bans-money-transfers-to-somalia-mogadishu-fears-for-0772ca": {
+   "s": 49,
+   "on": "2027-01-02"
   },
   "ss/kiir-pledges-jobs-infrastructure-and-food-security-if-re-dbbe32": {
    "s": 102,
@@ -376,13 +384,13 @@
    "s": 126,
    "on": "2026-12-27"
   },
+  "tz/imf-projects-tanzania-growth-of-5-9-in-2026-27-80edf8": {
+   "s": 119,
+   "on": "2027-01-02"
+  },
   "ug/uganda-inflation-climbs-to-7-7-as-food-and-transport-costs-553bb8": {
    "s": 117,
    "on": "2027-01-01"
-  },
-  "za/acsa-wins-approval-to-acquire-or-tambo-jet-fuel-69802d": {
-   "s": 77,
-   "on": "2026-12-24"
   },
   "za/south-africa-proposes-fuel-reserves-equal-to-60-days-of-net-18e498": {
    "s": 101,
@@ -408,6 +416,10 @@
    "s": 65,
    "on": "2026-12-25"
   },
+  "zm/zambia-raises-taxes-on-earnings-businesses-and-selected-5930f2": {
+   "s": 124,
+   "on": "2027-01-02"
+  },
   "zm/zambia-s-national-assembly-adopts-k284-8-billion-2027-budget-630d16": {
    "s": 60,
    "on": "2026-12-25"
@@ -416,25 +428,13 @@
    "s": 71,
    "on": "2026-12-29"
   },
-  "zm/zipar-says-zambia-enters-2027-with-inflation-at-6-4-b9afbf": {
-   "s": 69,
-   "on": "2026-12-24"
-  },
   "zw/zimbabwe-ends-2026-with-annual-zig-inflation-at-4-1-9cb145": {
    "s": 83,
    "on": "2026-12-27"
   },
-  "zw/zimbabwe-orders-freeze-on-iran-north-korea-linked-assets-0675ec": {
-   "s": 81,
-   "on": "2026-12-24"
-  },
   "zw/zimbabwe-raises-monthly-tax-free-income-threshold-to-us-150-aad087": {
    "s": 66,
    "on": "2027-01-01"
-  },
-  "zw/zimbabwe-s-state-pension-fund-blocks-varun-beverages-efc5cc": {
-   "s": 108,
-   "on": "2026-12-24"
   },
   "zw/zimbabwe-weighs-whether-lithium-miners-are-ready-for-12a589": {
    "s": 56,
