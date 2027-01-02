@@ -858,11 +858,15 @@ for (const [cc, w, h] of [['er', 390, 760], ['cf', 1280, 550], ['sc', 390, 760],
       const related = document.querySelector('nav.related');
       return { moved, what, shown: getComputedStyle(related).visibility, lists: related.querySelectorAll(':scope > ul').length,
         edition: [...related.querySelectorAll('a.open')].pop()?.pathname + ([...related.querySelectorAll('a.open')].pop()?.search || ''),
-        latest: [...related.querySelectorAll('.asj-kit-latest a')].map(a => a.pathname), card: document.querySelector('.asj-kit-visual')?.className || '' };
+        latest: [...related.querySelectorAll('.asj-kit-latest a')].map(a => a.pathname),
+        thread: [...related.querySelectorAll('.thread a')].map(a => a.pathname), card: document.querySelector('.asj-kit-visual')?.className || '' };
     });
   };
   const was = await read(old.u), at = cc + ' at ' + w + 'px: ';
-  if (was.latest[0] !== feed[0]) fail(at + 'an older story page starts its list with ' + was.latest[0] + ', not ' + feed[0]);
+  // A story already under "Earlier on this story" is not offered again (on 2 Jan 2027 the
+  // newest Seychelles story was the follow-up of the older page the check opened).
+  const first = feed.find(u => u !== old.u && !was.thread.includes(u));
+  if (was.latest[0] !== first) fail(at + 'an older story page starts its list with ' + was.latest[0] + ', not ' + first);
   if (was.lists) fail(at + 'an older story page still shows the lists of its own day');
   if (was.latest.includes(old.u)) fail(at + 'an older story page lists itself');
   const now = await read(feed[0]);
