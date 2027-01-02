@@ -8,7 +8,7 @@
         "home": "https://www.aps.dz/en/",
         "feed": "https://www.aps.dz/en/?format=feed&type=rss",
         "tier": 1,
-        "state": "missing"
+        "state": "error"
       },
       {
         "name": "Echorouk Online",
@@ -101,7 +101,7 @@
         "home": "https://www.jornaldeangola.ao/",
         "feed": "https://www.jornaldeangola.ao/feed/",
         "tier": 2,
-        "state": "error"
+        "state": "missing"
       },
       {
         "name": "Novo Jornal",
