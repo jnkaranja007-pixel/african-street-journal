@@ -136,8 +136,20 @@ Check "$($hn.Count) holiday names, almost all of them in the other languages" ($
 if (-not (Get-Command Esc -ErrorAction SilentlyContinue)) { function Esc([string]$Text) { return [Net.WebUtility]::HtmlEncode($Text) } }
 # The week ahead page: a few countries by name, more than eight by number, none at all as nothing.
 $hoNames = @{}; foreach ($k in $hol.days.Keys) { $hoNames[$k] = [string]$k }
-$hoFew = @(Get-HolidaysOnDay $hol (& $hd '2026-12-28')); $hoNew = Get-HolidayDayLine (Get-HolidaysOnDay $hol (& $hd '2027-01-01')) $hoNames 'https://x.test'
-Check 'week ahead: who is off that day' ($hoFew.code -contains 'bw' -and $hoFew.code -notcontains 'ke' -and $hoFew.Count -le 8 -and -not (Get-HolidayDayLine $hoFew $hoNames 'https://x.test').Contains(' hidden')) "28 December: $($hoFew.code -join ' ')"
+# The monthly refresh keeps only this year and next in data/holidays.json (on 1 Jan 2027 the
+# fixed 28 December 2026 fell out and failed every desk run), so the days are taken from the
+# file: New Year of its first year, and the first day Botswana is off with few others.
+$hoYear = @($hol.days['bw'].d | ForEach-Object { $_.day.Year } | Sort-Object)[0]
+$hoFewDay = $null; $hoFew = @()
+foreach ($hoR in @($hol.days['bw'].d)) {
+  foreach ($hoD in @($hoR.day, $hoR.off)) {
+    if ($null -eq $hoD -or $hoFewDay) { continue }
+    $hoX = @(Get-HolidaysOnDay $hol $hoD)
+    if ($hoX.Count -ge 2 -and $hoX.Count -le 8 -and $hoX.code -notcontains 'ke') { $hoFewDay = $hoD; $hoFew = $hoX }
+  }
+}
+$hoNew = Get-HolidayDayLine (Get-HolidaysOnDay $hol (& $hd "$hoYear-01-01")) $hoNames 'https://x.test'
+Check 'week ahead: who is off that day' ($hoFewDay -and $hoFew.code -contains 'bw' -and $hoFew.code -notcontains 'ke' -and $hoFew.Count -le 8 -and -not (Get-HolidayDayLine $hoFew $hoNames 'https://x.test').Contains(' hidden')) "$(if ($hoFewDay) { $hoFewDay.ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture) } else { 'no such day' }): $($hoFew.code -join ' ')"
 Check 'week ahead: New Year is a number of countries, each still in the page' ($hoNew -match '>(\d+) countries</a>' -and [int]$Matches[1] -gt 40 -and [regex]::Matches($hoNew, 'data-cc="[a-z]{2}"').Count -eq [int]$Matches[1])
 Check 'week ahead: a day nobody is off says nothing' ((Get-HolidayDayLine @() $hoNames 'https://x.test') -eq '')
 $hics = Get-HolidayCalendar 'ke' $he $hol 'Public holidays, Kenya'
